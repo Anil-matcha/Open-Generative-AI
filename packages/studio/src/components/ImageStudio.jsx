@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { generateImage, generateI2I, uploadFile } from "../muapi.js";
 import { formatErrorMessage } from "../utils/formatError.js";
+import { appendReferenceUrls, remainingReferenceSlots } from "../utils/referenceUrls.js";
 import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
 import DrawModal from "./DrawModal.jsx";
 import ModelParameterControls from "./ModelParameterControls.jsx";
@@ -1153,13 +1154,16 @@ export default function ImageStudio({
       return;
     }
 
+    const uploadLimit = getMaxImagesForI2IModel(editor.model.id);
+    const room = remainingReferenceSlots(uploadedImageUrls, uploadLimit);
+    if (room === 0) {
+      toast.error(copy.uploadButton.addUpToImages.replace("{max}", uploadLimit));
+      return;
+    }
+
     setGenerating(true); // Show as generating/busy
     try {
-      const uploadLimit = getMaxImagesForI2IModel(editor.model.id);
-      const toUpload =
-        uploadLimit === 1
-          ? files.slice(0, 1)
-          : files.slice(0, uploadLimit);
+      const toUpload = files.slice(0, room);
       const urls = await Promise.all(
         toUpload.map(async (file) => {
           try {
@@ -1175,7 +1179,7 @@ export default function ImageStudio({
         })
       );
 
-      handleUploadSelect({ urls });
+      handleUploadSelect({ urls, append: true });
     } catch (err) {
       alert(copy.uploadButton.uploadFailedAlert.replace("{message}", err.message));
     } finally {
@@ -1272,7 +1276,7 @@ export default function ImageStudio({
   // ── Textarea auto-resize ─────────────────────────────────────────────────
   // ── Upload picker callbacks ──────────────────────────────────────────────
   const handleUploadSelect = useCallback(
-    ({ url, urls }) => {
+    ({ url, urls, append = false }) => {
       const newUrls = urls || [url];
       const selection = selectionRef.current;
       const family = imageModelCatalog.familyById.get(selection.selectedFamilyId);
@@ -1287,7 +1291,13 @@ export default function ImageStudio({
       }
 
       const limit = getModelMediaCapabilities(target.model).image.maxItems;
-      setUploadedImageUrls(newUrls.slice(0, limit));
+      // The upload picker passes its full selection, so it replaces the list.
+      // A drop on the studio only passes the new files, so they are appended.
+      setUploadedImageUrls((current) =>
+        append
+          ? appendReferenceUrls(current, newUrls, limit)
+          : newUrls.slice(0, limit),
+      );
       const currentMode = selection.imageMode ? "i2i" : "t2i";
       if (target.model.id !== selection.selectedModelId || target.mode !== currentMode) {
         applySelectedVariant(target, target.mode, family);
