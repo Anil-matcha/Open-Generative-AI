@@ -3,7 +3,7 @@
   "description": "Open-source alternative to HF AI — AI image, video, cinema and lip sync studio",
   "homepage": "https://github.com/Anil-matcha/Open-Generative-AI",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "license": "MIT",
   "workspaces": [
     "packages/studio",
