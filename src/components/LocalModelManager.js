@@ -23,7 +23,7 @@ function tagEl(text) {
 }
 
 // ─── Binary Status Bar ────────────────────────────────────────────────────────
-function BinaryStatusBar(onStatusChange) {
+function BinaryStatusBar(initialStatus) {
     const bar = document.createElement('div');
     bar.className = 'flex items-center justify-between gap-3 p-3 rounded-xl bg-white/3 border border-white/5';
 
@@ -41,6 +41,7 @@ function BinaryStatusBar(onStatusChange) {
 
     bar.appendChild(label);
     bar.appendChild(btn);
+    const text = bar.querySelector('#binary-status-text');
 
     const progressBar = document.createElement('div');
     progressBar.className = 'h-1 rounded-full bg-white/5 mt-2 hidden overflow-hidden';
@@ -48,21 +49,24 @@ function BinaryStatusBar(onStatusChange) {
     progressBar.innerHTML = `<div id="binary-progress-fill" class="h-full bg-primary transition-all" style="width:0%"></div>`;
     bar.appendChild(progressBar);
 
-    const refresh = async () => {
-        const status = await localAI.getBinaryStatus();
-        const text = bar.querySelector('#binary-status-text');
-        if (status.exists) {
+    const refresh = async (pendingStatus = localAI.getBinaryStatus()) => {
+        const status = await pendingStatus;
+        if (status.ready) {
             text.textContent = t('localModels.installed');
             text.className = 'text-[11px] text-green-400';
             btn.classList.add('hidden');
         } else {
-            text.textContent = t('localModels.notInstalled');
+            text.textContent = t(status.exists ? 'localModels.cannotStart' : 'localModels.notInstalled');
             text.className = 'text-[11px] text-yellow-400';
-            btn.textContent = t('localModels.installEngine');
+            btn.textContent = t(status.exists ? 'localModels.repairEngine' : 'localModels.installEngine');
             btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-primary text-black transition-all';
             btn.classList.remove('hidden');
         }
-        if (onStatusChange) onStatusChange(status.exists);
+    };
+
+    const showError = (err) => {
+        text.textContent = `Error: ${err.message}`;
+        text.className = 'text-[11px] text-yellow-400';
     };
 
     btn.onclick = async () => {
@@ -73,26 +77,24 @@ function BinaryStatusBar(onStatusChange) {
         const unsub = localAI.onDownloadProgress(({ id, phase, progress }) => {
             if (id !== '__binary__') return;
             const fill = document.getElementById('binary-progress-fill');
-            const text = bar.querySelector('#binary-status-text');
             if (fill) fill.style.width = `${Math.round(progress * 100)}%`;
-            if (text) text.textContent = phase === 'extracting' ? t('localModels.extracting') : `${t('localModels.downloading')} ${Math.round(progress * 100)}%`;
+            text.textContent = phase === 'extracting' ? t('localModels.extracting') : `${t('localModels.downloading')} ${Math.round(progress * 100)}%`;
         });
 
         try {
             await localAI.downloadBinary();
-            unsub();
-            progressBar.classList.add('hidden');
             await refresh();
         } catch (err) {
-            unsub();
-            const text = bar.querySelector('#binary-status-text');
-            if (text) text.textContent = `Error: ${err.message}`;
-            btn.disabled = false;
+            showError(err);
             btn.textContent = t('common.retry');
+        } finally {
+            unsub();
+            progressBar.classList.add('hidden');
+            btn.disabled = false;
         }
     };
 
-    if (isLocalAIAvailable()) refresh();
+    refresh(initialStatus).catch(showError);
 
     return bar;
 }
@@ -392,8 +394,8 @@ export function LocalModelManager() {
     engineSection.className = 'flex flex-col gap-2';
     engineSection.innerHTML = `<h3 class="text-xs font-bold text-secondary uppercase tracking-wider">${t('localModels.inferenceEngine')}</h3>`;
 
-    let binaryReady = false;
-    const binaryBar = BinaryStatusBar((ready) => { binaryReady = ready; });
+    const binaryStatus = localAI.getBinaryStatus();
+    const binaryBar = BinaryStatusBar(binaryStatus);
     engineSection.appendChild(binaryBar);
 
     const wan2gpBar = Wan2gpConfigBar(() => renderModels());
@@ -417,7 +419,7 @@ export function LocalModelManager() {
 
     const refreshStorageInfo = async () => {
         try {
-            const status = await localAI.getBinaryStatus();
+            const status = await binaryStatus;
             const storagePath = status.modelsDir || status.dataDir;
             storageEl.textContent = storagePath ? `${t('localModels.storedIn')} ${storagePath}` : t('localModels.storedDefault');
             if (storagePath && status.envVar) {
