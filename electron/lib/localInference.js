@@ -148,6 +148,7 @@ async function getBinaryStatus() {
     const exists = ensureBundledBinaryInstalled() || fs.existsSync(BINARY_PATH);
     return {
         exists,
+        ready: exists && await isInstalledBinaryReady(),
         path: BINARY_PATH,
         dataDir: DATA_DIR,
         modelsDir: MODELS_DIR,
@@ -235,6 +236,11 @@ function validateBinary() {
     });
 }
 
+async function isInstalledBinaryReady() {
+    const isManagedWindowsBinary = process.platform === 'win32' && path.dirname(BINARY_PATH) === BIN_DIR;
+    return !isManagedWindowsBinary || (await validateBinary()).ok;
+}
+
 function clearBinDir() {
     for (const entry of fs.readdirSync(BIN_DIR)) {
         fs.rmSync(path.join(BIN_DIR, entry), { recursive: true, force: true });
@@ -250,9 +256,7 @@ async function downloadBinary(mainWindow) {
         if (ensureBundledBinaryInstalled()) {
             // An existing Windows install that cannot start (missing DLLs, wrong
             // build) must be replaced rather than reported as installed (#356).
-            const isManaged = path.dirname(BINARY_PATH) === BIN_DIR;
-            const healthy = process.platform !== 'win32' || !isManaged || (await validateBinary()).ok;
-            if (healthy) {
+            if (await isInstalledBinaryReady()) {
                 send({ phase: 'done', progress: 1 });
                 return { ok: true, source: 'bundled' };
             }
