@@ -912,6 +912,13 @@ export function ImageStudio() {
 
         // Vertical position (always above button)
         dropdown.style.bottom = `${containerRect.bottom - btnRect.top + 8}px`;
+
+        // Keep the dropdown (and its search box) below the sticky header:
+        // cap its height to the space between the header and the button.
+        const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom || 0;
+        const available = Math.max(160, btnRect.top - headerBottom - 24);
+        const inner = dropdown.firstElementChild;
+        if (inner) inner.style.maxHeight = `${Math.min(available - 24, window.innerHeight * 0.7)}px`;
     };
 
     const closeDropdown = () => {
