@@ -4,6 +4,7 @@ import { AiAgent } from "ai-agent";
 import "ai-agent/dist/tailwind.css";
 import { useCallback, useEffect, useRef } from "react";
 import axios from "axios";
+import { installApiKeyInterceptor } from "@/lib/apiKeyScope";
 
 const STORAGE_KEY = "muapi_key";
 
@@ -37,17 +38,7 @@ export default function AgentChatClient({ agentDetails, initialHistory, userData
     const apiKey = getKey();
     if (!apiKey) return;
 
-    interceptorRef.current = axios.interceptors.request.use((config) => {
-      const isRelative =
-        config.url.startsWith("/") || !config.url.startsWith("http");
-      // Include specific proxy paths to be sure
-      const isInternalProxy = config.url.includes('/api/app') || config.url.includes('/api/workflow') || config.url.includes('/api/agents') || config.url.includes('/api/api') || config.url.includes('/api/v1');
-      
-      if (isRelative || isInternalProxy) {
-        config.headers["x-api-key"] = apiKey;
-      }
-      return config;
-    });
+    interceptorRef.current = installApiKeyInterceptor(axios, apiKey);
 
     return () => {
       if (interceptorRef.current !== null) {
