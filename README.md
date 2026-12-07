@@ -8,8 +8,8 @@
 **Community:** Join [Discord](https://discord.com/invite/zpnuBRXhKg) for discussions and support
 
 
-<p align="center"><a href="https://youtu.be/l8A2hbEUGH0"><img src="https://i.ytimg.com/vi/l8A2hbEUGH0/maxresdefault.jpg" width="720"></a></p>
-<p align="center"><a href="https://youtu.be/l8A2hbEUGH0"><b>▶ Watch: HappyWan 1.0 Uncensored (Spicy) API : No restrictions, Real Faces </b></a></p>
+<p align="center"><a href="https://youtu.be/-Vc_L7f2rxE"><img src="https://i.ytimg.com/vi/-Vc_L7f2rxE/maxresdefault.jpg" width="720"></a></p>
+<p align="center"><a href="https://youtu.be/-Vc_L7f2rxE"><b>▶ Watch: Cheapest HappyWan API: 50% Cheaper, Unlimited, No Restrictions </b></a></p>
 
 <p align="center">
   <a href="https://github.com/Anil-matcha/awesome-generative-ai-apps">
