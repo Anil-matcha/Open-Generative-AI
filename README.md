@@ -8,8 +8,8 @@
 **Community:** Join [Discord](https://discord.com/invite/zpnuBRXhKg) for discussions and support
 
 
-<p align="center"><a href="https://youtu.be/k1_bnlxU0AM"><img src="https://i.ytimg.com/vi/k1_bnlxU0AM/maxresdefault.jpg" width="720"></a></p>
-<p align="center"><a href="https://youtu.be/k1_bnlxU0AM"><b>▶ Watch: Free Neon Banana (Nano Banana 3) API: Unlimited, How to Use It, Step-by-Step </b></a></p>
+<p align="center"><a href="https://youtu.be/hKjWfKsBy3k"><img src="https://i.ytimg.com/vi/hKjWfKsBy3k/maxresdefault.jpg" width="720"></a></p>
+<p align="center"><a href="https://youtu.be/hKjWfKsBy3k"><b>▶ Watch: How to access Cheapest Nano Banana 3 API </b></a></p>
 
 <p align="center">
   <a href="https://github.com/Anil-matcha/awesome-generative-ai-apps">
