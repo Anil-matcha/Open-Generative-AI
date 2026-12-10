@@ -1319,7 +1319,7 @@ export function VideoStudio() {
             showLocalPanel('progress');
             unsubscribeProgress = localAI.onProgress((event) => {
                 setLocalProgress(event);
-                generateBtn.innerHTML = `<span class="animate-spin inline-block mr-2 text-black">◌</span> ${localProgressLabel(event)}`;
+                generateBtn.innerHTML = `<span class="animate-spin inline-block mr-2 text-black">◌</span> ${escapeHtml(localProgressLabel(event))}`;
             });
         }
 

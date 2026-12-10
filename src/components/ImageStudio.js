@@ -15,6 +15,8 @@ import { downloadImage } from '../../packages/studio/src/utils/downloadImage.js'
 import { appendGenerationRefundNotice } from '../../packages/studio/src/utils/generationLifecycle.js';
 import { createHistoryMediaWithDownload } from '../lib/historyDom.mjs';
 
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 function createInlineInstructions(type) {
     const el = document.createElement('div');
     el.className = 'w-full text-center text-white/30 text-sm flex flex-col items-center gap-2 py-2';
@@ -1209,7 +1211,7 @@ export function ImageStudio() {
                 const label = message || (status === 'starting' ? 'Starting...' : `${pct}%`);
                 if (progressFill) progressFill.style.width = `${pct}%`;
                 if (progressPct) progressPct.textContent = label;
-                generateBtn.innerHTML = `<span class="animate-spin inline-block mr-2 text-black">◌</span> ${label}`;
+                generateBtn.innerHTML = `<span class="animate-spin inline-block mr-2 text-black">◌</span> ${escapeHtml(label)}`;
             });
 
             let hadError = false;

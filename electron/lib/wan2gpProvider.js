@@ -13,12 +13,13 @@
 const { ipcMain, app, BrowserWindow, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const { pathToFileURL, fileURLToPath } = require('url');
+const { pathToFileURL } = require('url');
 const { resolveLocalAiPaths } = require('./localInferencePaths');
 const { withWan2gpAvailability } = require('./wan2gpModelAvailability');
 const { WAN2GP_CATALOG, getModelById, buildWan2gpSettings } = require('./wan2gpCatalog');
 const local = require('./wan2gpLocal');
 const { createMcpClient, normalizeMcpUrl } = require('./wan2gpMcp');
+const { resolveInputPath } = require('./wan2gpInputs');
 
 const CONFIG_DIR = path.join(app.getPath('userData'), 'local-ai');
 const CONFIG_FILE = path.join(CONFIG_DIR, 'wan2gp.json');
@@ -144,12 +145,7 @@ function saveInput({ name, type, bytes }) {
 }
 
 function inputPath(image) {
-    if (!image) return null;
-    const filePath = String(image).startsWith('file:') ? fileURLToPath(image) : String(image);
-    if (!path.isAbsolute(filePath) || !fs.existsSync(filePath)) {
-        throw new Error('Start-frame image is not available on this machine — upload it again.');
-    }
-    return filePath;
+    return resolveInputPath(image, INPUTS_DIR);
 }
 
 // ─── Generation ───────────────────────────────────────────────────────────────
