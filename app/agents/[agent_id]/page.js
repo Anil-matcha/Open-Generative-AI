@@ -24,7 +24,7 @@ async function fetchAgentDetails(agentId, apiKey) {
   try {
     console.log(`[AgentPage] Fetching agent by slug: ${agentId}`);
     const res = await fetch(
-      `${BASE_URL}/agents/by-slug/${agentId}`,
+      `${BASE_URL}/agents/by-slug/${encodeURIComponent(agentId)}`,
       {
         cache: "no-store",
         headers: { "x-api-key": apiKey },
@@ -36,7 +36,7 @@ async function fetchAgentDetails(agentId, apiKey) {
     if (agentId.length > 20) {
       console.log(`[AgentPage] Fetch by slug failed, trying by ID: ${agentId}`);
       const resId = await fetch(
-        `${BASE_URL}/agents/${agentId}`,
+        `${BASE_URL}/agents/${encodeURIComponent(agentId)}`,
         {
           cache: "no-store",
           headers: { "x-api-key": apiKey },
