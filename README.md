@@ -8,8 +8,8 @@
 **Community:** Join [Discord](https://discord.com/invite/zpnuBRXhKg) for discussions and support
 
 
-<p align="center"><a href="https://youtu.be/k1_bnlxU0AM"><img src="https://i.ytimg.com/vi/k1_bnlxU0AM/maxresdefault.jpg" width="720"></a></p>
-<p align="center"><a href="https://youtu.be/k1_bnlxU0AM"><b>▶ Watch: Nano Banana 3 API Guide: Free, Unlimited, How to Use It, Step-by-Step </b></a></p>
+<p align="center"><a href="https://youtu.be/4ZiIwXXD22c"><img src="https://i.ytimg.com/vi/4ZiIwXXD22c/maxresdefault.jpg" width="720"></a></p>
+<p align="center"><a href="https://youtu.be/4ZiIwXXD22c"><b>▶ Watch: How to Access Seedance 2.6 API Free Guide: Unlimited 45-Second Shots, 70 References </b></a></p>
 
 <p align="center">
   <a href="https://github.com/Anil-matcha/awesome-generative-ai-apps">
