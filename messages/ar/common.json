@@ -1,0 +1,69 @@
+{
+  "tabs": {
+    "image": "استوديو الصور",
+    "layers": "استوديو الطبقات",
+    "video": "استوديو الفيديو",
+    "audio": "استوديو الصوت",
+    "clipping": "القص بالذكاء الاصطناعي",
+    "motion-control": "التحكم في الحركة",
+    "vibe-motion": "Vibe Motion",
+    "lipsync": "مزامنة الشفاه",
+    "body-swap": "تبديل الجسم",
+    "cinema": "استوديو السينما",
+    "marketing": "استوديو التسويق",
+    "workflows": "سير العمل",
+    "agents": "الوكلاء",
+    "design-agent": "وكيل التصميم",
+    "apps": "استكشف التطبيقات",
+    "ai-influencer": "استوديو المؤثرين بالذكاء الاصطناعي"
+  },
+  "categories": {
+    "images": "الصور",
+    "video": "الفيديو",
+    "audio": "الصوت",
+    "agents-automation": "الوكلاء والأتمتة"
+  },
+  "shell": {
+    "brand": "OpenGenerativeAI",
+    "studioFallback": "الاستوديو",
+    "expandSidebar": "توسيع الشريط الجانبي",
+    "collapseSidebar": "طي الشريط الجانبي",
+    "toggleNavMenu": "إظهار/إخفاء قائمة التنقل",
+    "studioNavigation": "التنقل بين الاستوديوهات",
+    "toolsSuffix": "أدوات",
+    "settings": "الإعدادات",
+    "dropHere": "أفلت الملفات هنا",
+    "dropHereHint": "صور أو فيديوهات أو ملفات صوتية",
+    "vadooPromo": "صور وفيديوهات بالذكاء الاصطناعي بدون قيود ← انشرها تلقائياً كـ YouTube Shorts وTikTok واكسب ↗",
+    "dismiss": "إغلاق"
+  },
+  "settingsModal": {
+    "title": "الإعدادات",
+    "subtitle": "إدارة تفضيلات الاستوديو والمصادقة.",
+    "activeApiKey": "مفتاح API الحالي",
+    "changeKey": "تغيير المفتاح",
+    "close": "إغلاق"
+  },
+  "notifications": {
+    "generating": "جاري التوليد",
+    "generationComplete": "- اكتمل التوليد",
+    "generationFailed": "- فشل التوليد",
+    "resultReady": "نتيجتك جاهزة.",
+    "open": "فتح ←",
+    "openResult": "فتح نتيجة {label}",
+    "dismissNotification": "إغلاق الإشعار",
+    "ariaLabel": "نشاط التوليد والإشعارات"
+  },
+  "apiKeyModal": {
+    "title": "Open Generative AI",
+    "subtitlePrefix": "أدخل",
+    "subtitleSuffix": "مفتاح API لتبدأ الإنشاء",
+    "close": "إغلاق",
+    "label": "مفتاح الوصول إلى API",
+    "placeholder": "الصق مفتاحك هنا...",
+    "missingKeyError": "من فضلك أدخل مفتاح API",
+    "submit": "ابدأ الآن",
+    "needKey": "تحتاج مفتاح؟",
+    "getOneFree": "احصل على مفتاح مجاني ←"
+  }
+}
