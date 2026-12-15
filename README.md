@@ -8,8 +8,8 @@
 **Community:** Join [Discord](https://discord.com/invite/zpnuBRXhKg) for discussions and support
 
 
-<p align="center"><a href="https://youtu.be/0kL8TKk_iVc"><img src="https://i.ytimg.com/vi/0kL8TKk_iVc/maxresdefault.jpg" width="720"></a></p>
-<p align="center"><a href="https://youtu.be/0kL8TKk_iVc"><b>▶ Watch: How to Access Kling 4.5 API Free Guide: Unlimited AI Video Generation, No Restrictions </b></a></p>
+<p align="center"><a href="https://youtu.be/jqd8jUWk-9w"><img src="https://i.ytimg.com/vi/jqd8jUWk-9w/maxresdefault.jpg" width="720"></a></p>
+<p align="center"><a href="https://youtu.be/jqd8jUWk-9w"><b>▶ Watch: How to Access Seedance 2.6 Uncensored (Spicy) API Tutorial : 45-Second Shots With No Restrictions </b></a></p>
 
 <p align="center">
   <a href="https://github.com/Anil-matcha/awesome-generative-ai-apps">
