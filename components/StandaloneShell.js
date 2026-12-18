@@ -10,6 +10,7 @@ const DesignAgentStudio = dynamic(() => import('studio').then(mod => mod.DesignA
   loading: () => <div className="h-full w-full bg-black flex items-center justify-center text-white/20">Loading Design Studio...</div>
 });
 import axios from 'axios';
+import { installApiKeyInterceptor } from '@/lib/apiKeyScope';
 import ApiKeyModal from './ApiKeyModal';
 import ThemeToggle from './ThemeToggle';
 import { getCommonCopy, getLocaleConfig, localizeStudioPath } from '@/lib/locales';
@@ -608,18 +609,8 @@ export default function StandaloneShell({ locale = 'en' }) {
 
     if (!apiKey) return;
 
-    const interceptorId = axios.interceptors.request.use((config) => {
-      // Check if URL is local/proxied
-      const url = config.url || '';
-      const isRelative = url.startsWith('/') || (!url.startsWith('http') && !url.startsWith('//'));
-      const isInternalProxy = url.includes('/api/app') || url.includes('/api/workflow') || url.includes('/api/agents') || url.includes('/api/api') || url.includes('/api/v1');
-
-      if (isRelative || isInternalProxy) {
-        config.headers['x-api-key'] = apiKey;
-      }
-      
-      return config;
-    });
+    // Same-origin proxy calls and api.muapi.ai only — never S3 or other hosts.
+    const interceptorId = installApiKeyInterceptor(axios, apiKey);
 
     return () => {
       axios.interceptors.request.eject(interceptorId);

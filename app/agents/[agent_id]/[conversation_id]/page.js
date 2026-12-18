@@ -20,7 +20,7 @@ async function fetchAgentDetails(agentId, apiKey) {
   if (!apiKey) return null;
   try {
     const res = await fetch(
-      `${BASE_URL}/agents/by-slug/${agentId}`,
+      `${BASE_URL}/agents/by-slug/${encodeURIComponent(agentId)}`,
       {
         cache: "no-store",
         headers: { "x-api-key": apiKey },
@@ -30,7 +30,7 @@ async function fetchAgentDetails(agentId, apiKey) {
     
     if (agentId.length > 20) {
       const resId = await fetch(
-        `${BASE_URL}/agents/${agentId}`,
+        `${BASE_URL}/agents/${encodeURIComponent(agentId)}`,
         {
           cache: "no-store",
           headers: { "x-api-key": apiKey },
@@ -49,7 +49,7 @@ async function fetchHistory(agentId, conversationId, apiKey) {
   try {
     // Try by slug first
     const res = await fetch(
-      `${BASE_URL}/agents/by-slug/${agentId}/${conversationId}`,
+      `${BASE_URL}/agents/by-slug/${encodeURIComponent(agentId)}/${encodeURIComponent(conversationId)}`,
       {
         cache: "no-store",
         headers: { "x-api-key": apiKey },
@@ -60,7 +60,7 @@ async function fetchHistory(agentId, conversationId, apiKey) {
     // Fallback to direct agent ID if needed
     if (agentId.length > 20) {
       const resId = await fetch(
-        `${BASE_URL}/agents/${agentId}/${conversationId}`,
+        `${BASE_URL}/agents/${encodeURIComponent(agentId)}/${encodeURIComponent(conversationId)}`,
         {
           cache: "no-store",
           headers: { "x-api-key": apiKey },

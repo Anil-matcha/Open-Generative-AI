@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { relayUpstreamResponse, proxyErrorResponse } from '@/lib/proxyResponse';
 
 const MUAPI_BASE = 'https://api.muapi.ai';
 
@@ -39,11 +39,10 @@ export async function GET(request, { params }) {
 
     try {
         const response = await fetch(targetUrl, { headers, method: 'GET' });
-        const data = await response.json();
-        return NextResponse.json(data, { status: response.status });
+        return relayUpstreamResponse(response);
     } catch (error) {
         console.error(`[creative-agent proxy GET ERROR] ${targetUrl}:`, error.message);
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return proxyErrorResponse(error);
     }
 }
 
@@ -64,11 +63,10 @@ export async function POST(request, { params }) {
     try {
         const body = await request.arrayBuffer();
         const response = await fetch(targetUrl, { method: 'POST', headers, body });
-        const data = await response.json();
-        return NextResponse.json(data, { status: response.status });
+        return relayUpstreamResponse(response);
     } catch (error) {
         console.error(`[creative-agent proxy POST ERROR] ${targetUrl}:`, error.message);
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return proxyErrorResponse(error);
     }
 }
 
@@ -89,11 +87,10 @@ export async function PATCH(request, { params }) {
     try {
         const body = await request.arrayBuffer();
         const response = await fetch(targetUrl, { method: 'PATCH', headers, body });
-        const data = await response.json();
-        return NextResponse.json(data, { status: response.status });
+        return relayUpstreamResponse(response);
     } catch (error) {
         console.error(`[creative-agent proxy PATCH ERROR] ${targetUrl}:`, error.message);
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return proxyErrorResponse(error);
     }
 }
 
@@ -113,10 +110,9 @@ export async function DELETE(request, { params }) {
 
     try {
         const response = await fetch(targetUrl, { method: 'DELETE', headers });
-        const data = await response.json();
-        return NextResponse.json(data, { status: response.status });
+        return relayUpstreamResponse(response);
     } catch (error) {
         console.error(`[creative-agent proxy DELETE ERROR] ${targetUrl}:`, error.message);
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return proxyErrorResponse(error);
     }
 }
