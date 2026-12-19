@@ -140,9 +140,10 @@
   },
   "main": "electron/main.js",
   "allowScripts": {
-    "electron@33.4.11": true,
-    "esbuild@0.21.5": true,
-    "sharp@0.34.5": true,
-    "unrs-resolver@1.11.1": true
+    "electron": true,
+    "esbuild": true,
+    "fsevents": true,
+    "sharp": true,
+    "unrs-resolver": true
   }
 }
