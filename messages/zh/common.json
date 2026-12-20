@@ -61,6 +61,7 @@
     "close": "关闭",
     "label": "API 访问密钥",
     "placeholder": "在此粘贴您的密钥...",
+    "invalidKeyError": "请检查是否有多余字符，然后重新粘贴 API 密钥。",
     "missingKeyError": "请输入您的 API 密钥",
     "submit": "开始使用",
     "needKey": "还没有密钥？",
