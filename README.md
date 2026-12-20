@@ -8,8 +8,8 @@
 **Community:** Join [Discord](https://discord.com/invite/zpnuBRXhKg) for discussions and support
 
 
-<p align="center"><a href="https://youtu.be/Rh16ObF2q-c"><img src="https://i.ytimg.com/vi/Rh16ObF2q-c/maxresdefault.jpg" width="720"></a></p>
-<p align="center"><a href="https://youtu.be/Rh16ObF2q-c"><b>▶ Watch: How to Access Cheapest Seedance 2.6 API Tutorial: 50% Cheaper Than Official </b></a></p>
+<p align="center"><a href="https://youtu.be/NgCPgAOBxAc"><img src="https://i.ytimg.com/vi/NgCPgAOBxAc/maxresdefault.jpg" width="720"></a></p>
+<p align="center"><a href="https://youtu.be/NgCPgAOBxAc"><b>▶ Watch: How to Access an Uncensored AI That Runs on Your PHONE (No Install, No GPU) </b></a></p>
 
 <p align="center">
   <a href="https://github.com/Anil-matcha/awesome-generative-ai-apps">
