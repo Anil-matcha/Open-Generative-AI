@@ -79,3 +79,52 @@ export async function pollForGenerationResult({
   error.requestId = requestId;
   throw error;
 }
+
+// Polls a workflow run until it finishes. Only network errors, 5xx responses
+// and unreadable bodies are retried; a failed run or a 4xx response is final
+// and is reported right away instead of being retried until the timeout.
+export async function pollForWorkflowResult({
+  baseUrl,
+  runId,
+  apiKey,
+  maxAttempts = 900,
+  interval = 2000,
+  fetchImpl = fetch,
+}) {
+  const pollUrl = `${baseUrl}/workflow/run/${runId}/api-outputs`;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    await wait(interval);
+
+    let response;
+    try {
+      response = await fetchImpl(pollUrl, {
+        headers: { "Content-Type": "application/json", "x-api-key": apiKey },
+      });
+    } catch (error) {
+      if (attempt === maxAttempts) throw error;
+      continue;
+    }
+
+    if (!response.ok) {
+      if (response.status >= 500 && attempt < maxAttempts) continue;
+      throw new Error(`Poll Failed: ${response.status}`);
+    }
+
+    let data;
+    try {
+      data = await response.json();
+    } catch (error) {
+      if (attempt === maxAttempts) throw error;
+      continue;
+    }
+
+    const status = data?.status?.toLowerCase();
+    if (SUCCESS_STATUSES.has(status)) return data;
+    if (FAILURE_STATUSES.has(status)) {
+      throw new Error(`Workflow failed: ${getGenerationErrorDetail(data)}`);
+    }
+  }
+
+  throw new Error("Workflow timed out after polling.");
+}

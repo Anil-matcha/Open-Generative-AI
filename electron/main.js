@@ -1,5 +1,6 @@
-const { app, BrowserWindow, shell, dialog } = require('electron');
+const { app, BrowserWindow, shell, dialog, ipcMain } = require('electron');
 const path = require('path');
+const { hardenWindow, restrictIpcToApp } = require('./lib/windowSecurity');
 const { register: registerLocalInference } = require('./lib/localInference');
 const { register: registerWan2gp } = require('./lib/wan2gpProvider');
 
@@ -23,6 +24,9 @@ if (process.platform === 'linux') {
 
 let mainWindow;
 
+// The only page allowed to run in the window and to call the localAI bridge.
+const APP_DIR = path.join(__dirname, '../dist');
+
 function createWindow() {
     const isMac = process.platform === 'darwin';
 
@@ -43,7 +47,7 @@ function createWindow() {
         title: 'Open Generative AI',
     });
 
-    const indexPath = path.join(__dirname, '../dist/index.html');
+    const indexPath = path.join(APP_DIR, 'index.html');
     mainWindow.loadFile(indexPath).catch((err) => {
         console.error('Failed to load index.html:', err);
         mainWindow.show();
@@ -53,10 +57,9 @@ function createWindow() {
         console.error('did-fail-load:', code, desc);
     });
 
-    mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-        shell.openExternal(url);
-        return { action: 'deny' };
-    });
+    // Keep the window on the app bundle and only hand http(s)/mailto links to
+    // the OS (see lib/windowSecurity.js).
+    hardenWindow(mainWindow, { appDir: APP_DIR, shell });
 
     mainWindow.once('ready-to-show', () => {
         mainWindow.show();
@@ -68,6 +71,8 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+    // Must run before the handlers below are registered.
+    restrictIpcToApp(ipcMain, APP_DIR);
     createWindow();
 
     try {
