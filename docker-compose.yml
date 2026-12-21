@@ -1,6 +1,11 @@
 services:
   open-generative-ai:
-    build: .
+    build:
+      context: .
+      # Network used by RUN steps during the build (e.g. npm install).
+      # Set DOCKER_NETWORK=host if containers on this machine can't reach the
+      # internet (some VPNs block Docker's bridge network).
+      network: ${DOCKER_NETWORK:-default}
     container_name: open-generative-ai
     ports:
       - "3001:3000"

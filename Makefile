@@ -4,6 +4,9 @@
 
 NPM     ?= npm
 COMPOSE ?= docker compose
+# Network for RUN steps during the Docker build: default, host or none.
+# Use `make docker-up DOCKER_NETWORK=host` if the build can't reach npm.
+DOCKER_NETWORK ?= default
 
 .DEFAULT_GOAL := help
 
@@ -92,8 +95,8 @@ deb: node_modules ## Package Linux .deb
 # Docker
 # ---------------------------------------------------------------------------
 
-docker-up: ## Build and run with Docker (http://localhost:3001)
-	$(COMPOSE) up --build -d
+docker-up: ## Build and run with Docker (http://localhost:3001); DOCKER_NETWORK=host if the build can't reach npm
+	DOCKER_NETWORK=$(DOCKER_NETWORK) $(COMPOSE) up --build -d
 
 docker-down: ## Stop Docker containers
 	$(COMPOSE) down

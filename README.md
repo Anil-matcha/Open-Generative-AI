@@ -537,6 +537,15 @@ Most targets run `npm install` first if `node_modules` is missing, but you still
 
 If your system has the older standalone Compose binary, override the command: `make docker-up COMPOSE=docker-compose`.
 
+If the Docker build hangs or times out at `npm install`, containers on your machine probably can't reach the internet; some VPNs block Docker's network, for example. Build with the host's network instead:
+
+```bash
+make docker-up DOCKER_NETWORK=host
+# without make: DOCKER_NETWORK=host docker compose up --build -d
+```
+
+This only affects the build. The running container still uses Docker's normal network, and the app's server calls the Muapi API from inside it, so generation won't work until containers can reach the internet.
+
 ### Production Build
 
 ```bash
