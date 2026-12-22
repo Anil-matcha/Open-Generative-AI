@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef, useId } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { ImageStudio, VideoStudio, ClippingStudio, MotionControlStudio, VibeMotionStudio, LipSyncStudio, RecastStudio, CinemaStudio, AudioStudio, MarketingStudio, WorkflowStudio, AgentStudio, AppsStudio, AiInfluencerStudio, LayersStudio, getUserBalance } from 'studio';
@@ -347,6 +347,10 @@ export default function StandaloneShell({ locale = 'en' }) {
 
   const [balance, setBalance] = useState(null);
   const [showSettings, setShowSettings] = useState(false);
+  const settingsButtonRef = useRef(null);
+  const settingsDialogRef = useRef(null);
+  const settingsTitleId = useId();
+  const settingsDescriptionId = useId();
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
   const [hasMounted, setHasMounted] = useState(false);
   const [showVadooBanner, setShowVadooBanner] = useState(() => {
@@ -597,8 +601,49 @@ export default function StandaloneShell({ locale = 'en' }) {
     localStorage.removeItem(STORAGE_KEY);
     setApiKey(null);
     setBalance(null);
+    // Close Settings too; otherwise it reopens as soon as a new key is saved.
+    setShowSettings(false);
     document.cookie = "muapi_key=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
   }, []);
+
+  // Settings dialog keyboard support: move focus in on open, keep Tab inside,
+  // close on Escape, and return focus to the Settings button on close.
+  useEffect(() => {
+    if (!showSettings) return undefined;
+    const dialog = settingsDialogRef.current;
+    const opener = settingsButtonRef.current;
+    dialog?.querySelector('[data-autofocus]')?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setShowSettings(false);
+        return;
+      }
+      if (event.key !== 'Tab' || !dialog) return;
+      const focusable = [...dialog.querySelectorAll('button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')];
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!dialog.contains(document.activeElement)) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      // Skip when the button is gone (e.g. Change Key swapped in the key form).
+      if (opener && opener.isConnected) opener.focus();
+    };
+  }, [showSettings]);
 
   // Inject API key into all outgoing Axios requests (prop-based approach)
   // We use an interceptor to be selective and NOT send the key to external domains like S3
@@ -807,6 +852,7 @@ export default function StandaloneShell({ locale = 'en' }) {
             </div>
 
             <button
+              ref={settingsButtonRef}
               onClick={() => setShowSettings(true)}
               className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-white/10 bg-white/5 text-[13px] font-bold text-white/80 hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors"
               aria-label={copy.shell.settings}
@@ -1178,9 +1224,16 @@ export default function StandaloneShell({ locale = 'en' }) {
       {/* Settings Modal */}
       {showSettings && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in-up">
-          <div className="bg-[#0a0a0a] border border-white/10 rounded-xl p-8 w-full max-w-sm shadow-2xl">
-            <h2 className="text-white font-bold text-lg mb-2">{copy.settingsModal.title}</h2>
-            <p className="text-white/40 text-[13px] mb-8">
+          <div
+            ref={settingsDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={settingsTitleId}
+            aria-describedby={settingsDescriptionId}
+            className="bg-[#0a0a0a] border border-white/10 rounded-xl p-8 w-full max-w-sm shadow-2xl"
+          >
+            <h2 id={settingsTitleId} className="text-white font-bold text-lg mb-2">{copy.settingsModal.title}</h2>
+            <p id={settingsDescriptionId} className="text-white/40 text-[13px] mb-8">
               {copy.settingsModal.subtitle}
             </p>
 
@@ -1203,6 +1256,7 @@ export default function StandaloneShell({ locale = 'en' }) {
                 {copy.settingsModal.changeKey}
               </button>
               <button
+                data-autofocus
                 onClick={() => setShowSettings(false)}
                 className="flex-1 h-10 rounded-md bg-white/5 text-white/80 hover:bg-white/10 text-xs font-semibold transition-all border border-white/5"
               >
