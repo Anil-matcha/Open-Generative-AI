@@ -348,7 +348,7 @@ export default function AiInfluencerStudio({
   isGenerating: externalIsGenerating,
   locale = "en",
 }) {
-  const copy = resolveCopy(en, zh, locale);
+  const copy = resolveCopy(en, { zh }[locale], locale);
   const [activeTab, setActiveTab] = useState("face");
 
   const [selectedOptions, setSelectedOptions] = useState(() => {
