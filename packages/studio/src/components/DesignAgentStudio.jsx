@@ -59,7 +59,11 @@ export default function DesignAgentStudio({
   }, [apiKey, userEmail, balance]);
 
   return (
-    <div className="h-full w-full bg-black overflow-hidden design-agent-studio">
+    // CreativeCanvas sizes its root to the viewport (h-dvh). Inside the studio it
+    // sits below the promo banner, so it overflowed by the banner's height and,
+    // once the chat input took focus, scrolled its header under the banner.
+    // Make the root fill this wrapper instead of the whole viewport.
+    <div className="h-full w-full bg-black overflow-hidden design-agent-studio [&>.h-dvh]:h-full">
       <CreativeCanvas 
         user={userData}
         isAuthorized={!!userData}
