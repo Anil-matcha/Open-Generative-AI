@@ -61,6 +61,7 @@
     "close": "إغلاق",
     "label": "مفتاح الوصول إلى API",
     "placeholder": "الصق مفتاحك هنا...",
+    "invalidKeyError": "تحقق من عدم وجود أحرف زائدة ثم ألصق مفتاح API مرة أخرى.",
     "missingKeyError": "من فضلك أدخل مفتاح API",
     "submit": "ابدأ الآن",
     "needKey": "تحتاج مفتاح؟",

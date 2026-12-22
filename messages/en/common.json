@@ -61,6 +61,7 @@
     "close": "Close",
     "label": "API Access Key",
     "placeholder": "Paste your key here...",
+    "invalidKeyError": "Check for extra characters and paste your API key again.",
     "missingKeyError": "Please enter your API key",
     "submit": "Get Started",
     "needKey": "Need a key?",
