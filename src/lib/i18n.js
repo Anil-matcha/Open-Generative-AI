@@ -1,12 +1,20 @@
 const LANG_KEY = 'og_lang';
 
-/** Normalize legacy `zh` and browser locales to BCP-47 zh-CN. */
+/** Normalize legacy `zh` and browser locales to BCP-47 zh-CN; Korean browser locales map to `ko`. */
 export function normalizeLang(raw) {
     if (!raw) return 'en';
     const lower = String(raw).toLowerCase();
     if (lower === 'zh' || lower.startsWith('zh-') || lower.startsWith('zh_')) return 'zh-CN';
+    if (lower === 'ko' || lower.startsWith('ko-') || lower.startsWith('ko_')) return 'ko';
     return lower === 'zh-cn' ? 'zh-CN' : 'en';
 }
+
+/** Languages offered by the header language selector, in display order. */
+export const SUPPORTED_LANGS = [
+    { code: 'en', label: 'English' },
+    { code: 'zh-CN', label: '中文' },
+    { code: 'ko', label: '한국어' },
+];
 
 /** Detect browser locale on first visit; migrates stored `zh` → `zh-CN`. */
 export function initLocale() {
@@ -45,6 +53,7 @@ export function setLang(lang, { reload = true } = {}) {
 function dictFor(lang) {
     const key = normalizeLang(lang);
     if (key === 'zh-CN') return translations['zh-CN'] || translations.zh;
+    if (key === 'ko') return translations.ko;
     return translations.en;
 }
 
@@ -268,6 +277,7 @@ const translations = {
         'web.settingsTitle': 'Settings — API key, local models, preferences',
         'web.switchToEn': 'Switch to English',
         'web.switchToZh': '切换为中文',
+        'web.language': 'Language',
 
         // MCP & CLI page
         'mcp.tagline': 'For developers & AI agents',
@@ -494,6 +504,7 @@ const translations = {
         'web.settingsTitle': '设置 — API 密钥、本地模型、偏好',
         'web.switchToEn': 'Switch to English',
         'web.switchToZh': '切换为中文',
+        'web.language': '语言',
 
         // MCP & CLI page
         'mcp.tagline': '面向开发者与 AI 智能体',
@@ -501,9 +512,239 @@ const translations = {
         'mcp.subtitle': '在终端、IDE 或任何兼容 MCP 的助手中使用 Open Generative AI。跨 100+ 模型生成电影级图像、视频和音频 — 无需离开您的工作流。',
         'mcp.quickStart': '快速开始',
     },
+    ko: {
+        // Navigation
+        'nav.image': '이미지',
+        'nav.video': '동영상',
+        'nav.lipsync': '립싱크',
+        'nav.cinema': '시네마 스튜디오',
+        'nav.workflows': '워크플로',
+        'nav.agents': '에이전트',
+        'nav.mcpcli': 'MCP & CLI',
+        'nav.settings': '설정',
+
+        // Sidebar
+        'sidebar.canvas': '캔버스',
+        'sidebar.video': '동영상',
+        'sidebar.library': '라이브러리',
+        'sidebar.settings': '설정',
+
+        // Common
+        'common.generate': '생성 ✨',
+        'common.generating': '생성 중...',
+        'common.download': '↓ 다운로드',
+        'common.cancel': '취소',
+        'common.save': '저장',
+        'common.history': '기록',
+        'common.advanced': '고급',
+        'common.less': '접기',
+        'common.tools': '도구',
+        'common.copy': '복사',
+        'common.copied': '복사됨!',
+        'common.searchModels': '모델 검색...',
+        'common.retry': '다시 시도',
+        'common.loading': '불러오는 중...',
+        'common.noResults': '일치하는 로컬 모델이 없어요',
+        'common.regenerate': '↻ 다시 생성',
+        'common.newItem': '+ 새로 만들기',
+        'common.useInGenerator': '생성기에서 사용',
+        'common.randomize': '무작위',
+
+        // Settings Modal
+        'settings.title': '설정',
+        'settings.apiKey': 'API 키',
+        'settings.localModels': '로컬 모델',
+        'settings.muapiKeyLabel': 'Muapi API 키',
+        'settings.keyPlaceholder': 'Muapi API 키를 입력하세요...',
+        'settings.keyNote': 'API 키는 이 기기에만 저장되고 api.muapi.ai 외에는 어디에도 보내지 않아요.',
+        'settings.invalidKey': '올바른 API 키를 입력하세요.',
+
+        // Auth Modal
+        'auth.title': 'Muapi API 키가 필요해요',
+        'auth.subtitle': 'Muapi 액세스 키를 만든 뒤 키 값을 여기에 붙여 넣으면 고품질 이미지를 만들 수 있어요.',
+        'auth.keyLabel': 'Muapi 액세스 키',
+        'auth.keyPlaceholder': '액세스 키 값을 붙여 넣으세요...',
+        'auth.keyNote': '키 이름이나 라벨이 아니라 Muapi에서 생성한 키 값을 붙여 넣으세요.',
+        'auth.initBtn': '스튜디오 시작',
+        'auth.createKey': 'Muapi 액세스 키 만들기·복사 →',
+
+        // Image Studio
+        'image.title': '이미지 스튜디오',
+        'image.subtitle': 'AI로 이미지를 바꿔 보세요 — 업스케일, 스타일 변환, 애니메이션 등',
+        'image.placeholder': '만들고 싶은 이미지를 설명하세요',
+        'image.placeholderTransform': '이 이미지를 어떻게 바꿀지 설명하세요 (선택)',
+        'image.generateTooltip': '프롬프트로 AI 이미지 생성',
+        'image.modelTooltip': 'AI 생성 모델 선택',
+        'image.arTooltip': '화면 비율 변경',
+        'image.qualityTooltip': '출력 품질 설정',
+        'image.advancedTooltip': '고급 옵션 보기',
+        'image.toolsTooltip': '빠른 시작과 프롬프트 개선',
+        'image.local': '⚡ 로컬',
+        'image.api': '☁ API',
+        'image.generatingLocally': '로컬에서 생성 중...',
+        'image.quickTools': '빠른 도구',
+        'image.quickStarters': '빠른 시작',
+        'image.promptEnhancer': '프롬프트 개선',
+        'image.basePromptPlaceholder': '기본 프롬프트 입력...',
+        'image.enhancementTags': '개선 태그',
+        'image.enhancedPrompt': '개선된 프롬프트',
+        'image.enhancedPlaceholder': '개선된 프롬프트가 여기에 나와요...',
+        'image.advancedOptions': '고급 옵션',
+        'image.stylePreset': '스타일 프리셋',
+        'image.negPromptLabel': '네거티브 프롬프트',
+        'image.negPromptPlaceholder': '이미지에서 뺄 요소 (예: 흐림, 왜곡, 워터마크)',
+        'image.guidanceScale': '가이던스 스케일',
+        'image.steps': '스텝',
+        'image.seed': '시드',
+        'image.seedPlaceholder': '-1이면 무작위',
+        'image.batchCount': '생성 개수',
+        'image.width': '너비',
+        'image.height': '높이',
+        'image.widthPlaceholder': '자동',
+        'image.heightPlaceholder': '자동',
+        'image.refStrength': '참조 강도',
+        'image.refStrengthNote': '참조 이미지의 특징을 얼마나 유지할지',
+        'image.lora': 'LoRA 모델 (선택)',
+        'image.loraPlaceholder': '예: civitai:1642876@1864626',
+        'image.loraWeight': 'LoRA 가중치:',
+        'image.loraNote': 'Civitai의 LoRA 모델 ID를 입력하세요 (형식: civitai:id@version)',
+
+        // Video Studio
+        'video.title': '동영상 스튜디오',
+        'video.subtitle': '이미지에 움직임을 더해 AI 동영상으로 만들어요',
+        'video.placeholder': '만들고 싶은 동영상을 설명하세요',
+        'video.generateTooltip': 'AI 동영상 생성',
+        'video.history': '기록',
+        'video.regenerate': '↻ 다시 생성',
+        'video.download': '↓ 다운로드',
+        'video.extend': '↗ 늘리기',
+        'video.new': '+ 새로 만들기',
+        'video.videoTools': '동영상 도구',
+        'video.localModels': '로컬 모델 (Wan2GP)',
+        'video.localStarting': 'Wan2GP 시작 중...',
+        'video.localDownloading': (size) => `모델 가중치 내려받는 중... ${size}`,
+        'video.localLoading': '모델 불러오는 중...',
+        'video.localEncoding': '프롬프트 인코딩 중...',
+        'video.localStep': (step, total) => `디노이징 ${step}/${total}단계`,
+        'video.localDecoding': '동영상 디코딩 중...',
+        'video.localSaving': '동영상 저장 중...',
+        'video.localCancelled': '취소됨',
+        'video.localFailed': '실패 — 아래 세부 정보를 확인하세요',
+
+        // Lip Sync Studio
+        'lipsync.title': '립싱크',
+        'lipsync.subtitle': 'AI로 인물 사진을 움직이거나 오디오에 입 모양을 맞춰요',
+        'lipsync.input': '입력:',
+        'lipsync.portraitImage': '🖼 인물 사진',
+        'lipsync.video': '🎬 동영상',
+        'lipsync.noImage': '이미지 없음',
+        'lipsync.noVideo': '동영상 없음',
+        'lipsync.noAudio': '오디오 없음',
+        'lipsync.imageReady': '✓ 이미지 준비됨',
+        'lipsync.videoReady': '✓ 동영상 준비됨',
+        'lipsync.promptPlaceholder': '선택: 말하는 스타일이나 움직임을 설명하세요...',
+        'lipsync.regenerate': '↻ 다시 생성',
+        'lipsync.download': '↓ 다운로드',
+        'lipsync.new': '+ 새로 만들기',
+        'lipsync.history': '기록',
+        'lipsync.noAudioAlert': '먼저 오디오 파일을 올려 주세요.',
+        'lipsync.noImageAlert': '먼저 인물 사진을 올려 주세요.',
+        'lipsync.noVideoAlert': '먼저 원본 동영상을 올려 주세요.',
+
+        // Cinema Studio
+        'cinema.tagline': '시네마 스튜디오 2.0',
+        'cinema.headline': '예산이 무한하다면<br>무엇을 찍겠어요?',
+        'cinema.placeholder': '장면을 설명하세요 - @로 인물과 소품 추가',
+        'cinema.builderTooltip': '빠른 카메라 설정',
+        'cinema.cameraSettings': '카메라 설정 열기',
+        'cinema.generateBtn': '생성 ✨',
+        'cinema.shooting': '촬영 중...',
+        'cinema.history': '기록',
+        'cinema.load': '불러오기',
+        'cinema.regenerate': '↻ 다시 생성',
+        'cinema.download': '↓ 다운로드',
+        'cinema.newShot': '+ 새 샷',
+        'cinema.cameraBuilder': '카메라 빌더',
+        'cinema.camera': '카메라',
+        'cinema.lens': '렌즈',
+        'cinema.focal': '초점 거리',
+        'cinema.aperture': '조리개',
+        'cinema.preview': '미리보기',
+        'cinema.useSetup': '이 설정 사용',
+        'cinema.selectSettings': '카메라 설정을 고르면 미리보기가 나와요...',
+        'cinema.generationFailed': '생성 실패: ',
+
+        // Agent Studio
+        'agents.title': '에이전트 스튜디오',
+        'agents.webOnly': 'open-generative-ai.com 웹 앱에서 쓸 수 있어요',
+
+        // Workflow Studio
+        'workflows.title': '워크플로 스튜디오',
+        'workflows.webOnly': 'open-generative-ai.com 웹 앱에서 쓸 수 있어요',
+
+        // Local Model Manager
+        'localModels.title': '로컬 모델',
+        'localModels.webOnly': '로컬 모델 추론은 데스크톱 앱(Electron 빌드)에서만 돼요. npm run electron:build로 빌드하세요.',
+        'localModels.inferenceEngine': '추론 엔진',
+        'localModels.checking': '확인 중...',
+        'localModels.installed': '설치됨, 사용 가능',
+        'localModels.notInstalled': '설치 안 됨 — 로컬 생성에 필요해요',
+        'localModels.installEngine': '엔진 설치',
+        'localModels.cannotStart': '설치된 엔진을 시작할 수 없어요',
+        'localModels.repairEngine': '엔진 복구',
+        'localModels.downloading': '내려받는 중...',
+        'localModels.extracting': '압축 푸는 중...',
+        'localModels.storedIn': '저장 위치',
+        'localModels.storedDefault': '앱 데이터 폴더에 저장돼요',
+        'localModels.checkingStorage': '저장 공간 확인 중...',
+        'localModels.loading': '불러오는 중...',
+        'localModels.featured': '⚡ 추천',
+        'localModels.download': '다운로드',
+        'localModels.requiredComponents': '필수 구성 요소',
+        'localModels.ready': '준비됨',
+        'localModels.available': '사용 가능',
+        'localModels.offline': '사용 불가',
+        'localModels.starting': '시작 중...',
+        'localModels.complete': '완료!',
+        'localModels.preparing': '준비 중...',
+        'localModels.get': '받기',
+        'localModels.notConfigured': '설정 안 됨',
+        'localModels.notConfiguredNote': '설정 안 됨 (Wan2GP 모델은 사용 불가로 표시돼요)',
+        'localModels.wan2gpTitle': 'Wan2GP — 로컬 동영상 모델 (선택)',
+        'localModels.wan2gpHelp': 'NVIDIA/AMD GPU가 있는 컴퓨터에 <a href="https://github.com/deepbeepmeep/Wan2GP" target="_blank" class="text-primary hover:underline">Wan2GP</a>를 설치하세요. 폴더를 지정하면 앱이 Wan2GP를 직접 실행하고, 모델 가중치는 각 모델을 처음 쓸 때 내려받아요.',
+        'localModels.wan2gpFolder': '이 컴퓨터의 Wan2GP 폴더',
+        'localModels.browse': '찾아보기',
+        'localModels.pythonPath': 'Python (기본값: <폴더>/venv/bin/python)',
+        'localModels.pythonDefault': (path) => `Python (기본값: ${path})`,
+        'localModels.wan2gpRemote': '또는: 원격 Wan2GP MCP 서버',
+        'localModels.wan2gpRemoteHelp': 'GPU 컴퓨터에서 실행: python wgp.py --mcp --mcp-api-version 1 --mcp-transport streamable-http --mcp-host 0.0.0.0 --mcp-port 7866. 웹 UI 포트(7860)는 API가 아니에요. 폴더와 URL을 둘 다 넣으면 폴더가 우선이에요.',
+        'localModels.check': '확인',
+        'localModels.save': '저장',
+        'localModels.modeLocal': '로컬 폴더',
+        'localModels.modeRemote': '원격 서버',
+        'localModels.wan2gpEnterFirst': '먼저 Wan2GP 폴더나 서버 URL을 지정하세요',
+        'localModels.probing': '확인 중...',
+        'localModels.errorLoading': '모델을 불러오지 못했어요: ',
+        'localModels.deleteConfirm': (name) => `"${name}"을(를) 삭제할까요? 다시 쓰려면 새로 내려받아야 해요.`,
+
+        // Web shell
+        'web.settingsTitle': '설정 — API 키, 로컬 모델, 환경설정',
+        'web.switchToEn': 'Switch to English',
+        'web.switchToZh': '切换为中文',
+        'web.language': '언어',
+
+        // MCP & CLI page
+        'mcp.tagline': '개발자와 AI 에이전트를 위해',
+        'mcp.title': 'MCP & CLI',
+        'mcp.subtitle': '터미널, IDE, MCP 호환 어시스턴트에서 Open Generative AI를 쓰세요. 100개가 넘는 모델로 영화 같은 이미지·동영상·오디오를 지금 쓰는 작업 흐름 안에서 만들 수 있어요.',
+        'mcp.quickStart': '빠른 시작',
+    },
 };
 
 translations['zh-CN'] = translations.zh;
+
+// Exported for tests (key-coverage checks); app code should use t()/tf().
+export { translations };
 
 export function t(key) {
     const lang = getLang();
