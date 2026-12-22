@@ -503,12 +503,57 @@ You'll be prompted to enter your Muapi API key on first use (skip the key if you
 
 > **Troubleshooting — `Couldn't find a 'pages' directory`**: this means Next.js can't see the `app/` folder. Confirm you're running `npm run dev` from the repo root (the directory that contains `app/`, `package.json`, and `next.config.mjs`), and that you cloned with submodules. Re-run `npm run setup` if `packages/Vibe-Workflow` or `packages/agents` are empty.
 
+### Using the Makefile
+
+If you have `make` (included on macOS and most Linux distributions), the `Makefile` in the repo root gives short commands for everything in this section. Each target runs the matching npm script or Docker command, so the two are interchangeable. On Windows, use the npm commands.
+
+```bash
+make               # List all available targets
+make setup         # First-time setup: submodules + npm install + build workspace packages
+
+make electron-dev  # Desktop app (Electron + Vite) — recommended
+make dev           # Hosted web version (Next.js) → http://localhost:3000
+```
+
+Most targets run `npm install` first if `node_modules` is missing, but you still need `make setup` once to fetch the submodules and build the workspace packages.
+
+| Task | Make target | Same as |
+|---|---|---|
+| First-time setup | `make setup` | `npm run setup` |
+| Update submodules | `make submodules` | `git submodule update --init --recursive` |
+| Install dependencies | `make install` | `npm install` |
+| Build workspace packages | `make packages` | `npm run build:packages` |
+| Web dev server | `make dev` | `npm run dev` |
+| Production build / start | `make build` / `make start` | `npm run build` / `npm run start` |
+| Run tests | `make test` | `npm test` |
+| Lint | `make lint` | `npm run lint` |
+| Vite dev server / build | `make vite-dev` / `make vite-build` | `npm run vite:dev` / `npm run vite:build` |
+| Desktop app | `make electron-dev` | `npm run electron:dev` |
+| Desktop build (macOS / Windows / Linux / all) | `make electron-build` / `make electron-build-win` / `make electron-build-linux` / `make electron-build-all` | `npm run electron:build` / `:win` / `:linux` / `:all` |
+| Linux `.deb` package | `make deb` | `npm run package:linux:deb` |
+| Docker: build and start in background | `make docker-up` | `docker compose up --build -d` |
+| Docker: follow logs / stop | `make docker-logs` / `make docker-down` | `docker compose logs -f` / `docker compose down` |
+| Remove build output (`.next`, `dist`, `release`) | `make clean` | — |
+
+If your system has the older standalone Compose binary, override the command: `make docker-up COMPOSE=docker-compose`.
+
+If the Docker build hangs or times out at `npm install`, containers on your machine probably can't reach the internet; some VPNs block Docker's network, for example. Build with the host's network instead:
+
+```bash
+make docker-up DOCKER_NETWORK=host
+# without make: DOCKER_NETWORK=host docker compose up --build -d
+```
+
+This only affects the build. The running container still uses Docker's normal network, and the app's server calls the Muapi API from inside it, so generation won't work until containers can reach the internet.
+
 ### Production Build
 
 ```bash
 npm run build
 npm run start
 ```
+
+Or with make: `make build && make start`.
 
 ### Run with Docker
 
@@ -523,6 +568,8 @@ cd Open-Generative-AI
 
 docker compose up --build
 ```
+
+Or with make, which starts the container in the background: `make docker-up`, then `make docker-logs` to follow the logs and `make docker-down` to stop it.
 
 The app is then at http://localhost:3001. To use another port, change the first number under `ports` in `docker-compose.yml`.
 
