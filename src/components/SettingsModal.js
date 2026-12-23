@@ -8,14 +8,17 @@ export function SettingsModal(onClose) {
 
     const modal = document.createElement('div');
     modal.style.cssText = 'background:var(--bg-card,#111);border-radius:1rem;border:1px solid rgba(255,255,255,0.08);width:min(90vw,36rem);max-height:85vh;display:flex;flex-direction:column;overflow:hidden;';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'settings-title');
 
     // ── Header ────────────────────────────────────────────────────────────────
     const header = document.createElement('div');
     header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:1px solid rgba(255,255,255,0.06);flex-shrink:0;';
     header.innerHTML = `
-        <h2 style="font-size:1rem;font-weight:800;color:#fff;margin:0;">${t('settings.title')}</h2>
-        <button id="settings-close-btn" style="color:rgba(255,255,255,0.4);background:none;border:none;cursor:pointer;padding:4px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        <h2 id="settings-title" style="font-size:1rem;font-weight:800;color:#fff;margin:0;">${t('settings.title')}</h2>
+        <button id="settings-close-btn" aria-label="${t('common.close')}" title="${t('common.close')}" style="color:rgba(255,255,255,0.4);background:none;border:none;cursor:pointer;padding:4px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
     `;
     modal.appendChild(header);
@@ -52,11 +55,10 @@ export function SettingsModal(onClose) {
     apiPanel.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:0.75rem;">
             <div>
-                <label style="display:block;font-size:0.75rem;color:rgba(255,255,255,0.5);margin-bottom:0.4rem;font-weight:600;">${t('settings.muapiKeyLabel')}</label>
-                <input id="settings-api-key" type="password"
+                <label for="settings-api-key" style="display:block;font-size:0.75rem;color:rgba(255,255,255,0.5);margin-bottom:0.4rem;font-weight:600;">${t('settings.muapiKeyLabel')}</label>
+                <input id="settings-api-key" type="password" autocomplete="off"
                     style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:0.75rem;padding:0.6rem 0.9rem;color:#fff;font-size:0.875rem;outline:none;"
-                    placeholder="${t('settings.keyPlaceholder')}"
-                    value="${localStorage.getItem('muapi_key') || ''}">
+                    placeholder="${t('settings.keyPlaceholder')}">
             </div>
             <p style="font-size:0.7rem;color:rgba(255,255,255,0.3);margin:0;">
                 ${t('settings.keyNote')}
@@ -67,6 +69,10 @@ export function SettingsModal(onClose) {
             </div>
         </div>
     `;
+
+    // Set the saved key as a property, not in the HTML above: a key containing
+    // a quote would otherwise be cut off and the rest parsed as attributes.
+    apiPanel.querySelector('#settings-api-key').value = localStorage.getItem('muapi_key') || '';
 
     // ── Tab: Local Models ─────────────────────────────────────────────────────
     const localPanel = LocalModelManager();
@@ -94,8 +100,39 @@ export function SettingsModal(onClose) {
     switchTab('api');
 
     // ── API key save/cancel handlers ──────────────────────────────────────────
+    // Remember what opened the dialog (the Settings button) to restore focus.
+    const opener = document.activeElement;
+
+    // Keyboard support: Escape closes, Tab stays inside the dialog.
+    const handleKeyDown = (e) => {
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            close();
+            return;
+        }
+        if (e.key !== 'Tab') return;
+        const focusable = [...modal.querySelectorAll('button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+            .filter((el) => el.offsetParent !== null);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!modal.contains(document.activeElement)) {
+            e.preventDefault();
+            first.focus();
+        } else if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+        }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+
     const close = () => {
+        document.removeEventListener('keydown', handleKeyDown);
         if (document.body.contains(overlay)) document.body.removeChild(overlay);
+        if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
         if (onClose) onClose();
     };
 
@@ -114,5 +151,9 @@ export function SettingsModal(onClose) {
     overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
 
     overlay.appendChild(modal);
+    // The caller appends the overlay after this returns; focus the key field then.
+    setTimeout(() => {
+        if (overlay.isConnected) apiPanel.querySelector('#settings-api-key')?.focus();
+    }, 0);
     return overlay;
 }
