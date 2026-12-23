@@ -8,8 +8,8 @@
 **Community:** Join [Discord](https://discord.com/invite/zpnuBRXhKg) for discussions and support
 
 
-<p align="center"><a href="https://youtu.be/hMhK7mu0gtQ"><img src="https://i.ytimg.com/vi/hMhK7mu0gtQ/maxresdefault.jpg" width="720"></a></p>
-<p align="center"><a href="https://youtu.be/hMhK7mu0gtQ"><b>▶ Watch: How to Access Cheapest Muse Video API: Half the Regular Price ($0.045/sec) </b></a></p>
+<p align="center"><a href="https://youtu.be/mddx-ekNg_A"><img src="https://i.ytimg.com/vi/mddx-ekNg_A/maxresdefault.jpg" width="720"></a></p>
+<p align="center"><a href="https://youtu.be/mddx-ekNg_A"><b>▶ Watch: How To Run The BEST Uncensored AI Image Models On Your Computer </b></a></p>
 
 <p align="center">
   <a href="https://github.com/Anil-matcha/awesome-generative-ai-apps">
