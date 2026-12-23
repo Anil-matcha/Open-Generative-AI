@@ -541,7 +541,7 @@ export const t2iModels = [
       }
     },
     "provider": "muapi",
-    "provider_name": "MuapiApp"
+    "provider_name": "Muapi"
   },
   {
     "id": "wan2.1-text-to-image",
@@ -4222,7 +4222,7 @@ export const t2iModels = [
       }
     },
     "provider": "openai",
-    "provider_name": "KIE_AI",
+    "provider_name": "OpenAI",
     "description": "Generate high-fidelity images from text prompts using GPT-Image-2.5 Flare, OpenAI's default GPT Image 2.5 tier, with sharper detail, richer textures, and up to 50% lower latency than GPT Image 2.",
     "example_url": "https://cdn.muapi.ai/assets/97abf8ec-65f6-4057-92df-2c5a4f1a29df.avif",
     "image_url": "https://cdn.muapi.ai/assets/97abf8ec-65f6-4057-92df-2c5a4f1a29df.avif"
@@ -4294,7 +4294,7 @@ export const t2iModels = [
       }
     },
     "provider": "openai",
-    "provider_name": "KIE_AI",
+    "provider_name": "OpenAI",
     "description": "Generate high-fidelity images from text prompts using GPT-Image-2.5 Sunburst, OpenAI's slower, higher-precision GPT Image 2.5 tier, tuned for maximum edit precision on premium creative work.",
     "example_url": "https://cdn.muapi.ai/assets/d0d4707f-33e4-40bb-899d-e3265ae23670.avif",
     "image_url": "https://cdn.muapi.ai/assets/d0d4707f-33e4-40bb-899d-e3265ae23670.avif"
@@ -4383,7 +4383,7 @@ export const t2iModels = [
       }
     },
     "provider": "alibaba",
-    "provider_name": "KIE_AI",
+    "provider_name": "Alibaba",
     "description": "Qwen 2.1 Text to Image generates high-fidelity images from text prompts with intelligent prompt rewriting, transparent backgrounds, and up to 2K resolution.",
     "example_url": "https://cdn.muapi.ai/assets/image_download_8.avif",
     "image_url": "https://cdn.muapi.ai/assets/image_download_8.avif"
@@ -4446,7 +4446,7 @@ export const t2iModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "KIE_AI",
+    "provider_name": "ByteDance",
     "description": "Seedream 5.0 Flash is ByteDance's fast, low-cost Seedream 5 text-to-image tier, delivering photorealistic 1K and 2K images with strong prompt adherence and in-image text for high-volume creative workflows.",
     "example_url": "https://cdn.muapi.ai/assets/2d089b7e-0bbd-43b1-87b0-1b25516d9c41.avif",
     "image_url": "https://cdn.muapi.ai/assets/2d089b7e-0bbd-43b1-87b0-1b25516d9c41.avif"
@@ -4542,7 +4542,7 @@ export const t2iModels = [
   "hasPrompt": false,
   "promptRequired": false,
   "provider": "muapi",
-  "provider_name": "MUAPI_AI",
+  "provider_name": "Muapi",
   "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/tiktok-carousel.jpg",
   "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/tiktok-carousel.avif"
 },
@@ -4598,7 +4598,7 @@ export const t2iModels = [
   "hasPrompt": true,
   "promptRequired": true,
   "provider": "blackforest",
-  "provider_name": "BLACKFOREST_LABS",
+  "provider_name": "Black Forest Labs",
   "example_url": "https://cdn.muapi.ai/assets/bb70f6e1-adc7-4743-92be-726847e3536b.avif",
   "image_url": "https://cdn.muapi.ai/assets/bb70f6e1-adc7-4743-92be-726847e3536b.avif"
 },
@@ -4654,7 +4654,7 @@ export const t2iModels = [
   "hasPrompt": true,
   "promptRequired": true,
   "provider": "blackforest",
-  "provider_name": "BLACKFOREST_LABS",
+  "provider_name": "Black Forest Labs",
   "example_url": "https://cdn.muapi.ai/assets/32c912c6-a66e-467e-83d3-8eda06b5d921.avif",
   "image_url": "https://cdn.muapi.ai/assets/32c912c6-a66e-467e-83d3-8eda06b5d921.avif"
 },
@@ -4681,7 +4681,7 @@ export const t2iModels = [
   "hasPrompt": true,
   "promptRequired": true,
   "provider": "alibaba",
-  "provider_name": "ALIBABA",
+  "provider_name": "Alibaba",
   "example_url": "https://cdn.muapi.ai/assets/daef56fb-8eb3-43e7-aec4-30c56a0328d3.avif",
   "image_url": "https://cdn.muapi.ai/assets/daef56fb-8eb3-43e7-aec4-30c56a0328d3.avif"
 },
@@ -4794,7 +4794,7 @@ export const t2iModels = [
   "hasPrompt": true,
   "promptRequired": true,
   "provider": "openai",
-  "provider_name": "KIE_AI",
+  "provider_name": "OpenAI",
   "example_url": "https://cdn.muapi.ai/assets/97abf8ec-65f6-4057-92df-2c5a4f1a29df.avif",
   "image_url": "https://cdn.muapi.ai/assets/97abf8ec-65f6-4057-92df-2c5a4f1a29df.avif"
 },
@@ -4907,7 +4907,7 @@ export const t2iModels = [
   "hasPrompt": true,
   "promptRequired": true,
   "provider": "openai",
-  "provider_name": "KIE_AI",
+  "provider_name": "OpenAI",
   "example_url": "https://cdn.muapi.ai/assets/d0d4707f-33e4-40bb-899d-e3265ae23670.avif",
   "image_url": "https://cdn.muapi.ai/assets/d0d4707f-33e4-40bb-899d-e3265ae23670.avif"
 }
@@ -4988,7 +4988,7 @@ export const t2iModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "KIE_AI"
+    "provider_name": "ByteDance"
   },
   {
     "id": "minimax-h3-image-text-to-image",
@@ -5060,7 +5060,7 @@ export const t2iModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "RUNWARE"
+    "provider_name": "Minimax"
   },
   {
     "id": "minimax-h3-image-highspeed-text-to-image",
@@ -5132,7 +5132,7 @@ export const t2iModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "RUNWARE"
+    "provider_name": "Minimax"
   }
 ];
 
@@ -10589,7 +10589,7 @@ export const t2vModels = [
       }
     },
     "provider": "openai",
-    "provider_name": "KIE_AI",
+    "provider_name": "OpenAI",
     "description": "Sora 2 Pro enables creators to structure video narratives by chaining multiple scenes through storyboard “cards.” Each card defines a segment of the video—setting, characters, actions, timing—and the model stitches them into a cohesive multi-scene video. This gives you more control over pacing, transitions, and storytelling flow.",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/sora-2-pro-i2v.mp4",
     "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/sora-2-pro-i2v.avif"
@@ -10648,7 +10648,7 @@ export const t2vModels = [
       }
     },
     "provider": "alibaba",
-    "provider_name": "KINOVI",
+    "provider_name": "Alibaba",
     "description": "Happy Horse 1.0 Text to Video — generate expressive, stylized video clips from text prompts. Selectable output resolution (720p/1080p) — price scales with the resolution chosen.",
     "example_url": "https://cdn.muapi.ai/assets/dae1fa68-52a2-4627-8364-762202f8601b.avif",
     "image_url": "https://cdn.muapi.ai/assets/dae1fa68-52a2-4627-8364-762202f8601b.avif"
@@ -10707,7 +10707,7 @@ export const t2vModels = [
       }
     },
     "provider": "alibaba",
-    "provider_name": "KINOVI",
+    "provider_name": "Alibaba",
     "description": "Happy Horse 1.1 Text to Video — generate expressive video clips from text prompts with vivid character motion. Selectable output resolution (720p/1080p) — price scales with the resolution chosen.",
     "example_url": "https://cdn.muapi.ai/assets/860030ab-d3e8-41a7-8d2f-4e16308e0bc1.avif",
     "image_url": "https://cdn.muapi.ai/assets/860030ab-d3e8-41a7-8d2f-4e16308e0bc1.avif"
@@ -10789,7 +10789,7 @@ export const t2vModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "MINIMAX",
+    "provider_name": "Minimax",
     "description": "MiniMax H3 Max Text to Video creates high-fidelity video up to 1080p from a written prompt through the Muapi API.",
     "example_url": "https://cdn.muapi.ai/assets/image_download_28.avif",
     "image_url": "https://cdn.muapi.ai/assets/image_download_28.avif"
@@ -10870,7 +10870,7 @@ export const t2vModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "MINIMAX",
+    "provider_name": "Minimax",
     "description": "MiniMax H3 Max Turbo Text to Video is a faster, lower-cost H3 Max mode that creates video up to 1080p from a written prompt through the Muapi API.",
     "example_url": "https://cdn.muapi.ai/assets/image_download_28.avif",
     "image_url": "https://cdn.muapi.ai/assets/image_download_28.avif"
@@ -10988,7 +10988,7 @@ export const t2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "KIE_AI",
+    "provider_name": "ByteDance",
     "description": "Seedance 2 Mini Spicy Omni Reference generates video from a text prompt with optional image, video, and audio references. Cost-efficient mini-tier model for reference-driven workflows, with reduced content-safety filtering for more creative freedom.",
     "example_url": "https://cdn.muapi.ai/assets/2d77df89-9492-4c7d-b434-7684d0ce3bb8.avif",
     "image_url": "https://cdn.muapi.ai/assets/2d77df89-9492-4c7d-b434-7684d0ce3bb8.avif"
@@ -11092,7 +11092,7 @@ export const t2vModels = [
   "videoField": "video_files",
   "maxVideos": 2,
   "provider": "muapi",
-  "provider_name": "MODAL",
+  "provider_name": "Muapi",
   "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/ai-images/186/712345784292/4a8c5c70-abcc-4920-873e-b0e219986453.jpg",
   "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/ai-images/186/712345784292/4a8c5c70-abcc-4920-873e-b0e219986453.jpg"
 },
@@ -11170,7 +11170,7 @@ export const t2vModels = [
   "hasPrompt": true,
   "promptRequired": true,
   "provider": "bytedance",
-  "provider_name": "WAVESPEED_AI",
+  "provider_name": "ByteDance",
   "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v1.5-pro-t2v.mp4",
   "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v1.5-pro-t2v.avif"
 },
@@ -11244,7 +11244,7 @@ export const t2vModels = [
   "hasPrompt": true,
   "promptRequired": true,
   "provider": "grok",
-  "provider_name": "SEEGEN",
+  "provider_name": "xAI",
   "example_url": "https://cdn.muapi.ai/assets/grok-imagine-video-1-5-text-to-video.mp4",
   "image_url": "https://cdn.muapi.ai/assets/grok-imagine-video-1-5-text-to-video.avif"
 },
@@ -11318,7 +11318,7 @@ export const t2vModels = [
   "hasPrompt": true,
   "promptRequired": true,
   "provider": "grok",
-  "provider_name": "SEEGEN",
+  "provider_name": "xAI",
   "example_url": "https://cdn.muapi.ai/assets/grok-imagine-video-1-5-lite-text-to-video.mp4",
   "image_url": "https://cdn.muapi.ai/assets/grok-imagine-video-1-5-lite-text-to-video.avif"
 },
@@ -11379,7 +11379,7 @@ export const t2vModels = [
   "hasPrompt": true,
   "promptRequired": true,
   "provider": "kling",
-  "provider_name": "kie",
+  "provider_name": "Kling AI",
   "example_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-pro-text-to-video.mp4",
   "image_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-pro-text-to-video.avif"
 },
@@ -11461,7 +11461,7 @@ export const t2vModels = [
   "hasPrompt": true,
   "promptRequired": true,
   "provider": "pixverse",
-  "provider_name": "KIE_AI",
+  "provider_name": "Pixverse",
   "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/pixverse-v6-t2v.mp4",
   "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/pixverse-v6-t2v.avif"
 },
@@ -11521,7 +11521,7 @@ export const t2vModels = [
   "hasPrompt": true,
   "promptRequired": true,
   "provider": "kling",
-  "provider_name": "kie",
+  "provider_name": "Kling AI",
   "example_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-pro-text-to-video.mp4",
   "image_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-pro-text-to-video.avif"
 },
@@ -11589,7 +11589,7 @@ export const t2vModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "MINIMAX",
+    "provider_name": "Minimax",
     "description": "MiniMax H3 Max Spicy Text to Video is the relaxed-moderation tier of MiniMax H3 Max, generating video from text with native audio at 480p or 768p through the Muapi API.",
     "example_url": "https://cdn.muapi.ai/assets/image_download_28.avif",
     "image_url": "https://cdn.muapi.ai/assets/image_download_28.avif"
@@ -11657,7 +11657,7 @@ export const t2vModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "MINIMAX",
+    "provider_name": "Minimax",
     "description": "MiniMax H3 Max Turbo Spicy Text to Video is the relaxed-moderation tier of MiniMax H3 Max Turbo, generating video from text at low cost at 480p or 768p through the Muapi API.",
     "example_url": "https://cdn.muapi.ai/assets/image_download_28.avif",
     "image_url": "https://cdn.muapi.ai/assets/image_download_28.avif"
@@ -11896,7 +11896,7 @@ export const t2vModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "MINIMAX"
+    "provider_name": "Minimax"
   },
   {
     "id": "seedance-2.5-flash-text-to-video",
@@ -11976,7 +11976,7 @@ export const t2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedance-2.5-flash-spicy-text-to-video",
@@ -12056,7 +12056,7 @@ export const t2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedance-2.5-flash-intl-text-to-video",
@@ -12136,7 +12136,7 @@ export const t2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   }
 ];
 
@@ -12206,7 +12206,7 @@ export const i2iModels = [
     "hasPrompt": false,
     "inputs": {},
     "provider": "muapi",
-    "provider_name": "Fal"
+    "provider_name": "Muapi"
   },
   {
     "id": "ai-image-face-swap",
@@ -12229,7 +12229,7 @@ export const i2iModels = [
       }
     },
     "provider": "muapi",
-    "provider_name": "MuapiApp"
+    "provider_name": "Muapi"
   },
   {
     "id": "ai-dress-change",
@@ -12240,7 +12240,7 @@ export const i2iModels = [
     "hasPrompt": false,
     "inputs": {},
     "provider": "muapi",
-    "provider_name": "Fal"
+    "provider_name": "Muapi"
   },
   {
     "id": "ai-background-remover",
@@ -12252,7 +12252,7 @@ export const i2iModels = [
     "inputs": {},
     "cost": 0.01,
     "provider": "muapi",
-    "provider_name": "Fal"
+    "provider_name": "Muapi"
   },
   {
     "id": "ai-image-extension",
@@ -12264,7 +12264,7 @@ export const i2iModels = [
     "inputs": {},
     "cost": 0.03,
     "provider": "muapi",
-    "provider_name": "Fal"
+    "provider_name": "Muapi"
   },
 
   {
@@ -12286,7 +12286,7 @@ export const i2iModels = [
       }
     },
     "provider": "muapi",
-    "provider_name": "Fal"
+    "provider_name": "Muapi"
   },
   {
     "id": "ai-skin-enhancer",
@@ -12297,7 +12297,7 @@ export const i2iModels = [
     "hasPrompt": false,
     "inputs": {},
     "provider": "muapi",
-    "provider_name": "Fal"
+    "provider_name": "Muapi"
   },
   {
     "id": "ai-color-photo",
@@ -12308,7 +12308,7 @@ export const i2iModels = [
     "hasPrompt": false,
     "inputs": {},
     "provider": "muapi",
-    "provider_name": "Fal"
+    "provider_name": "Muapi"
   },
   {
     "id": "flux-kontext-dev-i2i",
@@ -12379,7 +12379,7 @@ export const i2iModels = [
       }
     },
     "provider": "muapi",
-    "provider_name": "Fal"
+    "provider_name": "Muapi"
   },
   {
     "id": "ai-ghibli-style",
@@ -12390,7 +12390,7 @@ export const i2iModels = [
     "hasPrompt": false,
     "inputs": {},
     "provider": "muapi",
-    "provider_name": "Fal"
+    "provider_name": "Muapi"
   },
   {
     "id": "ai-object-eraser",
@@ -12401,7 +12401,7 @@ export const i2iModels = [
     "hasPrompt": false,
     "inputs": {},
     "provider": "muapi",
-    "provider_name": "Fal"
+    "provider_name": "Muapi"
   },
   {
     "id": "flux-kontext-pro-i2i",
@@ -15880,7 +15880,7 @@ export const i2iModels = [
       }
     },
     "provider": "google",
-    "provider_name": "KIE_AI",
+    "provider_name": "Google",
     "description": "Generate a reusable character from a single reference image and a text description. Optionally attach a voice profile created with Gemini Omni Audio to give the character a consistent voice in future video generations.",
     "example_url": "https://cdn.muapi.ai/assets/1df8a9c3-7c30-4fe7-bf2b-d89f2a5e40f1.avif",
     "image_url": "https://cdn.muapi.ai/assets/1df8a9c3-7c30-4fe7-bf2b-d89f2a5e40f1.avif"
@@ -15939,7 +15939,7 @@ export const i2iModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "KIE_AI",
+    "provider_name": "ByteDance",
     "description": "Decompose complex images into clean, editable multi-layer assets with ByteDance Seedream 5 Pro Layer Decomposition.",
     "example_url": "https://cdn.muapi.ai/assets/9c8cc044-ed81-4990-a437-e15405ab130c.avif",
     "image_url": "https://cdn.muapi.ai/assets/9c8cc044-ed81-4990-a437-e15405ab130c.avif"
@@ -15982,7 +15982,7 @@ export const i2iModels = [
       }
     },
     "provider": "grok",
-    "provider_name": "KIE_AI",
+    "provider_name": "xAI",
     "description": "Grok Imagine Image 2.0 Edit applies a targeted, natural-language edit to a prior Grok Imagine Image 2.0 generation, changing only the described region while preserving the rest of the composition, style, and subject.",
     "example_url": "https://cdn.muapi.ai/assets/8fed6c7f-cd7c-488a-94fe-2dad94efa448.avif",
     "image_url": "https://cdn.muapi.ai/assets/8fed6c7f-cd7c-488a-94fe-2dad94efa448.avif"
@@ -16069,7 +16069,7 @@ export const i2iModels = [
       }
     },
     "provider": "openai",
-    "provider_name": "KIE_AI",
+    "provider_name": "OpenAI",
     "description": "Transform and edit existing images using GPT-Image-2.5 Flare, OpenAI's default GPT Image 2.5 tier. Precision editing changes only what you ask for while preserving the rest of the scene, and multi-turn consistency keeps earlier edits intact across a chain of changes.",
     "example_url": "https://cdn.muapi.ai/assets/dc2079a3-b9d9-4654-86d6-81974fa9d0f1.avif",
     "image_url": "https://cdn.muapi.ai/assets/dc2079a3-b9d9-4654-86d6-81974fa9d0f1.avif"
@@ -16156,7 +16156,7 @@ export const i2iModels = [
       }
     },
     "provider": "openai",
-    "provider_name": "KIE_AI",
+    "provider_name": "OpenAI",
     "description": "Transform and edit existing images using GPT-Image-2.5 Sunburst, OpenAI's slower, higher-precision GPT Image 2.5 tier, tuned for maximum edit precision on a single critical edit.",
     "example_url": "https://cdn.muapi.ai/assets/17776e8a-5679-4c77-9db6-f24025642bdf.avif",
     "image_url": "https://cdn.muapi.ai/assets/17776e8a-5679-4c77-9db6-f24025642bdf.avif"
@@ -16239,7 +16239,7 @@ export const i2iModels = [
       }
     },
     "provider": "topaz",
-    "provider_name": "FAL_AI",
+    "provider_name": "Topaz Labs",
     "description": "Upscale an image with Topaz's creative/generative-detail model, adding plausible new fine detail while enlarging up to 4x.",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/imagemodels/topaz-upscaler.jpg",
     "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/imagemodels/topaz-upscaler.jpg"
@@ -16400,7 +16400,7 @@ export const i2iModels = [
       }
     },
     "provider": "topaz",
-    "provider_name": "FAL_AI",
+    "provider_name": "Topaz Labs",
     "description": "Upscale an image with Topaz's Wonder/Recover generative models, reconstructing realistic fine detail, textures, and faces at high resolution.",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/imagemodels/topaz-upscaler.jpg",
     "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/imagemodels/topaz-upscaler.jpg"
@@ -16523,7 +16523,7 @@ export const i2iModels = [
       }
     },
     "provider": "topaz",
-    "provider_name": "FAL_AI",
+    "provider_name": "Topaz Labs",
     "description": "Upscale an image faithfully with Topaz's precision models (Standard/High Fidelity/CGI/Text Refine/Faces), preserving the original look while sharpening fine detail.",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/imagemodels/topaz-upscaler.jpg",
     "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/imagemodels/topaz-upscaler.jpg"
@@ -16634,7 +16634,7 @@ export const i2iModels = [
       }
     },
     "provider": "alibaba",
-    "provider_name": "KIE_AI",
+    "provider_name": "Alibaba",
     "description": "Qwen 2.1 Image to Image edits and recombines up to 10 reference images from a text prompt, with an optional inpainting mask for precise local edits.",
     "example_url": "https://cdn.muapi.ai/assets/image_download_7.avif",
     "image_url": "https://cdn.muapi.ai/assets/image_download_7.avif"
@@ -16712,7 +16712,7 @@ export const i2iModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "KIE_AI",
+    "provider_name": "ByteDance",
     "description": "Seedream 5.0 Flash Edit is ByteDance's fast, low-cost image-to-image tier, editing or combining up to 10 reference images from a text instruction at 1K or 2K.",
     "example_url": "https://cdn.muapi.ai/assets/fb9474e2-d72d-4179-b769-5c516622e245.avif",
     "image_url": "https://cdn.muapi.ai/assets/fb9474e2-d72d-4179-b769-5c516622e245.avif"
@@ -16771,7 +16771,7 @@ export const i2iModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "KIE_AI",
+    "provider_name": "ByteDance",
     "description": "Decompose a composite image into a base image plus clean, separate layer assets with Seedream 5.0 Flash Layer Decomposition. Optionally target elements with prompts or <bbox> regions.",
     "example_url": "https://cdn.muapi.ai/assets/9c8cc044-ed81-4990-a437-e15405ab130c.avif",
     "image_url": "https://cdn.muapi.ai/assets/9c8cc044-ed81-4990-a437-e15405ab130c.avif"
@@ -16883,7 +16883,7 @@ export const i2iModels = [
   "imageField": "image_url",
   "imageOptional": false,
   "provider": "google",
-  "provider_name": "KIE_AI",
+  "provider_name": "Google",
   "example_url": "https://cdn.muapi.ai/outputs/1343723e9655485e95a71ba55b652732.jpg",
   "image_url": "https://cdn.muapi.ai/outputs/1343723e9655485e95a71ba55b652732.jpg"
 },
@@ -16957,7 +16957,7 @@ export const i2iModels = [
   "maxImages": 4,
   "imageOptional": false,
   "provider": "blackforest",
-  "provider_name": "BLACKFOREST_LABS",
+  "provider_name": "Black Forest Labs",
   "example_url": "https://cdn.muapi.ai/assets/fa0367e9-beb6-4927-bf81-741170302e37.avif",
   "image_url": "https://cdn.muapi.ai/assets/fa0367e9-beb6-4927-bf81-741170302e37.avif"
 },
@@ -16995,7 +16995,7 @@ export const i2iModels = [
   "imageField": "image_url",
   "imageOptional": false,
   "provider": "alibaba",
-  "provider_name": "ALIBABA",
+  "provider_name": "Alibaba",
   "example_url": "https://cdn.muapi.ai/assets/ae29a801-d504-4c74-bb3b-37b496446915.avif",
   "image_url": "https://cdn.muapi.ai/assets/ae29a801-d504-4c74-bb3b-37b496446915.avif"
 },
@@ -17126,7 +17126,7 @@ export const i2iModels = [
   "maxImages": 16,
   "imageOptional": false,
   "provider": "openai",
-  "provider_name": "KIE_AI",
+  "provider_name": "OpenAI",
   "example_url": "https://cdn.muapi.ai/assets/dc2079a3-b9d9-4654-86d6-81974fa9d0f1.avif",
   "image_url": "https://cdn.muapi.ai/assets/dc2079a3-b9d9-4654-86d6-81974fa9d0f1.avif"
 },
@@ -17257,7 +17257,7 @@ export const i2iModels = [
   "maxImages": 16,
   "imageOptional": false,
   "provider": "openai",
-  "provider_name": "KIE_AI",
+  "provider_name": "OpenAI",
   "example_url": "https://cdn.muapi.ai/assets/17776e8a-5679-4c77-9db6-f24025642bdf.avif",
   "image_url": "https://cdn.muapi.ai/assets/17776e8a-5679-4c77-9db6-f24025642bdf.avif"
 }
@@ -17351,7 +17351,7 @@ export const i2iModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "KIE_AI"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedream-5.5-layer",
@@ -17420,7 +17420,7 @@ export const i2iModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "KIE_AI"
+    "provider_name": "ByteDance"
   },
   {
     "id": "minimax-h3-image-edit",
@@ -17484,7 +17484,7 @@ export const i2iModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "RUNWARE"
+    "provider_name": "Minimax"
   },
   {
     "id": "minimax-h3-image-highspeed-edit",
@@ -17548,7 +17548,7 @@ export const i2iModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "RUNWARE"
+    "provider_name": "Minimax"
   }
 ];
 
@@ -17690,7 +17690,7 @@ export const i2vModels = [
       }
     },
     "provider": "muapi",
-    "provider_name": "MuapiApp"
+    "provider_name": "Muapi"
   },
   {
     "id": "motion-controls",
@@ -17811,7 +17811,7 @@ export const i2vModels = [
       }
     },
     "provider": "muapi",
-    "provider_name": "MuapiApp"
+    "provider_name": "Muapi"
   },
   {
     "id": "vfx",
@@ -17894,7 +17894,7 @@ export const i2vModels = [
       }
     },
     "provider": "muapi",
-    "provider_name": "MuapiApp"
+    "provider_name": "Muapi"
   },
   {
     "id": "veo3-image-to-video",
@@ -29563,7 +29563,7 @@ export const i2vModels = [
       }
     },
     "provider": "alibaba",
-    "provider_name": "KINOVI",
+    "provider_name": "Alibaba",
     "description": "Happy Horse 1.0 Image to Video — bring still images to life with fluid, expressive animation. Selectable output resolution (720p/1080p) — price scales with the resolution chosen.",
     "example_url": "https://cdn.muapi.ai/assets/f4310d95-79d1-4b55-ac05-17d13971f056.avif",
     "image_url": "https://cdn.muapi.ai/assets/f4310d95-79d1-4b55-ac05-17d13971f056.avif"
@@ -29648,7 +29648,7 @@ export const i2vModels = [
       }
     },
     "provider": "alibaba",
-    "provider_name": "KINOVI",
+    "provider_name": "Alibaba",
     "description": "Happy Horse 1.0 Reference to Video - generate expressive video clips conditioned on 1-9 reference images plus a text prompt. Selectable output resolution (720p/1080p) - price scales with the resolution chosen.",
     "example_url": "https://cdn.muapi.ai/assets/0c9eb59d-a77d-42ac-b62a-8a3b2151bb1d.avif",
     "image_url": "https://cdn.muapi.ai/assets/0c9eb59d-a77d-42ac-b62a-8a3b2151bb1d.avif"
@@ -29722,7 +29722,7 @@ export const i2vModels = [
       }
     },
     "provider": "alibaba",
-    "provider_name": "KINOVI",
+    "provider_name": "Alibaba",
     "description": "Happy Horse 1.1 Image to Video — bring still images to life with fluid, expressive animation. Selectable output resolution (720p/1080p) — price scales with the resolution chosen.",
     "example_url": "https://cdn.muapi.ai/assets/7135055f-1ea3-47fb-addc-781187b37eca.avif",
     "image_url": "https://cdn.muapi.ai/assets/7135055f-1ea3-47fb-addc-781187b37eca.avif"
@@ -29807,7 +29807,7 @@ export const i2vModels = [
       }
     },
     "provider": "alibaba",
-    "provider_name": "KINOVI",
+    "provider_name": "Alibaba",
     "description": "Happy Horse 1.1 Reference to Video — generate video conditioned on 1-9 reference images plus a text prompt. Selectable output resolution (720p/1080p) — price scales with the resolution chosen.",
     "example_url": "https://cdn.muapi.ai/assets/27cdc430-3695-43f1-952a-4fe968d88862.avif",
     "image_url": "https://cdn.muapi.ai/assets/27cdc430-3695-43f1-952a-4fe968d88862.avif"
@@ -29892,7 +29892,7 @@ export const i2vModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "MINIMAX",
+    "provider_name": "Minimax",
     "description": "MiniMax H3 Max Image to Video animates a source image with a motion prompt at up to 1080p through the Muapi API.",
     "example_url": "https://cdn.muapi.ai/assets/image_download_27.avif",
     "image_url": "https://cdn.muapi.ai/assets/image_download_27.avif"
@@ -30013,7 +30013,7 @@ export const i2vModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "MINIMAX",
+    "provider_name": "Minimax",
     "description": "MiniMax H3 Max Reference to Video creates high-fidelity video from a prompt plus image, video, and optional audio references through the Muapi API.",
     "example_url": "https://cdn.muapi.ai/assets/image_download_26.avif",
     "image_url": "https://cdn.muapi.ai/assets/image_download_26.avif"
@@ -30098,7 +30098,7 @@ export const i2vModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "MINIMAX",
+    "provider_name": "Minimax",
     "description": "MiniMax H3 Max Turbo Image to Video is a faster, lower-cost H3 Max mode that animates a source image at up to 1080p through the Muapi API.",
     "example_url": "https://cdn.muapi.ai/assets/image_download_27.avif",
     "image_url": "https://cdn.muapi.ai/assets/image_download_27.avif"
@@ -30206,7 +30206,7 @@ export const i2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "KINOVI",
+    "provider_name": "ByteDance",
     "description": "Seedance 2 Spicy Omni Reference by ByteDance. Same VIP-tier priority routing as Seedance 2 VIP Omni Reference, generating videos from up to 9 image references, 3 video clips, and 3 audio references, with reduced content-safety filtering for more creative freedom. Reference materials in your prompt with @image1…@image9, @video1…@video3, and @audio1…@audio3. Selectable output resolution (720p/1080p/4K) — price scales with the resolution chosen.",
     "example_url": "https://cdn.muapi.ai/assets/75c82e2e-3772-4289-9f7b-2cb794643bea.avif",
     "image_url": "https://cdn.muapi.ai/assets/75c82e2e-3772-4289-9f7b-2cb794643bea.avif"
@@ -30314,7 +30314,7 @@ export const i2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "KINOVI",
+    "provider_name": "ByteDance",
     "description": "Seedance 2 Spicy Omni Reference Fast by ByteDance. Faster video generation using up to 9 image references, up to 3 video clips, and up to 3 audio references with priority routing, and reduced content-safety filtering for more creative freedom. Reference materials in your prompt with @image1…@image9, @video1…@video3, and @audio1…@audio3. Selectable output resolution (720p/1080p/4K) — price scales with the resolution chosen.",
     "example_url": "https://cdn.muapi.ai/assets/75c82e2e-3772-4289-9f7b-2cb794643bea.avif",
     "image_url": "https://cdn.muapi.ai/assets/75c82e2e-3772-4289-9f7b-2cb794643bea.avif"
@@ -30417,7 +30417,7 @@ export const i2vModels = [
   "imageField": "image_url",
   "imageOptional": false,
   "provider": "bytedance",
-  "provider_name": "WAVESPEED_AI",
+  "provider_name": "ByteDance",
   "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v1.5-pro-i2v.mp4",
   "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v1.5-pro-i2v.avif"
 },
@@ -30503,7 +30503,7 @@ export const i2vModels = [
   "videoField": "videos_list",
   "maxVideos": 4,
   "provider": "blackforest",
-  "provider_name": "BLACKFOREST_LABS",
+  "provider_name": "Black Forest Labs",
   "example_url": "https://cdn.muapi.ai/assets/fa0367e9-beb6-4927-bf81-741170302e37.avif",
   "image_url": "https://cdn.muapi.ai/assets/fa0367e9-beb6-4927-bf81-741170302e37.avif"
 },
@@ -30595,7 +30595,7 @@ export const i2vModels = [
   "imageField": "image_url",
   "imageOptional": false,
   "provider": "grok",
-  "provider_name": "SEEGEN",
+  "provider_name": "xAI",
   "example_url": "https://cdn.muapi.ai/assets/grok-imagine-video-1-5-image-to-video.mp4",
   "image_url": "https://cdn.muapi.ai/assets/grok-imagine-video-1-5-image-to-video.avif"
 },
@@ -30685,7 +30685,7 @@ export const i2vModels = [
   "maxImages": 7,
   "imageOptional": false,
   "provider": "grok",
-  "provider_name": "SEEGEN",
+  "provider_name": "xAI",
   "example_url": "https://cdn.muapi.ai/assets/grok-imagine-video-1-5-reference-to-video.mp4",
   "image_url": "https://cdn.muapi.ai/assets/grok-imagine-video-1-5-reference-to-video.avif"
 },
@@ -30751,7 +30751,7 @@ export const i2vModels = [
   "imageField": "image_url",
   "imageOptional": false,
   "provider": "grok",
-  "provider_name": "SEEGEN",
+  "provider_name": "xAI",
   "example_url": "https://cdn.muapi.ai/assets/grok-imagine-video-1-5-lite-image-to-video.mp4",
   "image_url": "https://cdn.muapi.ai/assets/grok-imagine-video-1-5-lite-image-to-video.avif"
 },
@@ -30971,7 +30971,7 @@ export const i2vModels = [
   "videoField": "video_urls",
   "maxVideos": 5,
   "provider": "kling",
-  "provider_name": "kie",
+  "provider_name": "Kling AI",
   "example_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-pro-text-to-video.mp4",
   "image_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-pro-text-to-video.avif"
 },
@@ -31061,7 +31061,7 @@ export const i2vModels = [
   "imageField": "first_frame_url",
   "imageOptional": false,
   "provider": "kling",
-  "provider_name": "kie",
+  "provider_name": "Kling AI",
   "example_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-pro-text-to-video.mp4",
   "image_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-pro-text-to-video.avif"
 },
@@ -31144,7 +31144,7 @@ export const i2vModels = [
   "maxImages": 1,
   "imageOptional": false,
   "provider": "pixverse",
-  "provider_name": "KIE_AI",
+  "provider_name": "Pixverse",
   "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/pixverse-v6-i2v.mp4",
   "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/pixverse-v6-i2v.avif"
 },
@@ -31328,7 +31328,7 @@ export const i2vModels = [
   "videoField": "video_urls",
   "maxVideos": 5,
   "provider": "kling",
-  "provider_name": "kie",
+  "provider_name": "Kling AI",
   "example_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-pro-text-to-video.mp4",
   "image_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-pro-text-to-video.avif"
 },
@@ -31397,7 +31397,7 @@ export const i2vModels = [
   "imageField": "first_frame_url",
   "imageOptional": false,
   "provider": "kling",
-  "provider_name": "kie",
+  "provider_name": "Kling AI",
   "example_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-pro-text-to-video.mp4",
   "image_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-pro-text-to-video.avif"
 },
@@ -31468,7 +31468,7 @@ export const i2vModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "MINIMAX",
+    "provider_name": "Minimax",
     "description": "MiniMax H3 Max Spicy Image to Video is the relaxed-moderation tier of MiniMax H3 Max, animating a source image with native audio at 480p or 768p through the Muapi API.",
     "example_url": "https://cdn.muapi.ai/assets/image_download_27.avif",
     "image_url": "https://cdn.muapi.ai/assets/image_download_27.avif"
@@ -31576,7 +31576,7 @@ export const i2vModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "MINIMAX",
+    "provider_name": "Minimax",
     "description": "MiniMax H3 Max Spicy Reference to Video is the relaxed-moderation tier of MiniMax H3 Max, generating video from image, video and audio references at 480p or 768p through the Muapi API.",
     "example_url": "https://cdn.muapi.ai/assets/image_download_26.avif",
     "image_url": "https://cdn.muapi.ai/assets/image_download_26.avif"
@@ -31648,7 +31648,7 @@ export const i2vModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "MINIMAX",
+    "provider_name": "Minimax",
     "description": "MiniMax H3 Max Turbo Spicy Image to Video is the relaxed-moderation tier of MiniMax H3 Max Turbo, animating a source image at low cost at 480p or 768p through the Muapi API.",
     "example_url": "https://cdn.muapi.ai/assets/image_download_27.avif",
     "image_url": "https://cdn.muapi.ai/assets/image_download_27.avif"
@@ -31921,7 +31921,7 @@ export const i2vModels = [
       }
     },
     "provider": "minimax",
-    "provider_name": "MINIMAX"
+    "provider_name": "Minimax"
   },
   {
     "id": "seedance-2.5-flash-image-to-video",
@@ -31996,7 +31996,7 @@ export const i2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedance-2.5-flash-first-last-frame",
@@ -32072,7 +32072,7 @@ export const i2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedance-2.5-flash-reference-to-video",
@@ -32185,7 +32185,7 @@ export const i2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedance-2.5-flash-spicy-image-to-video",
@@ -32260,7 +32260,7 @@ export const i2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedance-2.5-flash-spicy-first-last-frame",
@@ -32336,7 +32336,7 @@ export const i2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedance-2.5-flash-spicy-reference-to-video",
@@ -32449,7 +32449,7 @@ export const i2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedance-2.5-flash-intl-image-to-video",
@@ -32524,7 +32524,7 @@ export const i2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedance-2.5-flash-intl-first-last-frame",
@@ -32600,7 +32600,7 @@ export const i2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedance-2.5-flash-intl-reference-to-video",
@@ -32713,7 +32713,7 @@ export const i2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   }
 ];
 
@@ -36172,7 +36172,7 @@ export const v2vModels = [
     },
     "description": "Extract a per-frame depth map from a video or image using Depth Anything V2, for use as a motion/structure control signal in AI video generation.",
     "provider": "video",
-    "provider_name": "Video"
+    "provider_name": "Muapi"
   },
   {
     "id": "runway-act-two-v2v",
@@ -36292,7 +36292,7 @@ export const v2vModels = [
       }
     },
     "provider": "luma",
-    "provider_name": "KIE_AI",
+    "provider_name": "Luma",
     "description": "Transform and resize your videos effortlessly with Ray 2 Flash Reframe. This tool intelligently expands or adjusts your video’s aspect ratio—adding visually consistent content to the sides, top, or bottom—without altering the original subject.",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/aivideo/videos/186/396136358051/luma-reframe.mp4",
     "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/luma-reframe.avif"
@@ -36391,7 +36391,7 @@ export const v2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "PI_API",
+    "provider_name": "ByteDance",
     "description": "SD 2.0 Video Edit modifies existing videos based on text prompts and optional reference images.",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v2.0-video-edit.mp4",
     "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v2.0-video-edit.avif"
@@ -36477,7 +36477,7 @@ export const v2vModels = [
       }
     },
     "provider": "alibaba",
-    "provider_name": "KINOVI",
+    "provider_name": "Alibaba",
     "description": "Happy Horse 1.0 Video Edit - modify an input video using a natural-language instruction with optional reference images. Selectable output resolution (720p/1080p) - price scales with the resolution chosen.",
     "example_url": "https://cdn.muapi.ai/assets/f2d805a3-e08b-478c-92cc-9a9e9c0cee92.avif",
     "image_url": "https://cdn.muapi.ai/assets/f2d805a3-e08b-478c-92cc-9a9e9c0cee92.avif"
@@ -36561,7 +36561,7 @@ export const v2vModels = [
       }
     },
     "provider": "alibaba",
-    "provider_name": "KINOVI",
+    "provider_name": "Alibaba",
     "description": "Happy Horse 1.1 Video Edit — modify an input video using natural-language instructions with optional reference images. Selectable output resolution (720p/1080p) — price scales with the resolution chosen.",
     "example_url": "https://cdn.muapi.ai/assets/5da8b3c4-56db-4b80-8187-36b02ae584d9.avif",
     "image_url": "https://cdn.muapi.ai/assets/5da8b3c4-56db-4b80-8187-36b02ae584d9.avif"
@@ -36637,7 +36637,7 @@ export const v2vModels = [
       }
     },
     "provider": "topaz",
-    "provider_name": "FAL_AI",
+    "provider_name": "Topaz Labs",
     "description": "Upscale a video with Topaz's Astra 2 creative diffusion model, generating new plausible detail while enlarging up to 4x and up to 4K.",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/topaz-upscaler.mp4",
     "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/topaz-upscaler.avif"
@@ -36708,7 +36708,7 @@ export const v2vModels = [
       }
     },
     "provider": "topaz",
-    "provider_name": "FAL_AI",
+    "provider_name": "Topaz Labs",
     "description": "Upscale a video with Topaz's Starlight generative models, reconstructing clean, temporally consistent detail for heavily degraded or low-resolution footage.",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/topaz-upscaler.mp4",
     "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/topaz-upscaler.avif"
@@ -36816,7 +36816,7 @@ export const v2vModels = [
       }
     },
     "provider": "topaz",
-    "provider_name": "FAL_AI",
+    "provider_name": "Topaz Labs",
     "description": "Upscale a video faithfully with Topaz's precision model library (Proteus, Artemis, Iris, Dione, Gaia, Rhea, Theia), tuned for clean broadcast/CGI/animation sources.",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/topaz-upscaler.mp4",
     "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/topaz-upscaler.avif"
@@ -36885,7 +36885,7 @@ export const v2vModels = [
   "promptRequired": false,
   "videoField": "video_url",
   "provider": "muapi",
-  "provider_name": "VADOO_AI",
+  "provider_name": "Muapi",
   "example_url": "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
   "image_url": "https://muapi.ai/blog/clipping.jpg"
 },
@@ -36936,7 +36936,7 @@ export const v2vModels = [
   "videoField": "videos_list",
   "maxVideos": 20,
   "provider": "muapi",
-  "provider_name": "INTERNAL",
+  "provider_name": "Muapi",
   "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v2.0-i2v.mp4",
   "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/ai-video-effects.avif"
 },
@@ -37005,7 +37005,7 @@ export const v2vModels = [
   "promptRequired": false,
   "videoField": "video_url",
   "provider": "muapi",
-  "provider_name": "VADOO_AI",
+  "provider_name": "Muapi",
   "example_url": "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
   "image_url": "https://muapi.ai/blog/clipping.jpg"
 }
@@ -37042,7 +37042,7 @@ export const v2vModels = [
       }
     },
     "provider": "unknown",
-    "provider_name": "KIE_AI"
+    "provider_name": "Muapi"
   },
   {
     "id": "motion-graphics-edit",
@@ -37098,7 +37098,7 @@ export const v2vModels = [
       }
     },
     "provider": "muapi",
-    "provider_name": "REMOTION_MODAL"
+    "provider_name": "Muapi"
   },
   {
     "id": "seedance-2-motion-control",
@@ -37191,7 +37191,7 @@ export const v2vModels = [
       }
     },
     "provider": "unknown",
-    "provider_name": "KINOVI"
+    "provider_name": "Muapi"
   },
   {
     "id": "seedance-2.5-motion-control",
@@ -37293,7 +37293,7 @@ export const v2vModels = [
       }
     },
     "provider": "unknown",
-    "provider_name": "SEEGEN"
+    "provider_name": "Muapi"
   },
   {
     "id": "seedance-2-spicy-motion-control",
@@ -37386,7 +37386,7 @@ export const v2vModels = [
       }
     },
     "provider": "unknown",
-    "provider_name": "KINOVI"
+    "provider_name": "Muapi"
   },
   {
     "id": "gemini-omni-flash-1-2-video-edit",
@@ -37465,7 +37465,7 @@ export const v2vModels = [
       }
     },
     "provider": "google",
-    "provider_name": "KIE_AI"
+    "provider_name": "Google"
   },
   {
     "id": "gemini-omni-flash-1-2-extend",
@@ -37517,7 +37517,7 @@ export const v2vModels = [
       }
     },
     "provider": "google",
-    "provider_name": "KIE_AI"
+    "provider_name": "Google"
   },
   {
     "id": "seedance-2.5-flash-video-edit",
@@ -37593,7 +37593,7 @@ export const v2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedance-2.5-flash-video-extend",
@@ -37657,7 +37657,7 @@ export const v2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedance-2.5-flash-spicy-video-edit",
@@ -37733,7 +37733,7 @@ export const v2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedance-2.5-flash-spicy-video-extend",
@@ -37797,7 +37797,7 @@ export const v2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedance-2.5-flash-intl-video-edit",
@@ -37873,7 +37873,7 @@ export const v2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   },
   {
     "id": "seedance-2.5-flash-intl-video-extend",
@@ -37937,7 +37937,7 @@ export const v2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "SEEGEN"
+    "provider_name": "ByteDance"
   }
 ];
 
@@ -38209,7 +38209,7 @@ export const lipsyncModels = [
   "imageField": "image_url",
   "audioField": "audio_url",
   "provider": "bytedance",
-  "provider_name": "KIE_AI",
+  "provider_name": "ByteDance",
   "example_url": "https://cdn.muapi.ai/assets/omnihuman-1-5.mp4",
   "image_url": "https://cdn.muapi.ai/assets/omnihuman-1-5.avif"
 },
@@ -41927,7 +41927,7 @@ export const audioModels = [
   "hasPrompt": false,
   "promptRequired": false,
   "provider": "google",
-  "provider_name": "KIE",
+  "provider_name": "Google",
   "example_url": "https://cdn.muapi.ai/assets/3302336b-a140-40d5-8629-42246cc0f40d.avif",
   "image_url": "https://cdn.muapi.ai/assets/3302336b-a140-40d5-8629-42246cc0f40d.avif"
 },
@@ -42141,7 +42141,7 @@ export const audioModels = [
   "hasPrompt": false,
   "promptRequired": false,
   "provider": "google",
-  "provider_name": "KIE",
+  "provider_name": "Google",
   "example_url": "https://cdn.muapi.ai/assets/2e022307-018c-4562-9e64-6432d6c7014b.avif",
   "image_url": "https://cdn.muapi.ai/assets/2e022307-018c-4562-9e64-6432d6c7014b.avif"
 },
@@ -42180,7 +42180,7 @@ export const audioModels = [
   "hasPrompt": true,
   "promptRequired": true,
   "provider": "elevenlabs",
-  "provider_name": "POYO",
+  "provider_name": "ElevenLabs",
   "example_url": "https://cdn.muapi.ai/assets/3d05bfb2-745e-4827-a9c7-0d6a1832e634.avif",
   "image_url": "https://cdn.muapi.ai/assets/3d05bfb2-745e-4827-a9c7-0d6a1832e634.avif"
 }
@@ -42217,7 +42217,7 @@ export const audioModels = [
       }
     },
     "provider": "unknown",
-    "provider_name": "KIE_AI"
+    "provider_name": "Muapi"
   },
   {
     "id": "suno-speech",
@@ -42297,7 +42297,7 @@ export const audioModels = [
       }
     },
     "provider": "suno",
-    "provider_name": "KIE_AI"
+    "provider_name": "Suno"
   }
 ];
 
