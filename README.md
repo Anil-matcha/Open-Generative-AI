@@ -8,8 +8,8 @@
 **Community:** Join [Discord](https://discord.com/invite/zpnuBRXhKg) for discussions and support
 
 
-<p align="center"><a href="https://youtu.be/mddx-ekNg_A"><img src="https://i.ytimg.com/vi/mddx-ekNg_A/maxresdefault.jpg" width="720"></a></p>
-<p align="center"><a href="https://youtu.be/mddx-ekNg_A"><b>▶ Watch: How To Run The BEST Uncensored AI Image Models On Your Computer </b></a></p>
+<p align="center"><a href="https://youtu.be/u0p54U1w_Zk"><img src="https://i.ytimg.com/vi/u0p54U1w_Zk/maxresdefault.jpg" width="720"></a></p>
+<p align="center"><a href="https://youtu.be/u0p54U1w_Zk"><b>▶ Watch: How To Free AI API: 800+ Video, Image and LLM Tools (How to Get Them) </b></a></p>
 
 <p align="center">
   <a href="https://github.com/Anil-matcha/awesome-generative-ai-apps">
