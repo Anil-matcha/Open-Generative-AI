@@ -77,9 +77,14 @@ async function submitAndPoll(endpoint, payload, key, onRequestId, maxAttempts = 
     const requestId = submitData.request_id || submitData.id;
     if (!requestId) return submitData;
     if (onRequestId) onRequestId(requestId);
-    const result = await pollForResult(requestId, key, maxAttempts);
+    return fetchGenerationResult(key, requestId, maxAttempts);
+}
+
+// Waits for an already submitted job. Only checks status, so it never bills.
+export async function fetchGenerationResult(apiKey, requestId, maxAttempts = 60) {
+    const result = await pollForResult(requestId, apiKey, maxAttempts);
     const outputUrl = result.outputs?.[0] || result.url || result.output?.url;
-    return normalizePredictionResult(submitData, result, outputUrl);
+    return normalizePredictionResult({ request_id: requestId }, result, outputUrl);
 }
 
 export async function generateImage(apiKey, params) {

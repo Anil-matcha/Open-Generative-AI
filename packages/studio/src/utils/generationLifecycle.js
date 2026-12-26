@@ -56,6 +56,7 @@ export async function pollForGenerationResult({
       const detail = await response.text();
       const error = new Error(`Poll Failed: ${response.status} - ${detail.slice(0, 100)}`);
       error.requestId = requestId;
+      error.status = response.status;
 
       if (response.status >= 500 && attempt < maxAttempts) continue;
       onAuthRequired?.(response.status, detail);

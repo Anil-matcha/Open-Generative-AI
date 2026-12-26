@@ -2,10 +2,16 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import toast, { Toaster } from "react-hot-toast";
-import { generateImage, generateI2I, uploadFile } from "../muapi.js";
+import { fetchGenerationResult, generateImage, generateI2I, uploadFile } from "../muapi.js";
 import { formatErrorMessage } from "../utils/formatError.js";
 import { appendReferenceUrls, remainingReferenceSlots } from "../utils/referenceUrls.js";
 import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
+import {
+  isGenerationFinished,
+  removePendingGenerations,
+  resumePendingGenerations,
+  savePendingGeneration,
+} from "../utils/pendingGenerations.js";
 import DrawModal from "./DrawModal.jsx";
 import ModelParameterControls from "./ModelParameterControls.jsx";
 import MobileGenerationActions, {
@@ -982,6 +988,7 @@ export default function ImageStudio({
   const copy = resolveCopy(en, { zh }[locale], locale);
   const LEGACY_PERSIST_KEY = "hg_image_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
+  const PENDING_KEY = scopedPersistKey("hg_image_studio_pending", apiKey);
   useEffect(() => {
     migrateLegacyPersistKey(LEGACY_PERSIST_KEY, PERSIST_KEY);
   }, [PERSIST_KEY]);
@@ -1034,9 +1041,10 @@ export default function ImageStudio({
     if (historyItems && onDeleteHistoryItem) {
       await onDeleteHistoryItem(entry);
     } else {
+      if (entry.requestId) removePendingGenerations(PENDING_KEY, [entry.requestId]);
       setLocalHistory((prev) => prev.filter((_, i) => i !== idx));
     }
-  }, [historyItems, onDeleteHistoryItem]);
+  }, [historyItems, onDeleteHistoryItem, PENDING_KEY]);
 
   // ── Refs ────────────────────────────────────────────────────────────────
   const textareaRef = useRef(null);
@@ -1112,6 +1120,8 @@ export default function ImageStudio({
           localHistory,
         };
         localStorage.setItem(PERSIST_KEY, JSON.stringify(state));
+        // Results are safely in the saved gallery now, so stop tracking them.
+        removePendingGenerations(PENDING_KEY, localHistory.map((entry) => entry.requestId));
       } catch (err) {
         console.warn("Failed to save ImageStudio persistence:", err);
       }
@@ -1336,13 +1346,61 @@ export default function ImageStudio({
   const addToHistory = useCallback(
     (entry) => {
       if (!historyItems) {
-        setLocalHistory((prev) => [entry, ...prev.slice(0, 49)]);
+        setLocalHistory((prev) => [
+          entry,
+          ...prev
+            .filter((item) => !entry.requestId || item.requestId !== entry.requestId)
+            .slice(0, 49),
+        ]);
       }
       setActiveHistoryIdx(0);
       setCurrentImageUrl(entry.url);
     },
     [historyItems],
   );
+
+  // ── Resume generations interrupted by a reload ───────────────────────────
+  const resumeStartedRef = useRef(false);
+  useEffect(() => {
+    // Server-backed galleries (historyItems) recover finished jobs themselves.
+    if (resumeStartedRef.current || !apiKey || historyItems) return;
+    resumeStartedRef.current = true;
+
+    resumePendingGenerations({
+      storageKey: PENDING_KEY,
+      fetchResult: async (requestId) => {
+        onGenerationStart?.();
+        try {
+          return await fetchGenerationResult(apiKey, requestId);
+        } finally {
+          onGenerationEnd?.();
+        }
+      },
+      onResult: (job, result) => {
+        addToHistory({
+          ...job.entry,
+          id: result.id || job.requestId,
+          requestId: job.requestId,
+          url: result.url,
+          timestamp: new Date().toISOString(),
+        });
+        onGenerationComplete?.({
+          url: result.url,
+          model: job.entry?.model,
+          prompt: job.entry?.prompt,
+          type: "image",
+        });
+      },
+      onError: (error) => {
+        console.error("[ImageStudio] Resumed generation failed:", error);
+        const message = formatErrorMessage(error, copy.errors.generationFailed);
+        if (onGenerationError) onGenerationError(message);
+        else toast.error(message);
+      },
+    });
+    // Runs once per mount; the parent remounts the studio when the key changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ── View state ─────────────────────────────────────
 
@@ -1393,6 +1451,31 @@ export default function ImageStudio({
     setGenerating(true);
     setGenerateError(null);
 
+    // Saved as soon as the job is accepted, before the first status check.
+    const trackPending = async (generate, genParams) => {
+      if (historyItems) return generate(apiKey, genParams);
+      let requestId;
+      try {
+        const res = await generate(apiKey, {
+          ...genParams,
+          onRequestId: (id) => {
+            requestId = id;
+            savePendingGeneration(PENDING_KEY, {
+              requestId: id,
+              entry: { prompt: prompt.trim(), model: selectedModelId, aspect_ratio: selectedAr },
+            });
+          },
+        });
+        if (requestId && !res?.url) removePendingGenerations(PENDING_KEY, [requestId]);
+        return res;
+      } catch (error) {
+        if (requestId && isGenerationFinished(error)) {
+          removePendingGenerations(PENDING_KEY, [requestId]);
+        }
+        throw error;
+      }
+    };
+
     try {
       const results = await Promise.all(
         Array.from({ length: batchSize }).map(async () => {
@@ -1413,7 +1496,7 @@ export default function ImageStudio({
               genParams[currentQualityField] = selectedQuality;
             }
             if (showEffectBtn && selectedEffect) genParams.name = selectedEffect;
-            return await generateI2I(apiKey, genParams);
+            return await trackPending(generateI2I, genParams);
           } else {
             const referenceParams = buildReferenceParams(selectedVariant?.model, {
               imageUrls: uploadedImageUrls,
@@ -1431,7 +1514,7 @@ export default function ImageStudio({
             if (currentQualityField && selectedQuality) {
               genParams[currentQualityField] = selectedQuality;
             }
-            return await generateImage(apiKey, genParams);
+            return await trackPending(generateImage, genParams);
           }
         })
       );
@@ -1440,6 +1523,7 @@ export default function ImageStudio({
         if (res && res.url) {
           const entry = {
             id: res.id || Math.random().toString(36).substring(7),
+            requestId: res.request_id,
             url: res.url,
             prompt: prompt.trim(),
             model: selectedModelId,
