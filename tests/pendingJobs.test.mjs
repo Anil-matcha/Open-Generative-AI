@@ -1,6 +1,7 @@
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { pollForGenerationResult } from '../packages/studio/src/utils/generationLifecycle.js';
+import { MuapiClient } from '../src/lib/muapi.js';
 import {
     getPendingJobs,
     removePendingJobIfFinished,
@@ -92,4 +93,54 @@ test('a timeout before any reload keeps the job', (t) => {
 
 test('jobs older than a day are ignored', (t) => {
     assert.equal(setup(t, 25 * HOUR), undefined);
+});
+
+test('a reload after submitting recovers the image with one submission', async (t) => {
+    const store = new Map([['muapi_key', 'test-key']]);
+    globalThis.window = {};
+    globalThis.localStorage = {
+        getItem: (key) => store.get(key) ?? null,
+        setItem: (key, value) => store.set(key, String(value)),
+    };
+    const calls = [];
+    mock.method(globalThis, 'fetch', async (url, init = {}) => {
+        const method = init.method ?? 'GET';
+        calls.push(`${method} ${new URL(url).pathname}`);
+        const body = method === 'POST'
+            ? { request_id: 'req-1' }
+            : { status: 'completed', outputs: ['https://example.invalid/a.png'] };
+        return { ok: true, status: 200, json: async () => body, text: async () => '' };
+    });
+    t.after(() => {
+        mock.timers.reset();
+        mock.restoreAll();
+        delete globalThis.window;
+        delete globalThis.localStorage;
+    });
+
+    // First page: accepted by the API, then torn down before its poll timer fires.
+    mock.timers.enable({ apis: ['setTimeout'] });
+    await new Promise((resolve, reject) => {
+        new MuapiClient().generateImage({
+            model: 'unit-test-model',
+            prompt: 'a red kite',
+            onRequestId: (requestId) => {
+                savePendingJob({ requestId, studioType: 'image', maxAttempts: 60, interval: 1, submittedAt: Date.now() });
+                resolve();
+            },
+        }).catch(reject);
+    });
+    mock.timers.reset();
+
+    // Second page.
+    const client = new MuapiClient();
+    const urls = [];
+    await resumePendingJob(getPendingJobs('image')[0], {
+        pollForResult: (id, attempts, interval) => client.pollForResult(id, 'test-key', attempts, interval),
+        onResult: (url) => urls.push(url),
+    });
+
+    assert.deepEqual(urls, ['https://example.invalid/a.png']);
+    assert.deepEqual(calls, ['POST /api/v1/unit-test-model', 'GET /api/v1/predictions/req-1/result']);
+    assert.deepEqual(getPendingJobs('image'), []);
 });
