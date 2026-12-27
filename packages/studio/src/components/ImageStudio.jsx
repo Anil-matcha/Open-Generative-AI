@@ -6,6 +6,7 @@ import { generateImage, generateI2I, uploadFile } from "../muapi.js";
 import { formatErrorMessage } from "../utils/formatError.js";
 import { appendReferenceUrls, remainingReferenceSlots } from "../utils/referenceUrls.js";
 import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
+import { buildImageSizePayload } from "../imageSizing.js";
 import DrawModal from "./DrawModal.jsx";
 import ModelParameterControls from "./ModelParameterControls.jsx";
 import MobileGenerationActions, {
@@ -1216,7 +1217,10 @@ export default function ImageStudio({
   const selectedModelDisplayName = selectedPickerEntry?.name || selectedFamily.name;
   const currentMode = imageMode ? "i2i" : "t2i";
   const selectedVariant = imageModelCatalog.variantById.get(selectedModelId);
-  const supplementalInputs = getSupplementalModelInputs(selectedVariant?.model);
+  const supplementalInputs = getSupplementalModelInputs(
+    selectedVariant?.model,
+    buildImageSizePayload(selectedVariant?.model, selectedAr),
+  );
   const referenceVariant = getImageReferenceVariant(
     imageModelCatalog,
     selectedFamily,
