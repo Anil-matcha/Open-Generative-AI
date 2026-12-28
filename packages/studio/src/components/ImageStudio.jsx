@@ -12,6 +12,7 @@ import {
   resumePendingGenerations,
   savePendingGeneration,
 } from "../utils/pendingGenerations.js";
+import { buildImageSizePayload } from "../imageSizing.js";
 import DrawModal from "./DrawModal.jsx";
 import ModelParameterControls from "./ModelParameterControls.jsx";
 import MobileGenerationActions, {
@@ -1226,7 +1227,10 @@ export default function ImageStudio({
   const selectedModelDisplayName = selectedPickerEntry?.name || selectedFamily.name;
   const currentMode = imageMode ? "i2i" : "t2i";
   const selectedVariant = imageModelCatalog.variantById.get(selectedModelId);
-  const supplementalInputs = getSupplementalModelInputs(selectedVariant?.model);
+  const supplementalInputs = getSupplementalModelInputs(
+    selectedVariant?.model,
+    buildImageSizePayload(selectedVariant?.model, selectedAr),
+  );
   const referenceVariant = getImageReferenceVariant(
     imageModelCatalog,
     selectedFamily,

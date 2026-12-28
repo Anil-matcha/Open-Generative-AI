@@ -5187,9 +5187,10 @@ export const t2vModels = [
         "type": "int",
         "description": "The duration of the generated video in seconds",
         "default": 5,
-        "minValue": 3,
-        "maxValue": 12,
-        "step": 1
+        "enum": [
+          5,
+          10
+        ]
       },
       "resolution": {
         "enum": [
@@ -5206,6 +5207,151 @@ export const t2vModels = [
     },
     "provider": "bytedance",
     "provider_name": "ByteDance"
+  },
+  {
+    "id": "seedance-2.6-spicy-text-to-video",
+    "name": "Seedance 2.6 Spicy",
+    "endpoint": "seedance-2.6-spicy-text-to-video",
+    "family": "seedance-2.6",
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the video scene and motion.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "type": "boolean",
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "provider": "bytedance",
+    "provider_name": "ByteDance"
+  },
+  {
+    "id": "happywan-spicy-text-to-video",
+    "name": "HappyWan Spicy",
+    "endpoint": "happywan-spicy-text-to-video",
+    "family": "happywan-spicy",
+    "inputs": {
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt",
+        "description": "Describe the scene, action, camera movement and sound.",
+        "examples": [
+          "A red vintage tram climbs a steep street in Lisbon at golden hour, passengers waving from the windows. Cinematic, smooth tracking shot."
+        ]
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "description": "Output aspect ratio. `adaptive` picks the ratio from the inputs and prompt.",
+        "enum": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ],
+        "default": "16:9"
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "description": "Length in seconds: a whole number from 2 to 45, or -1 to let the model choose (billed on the chosen length). The slider covers 2-45; the API also accepts -1.",
+        "type": "int",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "type": "boolean",
+        "title": "Audio",
+        "name": "audio",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "provider": "muapi",
+    "provider_name": "MuAPI"
   },
   {
     "id": "seedance-pro-t2v",
@@ -17693,6 +17839,167 @@ export const i2vModels = [
     "provider_name": "Muapi"
   },
   {
+    "id": "seedance-2.6-spicy-image-to-video",
+    "name": "Seedance 2.6 Spicy",
+    "endpoint": "seedance-2.6-spicy-image-to-video",
+    "family": "seedance-2.6",
+    "imageField": "image_url",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the motion.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "image_url": {
+        "type": "string",
+        "title": "Image URL",
+        "name": "image_url",
+        "description": "First-frame image. Output follows the image's aspect ratio.",
+        "field": "image",
+        "examples": [
+          "https://cdn.muapi.ai/assets/image_download_23.avif"
+        ]
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "type": "boolean",
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "provider": "bytedance",
+    "provider_name": "ByteDance"
+  },
+  {
+    "id": "happywan-spicy-image-to-video",
+    "name": "HappyWan Spicy",
+    "endpoint": "happywan-spicy-image-to-video",
+    "family": "happywan-spicy",
+    "imageField": "image_url",
+    "lastImageField": "last_image",
+    "hasPrompt": true,
+    "promptRequired": false,
+    "inputs": {
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt",
+        "description": "Describe the scene, action, camera movement and sound.",
+        "examples": [
+          "The girl slowly turns toward the camera and smiles as the light shifts from cool to warm."
+        ]
+      },
+      "image_url": {
+        "type": "string",
+        "title": "First Frame",
+        "name": "image_url",
+        "description": "URL of the first-frame image (JPG, PNG, WEBP or BMP).",
+        "field": "image"
+      },
+      "last_image": {
+        "type": "string",
+        "title": "Last Frame",
+        "name": "last_image",
+        "description": "Optional URL of the last-frame image (JPG, PNG, WEBP or BMP).",
+        "field": "image"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "description": "Output aspect ratio. `adaptive` picks the ratio from the inputs and prompt.",
+        "enum": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ],
+        "default": "adaptive"
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "description": "Length in seconds: a whole number from 2 to 45, or -1 to let the model choose (billed on the chosen length). The slider covers 2-45; the API also accepts -1.",
+        "type": "int",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "type": "boolean",
+        "title": "Audio",
+        "name": "audio",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "provider": "muapi",
+    "provider_name": "MuAPI"
+  },
+  {
     "id": "motion-controls",
     "name": "Motion Controls",
     "endpoint": "generate_wan_ai_effects",
@@ -18698,9 +19005,10 @@ export const i2vModels = [
         "name": "duration",
         "description": "The duration of the generated video in seconds",
         "default": 5,
-        "minValue": 3,
-        "maxValue": 12,
-        "step": 1
+        "enum": [
+          5,
+          10
+        ]
       },
       "camera_fixed": {
         "type": "boolean",

@@ -1341,7 +1341,14 @@ export default function VideoStudio({
         setImageMode(restoredMode === "i2v");
         setV2vMode(restoredMode === "v2v");
         if (data.selectedAr) setSelectedAr(data.selectedAr);
-        if (data.selectedDuration) setSelectedDuration(data.selectedDuration);
+        if (data.selectedDuration) {
+          const allowed = getGroupedVideoConfiguration(restoredModelId)
+            ? []
+            : (restoredMode === "i2v" ? getDurationsForI2VModel : getDurationsForModel)(restoredModelId);
+          if (allowed.length === 0 || allowed.includes(data.selectedDuration)) {
+            setSelectedDuration(data.selectedDuration);
+          }
+        }
         if (restoredResolution) setSelectedResolution(restoredResolution);
         if (data.selectedQuality) setSelectedQuality(data.selectedQuality);
         if (data.selectedEffect) setSelectedEffect(data.selectedEffect);
