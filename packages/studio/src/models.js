@@ -5187,9 +5187,10 @@ export const t2vModels = [
         "type": "int",
         "description": "The duration of the generated video in seconds",
         "default": 5,
-        "minValue": 3,
-        "maxValue": 12,
-        "step": 1
+        "enum": [
+          5,
+          10
+        ]
       },
       "resolution": {
         "enum": [
@@ -18698,9 +18699,10 @@ export const i2vModels = [
         "name": "duration",
         "description": "The duration of the generated video in seconds",
         "default": 5,
-        "minValue": 3,
-        "maxValue": 12,
-        "step": 1
+        "enum": [
+          5,
+          10
+        ]
       },
       "camera_fixed": {
         "type": "boolean",
