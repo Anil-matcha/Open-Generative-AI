@@ -8,8 +8,8 @@
 **Community:** Join [Discord](https://discord.com/invite/zpnuBRXhKg) for discussions and support
 
 
-<p align="center"><a href="https://youtu.be/Ak2X5R_5OBk"><img src="https://i.ytimg.com/vi/Ak2X5R_5OBk/maxresdefault.jpg" width="720"></a></p>
-<p align="center"><a href="https://youtu.be/Ak2X5R_5OBk"><b>▶ Watch: How To use Free Uncensored Grok Bot Alternative: 800+ Video, Image and LLM Tools (How to Get Them) </b></a></p>
+<p align="center"><a href="https://youtu.be/GNYACxY4Rs8"><img src="https://i.ytimg.com/vi/GNYACxY4Rs8/maxresdefault.jpg" width="720"></a></p>
+<p align="center"><a href="https://youtu.be/GNYACxY4Rs8"><b>▶ Watch: How To Run The BEST Uncensored AI Video Models On Your Computer </b></a></p>
 
 <p align="center">
   <a href="https://github.com/Anil-matcha/awesome-generative-ai-apps">
