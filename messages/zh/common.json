@@ -15,7 +15,8 @@
     "agents": "智能体",
     "design-agent": "设计智能体",
     "apps": "探索应用",
-    "ai-influencer": "AI 网红工作室"
+    "ai-influencer": "AI 网红工作室",
+    "effects": "AI 特效"
   },
   "categories": {
     "images": "图像",
@@ -29,6 +30,7 @@
     "expandSidebar": "展开侧边栏",
     "collapseSidebar": "收起侧边栏",
     "toggleNavMenu": "切换导航菜单",
+    "apiBalance": "MuAPI 积分余额",
     "studioNavigation": "工作室导航",
     "toolsSuffix": "工具",
     "settings": "设置",
@@ -43,6 +45,99 @@
     "activeApiKey": "当前 API 密钥",
     "changeKey": "更换密钥",
     "close": "关闭"
+  },
+  "home": {
+    "navExplore": "探索",
+    "navMain": "主导航",
+    "navImage": "图像",
+    "navVideo": "视频",
+    "navAudio": "音频",
+    "navApps": "应用",
+    "navSpotlights": "精选工具",
+    "headerCreate": "创作",
+    "eyebrow": "适用于多种创作形式的工具箱",
+    "headlineStart": "把灵感变成",
+    "headlineEmphasis": "图像、动态与声音。",
+    "intro": "在一个专注的工作空间中创作、编辑和塑造媒体，为创作者和团队提供多种工具。",
+    "startCreating": "开始创作",
+    "browseTools": "浏览全部工具",
+    "madeInOpenGen": "由 OpenGen 创作",
+    "gallerySubtitle": "探索实现下一个创意所需的工具和工作室。",
+    "influencerTitle": "AI 虚拟网红",
+    "influencerSubtitle": "探索 OpenGen AI 网红工作室中的角色类型。",
+    "effectsTitle": "AI 特效",
+    "effectsSubtitle": "选择一个特效，用自己的照片试试看。",
+    "effectsCount": "{count} 个特效",
+    "effectGroupCount": "{count} 个特效",
+    "effectGroupTitles": {
+      "ai-video-effects": "AI 视频特效",
+      "motion-controls": "镜头运动",
+      "vfx": "视觉特效",
+      "video-effects": "视频特效"
+    },
+    "tryIt": "试试看",
+    "influencerCharacters": {
+      "human": "人类",
+      "elf": "精灵",
+      "amphibian": "两栖类",
+      "reptile": "爬行动物",
+      "crocodile": "鳄鱼",
+      "mantis": "螳螂",
+      "bee": "蜜蜂",
+      "octopus": "章鱼"
+    },
+    "carouselLabel": "OpenGen 精选工作室",
+    "previous": "上一个精选工作室",
+    "next": "下一个精选工作室",
+    "showSlide": "显示精选工作室 {number}",
+    "openStudio": "打开工作室",
+    "slides": {
+      "image": {
+        "label": "图像工作室",
+        "title": "为灵感定格成像。",
+        "description": "从提示词或参考图开始，再按照自己的方向塑造图像。",
+        "alt": "旅人走过石桥，桥下是雾气弥漫的森林峡谷"
+      },
+      "video": {
+        "label": "视频工作室",
+        "title": "让场景动起来。",
+        "description": "从提示词或源媒体创建片段，再调整运动与画面风格。",
+        "alt": "蓝调时刻穿过雨雾阿尔卑斯山谷的列车"
+      },
+      "workflow": {
+        "label": "工作流与智能体",
+        "title": "打造自己的创作流程。",
+        "description": "将可重复的步骤和 AI 智能体融入工作方式。",
+        "alt": "由发光线条连接的半透明工作流面板"
+      }
+    },
+    "categoriesTitle": "选择下一个工作空间",
+    "categoriesSubtitle": "直接进入你想继续的创作环节。",
+    "categoryDescriptions": {
+      "images": "创作、构图并探索视觉风格。",
+      "video": "生成、编辑视频并引导场景运动。",
+      "audio": "为创意和剪辑制作音频。",
+      "agents": "连接创作工作流、智能体和现成应用。"
+    },
+    "toolCount": "{count} 个工具",
+    "spotlightEyebrow": "从这里开始",
+    "spotlightTitle": "选择创作流程",
+    "spotlightSubtitle": "直接进入适合下一项任务的工作室。",
+    "spotlights": {
+      "cinema": { "title": "塑造镜头", "description": "探索相机、镜头和电影感控制。", "alt": "黄昏时分海岸公路上的复古汽车" },
+      "clipping": { "title": "找到精彩片段", "description": "将较长视频剪成适合分享的短片。", "alt": "滑板者在城市台阶上腾空跃起" },
+      "workflows": { "title": "构建可重复的流程", "description": "连接工具和步骤，创建可复用的工作流。" }
+    },
+    "howEyebrow": "快速开始",
+    "howTitle": "从灵感到成品",
+    "howSubtitle": "选择工作空间，描述你的想法，然后继续完善结果。",
+    "steps": {
+      "choose": { "title": "选择工具", "description": "从图像、视频、音频、设计或自动化开始。" },
+      "direct": { "title": "描述方向", "description": "添加提示词、设置，或选择要处理的媒体。" },
+      "create": { "title": "创作并完善", "description": "生成结果、调整细节，并在准备好后下载。" }
+    },
+    "footerNote": "Open Generative AI",
+    "footerTagline": "创意工具，汇聚于开放工作空间。"
   },
   "notifications": {
     "generating": "正在生成",

@@ -1,7 +1,9 @@
 import './globals.css';
+import './home.css';
 import { Inter } from "next/font/google";
 import { headers } from 'next/headers';
 import { getLocaleConfig } from '@/lib/locales';
+import AppNavbar from '@/components/AppNavbar';
 
 const inter = Inter({
   variable: "--font-inter",
@@ -18,7 +20,8 @@ export default async function RootLayout({ children }) {
   // through as a plain response header — the root layout is shared by
   // every locale's route tree, so it can't take a `locale` prop directly.
   const headerList = await headers();
-  const { htmlLang } = getLocaleConfig(headerList.get('x-locale'));
+  const locale = headerList.get('x-locale') || 'en';
+  const { htmlLang } = getLocaleConfig(locale);
 
   return (
     <html lang={htmlLang} suppressHydrationWarning>
@@ -26,7 +29,10 @@ export default async function RootLayout({ children }) {
         {/* Apply the saved theme before first paint to avoid a dark flash. */}
         <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}" }} />
       </head>
-      <body className={inter.variable}>{children}</body>
+      <body className={inter.variable}>
+        <AppNavbar locale={locale} />
+        {children}
+      </body>
     </html>
   );
 }

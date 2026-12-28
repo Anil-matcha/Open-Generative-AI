@@ -17561,6 +17561,7 @@ export const i2vModels = [
     "family": "effects",
     "imageField": "image_url",
     "hasPrompt": true,
+    "promptRequired": true,
     "inputs": {
       "prompt": {
         "type": "string",
@@ -17699,6 +17700,7 @@ export const i2vModels = [
     "family": "effects",
     "imageField": "image_url",
     "hasPrompt": true,
+    "promptRequired": true,
     "inputs": {
       "prompt": {
         "type": "string",
@@ -17820,6 +17822,7 @@ export const i2vModels = [
     "family": "effects",
     "imageField": "image_url",
     "hasPrompt": true,
+    "promptRequired": true,
     "inputs": {
       "prompt": {
         "type": "string",

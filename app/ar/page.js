@@ -1,5 +1,10 @@
-import { redirect } from 'next/navigation';
+import HomeLanding from '@/components/HomeLanding';
+
+export const metadata = {
+  title: 'Open Generative AI — أدوات إبداعية للصور والفيديو والصوت',
+  description: 'أنشئ الصور والفيديو والصوت وحررها وطوّرها في Open Generative AI.',
+};
 
 export default function ArHome() {
-  redirect('/ar/studio');
+  return <HomeLanding locale="ar" />;
 }

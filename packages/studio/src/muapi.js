@@ -70,8 +70,27 @@ async function submitAndPoll(endpoint, payload, key, onRequestId, maxAttempts = 
     });
     if (!response.ok) {
         const errText = await response.text();
-        notifyAuthRequired(response.status, errText);
-        throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
+        let detail = errText;
+        try {
+            const body = JSON.parse(errText);
+            if (Array.isArray(body.detail)) {
+                detail = body.detail.map((item) => {
+                    const path = Array.isArray(item.loc) ? item.loc.slice(1).join('.') : '';
+                    const message = item.msg || item.message || JSON.stringify(item);
+                    return path ? `${path}: ${message}` : message;
+                }).join('; ');
+            } else if (typeof body.detail === 'string') {
+                detail = body.detail;
+            } else if (body.detail && typeof body.detail === 'object') {
+                detail = body.detail.message || body.detail.error || JSON.stringify(body.detail);
+            } else {
+                detail = body.message || body.error || errText;
+            }
+        } catch {
+            // Keep plain-text upstream errors readable as-is.
+        }
+        notifyAuthRequired(response.status, detail);
+        throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${detail}`);
     }
     const submitData = await response.json();
     const requestId = submitData.request_id || submitData.id;

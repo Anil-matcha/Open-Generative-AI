@@ -15,7 +15,8 @@
     "agents": "Agents",
     "design-agent": "Design Agent",
     "apps": "Explore Apps",
-    "ai-influencer": "AI Influencer Studio"
+    "ai-influencer": "AI Influencer Studio",
+    "effects": "AI Effects"
   },
   "categories": {
     "images": "Images",
@@ -29,6 +30,7 @@
     "expandSidebar": "Expand sidebar",
     "collapseSidebar": "Collapse sidebar",
     "toggleNavMenu": "Toggle Navigation Menu",
+    "apiBalance": "MuAPI credit balance",
     "studioNavigation": "Studio navigation",
     "toolsSuffix": "tools",
     "settings": "Settings",
@@ -43,6 +45,99 @@
     "activeApiKey": "Active API Key",
     "changeKey": "Change Key",
     "close": "Close"
+  },
+  "home": {
+    "navExplore": "Explore",
+    "navMain": "Main navigation",
+    "navImage": "Image",
+    "navVideo": "Video",
+    "navAudio": "Audio",
+    "navApps": "Apps",
+    "navSpotlights": "Featured",
+    "headerCreate": "Create",
+    "eyebrow": "A creative toolkit for every format",
+    "headlineStart": "Turn ideas into",
+    "headlineEmphasis": "images, motion, and sound.",
+    "intro": "Make, edit, and shape media in one focused workspace, with tools for creators and teams.",
+    "startCreating": "Start creating",
+    "browseTools": "Browse all tools",
+    "madeInOpenGen": "Made in OpenGen",
+    "gallerySubtitle": "Explore the tools and studios behind your next idea.",
+    "influencerTitle": "AI INFLUENCER",
+    "influencerSubtitle": "Explore the character types available in OpenGen's AI Influencer Studio.",
+    "effectsTitle": "EFFECTS",
+    "effectsSubtitle": "Pick an effect and try it with your own photo.",
+    "effectsCount": "{count} effects",
+    "effectGroupCount": "{count} effects",
+    "effectGroupTitles": {
+      "ai-video-effects": "AI VIDEO EFFECTS",
+      "motion-controls": "MOTION CONTROLS",
+      "vfx": "VFX",
+      "video-effects": "VIDEO EFFECTS"
+    },
+    "tryIt": "Try it",
+    "influencerCharacters": {
+      "human": "Human",
+      "elf": "Elf",
+      "amphibian": "Amphibian",
+      "reptile": "Reptile",
+      "crocodile": "Crocodile",
+      "mantis": "Mantis",
+      "bee": "Bee",
+      "octopus": "Octopus"
+    },
+    "carouselLabel": "Featured OpenGen studios",
+    "previous": "Previous featured studio",
+    "next": "Next featured studio",
+    "showSlide": "Show featured studio {number}",
+    "openStudio": "Open studio",
+    "slides": {
+      "image": {
+        "label": "Image Studio",
+        "title": "Give an idea a frame.",
+        "description": "Start with a prompt or a reference, then shape the image in your own direction.",
+        "alt": "A traveler crossing a stone bridge above a misty forest gorge"
+      },
+      "video": {
+        "label": "Video Studio",
+        "title": "Let the scene move.",
+        "description": "Build a sequence from a prompt or source media, then refine its motion and look.",
+        "alt": "A passenger train moving through a rainy alpine valley at blue hour"
+      },
+      "workflow": {
+        "label": "Workflows & Agents",
+        "title": "Make a creative flow your own.",
+        "description": "Bring repeatable steps and AI agents into the way you work.",
+        "alt": "Translucent workflow panels connected by glowing lines"
+      }
+    },
+    "categoriesTitle": "Choose your next workspace",
+    "categoriesSubtitle": "Jump into the part of the creative process you want to work on.",
+    "categoryDescriptions": {
+      "images": "Create, compose, and direct a visual style.",
+      "video": "Generate, edit, and guide movement through a scene.",
+      "audio": "Build audio to support your ideas and edits.",
+      "agents": "Connect creative workflows, agents, and ready-made apps."
+    },
+    "toolCount": "{count} tools",
+    "spotlightEyebrow": "A few places to begin",
+    "spotlightTitle": "Pick a creative workflow",
+    "spotlightSubtitle": "Go straight to a focused studio for your next task.",
+    "spotlights": {
+      "cinema": { "title": "Shape the shot", "description": "Explore camera, lens, and cinematic controls.", "alt": "A vintage car on a coastal road at dusk" },
+      "clipping": { "title": "Find the standout moment", "description": "Turn longer footage into shareable short clips.", "alt": "A skateboarder captured in midair above city steps" },
+      "workflows": { "title": "Build a repeatable flow", "description": "Connect tools and steps into a workflow you can reuse." }
+    },
+    "howEyebrow": "Getting started",
+    "howTitle": "From idea to finished media",
+    "howSubtitle": "Choose a workspace, bring your direction, and keep shaping the result.",
+    "steps": {
+      "choose": { "title": "Choose a tool", "description": "Start in image, video, audio, design, or automation." },
+      "direct": { "title": "Give it direction", "description": "Add a prompt, settings, or the media you want to work with." },
+      "create": { "title": "Create and refine", "description": "Generate a result, make adjustments, and download when ready." }
+    },
+    "footerNote": "Open Generative AI",
+    "footerTagline": "Creative tools, in one open workspace."
   },
   "notifications": {
     "generating": "is generating",
