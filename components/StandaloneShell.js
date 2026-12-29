@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { ImageStudio, VideoStudio, EffectStudio, ClippingStudio, MotionControlStudio, VibeMotionStudio, LipSyncStudio, RecastStudio, CinemaStudio, AudioStudio, MarketingStudio, WorkflowStudio, AgentStudio, AppsStudio, AiInfluencerStudio, LayersStudio, getUserBalance } from 'studio';
+import { ImageStudio, ImageEffectsStudio, VideoStudio, EffectStudio, ClippingStudio, MotionControlStudio, VibeMotionStudio, LipSyncStudio, RecastStudio, CinemaStudio, AudioStudio, MarketingStudio, WorkflowStudio, AgentStudio, AppsStudio, AiInfluencerStudio, LayersStudio, getUserBalance } from 'studio';
 import { FiChevronLeft, FiMenu, FiSettings, FiZap } from 'react-icons/fi';
 
 const DesignAgentStudio = dynamic(() => import('studio').then(mod => mod.DesignAgentStudio), {
@@ -32,6 +32,11 @@ const TABS = [
         <polyline points="21 15 16 10 5 21"/>
       </svg>
     )
+  },
+  {
+    id: 'image-effects',
+    label: 'Image Effects',
+    icon: <FiZap aria-hidden="true" size={18} />
   },
   {
     id: 'layers',
@@ -219,7 +224,7 @@ const NAVIGATION_CATEGORIES = [
   {
     id: 'images',
     label: 'Images',
-    tabIds: ['image', 'layers', 'cinema', 'design-agent', 'ai-influencer'],
+    tabIds: ['image', 'image-effects', 'layers', 'cinema', 'design-agent', 'ai-influencer'],
     icon: (
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="3" width="18" height="18" rx="2"/>
@@ -807,7 +812,7 @@ export default function StandaloneShell({ locale = 'en' }) {
       )}
 
       {/* Vadoo promo banner */}
-      {showVadooBanner && activeTab !== 'effects' && activeTab !== 'video' && activeTab !== 'image' && (
+      {showVadooBanner && activeTab !== 'effects' && activeTab !== 'image-effects' && activeTab !== 'video' && activeTab !== 'image' && (
         <div className="flex-shrink-0 w-full bg-indigo-600 flex items-center justify-center px-4 py-2 gap-3 relative z-50">
           <a
             href="https://vadoo.tv"
@@ -989,6 +994,9 @@ export default function StandaloneShell({ locale = 'en' }) {
         <div className="flex-1 min-h-0 h-full relative overflow-hidden bg-[#030303]">
         <div className={activeTab === 'image' ? "h-full w-full" : "hidden"}>
           <ImageStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('image')} onGenerationEnd={makeGenerationEndCallback('image')} onGenerationComplete={makeSuccessCallback('image')} onGenerationError={makeErrorCallback('image')} />
+        </div>
+        <div className={activeTab === 'image-effects' ? "h-full w-full" : "hidden"}>
+          <ImageEffectsStudio apiKey={apiKey} locale={locale} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('image-effects')} onGenerationEnd={makeGenerationEndCallback('image-effects')} onGenerationComplete={makeSuccessCallback('image-effects')} onGenerationError={makeErrorCallback('image-effects')} />
         </div>
         <div className={activeTab === 'layers' ? "h-full w-full" : "hidden"}>
           <LayersStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onGenerationStart={makeGenerationStartCallback('layers')} onGenerationEnd={makeGenerationEndCallback('layers')} onGenerationComplete={makeSuccessCallback('layers')} onGenerationError={makeErrorCallback('layers')} />

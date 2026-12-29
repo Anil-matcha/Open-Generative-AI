@@ -1,6 +1,7 @@
 {
   "tabs": {
     "image": "استوديو الصور",
+    "image-effects": "تأثيرات الصور",
     "layers": "استوديو الطبقات",
     "video": "استوديو الفيديو",
     "audio": "استوديو الصوت",
@@ -65,6 +66,16 @@
     "gallerySubtitle": "استكشف الأدوات والاستوديوهات التي تساعدك على تطوير فكرتك التالية.",
     "influencerTitle": "شخصيات المؤثرين بالذكاء الاصطناعي",
     "influencerSubtitle": "اكتشف أنواع الشخصيات المتاحة في استوديو المؤثرين من OpenGen.",
+    "imageEffectsTitle": "تأثيرات الصور",
+    "imageEffectsSubtitle": "اختر نمطاً أو إعداداً مسبقاً وحوّل صورتك.",
+    "imageEffectsCount": "{count} تأثيراً",
+    "imageEffectGroupCount": "{count} تأثيراً",
+    "imageEffectGroupTitles": {
+      "photo-pack": "حزم الصور",
+      "portrait-stylist": "أنماط البورتريه",
+      "flux-kontext-effects": "التحرير بالذكاء الاصطناعي",
+      "artistic-styles": "الأنماط الفنية"
+    },
     "effectsTitle": "التأثيرات",
     "effectsSubtitle": "اختر تأثيراً وجرّبه على صورتك.",
     "effectsCount": "{count} تأثيراً",

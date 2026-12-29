@@ -1,6 +1,7 @@
 "use client";
 
 export { default as ImageStudio } from './components/ImageStudio';
+export { default as ImageEffectsStudio } from './components/ImageEffectsStudio';
 export { default as VideoStudio } from './components/VideoStudio';
 export { default as EffectStudio } from './components/EffectStudio';
 export { default as ClippingStudio } from './components/ClippingStudio';

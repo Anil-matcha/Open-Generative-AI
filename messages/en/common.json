@@ -1,6 +1,7 @@
 {
   "tabs": {
     "image": "Image Studio",
+    "image-effects": "Image Effects",
     "layers": "Layers Studio",
     "video": "Video Studio",
     "audio": "Audio Studio",
@@ -65,6 +66,16 @@
     "gallerySubtitle": "Explore the tools and studios behind your next idea.",
     "influencerTitle": "AI INFLUENCER",
     "influencerSubtitle": "Explore the character types available in OpenGen's AI Influencer Studio.",
+    "imageEffectsTitle": "IMAGE EFFECTS",
+    "imageEffectsSubtitle": "Pick a photo style or preset and transform your image.",
+    "imageEffectsCount": "{count} presets",
+    "imageEffectGroupCount": "{count} presets",
+    "imageEffectGroupTitles": {
+      "photo-pack": "PHOTO PACKS",
+      "portrait-stylist": "PORTRAIT STYLES",
+      "flux-kontext-effects": "AI EDITING",
+      "artistic-styles": "ARTISTIC STYLES"
+    },
     "effectsTitle": "EFFECTS",
     "effectsSubtitle": "Pick an effect and try it with your own photo.",
     "effectsCount": "{count} effects",

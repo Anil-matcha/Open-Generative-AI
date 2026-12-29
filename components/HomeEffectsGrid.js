@@ -58,7 +58,7 @@ function EffectArtwork({ effect }) {
   return <img className="ff-home-effects-image" src={effect.previewUrl} alt="" loading="lazy" decoding="async" />;
 }
 
-function EffectGroup({ group, columns, href, groupCountLabel, showMoreLabel, showLessLabel }) {
+function EffectGroup({ group, columns, href, groupCountLabel, showMoreLabel, showLessLabel, idPrefix }) {
   const [expanded, setExpanded] = useState(false);
   const collapsedLimit = columns * INITIAL_ROWS;
   const hasOverflow = group.effects.length > collapsedLimit;
@@ -68,26 +68,29 @@ function EffectGroup({ group, columns, href, groupCountLabel, showMoreLabel, sho
   const remainingCount = group.effects.length - visibleEffects.length;
 
   return (
-    <section className="ff-home-effects-group" aria-labelledby={`ff-home-effects-group-${group.id}`}>
+    <section className="ff-home-effects-group" aria-labelledby={`${idPrefix}-group-${group.id}`}>
       <div className="ff-home-effects-group-head">
         <div className="ff-home-effects-group-title">
-          <h3 className="ff-home-display" id={`ff-home-effects-group-${group.id}`}>{group.title}</h3>
+          <h3 className="ff-home-display" id={`${idPrefix}-group-${group.id}`}>{group.title}</h3>
           <span className="ff-home-effects-group-count">{groupCountLabel.replace('{count}', String(group.effects.length))}</span>
         </div>
       </div>
       <div className="ff-home-effects-grid" role="list" aria-label={group.title}>
-        {visibleEffects.map((effect) => (
-          <Link
-            className="ff-home-effects-card"
-            href={`${href}?effectGroup=${encodeURIComponent(group.id)}&effect=${encodeURIComponent(effect.apiName)}`}
-            key={`${group.id}:${effect.apiName}`}
-            aria-label={`${effect.name} — ${group.title}`}
-            role="listitem"
-          >
-            <div className="ff-home-effects-art"><EffectArtwork effect={effect} /></div>
-            <span>{effect.name}</span>
-          </Link>
-        ))}
+        {visibleEffects.map((effect) => {
+          const targetGroupId = effect.groupId || group.id;
+          return (
+            <Link
+              className="ff-home-effects-card"
+              href={`${href}?effectGroup=${encodeURIComponent(targetGroupId)}&effect=${encodeURIComponent(effect.apiName)}`}
+              key={`${targetGroupId}:${effect.apiName}`}
+              aria-label={`${effect.name} — ${group.title}`}
+              role="listitem"
+            >
+              <div className="ff-home-effects-art"><EffectArtwork effect={effect} /></div>
+              <span>{effect.name}</span>
+            </Link>
+          );
+        })}
         {hasOverflow && (
           <button
             type="button"
@@ -118,6 +121,7 @@ export default function HomeEffectsGrid({
   showMoreLabel = 'Show more',
   showLessLabel = 'Show less',
   href,
+  idPrefix = 'ff-home-effects',
 }) {
   const [columns, setColumns] = useState(8);
 
@@ -129,11 +133,11 @@ export default function HomeEffectsGrid({
   }, []);
 
   return (
-    <section className="ff-home-effects-section" aria-labelledby="ff-home-effects-title">
+    <section className="ff-home-effects-section" aria-labelledby={`${idPrefix}-title`}>
       <div className="ff-home-sec-head ff-home-effects-head">
         <div>
           <div className="ff-home-effects-title-line">
-            <h2 className="ff-home-display" id="ff-home-effects-title">{title}</h2>
+            <h2 className="ff-home-display" id={`${idPrefix}-title`}>{title}</h2>
             <span className="ff-home-effects-count">{countLabel}</span>
           </div>
           <p>{subtitle}</p>
@@ -150,6 +154,7 @@ export default function HomeEffectsGrid({
             groupCountLabel={groupCountLabel}
             showMoreLabel={showMoreLabel}
             showLessLabel={showLessLabel}
+            idPrefix={idPrefix}
           />
         ))}
       </div>

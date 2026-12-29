@@ -1,6 +1,7 @@
 {
   "tabs": {
     "image": "图像工作室",
+    "image-effects": "图像特效",
     "layers": "图层工作室",
     "video": "视频工作室",
     "audio": "音频工作室",
@@ -65,6 +66,16 @@
     "gallerySubtitle": "探索实现下一个创意所需的工具和工作室。",
     "influencerTitle": "AI 虚拟网红",
     "influencerSubtitle": "探索 OpenGen AI 网红工作室中的角色类型。",
+    "imageEffectsTitle": "图像特效",
+    "imageEffectsSubtitle": "选择照片风格或预设，轻松变换你的图片。",
+    "imageEffectsCount": "{count} 个预设",
+    "imageEffectGroupCount": "{count} 个预设",
+    "imageEffectGroupTitles": {
+      "photo-pack": "写真套装",
+      "portrait-stylist": "人像造型",
+      "flux-kontext-effects": "AI 编辑",
+      "artistic-styles": "艺术风格"
+    },
     "effectsTitle": "AI 特效",
     "effectsSubtitle": "选择一个特效，用自己的照片试试看。",
     "effectsCount": "{count} 个特效",

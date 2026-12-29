@@ -10,6 +10,7 @@
     "./package.json": "./package.json",
     "./dist/tailwind.css": "./dist/tailwind.css",
     "./ImageStudio": "./src/components/ImageStudio.jsx",
+    "./ImageEffectsStudio": "./src/components/ImageEffectsStudio.jsx",
     "./VideoStudio": "./src/components/VideoStudio.jsx",
     "./AudioStudio": "./src/components/AudioStudio.jsx",
     "./ClippingStudio": "./src/components/ClippingStudio.jsx",

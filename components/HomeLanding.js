@@ -13,6 +13,7 @@ import {
 } from 'react-icons/lu';
 import { getCommonCopy, localizeStudioPath } from '@/lib/locales';
 import { HOME_THUMBNAILS } from '@/lib/home-thumbnails';
+import { imageEffectDisplayGroups } from '../packages/studio/src/imageEffectCatalog.js';
 import { videoEffectGroups } from '../packages/studio/src/videoEffectCatalog.js';
 import HomeFeaturedCarousel from './HomeHeroRow';
 import HomeEffectsGrid from './HomeEffectsGrid';
@@ -127,6 +128,12 @@ export default function HomeLanding({ locale = 'en' }) {
     label: home.influencerCharacters[character],
     href: localizeStudioPath(locale, 'ai-influencer'),
   }));
+  const imageEffects = imageEffectDisplayGroups.map((group) => ({
+    ...group,
+    title: home.imageEffectGroupTitles[group.id] || group.title,
+    effects: group.effects.filter((effect) => effect.previewUrl),
+  }));
+  const imageEffectCount = imageEffects.reduce((count, group) => count + group.effects.length, 0);
   const effectGroups = videoEffectGroups.map((group) => ({
     ...group,
     title: home.effectGroupTitles[group.id] || group.title,
@@ -182,6 +189,19 @@ export default function HomeLanding({ locale = 'en' }) {
             ))}
           </div>
         </section>
+
+        <HomeEffectsGrid
+          groups={imageEffects}
+          title={home.imageEffectsTitle}
+          subtitle={home.imageEffectsSubtitle}
+          countLabel={home.imageEffectsCount.replace('{count}', String(imageEffectCount))}
+          tryIt={home.tryIt}
+          groupCountLabel={home.imageEffectGroupCount}
+          showMoreLabel={home.effectsShowMore}
+          showLessLabel={home.effectsShowLess}
+          href={localizeStudioPath(locale, 'image-effects')}
+          idPrefix="ff-home-image-effects"
+        />
 
         <HomeEffectsGrid
           groups={effectGroups}

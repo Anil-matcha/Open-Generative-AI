@@ -1889,14 +1889,24 @@ export default function ImageStudio({
             <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#edff52] light:!bg-[#718400]" />
           </button>
           {onNavigateTab && (
-            <button
-              type="button"
-              aria-pressed="false"
-              onClick={() => onNavigateTab("layers")}
-              className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
-            >
-              {copy.workspace.layers}
-            </button>
+            <>
+              <button
+                type="button"
+                aria-pressed="false"
+                onClick={() => onNavigateTab("image-effects")}
+                className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+              >
+                {copy.workspace.effects}
+              </button>
+              <button
+                type="button"
+                aria-pressed="false"
+                onClick={() => onNavigateTab("layers")}
+                className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+              >
+                {copy.workspace.layers}
+              </button>
+            </>
           )}
         </nav>
 
