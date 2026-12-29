@@ -274,7 +274,7 @@ export default function VibeMotionStudio({
       )}
 
       {/* ── GALLERY AREA ── */}
-      <div className="flex-1 w-full max-w-7xl mx-auto overflow-y-auto custom-scrollbar pb-40 lg:pb-32 px-2">
+      <div className="flex-1 w-full max-w-7xl mx-auto overflow-y-auto custom-scrollbar pb-4 md:pb-40 lg:pb-32 px-2">
         {generating && (
           /* ── Loading card at top of grid ── */
           <div className="w-full pt-6 flex justify-center animate-fade-in-up">

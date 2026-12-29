@@ -759,11 +759,11 @@ export default function AudioStudio({
   };
 
   return (
-    <div className="w-full h-full flex bg-app-bg text-white overflow-hidden relative">
+    <div className="w-full h-full flex flex-col lg:flex-row bg-app-bg text-white overflow-y-auto lg:overflow-hidden relative">
       
       {/* ─── LEFT CONFIGURATION SIDEBAR ─── */}
       <div ref={sidebarRef} className="w-full lg:w-[400px] border-r border-zinc-900 flex flex-col bg-zinc-950/40 backdrop-blur-lg flex-shrink-0 z-30">
-        <div className="p-6 overflow-y-auto flex-1 custom-scrollbar space-y-6 pb-24">
+        <div className="p-6 lg:overflow-y-auto flex-1 custom-scrollbar space-y-6 lg:pb-24">
           
           {/* Model Selector */}
           <div className="space-y-2 relative">
@@ -1025,7 +1025,7 @@ export default function AudioStudio({
         </div>
 
         {/* Dynamic Cost & Generate Section */}
-        <div className="p-4 border-t border-zinc-900 bg-zinc-950/80 backdrop-blur-xl absolute bottom-0 left-0 w-full lg:w-[400px] z-40">
+        <div className="p-4 border-t border-zinc-900 bg-zinc-950/80 backdrop-blur-xl w-full lg:absolute lg:bottom-0 lg:left-0 lg:w-[400px] z-40">
           <button
             type="button"
             onClick={handleGenerate}
@@ -1050,7 +1050,7 @@ export default function AudioStudio({
         </div>
       </div>
       {/* ─── RIGHT CONTENT AREA ─── */}
-      <div className="flex-1 flex flex-col min-w-0 h-full relative z-20">
+      <div className="shrink-0 lg:shrink lg:flex-1 flex flex-col min-w-0 lg:h-full relative z-20">
         
         {/* Main Display panel */}
         <div className="flex-1 overflow-y-auto custom-scrollbar p-6 lg:p-10 flex flex-col justify-between">

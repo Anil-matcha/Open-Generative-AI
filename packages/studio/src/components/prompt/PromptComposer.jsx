@@ -10,7 +10,7 @@ import {
 } from "react";
 
 const DEFAULT_POSITION_CLASS =
-  "absolute bottom-4 w-full max-w-[95%] lg:max-w-4xl z-30 animate-fade-in-up";
+  "relative shrink-0 w-full z-30 px-2 pb-2 md:absolute md:bottom-4 md:px-0 md:pb-0 md:max-w-[95%] lg:max-w-4xl animate-fade-in-up";
 
 const DEFAULT_PANEL_CLASS =
   "w-full prompt-composer-panel bg-gradient-to-b from-[#18181c]/90 via-[#0f0f12]/90 to-[#0c0c0e]/95 backdrop-blur-2xl rounded-[2rem] border border-white/[0.08] p-4 flex flex-col gap-3 shadow-[0_15px_50px_rgba(0,0,0,0.8)]";
