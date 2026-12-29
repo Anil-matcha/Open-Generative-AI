@@ -3,6 +3,13 @@
     "clear": "清除",
     "uploadPrompt": "上传音频文件",
     "uploadHint": "支持 MP3、WAV、M4A，最大 20MB",
+    "uploadVideoPrompt": "上传参考视频",
+    "uploadVideoHint": "支持 MP4、MOV、WEBM，最大 100MB",
+    "uploadImagePrompt": "上传参考图片",
+    "uploadImageHint": "支持 PNG、JPG、WEBP，最大 10MB",
+    "videoSizeLimitError": "视频文件超过 100MB 限制。",
+    "imageSizeLimitError": "图片文件超过 10MB 限制。",
+    "itemLabel": "第 #{index} 项",
     "uploading": "上传中...",
     "ready": "已准备好生成",
     "maxSuffix": "（最多 {max} 个）",
@@ -20,14 +27,34 @@
     "save": "保存"
   },
   "sidebar": {
-    "modelLabel": "音频模型",
+    "aiModelsTab": "AI 模型",
+    "modelLabel": "模型",
+    "changeModel": "更换",
     "selectModel": "选择模型",
+    "searchModels": "搜索模型...",
+    "modelsSuffix": "个模型",
+    "noModelsFound": "未找到模型",
+    "categoryAll": "全部",
+    "categoryMusic": "音乐与音效",
+    "categorySpeech": "语音与配音",
+    "categoryTools": "声音克隆与工具",
+    "close": "关闭",
     "descriptionLabel": "描述",
     "selectOption": "选择选项",
     "promptPlaceholder": "输入您想要生成的内容...",
     "lyricsPromptLabel": "歌词 / 提示词",
     "fieldPlaceholder": "输入{field}...",
-    "requiredFieldError": "请填写必填字段：{field}"
+    "requiredFieldError": "请填写必填字段：{field}",
+    "requiredArrayItemError": "请填写 {field} 第 #{index} 项的 {itemField}",
+    "searchOptions": "搜索选项...",
+    "useCustomValue": "使用自定义值 \"{value}\"",
+    "clearOption": "清除选择（默认）",
+    "noOptions": "没有匹配的选项",
+    "addItem": "添加 {field}",
+    "removeItem": "移除",
+    "loadExample": "加载示例",
+    "emptyArray": "暂无条目。可在下方添加或加载示例。",
+    "optionalLabel": "可选"
   },
   "generate": {
     "generating": "正在生成音频...",
@@ -48,6 +75,56 @@
   "history": {
     "heading": "生成历史（{count}）",
     "untitled": "未命名音频",
-    "fallbackModel": "音频"
+    "fallbackModel": "音频",
+    "delete": "删除",
+    "confirmDelete": "确认删除"
+  },
+  "workspace": {
+    "tabs": "音频工作区",
+    "history": "历史记录",
+    "library": "素材库",
+    "howItWorks": "使用指南",
+    "historyTitle": "生成历史",
+    "historyDescription": "您生成的音轨，可在此试听、下载、收藏到素材库或删除。",
+    "libraryTitle": "已收藏音频",
+    "libraryDescription": "您从生成历史中收藏的音频。",
+    "resultCount": "{count} 个音轨",
+    "searchAudio": "搜索标题、提示词或模型",
+    "showGrid": "网格视图",
+    "showList": "列表视图",
+    "noHistoryMatches": "没有匹配的音轨。",
+    "noHistoryMatchesDescription": "请尝试其他搜索关键词。",
+    "clearFilters": "清除搜索",
+    "startCreating": "开始创作",
+    "save": "收藏",
+    "saved": "已收藏",
+    "saveToLibrary": "收藏到素材库",
+    "removeFromLibrary": "从素材库移除",
+    "historyEmptyTitle": "暂无音频",
+    "historyEmptyDescription": "生成的音乐、语音和音效会显示在这里，支持试听、下载、收藏与删除。",
+    "featuredModel": "精选模型",
+    "featuredDescription": "选择此模型，输入提示词、歌词或上传参考音频即可生成。",
+    "useModel": "使用此模型",
+    "moreLikeThis": "更多推荐",
+    "exploreModelsDescription": "通过预览卡片浏览音频模型，点击即可在左侧加载参数。",
+    "modelCount": "{count} 个模型",
+    "libraryEmptyTitle": "您的素材库为空",
+    "libraryEmptyDescription": "从历史记录中收藏音轨，即可保留在这里。",
+    "howTitle": "几步即可生成音频",
+    "howDescription": "选择音频模型，输入提示词或参考音频，调整支持的参数后点击生成。",
+    "steps": [
+      {
+        "title": "选择音频模型",
+        "description": "从模型选择器或素材库挑选音乐生成、多人配音、声音克隆或音轨分离模型。"
+      },
+      {
+        "title": "填写内容与参数",
+        "description": "输入歌词、对话或上传参考音频，悬停参数旁的 i 图标可查看详细说明。"
+      },
+      {
+        "title": "生成、试听并保存",
+        "description": "在波形播放器中试听成品，下载到本地，或收藏到素材库方便随时调用。"
+      }
+    ]
   }
 }

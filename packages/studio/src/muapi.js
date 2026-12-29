@@ -376,9 +376,14 @@ export async function generateAudio(apiKey, params) {
     const payload = {};
     const skipKeys = ['_modelId', 'onRequestId'];
     for (const key in params) {
-        if (!skipKeys.includes(key) && params[key] !== undefined && params[key] !== null) {
-            payload[key] = params[key];
+        const value = params[key];
+        if (skipKeys.includes(key) || value === undefined || value === null || value === '') {
+            continue;
         }
+        if (Array.isArray(value) && value.length === 0) {
+            continue;
+        }
+        payload[key] = value;
     }
     return submitAndPoll(endpoint, payload, apiKey, params.onRequestId, 900);
 }

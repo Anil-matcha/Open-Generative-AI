@@ -1,91 +1,218 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, useId } from "react";
 import toast, { Toaster } from "react-hot-toast";
+import {
+  FiArrowDown,
+  FiBookmark,
+  FiCheck,
+  FiChevronDown,
+  FiClock,
+  FiDownload,
+  FiFolder,
+  FiGrid,
+  FiImage,
+  FiInfo,
+  FiList,
+  FiLoader,
+  FiMusic,
+  FiPause,
+  FiPlay,
+  FiSearch,
+  FiTrash2,
+  FiUploadCloud,
+  FiVideo,
+  FiVolume2,
+  FiVolumeX,
+  FiX,
+} from "react-icons/fi";
 import { generateAudio, uploadFile } from "../muapi.js";
 import { formatErrorMessage } from "../utils/formatError.js";
+import {
+  buildAudioPayload,
+  createEmptyAudioItem,
+  getEnumOptions,
+  getNumericSpec,
+  getSelectedEnumLabel,
+  groupAudioModelsByProvider,
+  resolveAudioProvider,
+  sanitizeParamsForModel,
+  validateAudioParams,
+} from "../utils/audioParams.js";
 import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
 import { audioModels, getAudioModelById } from "../models.js";
 import en from "../messages/en/audioStudio.json";
 import zh from "../messages/zh/audioStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
-// ---------------------------------------------------------------------------
-// Upload button states
-// ---------------------------------------------------------------------------
 const UPLOAD_STATE = {
   IDLE: "idle",
   UPLOADING: "uploading",
   READY: "ready",
 };
 
-// ---------------------------------------------------------------------------
-// SVG Icons
-// ---------------------------------------------------------------------------
-const PlayIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M8 5v14l11-7z" />
-  </svg>
-);
+const FIELD_INPUT_CLASS =
+  "w-full rounded-lg border border-white/10 bg-[#0d0d0e] px-3 py-2 text-xs text-white outline-none transition placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-900 light:placeholder:!text-zinc-400";
 
-const PauseIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-  </svg>
-);
+function classifyAudioModel(model) {
+  const id = String(model?.id || "").toLowerCase();
+  if (
+    id.includes("voice-clone") ||
+    id.includes("convert-to-wav") ||
+    id.includes("stem-separation") ||
+    id.includes("passthrough")
+  ) {
+    return "tools";
+  }
+  if (id.includes("speech") || id.includes("tts") || id.includes("dialogue") || id.includes("elevenlabs") || id.includes("fish")) {
+    return "speech";
+  }
+  return "music";
+}
 
-const VolumeIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-  </svg>
-);
-
-const VolumeMuteIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-    <line x1="23" y1="9" x2="17" y2="15" />
-    <line x1="17" y1="9" x2="23" y2="15" />
-  </svg>
-);
-
-const MusicIcon = ({ className = "text-[#22d3ee]" }) => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-    <path d="M9 18V5l12-2v13" />
-    <circle cx="6" cy="18" r="3" />
-    <circle cx="18" cy="16" r="3" />
-  </svg>
-);
-
-const TrashIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <polyline points="3 6 5 6 21 6" />
-    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-    <line x1="10" y1="11" x2="10" y2="17" />
-    <line x1="14" y1="11" x2="14" y2="17" />
-  </svg>
-);
+function getModelProviderLabel(model) {
+  return resolveAudioProvider(model).name;
+}
 
 // ---------------------------------------------------------------------------
-// Single File Uploader Component
+// Viewport-safe 'i' Info Tooltip (shows parameter / model descriptions on hover)
 // ---------------------------------------------------------------------------
-function AudioFileUploader({ label, value, onChange, apiKey, copy = en }) {
+function InfoTooltip({ text, label }) {
+  const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState({ top: 0, left: 0, below: false });
+  const triggerRef = useRef(null);
+  const tooltipId = useId();
+
+  if (!text || String(text).trim() === "") return null;
+
+  const updateCoords = () => {
+    const el = triggerRef.current;
+    if (!el || typeof window === "undefined") return;
+    const rect = el.getBoundingClientRect();
+    const width = Math.min(264, window.innerWidth - 24);
+    const below = rect.top < 120;
+    const top = below ? rect.bottom + 8 : rect.top - 8;
+    const left = Math.min(Math.max(12, rect.left - 8), window.innerWidth - width - 12);
+    setCoords({ top, left, below, width });
+  };
+
+  const show = () => {
+    updateCoords();
+    setOpen(true);
+  };
+
+  const hide = () => setOpen(false);
+
+  return (
+    <span className="relative inline-flex items-center">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={label ? `${label}: ${text}` : text}
+        aria-describedby={open ? tooltipId : undefined}
+        onMouseEnter={show}
+        onMouseLeave={hide}
+        onFocus={show}
+        onBlur={hide}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (open) hide();
+          else show();
+        }}
+        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-white/40 transition-colors hover:bg-white/[0.08] hover:text-[#edff52] focus-visible:text-[#edff52] focus-visible:outline-none light:!text-zinc-400 light:hover:!bg-zinc-200/70 light:hover:!text-[#718400]"
+      >
+        <FiInfo size={12} aria-hidden="true" />
+      </button>
+      {open && (
+        <span
+          id={tooltipId}
+          role="tooltip"
+          style={{
+            position: "fixed",
+            top: coords.top,
+            left: coords.left,
+            width: coords.width,
+            transform: coords.below ? "translateY(0)" : "translateY(-100%)",
+          }}
+          className="pointer-events-none z-[120] rounded-lg border border-white/15 bg-[#18181b] px-3 py-2 text-[11px] font-normal normal-case tracking-normal leading-relaxed text-zinc-100 shadow-2xl light:!border-zinc-700 light:!bg-zinc-900 light:!text-white"
+        >
+          {text}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function FieldLabel({ label, required = false, description, compact = false, htmlFor }) {
+  return (
+    <div className="flex items-center gap-1.5 min-w-0">
+      <label
+        htmlFor={htmlFor}
+        className={`${compact ? "text-[11px]" : "text-xs"} font-medium text-white/65 light:!text-zinc-600 truncate`}
+      >
+        {label}
+        {required && (
+          <span className="ml-1 text-[#edff52] light:!text-[#718400]" aria-hidden="true">
+            *
+          </span>
+        )}
+      </label>
+      <InfoTooltip text={description} label={label} />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Single File Uploader Component (Audio, Video, or Image Reference)
+// ---------------------------------------------------------------------------
+function AudioFileUploader({
+  label,
+  value,
+  onChange,
+  apiKey,
+  copy = en,
+  mediaKind = "audio",
+  required = false,
+  description,
+  hideLabel = false,
+}) {
   const [uploadState, setUploadState] = useState(value ? UPLOAD_STATE.READY : UPLOAD_STATE.IDLE);
   const [progress, setProgress] = useState(0);
-  const [fileName, setFileName] = useState(value ? value.split('/').pop().slice(-30) : "");
+  const [fileName, setFileName] = useState(value ? String(value).split("/").pop().slice(-30) : "");
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef(null);
   const dragCounterRef = useRef(0);
+
+  const acceptAttr = mediaKind === "video" ? "video/*" : mediaKind === "image" ? "image/*" : "audio/*";
+  const maxBytes = mediaKind === "video" ? 100 * 1024 * 1024 : mediaKind === "image" ? 10 * 1024 * 1024 : 20 * 1024 * 1024;
+  const uploadPromptText =
+    mediaKind === "video"
+      ? copy.uploader.uploadVideoPrompt
+      : mediaKind === "image"
+        ? copy.uploader.uploadImagePrompt
+        : copy.uploader.uploadPrompt;
+  const uploadHintText =
+    mediaKind === "video"
+      ? copy.uploader.uploadVideoHint
+      : mediaKind === "image"
+        ? copy.uploader.uploadImageHint
+        : copy.uploader.uploadHint;
+  const sizeLimitMessage =
+    mediaKind === "video"
+      ? copy.uploader.videoSizeLimitError
+      : mediaKind === "image"
+        ? copy.uploader.imageSizeLimitError
+        : copy.uploader.sizeLimitError;
 
   useEffect(() => {
     if (!value) {
       setUploadState(UPLOAD_STATE.IDLE);
       setFileName("");
       setProgress(0);
-    } else if (uploadState !== UPLOAD_STATE.READY) {
+    } else {
       setUploadState(UPLOAD_STATE.READY);
-      setFileName(value.split('/').pop().slice(-30));
+      setFileName(String(value).split("/").pop().slice(-30));
     }
   }, [value]);
 
@@ -93,8 +220,8 @@ function AudioFileUploader({ label, value, onChange, apiKey, copy = en }) {
     const file = files?.[0];
     if (!file) return;
 
-    if (file.size > 20 * 1024 * 1024) {
-      alert(copy.uploader.sizeLimitError);
+    if (file.size > maxBytes) {
+      toast.error(sizeLimitMessage);
       return;
     }
 
@@ -110,7 +237,7 @@ function AudioFileUploader({ label, value, onChange, apiKey, copy = en }) {
       onChange(url);
     } catch (err) {
       setUploadState(UPLOAD_STATE.IDLE);
-      alert(copy.uploader.uploadFailedError.replace('{message}', err.message));
+      toast.error(copy.uploader.uploadFailedError.replace("{message}", err.message));
     } finally {
       setProgress(0);
     }
@@ -118,11 +245,12 @@ function AudioFileUploader({ label, value, onChange, apiKey, copy = en }) {
 
   const handleInputChange = (e) => {
     handleUpload(Array.from(e.target.files || []));
+    e.target.value = "";
   };
 
   const clearFile = (e) => {
     e.stopPropagation();
-    onChange(null);
+    onChange("");
   };
 
   const handleDragEnter = (e) => {
@@ -163,68 +291,78 @@ function AudioFileUploader({ label, value, onChange, apiKey, copy = en }) {
     }
   };
 
+  const KindIcon = mediaKind === "video" ? FiVideo : mediaKind === "image" ? FiImage : FiMusic;
+
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <label className="text-xs font-bold text-zinc-200 uppercase tracking-wider">
-          {label}
-        </label>
-        {uploadState === UPLOAD_STATE.READY && (
-          <button
-            type="button"
-            onClick={clearFile}
-            className="text-xs font-bold text-red-400 hover:text-red-300 transition-colors uppercase tracking-wider flex items-center gap-1.5"
-          >
-            <TrashIcon /> {copy.uploader.clear}
-          </button>
-        )}
-      </div>
+    <div className="space-y-1.5">
+      {!hideLabel && (
+        <div className="flex items-center justify-between gap-2">
+          <FieldLabel label={label} required={required} description={description} />
+          {uploadState === UPLOAD_STATE.READY && (
+            <button
+              type="button"
+              onClick={clearFile}
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-red-400 transition-colors hover:text-red-300"
+            >
+              <FiTrash2 size={11} aria-hidden="true" />
+              {copy.uploader.clear}
+            </button>
+          )}
+        </div>
+      )}
 
       <div
+        role="button"
+        tabIndex={0}
         onClick={() => uploadState === UPLOAD_STATE.IDLE && fileInputRef.current?.click()}
+        onKeyDown={(e) => {
+          if ((e.key === "Enter" || e.key === " ") && uploadState === UPLOAD_STATE.IDLE) {
+            e.preventDefault();
+            fileInputRef.current?.click();
+          }
+        }}
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
         onDrop={handleDrop}
-        className={`relative border rounded p-4 transition-all duration-300 flex items-center gap-3.5 cursor-pointer ${
+        className={`group relative flex items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors cursor-pointer ${
           isDragging
-            ? "border-primary bg-primary/15 shadow-[0_0_15px_rgba(34,211,238,0.15)]"
+            ? "border-[#edff52] bg-[#edff52]/10"
             : uploadState === UPLOAD_STATE.READY
-            ? "border-primary/60 bg-primary/10 shadow-[0_0_15px_rgba(34,211,238,0.05)]"
-            : "border-zinc-700 bg-zinc-900 hover:bg-zinc-850 hover:border-primary/50"
+              ? "border-[#edff52]/40 bg-[#edff52]/[0.06] light:!border-[#718400]/40 light:!bg-[#718400]/[0.06]"
+              : "border-dashed border-white/15 bg-white/[0.02] hover:border-[#edff52]/45 hover:bg-white/[0.04] light:!border-zinc-300 light:!bg-zinc-50 light:hover:!border-[#718400]/50 light:hover:!bg-zinc-100"
         }`}
       >
         <input
           ref={fileInputRef}
           type="file"
-          accept="audio/*"
+          accept={acceptAttr}
           className="hidden"
           onChange={handleInputChange}
         />
 
         {uploadState === UPLOAD_STATE.IDLE && (
           <>
-            <div className="w-10 h-10 rounded bg-zinc-800 flex items-center justify-center text-zinc-200 border border-zinc-700/50">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
-              </svg>
-            </div>
-            <div className="text-left">
-              <div className="text-xs font-bold text-white">{copy.uploader.uploadPrompt}</div>
-              <div className="text-[11px] text-zinc-300 font-medium mt-0.5">{copy.uploader.uploadHint}</div>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-white/60 transition-colors group-hover:text-[#edff52] light:!bg-zinc-100 light:!text-zinc-500 light:group-hover:!text-[#718400]">
+              <FiUploadCloud size={16} aria-hidden="true" />
+            </span>
+            <div className="min-w-0 text-left">
+              <div className="truncate text-xs font-medium text-white/85 light:!text-zinc-800">{uploadPromptText}</div>
+              <div className="mt-0.5 text-[10px] text-white/45 light:!text-zinc-500">{uploadHintText}</div>
             </div>
           </>
         )}
 
         {uploadState === UPLOAD_STATE.UPLOADING && (
-          <div className="w-full flex items-center gap-4">
-            <div className="flex-1">
-              <div className="flex justify-between text-xs text-white/95 mb-1.5 font-bold">
+          <div className="flex w-full items-center gap-3">
+            <FiLoader size={16} className="shrink-0 animate-spin text-[#edff52] light:!text-[#718400]" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <div className="mb-1 flex justify-between text-[11px] font-medium text-white/85 light:!text-zinc-800">
                 <span>{copy.uploader.uploading}</span>
                 <span>{progress}%</span>
               </div>
-              <div className="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
-                <div className="h-full bg-primary transition-all duration-300" style={{ width: `${progress}%` }} />
+              <div className="h-1.5 overflow-hidden rounded-full bg-white/10 light:!bg-zinc-200">
+                <div className="h-full bg-[#edff52] transition-all duration-300 light:!bg-[#718400]" style={{ width: `${progress}%` }} />
               </div>
             </div>
           </div>
@@ -232,13 +370,31 @@ function AudioFileUploader({ label, value, onChange, apiKey, copy = en }) {
 
         {uploadState === UPLOAD_STATE.READY && (
           <>
-            <div className="w-10 h-10 rounded bg-primary/20 flex items-center justify-center text-primary border border-primary/30">
-              <MusicIcon className="text-primary" />
+            {mediaKind === "image" && value ? (
+              <img
+                src={value}
+                alt={fileName || label}
+                className="h-9 w-9 shrink-0 rounded-md border border-white/15 object-cover light:!border-zinc-300"
+              />
+            ) : (
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#edff52]/15 text-[#edff52] light:!bg-[#718400]/15 light:!text-[#718400]">
+                <KindIcon size={16} aria-hidden="true" />
+              </span>
+            )}
+            <div className="min-w-0 flex-1 text-left">
+              <div className="truncate text-xs font-medium text-white light:!text-zinc-900">{fileName}</div>
+              <div className="text-[10px] font-medium text-[#edff52] light:!text-[#718400]">{copy.uploader.ready}</div>
             </div>
-            <div className="text-left flex-1 min-w-0">
-              <div className="text-xs font-bold text-white truncate">{fileName}</div>
-              <div className="text-[11px] text-primary font-bold mt-0.5">{copy.uploader.ready}</div>
-            </div>
+            {hideLabel && (
+              <button
+                type="button"
+                onClick={clearFile}
+                aria-label={copy.uploader.clear}
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-white/50 transition hover:bg-white/10 hover:text-red-400 light:!text-zinc-500 light:hover:!bg-zinc-200"
+              >
+                <FiTrash2 size={13} aria-hidden="true" />
+              </button>
+            )}
           </>
         )}
       </div>
@@ -247,33 +403,51 @@ function AudioFileUploader({ label, value, onChange, apiKey, copy = en }) {
 }
 
 // ---------------------------------------------------------------------------
-// Multiple File Uploader Component (for array fields like audios_list)
+// Multiple File Uploader Component (for audios_list / videos_list)
 // ---------------------------------------------------------------------------
-function AudioListUploader({ label, value = [], onChange, apiKey, maxItems = 2, copy = en }) {
+function AudioListUploader({
+  label,
+  value = [],
+  onChange,
+  apiKey,
+  maxItems = 2,
+  copy = en,
+  mediaKind = "audio",
+  required = false,
+  description,
+}) {
+  const items = Array.isArray(value) ? value.filter(Boolean) : [];
+  const slotCount = items.length < maxItems ? items.length + 1 : maxItems;
+
   const handleItemChange = (index, url) => {
-    const newItems = [...value];
+    const next = [...items];
     if (url) {
-      newItems[index] = url;
+      next[index] = url;
     } else {
-      newItems.splice(index, 1);
+      next.splice(index, 1);
     }
-    onChange(newItems.filter(Boolean));
+    onChange(next.filter(Boolean));
   };
 
   return (
-    <div className="space-y-4">
-      <label className="block text-xs font-bold text-zinc-200 uppercase tracking-wider">
-        {label} {copy.uploader.maxSuffix.replace('{max}', maxItems)}
-      </label>
-      <div className="space-y-3">
-        {Array.from({ length: maxItems }).map((_, i) => (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <FieldLabel label={label} required={required} description={description} />
+        <span className="shrink-0 text-[10px] text-white/40 light:!text-zinc-500">
+          {items.length}/{maxItems}
+        </span>
+      </div>
+      <div className="space-y-2">
+        {Array.from({ length: slotCount }).map((_, i) => (
           <AudioFileUploader
-            key={i}
-            label={copy.uploader.trackLabel.replace('{index}', i + 1)}
-            value={value[i] || null}
+            key={`${mediaKind}-${i}`}
+            label={(mediaKind === "video" ? copy.uploader.itemLabel : copy.uploader.trackLabel).replace("{index}", i + 1)}
+            value={items[i] || ""}
             onChange={(url) => handleItemChange(i, url)}
             apiKey={apiKey}
             copy={copy}
+            mediaKind={mediaKind}
+            hideLabel={Boolean(items[i])}
           />
         ))}
       </div>
@@ -282,7 +456,537 @@ function AudioListUploader({ label, value = [], onChange, apiKey, maxItems = 2, 
 }
 
 // ---------------------------------------------------------------------------
-// Premium Custom Audio Player with Waveform Animation
+// Searchable Enum Dropdown Component (matches Image & Video Studio menus)
+// ---------------------------------------------------------------------------
+function AudioEnumDropdown({ label, schema, value, onChange, copy = en, required = false, compact = false }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const containerRef = useRef(null);
+
+  const options = useMemo(() => getEnumOptions(schema), [schema]);
+  const showSearch = Boolean(schema?.typing) || options.length > 8;
+  const filteredOptions = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return options;
+    return options.filter(
+      (opt) =>
+        opt.label.toLowerCase().includes(query) ||
+        String(opt.value).toLowerCase().includes(query),
+    );
+  }, [options, search]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("pointerdown", handleOutside);
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      window.removeEventListener("pointerdown", handleOutside);
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen]);
+
+  const hasValue = value !== undefined && value !== null && value !== "";
+  const selectedLabel = getSelectedEnumLabel(schema, value, copy.sidebar.selectOption);
+  const trimmedSearch = search.trim();
+  const canUseCustom =
+    Boolean(schema?.typing) &&
+    trimmedSearch.length > 0 &&
+    !options.some((opt) => String(opt.value) === trimmedSearch);
+
+  return (
+    <div ref={containerRef} className={`${compact ? "space-y-1" : "space-y-1.5"} relative`}>
+      <FieldLabel label={label} required={required} description={schema?.description} compact={compact} />
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        onClick={() => {
+          setSearch("");
+          setIsOpen((prev) => !prev);
+        }}
+        className={`flex py-2 w-full min-w-0 items-center justify-between gap-3 rounded-lg border px-3 text-left text-sm outline-none transition ${
+          isOpen
+            ? "border-[#edff52]/55 bg-[#edff52]/[0.06] text-white light:!border-[#718400]/45 light:!bg-[#718400]/[0.06] light:!text-zinc-900"
+            : "border-white/10 bg-[#111] text-white hover:border-white/20 light:!border-zinc-200 light:!bg-white light:!text-zinc-900 light:hover:!border-zinc-300"
+        }`}
+      >
+        <span className={`min-w-0 truncate ${compact ? "text-xs" : "text-sm"} ${hasValue ? "" : "text-white/40 light:!text-zinc-400"}`}>
+          {selectedLabel}
+        </span>
+        <FiChevronDown
+          aria-hidden="true"
+          className={`shrink-0 text-current/50 transition-transform ${isOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {isOpen && (
+        <div className="audio-dropdown-panel absolute left-0 right-0 mt-1.5 z-50 rounded-lg border border-white/10 bg-[#141417] p-1.5 shadow-2xl light:!border-zinc-200 light:!bg-white">
+          {showSearch && (
+            <div className="relative mb-1.5">
+              <FiSearch className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-white/35 light:!text-zinc-400" size={12} aria-hidden="true" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={copy.sidebar.searchOptions}
+                aria-label={copy.sidebar.searchOptions}
+                className="w-full rounded-md border border-white/10 bg-[#0d0d0e] pl-8 pr-2.5 py-1.5 text-xs text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-900"
+              />
+            </div>
+          )}
+          <div className="flex max-h-56 flex-col gap-0.5 overflow-y-auto custom-scrollbar">
+            {!required && hasValue && (
+              <button
+                type="button"
+                onClick={() => {
+                  onChange("");
+                  setIsOpen(false);
+                }}
+                className="flex min-h-8 w-full items-center rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-white/50 transition hover:bg-white/[0.06] hover:text-white light:!text-zinc-500 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"
+              >
+                {copy.sidebar.clearOption}
+              </button>
+            )}
+            {canUseCustom && (
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(trimmedSearch);
+                  setIsOpen(false);
+                }}
+                className="flex min-h-8 w-full items-center rounded-md bg-[#edff52]/10 px-2.5 py-1.5 text-left text-xs font-medium text-[#edff52] hover:bg-[#edff52]/20 light:!bg-[#718400]/10 light:!text-[#718400]"
+              >
+                {copy.sidebar.useCustomValue.replace("{value}", trimmedSearch)}
+              </button>
+            )}
+            {filteredOptions.map((opt) => {
+              const isSelected = hasValue && String(value) === String(opt.value);
+              return (
+                <button
+                  key={String(opt.value)}
+                  type="button"
+                  onClick={() => {
+                    onChange(opt.value);
+                    setIsOpen(false);
+                  }}
+                  className={`flex min-h-8 w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition ${
+                    isSelected
+                      ? "bg-[#edff52]/10 text-[#edff52] light:!bg-[#718400]/[0.08] light:!text-[#718400]"
+                      : "text-white/75 hover:bg-white/[0.06] hover:text-white light:!text-zinc-700 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"
+                  }`}
+                >
+                  <span className="truncate">{opt.label}</span>
+                  {isSelected && <FiCheck size={12} className="shrink-0" aria-hidden="true" />}
+                </button>
+              );
+            })}
+            {filteredOptions.length === 0 && !canUseCustom && (
+              <p className="px-3 py-3 text-center text-xs text-white/45 light:!text-zinc-500">
+                {copy.sidebar.noOptions}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Object Array Editor Component (speakers, dialogue_turns, dialogue)
+// ---------------------------------------------------------------------------
+function AudioObjectArrayField({ fieldKey, schema, value, onChange, allParams, copy = en, required = false }) {
+  const items = Array.isArray(value) ? value : [];
+  const itemSchema = schema?.items || {};
+  const properties = itemSchema.properties || {};
+  const itemRequired = new Set(Array.isArray(itemSchema.required) ? itemSchema.required : []);
+  const maxItems = schema?.maxItems ?? Infinity;
+  const exampleItems = Array.isArray(schema?.examples?.[0]) ? schema.examples[0] : null;
+  const label = schema?.title || fieldKey;
+
+  const handleAdd = () => {
+    if (items.length >= maxItems) return;
+    const nextItem = createEmptyAudioItem(itemSchema);
+    if (fieldKey === "speakers" && !nextItem.speaker_id) {
+      nextItem.speaker_id = `Speaker ${items.length + 1}`;
+    } else if (fieldKey === "dialogue_turns" && !nextItem.speaker_id) {
+      const speakers = Array.isArray(allParams?.speakers) ? allParams.speakers : [];
+      const suggested = speakers[items.length % Math.max(speakers.length, 1)]?.speaker_id;
+      nextItem.speaker_id = suggested || "Speaker 1";
+    }
+    onChange([...items, nextItem]);
+  };
+
+  const handleUpdate = (index, propKey, propValue) => {
+    onChange(
+      items.map((item, idx) => (idx === index ? { ...item, [propKey]: propValue } : item)),
+    );
+  };
+
+  const handleRemove = (index) => {
+    onChange(items.filter((_, idx) => idx !== index));
+  };
+
+  return (
+    <div className="space-y-2.5 rounded-lg border border-white/10 bg-[#0d0d0e] p-3 light:!border-zinc-200 light:!bg-zinc-50">
+      <div className="flex items-center justify-between gap-2">
+        <FieldLabel label={label} required={required} description={schema?.description} />
+        {exampleItems && (
+          <button
+            type="button"
+            onClick={() => onChange(exampleItems.map((entry) => ({ ...entry })))}
+            className="shrink-0 text-[11px] font-medium text-[#edff52] transition hover:underline light:!text-[#718400]"
+          >
+            {copy.sidebar.loadExample}
+          </button>
+        )}
+      </div>
+
+      {items.length === 0 && (
+        <p className="rounded-md border border-dashed border-white/10 px-3 py-2 text-[11px] text-white/45 light:!border-zinc-300 light:!text-zinc-500">
+          {copy.sidebar.emptyArray}
+        </p>
+      )}
+
+      <div className="space-y-2.5">
+        {items.map((item, index) => (
+          <div
+            key={index}
+            className="space-y-2 rounded-lg border border-white/[0.08] bg-[#141416] p-2.5 light:!border-zinc-200 light:!bg-white"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-medium text-white/45 light:!text-zinc-500">
+                #{index + 1}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleRemove(index)}
+                className="text-[11px] font-medium text-red-400 transition hover:text-red-300"
+              >
+                {copy.sidebar.removeItem}
+              </button>
+            </div>
+            {Object.entries(properties).map(([propKey, propSchema]) => {
+              const propLabel = propSchema.title || propKey;
+              const isPropReq = itemRequired.has(propKey);
+              const propVal = item?.[propKey] ?? "";
+
+              if (propSchema.enum) {
+                return (
+                  <AudioEnumDropdown
+                    key={propKey}
+                    label={propLabel}
+                    schema={propSchema}
+                    value={propVal}
+                    onChange={(nextVal) => handleUpdate(index, propKey, nextVal)}
+                    copy={copy}
+                    required={isPropReq}
+                    compact
+                  />
+                );
+              }
+
+              if (propSchema.type === "boolean") {
+                return (
+                  <div key={propKey} className="flex items-center justify-between gap-3 py-1">
+                    <FieldLabel label={propLabel} required={isPropReq} description={propSchema.description} compact />
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={Boolean(propVal)}
+                      onClick={() => handleUpdate(index, propKey, !propVal)}
+                      className={`relative h-5 w-10 shrink-0 rounded-full border transition-colors ${
+                        propVal
+                          ? "border-[#edff52] bg-[#edff52]"
+                          : "border-white/30 bg-white/20 light:!border-zinc-400 light:!bg-zinc-300"
+                      }`}
+                    >
+                      <span
+                        className={`absolute left-0.5 top-0.5 h-3.5 w-3.5 rounded-full border transition-transform ${
+                          propVal
+                            ? "translate-x-5 border-zinc-900 bg-zinc-900"
+                            : "translate-x-0 border-white/70 bg-white light:!border-zinc-500"
+                        }`}
+                      />
+                    </button>
+                  </div>
+                );
+              }
+
+              if (propKey === "text" || propKey === "audio_profile") {
+                return (
+                  <div key={propKey} className="space-y-1">
+                    <FieldLabel label={propLabel} required={isPropReq} description={propSchema.description} compact />
+                    <textarea
+                      rows={2}
+                      value={propVal}
+                      onChange={(e) => handleUpdate(index, propKey, e.target.value)}
+                      placeholder={propSchema.title || propKey}
+                      className="w-full rounded-lg border border-white/10 bg-[#0d0d0e] px-2.5 py-2 text-xs text-white outline-none placeholder:text-white/30 focus:border-[#edff52]/60 resize-y light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-900 light:placeholder:!text-zinc-400"
+                    />
+                  </div>
+                );
+              }
+
+              const numSpec = getNumericSpec(propSchema);
+              return (
+                <div key={propKey} className="space-y-1">
+                  <FieldLabel label={propLabel} required={isPropReq} description={propSchema.description} compact />
+                  <input
+                    type={numSpec.isNumeric ? "number" : "text"}
+                    min={numSpec.min}
+                    max={numSpec.max}
+                    step={numSpec.isNumeric ? numSpec.step : undefined}
+                    value={propVal}
+                    onChange={(e) =>
+                      handleUpdate(
+                        index,
+                        propKey,
+                        numSpec.isNumeric
+                          ? (e.target.value === "" ? "" : parseFloat(e.target.value))
+                          : e.target.value,
+                      )
+                    }
+                    placeholder={propSchema.title || propKey}
+                    className={FIELD_INPUT_CLASS}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
+      {items.length < maxItems && (
+        <button
+          type="button"
+          onClick={handleAdd}
+          className="w-full rounded-lg border border-dashed border-white/15 py-2 text-xs font-medium text-white/60 transition hover:border-[#edff52]/50 hover:text-[#edff52] light:!border-zinc-300 light:!text-zinc-600 light:hover:!border-[#718400]/50 light:hover:!text-[#718400]"
+        >
+          + {copy.sidebar.addItem.replace("{field}", label)}
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Full-Sidebar Provider-Grouped Audio Model Picker (matches Image & Video Studio)
+// ---------------------------------------------------------------------------
+function AudioModelPicker({ selectedModelId, onSelect, onClose, copy = en }) {
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("all");
+  const selectedModel = getAudioModelById(selectedModelId);
+  const selectedProviderId = resolveAudioProvider(selectedModel).id;
+  const [expandedProviders, setExpandedProviders] = useState(
+    () => new Set([selectedProviderId]),
+  );
+
+  const categories = [
+    { id: "all", label: copy.sidebar.categoryAll },
+    { id: "music", label: copy.sidebar.categoryMusic },
+    { id: "speech", label: copy.sidebar.categorySpeech },
+    { id: "tools", label: copy.sidebar.categoryTools },
+  ];
+  const activeCategory = categories.find((cat) => cat.id === category) || categories[0];
+
+  const filteredModels = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return audioModels.filter((model) => {
+      if (category !== "all" && classifyAudioModel(model) !== category) return false;
+      if (!q) return true;
+      const provider = resolveAudioProvider(model);
+      const haystack = `${model.name} ${model.id} ${provider.name} ${model.description || ""}`.toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [search, category]);
+
+  const groupedProviders = useMemo(
+    () => groupAudioModelsByProvider(filteredModels),
+    [filteredModels],
+  );
+
+  const toggleProvider = (providerId) => {
+    setExpandedProviders((current) => {
+      const next = new Set(current);
+      if (next.has(providerId)) next.delete(providerId);
+      else next.add(providerId);
+      return next;
+    });
+  };
+
+  const modelsSuffix = copy.sidebar.modelsSuffix || "models";
+
+  return (
+    <div
+      role="dialog"
+      aria-label={copy.sidebar.modelLabel}
+      onClick={(e) => e.stopPropagation()}
+      className="fixed inset-x-0 top-[112px] bottom-[77px] z-[80] flex min-h-0 flex-col overflow-hidden bg-[#0c0c0f] p-4 xl:absolute xl:inset-x-0 xl:top-12 xl:bottom-[77px] xl:z-50 light:!bg-white"
+    >
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-white/65 light:!text-zinc-600">
+          {copy.sidebar.modelLabel}
+        </span>
+        <button
+          type="button"
+          aria-label={copy.sidebar.close}
+          onClick={onClose}
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white/55 transition hover:bg-white/5 hover:text-white light:!text-zinc-500 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"
+        >
+          <FiX size={15} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="flex min-h-0 min-w-0 max-w-full flex-1 flex-col gap-2 overflow-hidden">
+        <div className="shrink-0 space-y-2 border-b border-white/5 px-1 pb-2 light:!border-zinc-200">
+          <div className="flex min-w-0 gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                aria-pressed={category === cat.id}
+                onClick={() => setCategory(cat.id)}
+                className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-[10px] font-medium transition-colors ${
+                  category === cat.id
+                    ? "border-[#edff52] bg-[#edff52] text-black light:!text-zinc-900"
+                    : "border-white/[0.04] bg-white/[0.02] text-white/50 hover:bg-white/5 hover:text-white light:!border-zinc-200 light:!bg-white light:!text-zinc-500 light:hover:!bg-zinc-50 light:hover:!text-zinc-900"
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+          <label className="flex min-w-0 items-center gap-2 rounded-lg border border-white/5 bg-white/5 px-3 py-2 transition-colors focus-within:border-[#edff52]/50 light:focus-within:!border-[#718400]/50 light:!border-zinc-200 light:!bg-white">
+            <FiSearch className="shrink-0 text-white/40 light:!text-zinc-400" size={14} aria-hidden="true" />
+            <input
+              type="text"
+              placeholder={copy.sidebar.searchModels}
+              aria-label={copy.sidebar.searchModels}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onClick={(e) => e.stopPropagation()}
+              className="video-model-search-input min-w-0 w-full border-none bg-transparent p-0 text-xs text-white outline-none focus:ring-0 placeholder:text-white/35 light:!text-zinc-900 light:placeholder:!text-zinc-400"
+            />
+          </label>
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between px-2 py-1 text-xs font-medium text-secondary">
+          <span>
+            {activeCategory.label} {modelsSuffix}
+          </span>
+          <span className="rounded-full bg-white/[0.06] px-1.5 py-0.5 text-[10px] text-white/50 light:!bg-zinc-100 light:!text-zinc-500">
+            {filteredModels.length}
+          </span>
+        </div>
+
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto custom-scrollbar pr-1 pb-2">
+          {groupedProviders.length === 0 ? (
+            <div className="py-6 text-center text-xs text-white/40 light:!text-zinc-500">
+              {copy.sidebar.noModelsFound}
+            </div>
+          ) : (
+            groupedProviders.map((group) => {
+              const isExpanded = Boolean(search.trim()) || expandedProviders.has(group.id);
+              const groupDomId = `audio-model-provider-${group.id}`;
+              return (
+                <section
+                  key={group.id}
+                  className="shrink-0 overflow-hidden rounded-lg border border-white/[0.08] bg-[#111112] light:!border-zinc-200 light:!bg-white"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    aria-controls={groupDomId}
+                    aria-label={`${group.name}, ${group.models.length} ${modelsSuffix}`}
+                    onClick={() => toggleProvider(group.id)}
+                    className="flex w-full min-w-0 items-center gap-2.5 px-2.5 py-2 text-left transition-colors hover:bg-white/[0.04] light:hover:!bg-zinc-50"
+                  >
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg border text-[10px] font-medium ${group.bg} light:!border-zinc-200 light:!bg-zinc-100 light:!text-zinc-700`}
+                    >
+                      {group.logo ? (
+                        <img
+                          src={group.logo}
+                          alt=""
+                          aria-hidden="true"
+                          className={`h-full w-full object-contain p-1 ${group.invert ? "invert" : ""}`}
+                        />
+                      ) : (
+                        group.text
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-xs font-medium text-white light:!text-zinc-900">
+                      {group.name}
+                    </span>
+                    <span className="rounded-full bg-white/[0.06] px-1.5 py-0.5 text-[10px] text-white/50 light:!bg-zinc-100 light:!text-zinc-500">
+                      {group.models.length}
+                    </span>
+                    <FiChevronDown
+                      className={`shrink-0 text-white/45 transition-transform light:!text-zinc-500 ${isExpanded ? "rotate-180" : ""}`}
+                      size={14}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {isExpanded && (
+                    <div
+                      id={groupDomId}
+                      role="group"
+                      aria-label={group.name}
+                      className="space-y-0.5 border-t border-white/[0.06] p-1 light:!border-zinc-100"
+                    >
+                      {group.models.map((model) => {
+                        const isSelected = model.id === selectedModelId;
+                        return (
+                          <button
+                            key={model.id}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSelect(model.id);
+                              onClose();
+                            }}
+                            className={`flex w-full min-w-0 items-center justify-between rounded-lg border border-transparent px-2.5 py-2 text-left transition-colors hover:border-white/10 hover:bg-white/5 light:hover:!border-zinc-200 light:hover:!bg-zinc-50 ${
+                              isSelected
+                                ? "border-[#edff52]/35 bg-[#edff52]/[0.08] light:!border-[#718400]/25 light:!bg-[#718400]/[0.07]"
+                                : ""
+                            }`}
+                          >
+                            <span className="min-w-0 truncate text-xs font-medium tracking-tight text-white light:!text-zinc-900">
+                              {model.name}
+                            </span>
+                            {isSelected && (
+                              <FiCheck
+                                className="ml-2 shrink-0 text-[#edff52] light:!text-[#718400]"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Custom Audio Player with Waveform Animation (Dark + Light theme)
 // ---------------------------------------------------------------------------
 function PremiumAudioPlayer({ url, title, copy = en }) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -293,9 +997,8 @@ function PremiumAudioPlayer({ url, title, copy = en }) {
   const audioRef = useRef(null);
   const progressBarRef = useRef(null);
   const visualizerIntervalRef = useRef(null);
-  const [visualizerHeights, setVisualizerHeights] = useState(Array(18).fill(15));
+  const [visualizerHeights, setVisualizerHeights] = useState(Array(20).fill(14));
 
-  // Reset player when URL changes
   useEffect(() => {
     setIsPlaying(false);
     setCurrentTime(0);
@@ -305,17 +1008,12 @@ function PremiumAudioPlayer({ url, title, copy = en }) {
     }
   }, [url]);
 
-  // Audio state event listeners
   const onTimeUpdate = () => {
-    if (audioRef.current) {
-      setCurrentTime(audioRef.current.currentTime);
-    }
+    if (audioRef.current) setCurrentTime(audioRef.current.currentTime);
   };
 
   const onLoadedMetadata = () => {
-    if (audioRef.current) {
-      setDuration(audioRef.current.duration);
-    }
+    if (audioRef.current) setDuration(audioRef.current.duration);
   };
 
   const onAudioEnded = () => {
@@ -323,52 +1021,38 @@ function PremiumAudioPlayer({ url, title, copy = en }) {
     setCurrentTime(0);
   };
 
-  // Toggle playback
   const togglePlay = () => {
     if (!audioRef.current) return;
     if (isPlaying) {
       audioRef.current.pause();
       setIsPlaying(false);
     } else {
-      audioRef.current.play().then(() => {
-        setIsPlaying(true);
-      }).catch(err => {
-        console.error("Audio playback error:", err);
-      });
+      audioRef.current
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch((err) => console.error("Audio playback error:", err));
     }
   };
 
-  // Equalizer visualizer effect
   useEffect(() => {
     if (isPlaying) {
       visualizerIntervalRef.current = setInterval(() => {
-        setVisualizerHeights(
-          Array(18).fill(0).map(() => Math.floor(Math.random() * 32) + 6)
-        );
+        setVisualizerHeights(Array(20).fill(0).map(() => Math.floor(Math.random() * 34) + 8));
       }, 100);
     } else {
-      if (visualizerIntervalRef.current) {
-        clearInterval(visualizerIntervalRef.current);
-      }
-      setVisualizerHeights(Array(18).fill(12));
+      if (visualizerIntervalRef.current) clearInterval(visualizerIntervalRef.current);
+      setVisualizerHeights(Array(20).fill(12));
     }
     return () => {
       if (visualizerIntervalRef.current) clearInterval(visualizerIntervalRef.current);
     };
   }, [isPlaying]);
 
-  // Volume control
   const handleVolumeChange = (e) => {
     const val = parseFloat(e.target.value);
     setVolume(val);
-    if (audioRef.current) {
-      audioRef.current.volume = val;
-    }
-    if (val === 0) {
-      setIsMuted(true);
-    } else {
-      setIsMuted(false);
-    }
+    if (audioRef.current) audioRef.current.volume = val;
+    setIsMuted(val === 0);
   };
 
   const toggleMute = () => {
@@ -382,7 +1066,6 @@ function PremiumAudioPlayer({ url, title, copy = en }) {
     }
   };
 
-  // Scrubbing
   const handleScrub = (e) => {
     if (!audioRef.current || duration === 0) return;
     const rect = progressBarRef.current.getBoundingClientRect();
@@ -392,9 +1075,8 @@ function PremiumAudioPlayer({ url, title, copy = en }) {
     setCurrentTime(seekTime);
   };
 
-  // Helper formatting time
   const formatTime = (time) => {
-    if (isNaN(time)) return "0:00";
+    if (Number.isNaN(time)) return "0:00";
     const minutes = Math.floor(time / 60);
     const seconds = Math.floor(time % 60);
     return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
@@ -407,7 +1089,7 @@ function PremiumAudioPlayer({ url, title, copy = en }) {
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = blobUrl;
-      a.download = title ? `${title.replace(/\s+/g, '_')}.mp3` : "generated_audio.mp3";
+      a.download = title ? `${title.replace(/\s+/g, "_")}.mp3` : "generated_audio.mp3";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -418,7 +1100,7 @@ function PremiumAudioPlayer({ url, title, copy = en }) {
   };
 
   return (
-    <div className="w-full bg-zinc-900 border border-zinc-700/80 rounded p-6 shadow-3xl space-y-6 backdrop-blur-md">
+    <div className="w-full space-y-5 rounded-xl border border-white/[0.08] bg-[#111112] p-6 shadow-xl light:!border-zinc-200 light:!bg-white">
       <audio
         ref={audioRef}
         src={url}
@@ -428,64 +1110,59 @@ function PremiumAudioPlayer({ url, title, copy = en }) {
         preload="auto"
       />
 
-      {/* Visualizer and Track Details */}
-      <div className="flex flex-col items-center justify-center py-6 relative rounded bg-black/60 overflow-hidden border border-zinc-800">
-        <div className="flex items-center gap-1.5 h-12 mb-4 justify-center">
+      <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-lg border border-white/[0.07] bg-[#0a0a0c] py-7 light:!border-zinc-200 light:!bg-zinc-50">
+        <div className="mb-4 flex h-12 items-center justify-center gap-1.5">
           {visualizerHeights.map((h, i) => (
             <div
               key={i}
-              className="w-1.5 rounded-full bg-gradient-to-t from-primary to-[#a855f7] transition-all duration-100"
+              className="w-1.5 rounded-full bg-gradient-to-t from-[#edff52] to-amber-200 transition-all duration-100 light:from-[#718400] light:to-[#a3bd00]"
               style={{ height: `${h}px` }}
             />
           ))}
         </div>
-        <div className="text-center px-4 max-w-full relative z-10">
-          <span className="text-xs font-black text-primary uppercase tracking-[0.2em] block mb-1">
+        <div className="relative z-10 max-w-full px-4 text-center">
+          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#edff52] light:!text-[#718400]">
             {copy.player.nowPlaying}
           </span>
-          <p className="text-white font-bold text-base truncate max-w-xs">{title || copy.player.defaultTitle}</p>
+          <p className="max-w-md truncate text-base font-semibold text-white light:!text-zinc-900">
+            {title || copy.player.defaultTitle}
+          </p>
         </div>
       </div>
 
-      {/* Controls & Progress bar */}
       <div className="space-y-4">
-        {/* Progress bar */}
         <div className="flex items-center gap-3">
-          <span className="text-xs font-bold text-zinc-200 w-10 text-right">
+          <span className="w-10 text-right text-xs font-medium text-white/60 light:!text-zinc-600">
             {formatTime(currentTime)}
           </span>
-          
           <div
             ref={progressBarRef}
             onClick={handleScrub}
-            className="flex-1 h-2 bg-zinc-700 hover:bg-zinc-650 rounded-full cursor-pointer relative group transition-colors"
+            className="group relative h-2 flex-1 cursor-pointer rounded-full bg-white/10 transition-colors hover:bg-white/15 light:!bg-zinc-200 light:hover:!bg-zinc-300"
           >
-            <div 
-              className="absolute left-0 top-0 bottom-0 bg-primary rounded-full group-hover:bg-primary/95 transition-all"
+            <div
+              className="absolute bottom-0 left-0 top-0 rounded-full bg-[#edff52] transition-all light:!bg-[#718400]"
               style={{ width: `${(currentTime / (duration || 1)) * 100}%` }}
             />
-            <div 
-              className="absolute w-3.5 h-3.5 bg-white rounded-full -top-[3px] shadow-glow opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+            <div
+              className="pointer-events-none absolute -top-[3px] h-3.5 w-3.5 rounded-full bg-white opacity-0 shadow-md transition-opacity group-hover:opacity-100"
               style={{ left: `calc(${(currentTime / (duration || 1)) * 100}% - 7px)` }}
             />
           </div>
-
-          <span className="text-xs font-bold text-zinc-200 w-10 text-left">
+          <span className="w-10 text-left text-xs font-medium text-white/60 light:!text-zinc-600">
             {formatTime(duration)}
           </span>
         </div>
 
-        {/* Buttons */}
-        <div className="flex items-center justify-between pt-2">
-          {/* Volume Control */}
-          <div className="flex items-center gap-2 group/volume w-24">
+        <div className="flex items-center justify-between pt-1">
+          <div className="group/volume flex w-28 items-center gap-2">
             <button
               onClick={toggleMute}
-              className="p-2 bg-zinc-800/80 border border-zinc-700 hover:bg-zinc-700 rounded text-zinc-200 hover:text-white transition-all"
+              className="rounded-lg border border-white/10 bg-white/[0.04] p-2 text-white/75 transition hover:border-white/25 hover:text-white light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-700 light:hover:!bg-zinc-100"
               title={copy.player.muteUnmute}
               type="button"
             >
-              {isMuted ? <VolumeMuteIcon /> : <VolumeIcon />}
+              {isMuted ? <FiVolumeX size={15} /> : <FiVolume2 size={15} />}
             </button>
             <input
               type="range"
@@ -494,30 +1171,26 @@ function PremiumAudioPlayer({ url, title, copy = en }) {
               step="0.05"
               value={isMuted ? 0 : volume}
               onChange={handleVolumeChange}
-              className="w-16 h-1 bg-zinc-700 rounded appearance-none cursor-pointer accent-primary hover:bg-zinc-600 transition-all opacity-0 group-hover/volume:opacity-100"
+              className="h-1 w-16 cursor-pointer appearance-none rounded bg-white/15 accent-[#edff52] opacity-0 transition-opacity group-hover/volume:opacity-100 light:!bg-zinc-300 light:accent-[#718400]"
             />
           </div>
 
-          {/* Main Play/Pause Button */}
           <button
             onClick={togglePlay}
-            className="w-12 h-12 bg-primary hover:bg-white text-black rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-glow"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#edff52] text-black transition hover:brightness-95 active:scale-95"
             title={isPlaying ? copy.player.pause : copy.player.play}
             type="button"
           >
-            {isPlaying ? <PauseIcon /> : <PlayIcon />}
+            {isPlaying ? <FiPause size={18} /> : <FiPlay size={18} className="ml-0.5" />}
           </button>
 
-          {/* Download Button */}
           <button
             onClick={downloadAudio}
-            className="px-4 py-2 bg-zinc-800/80 hover:bg-zinc-700 border border-zinc-700 rounded text-xs font-bold text-white flex items-center gap-2 hover:border-primary/45 transition-all"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3.5 text-xs font-medium text-white transition hover:border-white/25 hover:bg-white/[0.08] light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-800 light:hover:!bg-zinc-100"
             title={copy.player.download}
             type="button"
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
-            </svg>
+            <FiDownload size={13} aria-hidden="true" />
             <span>{copy.player.save}</span>
           </button>
         </div>
@@ -540,81 +1213,130 @@ export default function AudioStudio({
   onFilesHandled,
   locale = "en",
 }) {
-  const copy = resolveCopy(en, { zh }[locale], locale);
+  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
   const LEGACY_PERSIST_KEY = "hg_audio_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
+  const LIBRARY_PERSIST_KEY = scopedPersistKey("hg_audio_studio_library_v1", apiKey);
   useEffect(() => {
     migrateLegacyPersistKey(LEGACY_PERSIST_KEY, PERSIST_KEY);
   }, [PERSIST_KEY]);
 
-  // ── Mode & model state ──────────────────────────────────────────────────
-  const [selectedModelId, setSelectedModelId] = useState(audioModels[0]?.id ?? "");
-  const [params, setParams] = useState({});
-  const [openDropdown, setOpenDropdown] = useState(false);
-  const [openParamDropdown, setOpenParamDropdown] = useState(null);
-  const modelBtnRef = useRef(null);
+  const defaultModelId = audioModels[0]?.id ?? "";
+  const [selectedModelId, setSelectedModelId] = useState(defaultModelId);
+  const [params, setParams] = useState(() =>
+    sanitizeParamsForModel(getAudioModelById(defaultModelId), {}, { preserveShared: false }),
+  );
+  const [modelPickerOpen, setModelPickerOpen] = useState(false);
+  const [workspaceView, setWorkspaceView] = useState("history"); // 'history' | 'library' | 'how'
+  const [showModelExamples, setShowModelExamples] = useState(true);
+  const [historyQuery, setHistoryQuery] = useState("");
+  const [historyLayout, setHistoryLayout] = useState("grid");
+  const [savedLibrary, setSavedLibrary] = useState([]);
+  const [restoredLibraryKey, setRestoredLibraryKey] = useState(null);
+  const [armedDeleteId, setArmedDeleteId] = useState(null);
+  const [failedImages, setFailedImages] = useState(() => new Set());
   const sidebarRef = useRef(null);
+  const prevModelRef = useRef(getAudioModelById(defaultModelId));
+  const skipNextModelSyncRef = useRef(false);
 
-  // Close dropdowns on outside click
-  useEffect(() => {
-    const handler = (e) => {
-      if (sidebarRef.current && !sidebarRef.current.contains(e.target)) {
-        setOpenDropdown(false);
-        setOpenParamDropdown(null);
-      }
-    };
-    window.addEventListener("click", handler);
-    return () => window.removeEventListener("click", handler);
-  }, []);
-
-  // ── Generation state ──────────────────────────────────────────────────
   const [isGenerating, setIsGenerating] = useState(false);
   const [generateError, setGenerateError] = useState(null);
   const [activeResultUrl, setActiveResultUrl] = useState(null);
   const [activeResultTitle, setActiveResultTitle] = useState("");
   const [view, setView] = useState("input"); // 'input' | 'result'
 
-  // ── History state ────────────────────────────────────────────────────
   const [internalHistory, setInternalHistory] = useState([]);
   const history = historyItems ?? internalHistory;
-  const [activeHistoryIdx, setActiveHistoryIdx] = useState(0);
 
   const selectedModel = getAudioModelById(selectedModelId);
 
-  // ── Initialize params when model changes ──────────────────────────────
+  useEffect(() => {
+    try {
+      const storedLib = JSON.parse(localStorage.getItem(LIBRARY_PERSIST_KEY) || "[]");
+      setSavedLibrary(Array.isArray(storedLib) ? storedLib.slice(0, 60) : []);
+    } catch {
+      setSavedLibrary([]);
+    }
+    setRestoredLibraryKey(LIBRARY_PERSIST_KEY);
+  }, [LIBRARY_PERSIST_KEY]);
+
+  useEffect(() => {
+    if (restoredLibraryKey !== LIBRARY_PERSIST_KEY) return;
+    try {
+      localStorage.setItem(LIBRARY_PERSIST_KEY, JSON.stringify(savedLibrary.slice(0, 60)));
+    } catch (err) {
+      console.warn("Failed to save AudioStudio library:", err);
+    }
+  }, [LIBRARY_PERSIST_KEY, savedLibrary, restoredLibraryKey]);
+
+  useEffect(() => {
+    if (!modelPickerOpen) return undefined;
+    const handleEscape = (e) => {
+      if (e.key === "Escape") setModelPickerOpen(false);
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [modelPickerOpen]);
+
+  // Reset / carry compatible params on model switch
   useEffect(() => {
     if (!selectedModel) return;
-    const initial = {};
-    Object.entries(selectedModel.inputs || {}).forEach(([key, schema]) => {
-      // Don't overwrite parameters like vocal upload, list etc. if they are already in state
-      if (params[key] !== undefined) {
-        initial[key] = params[key];
-      } else {
-        initial[key] = schema.default !== undefined ? schema.default : "";
-      }
-    });
-    setParams(initial);
-  }, [selectedModelId]); // Only reset when model ID changes
+    if (skipNextModelSyncRef.current) {
+      skipNextModelSyncRef.current = false;
+      prevModelRef.current = selectedModel;
+      return;
+    }
+    if (prevModelRef.current?.id === selectedModel.id) return;
+    const prevInputs = prevModelRef.current?.inputs || null;
+    setParams((prev) =>
+      sanitizeParamsForModel(selectedModel, prev, {
+        preserveShared: true,
+        isSameModel: false,
+        prevInputs,
+      }),
+    );
+    prevModelRef.current = selectedModel;
+  }, [selectedModel]);
 
-  // ── Persistence: Load ────────────────────────────────────────────────────
+  // Persistence: Load
   useEffect(() => {
     try {
       const stored = localStorage.getItem(PERSIST_KEY);
       if (stored) {
         const data = JSON.parse(stored);
-        if (data.selectedModelId) setSelectedModelId(data.selectedModelId);
-        if (data.params) setParams(data.params);
-        if (data.internalHistory) setInternalHistory(data.internalHistory);
-        if (data.activeResultUrl) setActiveResultUrl(data.activeResultUrl);
+        const restoredModel =
+          (data.selectedModelId && getAudioModelById(data.selectedModelId)) ||
+          getAudioModelById(defaultModelId);
+        if (restoredModel) {
+          if (restoredModel.id !== selectedModelId) {
+            skipNextModelSyncRef.current = true;
+            setSelectedModelId(restoredModel.id);
+          }
+          prevModelRef.current = restoredModel;
+          setParams(
+            sanitizeParamsForModel(restoredModel, data.params || {}, {
+              preserveShared: true,
+              isSameModel: true,
+            }),
+          );
+        }
+        if (Array.isArray(data.internalHistory)) {
+          setInternalHistory(data.internalHistory);
+          if (data.internalHistory.length > 0) setShowModelExamples(false);
+        }
+        if (data.activeResultUrl) {
+          setActiveResultUrl(data.activeResultUrl);
+          setShowModelExamples(false);
+        }
         if (data.activeResultTitle) setActiveResultTitle(data.activeResultTitle);
         if (data.view) setView(data.view);
       }
     } catch (err) {
       console.warn("Failed to load AudioStudio persistence:", err);
     }
-  }, []);
+  }, [PERSIST_KEY]);
 
-  // ── Persistence: Save ────────────────────────────────────────────────────
+  // Persistence: Save
   useEffect(() => {
     const timer = setTimeout(() => {
       try {
@@ -632,82 +1354,124 @@ export default function AudioStudio({
       }
     }, 500);
     return () => clearTimeout(timer);
-  }, [selectedModelId, params, internalHistory, activeResultUrl, activeResultTitle, view]);
+  }, [PERSIST_KEY, selectedModelId, params, internalHistory, activeResultUrl, activeResultTitle, view]);
 
-  // ── Handle Dropped Files ────────────────────────────────────────────────
+  // Dropped files
   useEffect(() => {
-    if (droppedFiles && droppedFiles.length > 0) {
-      const audioFiles = droppedFiles.filter(f => f.type.startsWith('audio/'));
-      if (audioFiles.length > 0 && selectedModel) {
-        // Find the first audio input field in the current model
-        const firstAudioField = Object.entries(selectedModel.inputs || {}).find(
-          ([_, schema]) => schema.field === 'audio'
-        );
-        const firstAudioListField = Object.entries(selectedModel.inputs || {}).find(
-          ([_, schema]) => schema.field === 'audios_list'
-        );
+    if (!droppedFiles || droppedFiles.length === 0) return;
+    if (selectedModel) {
+      const entries = Object.entries(selectedModel.inputs || {});
+      const audioFiles = droppedFiles.filter((f) => f.type.startsWith("audio/"));
+      const imageFiles = droppedFiles.filter((f) => f.type.startsWith("image/"));
+      const videoFiles = droppedFiles.filter((f) => f.type.startsWith("video/"));
 
-        if (firstAudioField) {
-          const [key] = firstAudioField;
-          // Trigger file upload helper
-          uploadFile(apiKey, audioFiles[0], () => {})
-            .then(url => {
-              setParams(prev => ({ ...prev, [key]: url }));
-            })
-            .catch(err => alert(copy.generate.droppedFileUploadError.replace('{message}', err.message)));
-        } else if (firstAudioListField) {
-          const [key] = firstAudioListField;
-          uploadFile(apiKey, audioFiles[0], () => {})
-            .then(url => {
-              setParams(prev => {
-                const currentList = Array.isArray(prev[key]) ? [...prev[key]] : [];
-                if (currentList.length < 2) currentList.push(url);
-                return { ...prev, [key]: currentList };
-              });
-            })
-            .catch(err => alert(copy.generate.droppedFileUploadError.replace('{message}', err.message)));
-        }
+      const uploadTarget = (fieldSchemaEntry, file, isList) => {
+        if (!fieldSchemaEntry || !file) return;
+        const [key, schema] = fieldSchemaEntry;
+        uploadFile(apiKey, file, () => {})
+          .then((url) => {
+            setParams((prev) => {
+              if (!isList) return { ...prev, [key]: url };
+              const maxItems = schema.maxItems || 2;
+              const currentList = Array.isArray(prev[key]) ? [...prev[key]] : [];
+              if (currentList.length < maxItems) currentList.push(url);
+              return { ...prev, [key]: currentList };
+            });
+          })
+          .catch((err) =>
+            toast.error(copy.generate.droppedFileUploadError.replace("{message}", err.message)),
+          );
+      };
+
+      if (audioFiles.length > 0) {
+        const singleAudio = entries.find(([, s]) => s.field === "audio");
+        const listAudio = entries.find(([, s]) => s.field === "audios_list");
+        if (singleAudio) uploadTarget(singleAudio, audioFiles[0], false);
+        else if (listAudio) uploadTarget(listAudio, audioFiles[0], true);
+      } else if (imageFiles.length > 0) {
+        const singleImage = entries.find(([, s]) => s.field === "image");
+        if (singleImage) uploadTarget(singleImage, imageFiles[0], false);
+      } else if (videoFiles.length > 0) {
+        const listVideo = entries.find(([, s]) => s.field === "videos_list");
+        if (listVideo) uploadTarget(listVideo, videoFiles[0], true);
       }
-      onFilesHandled?.();
     }
-  }, [droppedFiles, onFilesHandled, selectedModel, apiKey]);
+    onFilesHandled?.();
+  }, [droppedFiles, onFilesHandled, selectedModel, apiKey, copy]);
 
-  // ── History helpers ─────────────────────────────────────────────────────
   const addToInternalHistory = useCallback((entry) => {
     setInternalHistory((prev) => [entry, ...prev].slice(0, 30));
   }, []);
 
-  const handleSelectHistory = (entry, index) => {
+  const savedEntryKeys = useMemo(
+    () => new Set(savedLibrary.map((item) => String(item.id || item.url))),
+    [savedLibrary],
+  );
+
+  const toggleSavedAudio = useCallback((entry) => {
+    const key = String(entry.id || entry.url);
+    setSavedLibrary((prev) => {
+      const exists = prev.some((item) => String(item.id || item.url) === key);
+      return exists ? prev.filter((item) => String(item.id || item.url) !== key) : [entry, ...prev].slice(0, 60);
+    });
+  }, []);
+
+  const handleSelectHistory = (entry) => {
     setActiveResultUrl(entry.url);
     setActiveResultTitle(entry.title || entry.prompt || copy.player.defaultTitle);
-    setActiveHistoryIdx(index);
     setView("result");
+    setGenerateError(null);
+    setShowModelExamples(false);
+    setWorkspaceView("history");
+  };
+
+  const handleDeleteHistory = (entryId) => {
+    if (armedDeleteId !== entryId) {
+      setArmedDeleteId(entryId);
+      return;
+    }
+    setArmedDeleteId(null);
+    setInternalHistory((prev) => prev.filter((item, idx) => String(item.id || idx) !== entryId));
+  };
+
+  const downloadTrackUrl = async (url, title) => {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = title ? `${title.replace(/\s+/g, "_")}.mp3` : "generated_audio.mp3";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(blobUrl);
+    } catch {
+      window.open(url, "_blank");
+    }
   };
 
   const handleGenerate = async () => {
     if (!selectedModel) return;
 
-    // Check required fields
-    if (selectedModel.required) {
-      for (const field of selectedModel.required) {
-        if (!params[field] || (Array.isArray(params[field]) && params[field].length === 0)) {
-          alert(copy.sidebar.requiredFieldError.replace('{field}', selectedModel.inputs?.[field]?.title || field));
-          return;
-        }
-      }
+    const validationError = validateAudioParams(selectedModel, params, copy.sidebar);
+    if (validationError) {
+      toast.error(validationError);
+      return;
     }
 
     onGenerationStart?.();
     setIsGenerating(true);
     setGenerateError(null);
+    setWorkspaceView("history");
+    setShowModelExamples(false);
 
     try {
       const audioParams = {
-        ...params,
+        ...buildAudioPayload(selectedModel, params),
         _modelId: selectedModelId,
       };
 
-      // Call generateAudio
       const res = await generateAudio(apiKey, audioParams);
 
       if (!res?.url) {
@@ -729,7 +1493,6 @@ export default function AudioStudio({
       setActiveResultUrl(res.url);
       setActiveResultTitle(title);
       setView("result");
-      setActiveHistoryIdx(0);
 
       if (onGenerationComplete) {
         onGenerationComplete({
@@ -742,6 +1505,7 @@ export default function AudioStudio({
     } catch (e) {
       console.error("[AudioStudio]", e);
       const errMsg = formatErrorMessage(e, copy.generate.genericError);
+      setGenerateError(errMsg);
       if (onGenerationError) onGenerationError(errMsg);
       else toast.error(errMsg);
     } finally {
@@ -752,434 +1516,982 @@ export default function AudioStudio({
 
   const handleNew = () => {
     setView("input");
+    setGenerateError(null);
     setActiveResultUrl(null);
     setActiveResultTitle("");
-    // Keep parameters to avoid having to reupload files if they wish to adjust details
   };
 
+  const selectedProvider = resolveAudioProvider(selectedModel);
+  const previewModels = useMemo(() => {
+    const withPreview = audioModels.filter(
+      (m) => m.image_url || m.example_url || m.previewUrl,
+    );
+    return [
+      ...withPreview.filter((m) => resolveAudioProvider(m).id === selectedProvider.id),
+      ...withPreview.filter((m) => resolveAudioProvider(m).id !== selectedProvider.id),
+    ];
+  }, [selectedProvider.id]);
+
+  const visibleHistory = useMemo(() => {
+    const q = historyQuery.trim().toLowerCase();
+    if (!q) return history;
+    return history.filter((entry) =>
+      [entry.title, entry.prompt, entry.model].some((v) =>
+        String(v || "").toLowerCase().includes(q),
+      ),
+    );
+  }, [history, historyQuery]);
+
+  const selectedModelImage = selectedModel?.image_url || selectedModel?.example_url || selectedModel?.previewUrl;
+  const markImageFailed = useCallback((url) => {
+    if (!url) return;
+    setFailedImages((prev) => {
+      if (prev.has(url)) return prev;
+      const next = new Set(prev);
+      next.add(url);
+      return next;
+    });
+  }, []);
+
   return (
-    <div className="w-full h-full flex bg-app-bg text-white overflow-hidden relative">
-      
-      {/* ─── LEFT CONFIGURATION SIDEBAR ─── */}
-      <div ref={sidebarRef} className="w-full lg:w-[400px] border-r border-zinc-900 flex flex-col bg-zinc-950/40 backdrop-blur-lg flex-shrink-0 z-30">
-        <div className="p-6 overflow-y-auto flex-1 custom-scrollbar space-y-6 pb-24">
-          
-          {/* Model Selector */}
-          <div className="space-y-2 relative">
-            <label className="text-xs font-bold text-zinc-300 uppercase tracking-wider block">
-              {copy.sidebar.modelLabel}
-            </label>
-            <button
-              ref={modelBtnRef}
-              type="button"
-              onClick={() => setOpenDropdown(!openDropdown)}
-              className="w-full bg-zinc-900 border border-zinc-700 rounded px-4 py-3.5 text-sm text-left font-bold text-white flex items-center justify-between hover:bg-zinc-850 hover:border-primary/50 transition-all"
-            >
-              <span>{selectedModel?.name ?? copy.sidebar.selectModel}</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className={`transition-transform duration-200 ${openDropdown ? 'rotate-180' : ''}`}>
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            </button>
+    <div className="video-studio-workspace relative flex h-full min-h-0 w-full flex-col overflow-x-hidden overflow-y-auto custom-scrollbar bg-[#09090a] text-white xl:flex-row xl:overflow-hidden light:!bg-slate-50 light:!text-zinc-900">
+      {/* ─── LEFT SIDEBAR CONTROLS (matches Image & Video Studio) ─── */}
+      <aside
+        ref={sidebarRef}
+        className="order-1 relative flex h-full min-h-0 max-h-none w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:h-full xl:w-[clamp(350px,22vw,425px)] xl:border-b-0 xl:border-r light:!border-zinc-200 light:!bg-white"
+      >
+        <nav
+          className="flex h-12 min-w-0 shrink-0 items-stretch gap-4 border-b border-white/[0.08] px-4 light:!border-zinc-200"
+          aria-label={copy.result.emptyHeading}
+        >
+          <button
+            type="button"
+            aria-pressed="true"
+            onClick={() => {
+              setModelPickerOpen(false);
+              setWorkspaceView("history");
+              setShowModelExamples(history.length === 0 && !activeResultUrl && !isGenerating);
+            }}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-[#edff52] transition-colors light:!text-[#718400]"
+          >
+            {copy.sidebar.aiModelsTab}
+            <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#edff52] light:!bg-[#718400]" />
+          </button>
+        </nav>
 
-            {openDropdown && (
-              <div className="audio-dropdown-panel absolute left-0 right-0 mt-2 z-50 bg-[#161618] border border-zinc-700 rounded shadow-3xl max-h-60 overflow-y-auto custom-scrollbar p-1.5">
-                {audioModels.map((model) => (
-                  <button
-                    key={model.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedModelId(model.id);
-                      setOpenDropdown(false);
-                    }}
-                    className={`w-full text-left px-4 py-2.5 rounded text-xs font-bold transition-all flex flex-col gap-1.5 border ${
-                      model.id === selectedModelId ? "text-primary bg-primary/10 border-primary/20" : "text-zinc-200 border-transparent hover:bg-zinc-900 hover:text-white"
-                    }`}
-                  >
-                    <span>{model.name}</span>
-                    {model.description && (
-                      <span className="text-[10px] text-zinc-300 truncate max-w-[320px] font-normal">
-                        {model.description}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Model Description */}
-          {selectedModel?.description && (
-            <div className="">
-              <span className="text-[10px] font-bold text-primary uppercase tracking-wider block mb-1.5">{copy.sidebar.descriptionLabel}</span>
-              <p className="text-zinc-400 text-xs leading-relaxed font-semibold">{selectedModel.description}</p>
+        <div className="min-h-0 min-w-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto custom-scrollbar p-4">
+          {/* Model Card */}
+          <section className="space-y-2" aria-label={copy.sidebar.modelLabel}>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-xs font-medium text-white/55 light:!text-zinc-600">
+                {copy.sidebar.modelLabel}
+              </h3>
+              <InfoTooltip
+                text={selectedModel?.description}
+                label={selectedModel?.name || copy.sidebar.modelLabel}
+              />
             </div>
-          )}
 
-          {/* Dynamic Configuration Form */}
-          <div className="space-y-5">
-            {selectedModel && Object.entries(selectedModel.inputs || {}).map(([key, schema]) => {
-              // Skip model switcher itself (if it's in schemas)
-              if (key === 'model') return null;
-              // Audio URL file upload (single)
-              if (schema.type === "string" && schema.field === "audio") {
-                return (
-                  <AudioFileUploader
-                    key={key}
-                    label={schema.title || key}
-                    value={params[key] || ""}
-                    onChange={(url) => setParams(prev => ({ ...prev, [key]: url }))}
-                    apiKey={apiKey}
-                    copy={copy}
+            <div className="space-y-3 rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-2 light:!border-zinc-200 light:!bg-zinc-50">
+              <button
+                type="button"
+                onClick={() => setModelPickerOpen((prev) => !prev)}
+                aria-haspopup="dialog"
+                aria-expanded={modelPickerOpen}
+                className={`group/model relative block h-[136px] w-full overflow-hidden rounded-lg border text-left transition-colors ${
+                  modelPickerOpen
+                    ? "border-[#edff52]/50 light:!border-[#718400]/45"
+                    : "border-white/10 hover:border-white/25 light:!border-zinc-200 light:hover:!border-zinc-300"
+                }`}
+              >
+                {selectedModelImage && !failedImages.has(selectedModelImage) ? (
+                  <img
+                    src={selectedModelImage}
+                    alt=""
+                    onError={() => markImageFailed(selectedModelImage)}
+                    className="absolute inset-0 h-full w-full object-cover"
                   />
-                );
-              }
-              // Audio URLs list file upload (multiple)
-              if (schema.type === "array" && schema.field === "audios_list") {
-                return (
-                  <AudioListUploader
-                    key={key}
-                    label={schema.title || key}
-                    value={params[key] || []}
-                    onChange={(urls) => setParams(prev => ({ ...prev, [key]: urls }))}
-                    apiKey={apiKey}
-                    maxItems={schema.maxItems || 2}
-                    copy={copy}
-                  />
-                );
-              }
-              // Boolean Toggles
-              if (schema.type === "boolean") {
-                return (
-                  <div key={key} className="flex items-center justify-between bg-zinc-900 border border-zinc-700/80 rounded p-4 transition-all hover:border-zinc-600">
-                    <div className="flex-1 pr-4">
-                      <span className="block text-xs font-bold text-white tracking-tight">
-                        {schema.title || key}
-                      </span>
-                      {schema.description && (
-                        <span className="block text-[11px] text-zinc-300 leading-normal mt-1">
-                          {schema.description}
-                        </span>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setParams(prev => ({ ...prev, [key]: !prev[key] }))}
-                      className={`w-11 h-6 rounded-full p-1 transition-all duration-300 relative shrink-0 ${
-                        params[key] ? "bg-primary" : "bg-zinc-800"
-                      }`}
-                    >
-                      <div className={`w-4 h-4 rounded-full bg-black shadow-md transform transition-all duration-300 ${
-                        params[key] ? "translate-x-5 bg-white" : "translate-x-0"
-                      }`} />
-                    </button>
-                  </div>
-                );
-              }
-              // Enum Dropdowns
-              if (schema.enum) {
-                const isOpen = openParamDropdown === key;
-                return (
-                  <div key={key} className="space-y-2 relative">
-                    <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
-                      {schema.title || key}
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOpenDropdown(false);
-                        setOpenParamDropdown(isOpen ? null : key);
-                      }}
-                      className="w-full bg-zinc-900 border border-zinc-700 hover:border-zinc-600 rounded px-4 py-3.5 text-xs text-left font-bold text-white flex items-center justify-between transition-all cursor-pointer"
-                    >
-                      <span>{params[key] || copy.sidebar.selectOption}</span>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className={`transition-transform duration-200 ${isOpen ? 'rotate-185' : ''}`}>
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
-                    </button>
+                ) : (
+                  <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#edff52]/10 via-[#151516] to-[#050505] text-[#edff52] light:from-[#edff52]/25 light:via-zinc-100 light:to-white light:text-[#718400]">
+                    <FiMusic size={28} aria-hidden="true" />
+                  </span>
+                )}
+                <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10" />
+                <span className="video-model-card-overlay absolute left-3 top-3 rounded border border-white/15 bg-black/45 px-2 py-1 text-[10px] text-white/80 backdrop-blur-sm">
+                  {getModelProviderLabel(selectedModel)}
+                </span>
+                <span className="video-model-card-overlay absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                  {copy.sidebar.changeModel}
+                  <FiArrowDown className="-rotate-90" aria-hidden="true" />
+                </span>
+                <span className="video-model-card-overlay absolute inset-x-3 bottom-3 truncate text-left text-sm font-medium text-white">
+                  {selectedModel?.name ?? copy.sidebar.selectModel}
+                </span>
+              </button>
+            </div>
+          </section>
 
-                    {isOpen && (
-                      <div className="audio-dropdown-panel absolute left-0 right-0 mt-1 z-50 bg-[#161618] border border-zinc-700 rounded shadow-3xl max-h-60 overflow-y-auto custom-scrollbar p-1">
-                        {schema.enum.map((opt) => {
-                          const optionValue = typeof opt === "object" ? opt.value : opt;
-                          const optionLabel = typeof opt === "object" ? (opt.label || opt.value) : opt;
-                          return (
-                            <button
-                              key={optionValue}
-                              type="button"
-                              onClick={() => {
-                                setParams(prev => ({ ...prev, [key]: optionValue }));
-                                setOpenParamDropdown(null);
-                              }}
-                              className={`w-full text-left px-4 py-2.5 rounded text-xs font-bold transition-all border ${
-                                params[key] === optionValue
-                                  ? "text-primary bg-primary/10 border-primary/20"
-                                  : "text-zinc-200 border-transparent hover:bg-zinc-900 hover:text-white"
-                              }`}
-                            >
-                              {optionLabel}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                    {schema.description && (
-                      <span className="block text-[11px] text-zinc-300 leading-normal">
-                        {schema.description}
-                      </span>
-                    )}
-                  </div>
-                );
-              }
+          {/* Dynamic Parameters (descriptions moved into 'i' hover tooltips) */}
+          <div className="flex flex-col gap-3">
+            {selectedModel &&
+              Object.entries(selectedModel.inputs || {}).map(([key, schema]) => {
+                const isRequired =
+                  Array.isArray(selectedModel.required) && selectedModel.required.includes(key);
+                const fieldLabel =
+                  schema.title || (key === "prompt" ? copy.sidebar.lyricsPromptLabel : key);
 
-              // Number Sliders & Ranges
-              const isNumber = schema.type === "int" || schema.type === "integer" || schema.type === "float" || schema.type === "number";
-              const hasMinMax = schema.minValue !== undefined && schema.maxValue !== undefined;
-              if (isNumber && hasMinMax) {
-                const step = schema.step || (schema.type === "float" ? 0.05 : 1);
-                return (
-                  <div key={key} className="space-y-3 bg-zinc-900 border border-zinc-700/80 rounded p-4 transition-all hover:border-zinc-600">
-                    <div className="flex items-center justify-between text-xs font-bold">
-                      <span className="text-white tracking-tight">{schema.title || key}</span>
-                      <span className="text-primary font-mono bg-primary/10 px-2 py-0.5 rounded border border-primary/20">{params[key] !== undefined ? params[key] : schema.default}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-zinc-300 font-medium w-6 text-right">{schema.minValue}</span>
-                      <input
-                        type="range"
-                        min={schema.minValue}
-                        max={schema.maxValue}
-                        step={step}
-                        value={params[key] !== undefined ? params[key] : (schema.default || 0)}
-                        onChange={(e) => setParams(prev => ({ ...prev, [key]: parseFloat(e.target.value) }))}
-                        className="flex-1 h-1.5 bg-zinc-800 rounded-full appearance-none cursor-pointer accent-primary hover:bg-zinc-700 transition-all"
-                      />
-                      <span className="text-[10px] text-zinc-300 font-medium w-6 text-left">{schema.maxValue}</span>
-                    </div>
-                    {schema.description && (
-                      <span className="block text-[11px] text-zinc-300 leading-normal">
-                        {schema.description}
-                      </span>
-                    )}
-                  </div>
-                );
-              }
-
-              // Prompt / Textarea Input
-              if (key === "prompt") {
-                return (
-                  <div key={key} className="space-y-2">
-                    <label className="block text-xs font-bold text-zinc-200 uppercase tracking-wider">
-                      {schema.title || copy.sidebar.lyricsPromptLabel}
-                    </label>
-                    <textarea
+                // Single media upload (audio, video, reference image)
+                if (schema.type === "string" && ["audio", "video", "image"].includes(schema.field)) {
+                  return (
+                    <AudioFileUploader
+                      key={key}
+                      label={schema.title || key}
                       value={params[key] || ""}
-                      onChange={(e) => setParams(prev => ({ ...prev, [key]: e.target.value }))}
-                      className="w-full bg-zinc-900 border border-zinc-700 focus:border-primary/85 rounded p-3 text-xs text-white placeholder:text-zinc-400 focus:outline-none transition-all min-h-[100px] resize-none leading-relaxed shadow-inner"
-                      placeholder={schema.description || copy.sidebar.promptPlaceholder}
+                      onChange={(url) => setParams((prev) => ({ ...prev, [key]: url || "" }))}
+                      apiKey={apiKey}
+                      copy={copy}
+                      mediaKind={schema.field}
+                      required={isRequired}
+                      description={schema.description}
                     />
-                    {schema.examples && Array.isArray(schema.examples) && (
-                      <div className="flex flex-wrap gap-1.5 mt-2">
-                        {schema.examples.map((ex, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => setParams(prev => ({ ...prev, [key]: ex }))}
-                            className="text-[11px] px-3 py-1 bg-zinc-800/80 border border-zinc-700 hover:bg-primary/20 hover:border-primary/45 hover:text-white rounded-full transition-all font-semibold text-zinc-100"
-                          >
-                            "{ex.slice(0, 35)}..."
-                          </button>
-                        ))}
+                  );
+                }
+
+                // Media list upload (audios_list or videos_list)
+                if (schema.type === "array" && ["audios_list", "videos_list"].includes(schema.field)) {
+                  return (
+                    <AudioListUploader
+                      key={key}
+                      label={schema.title || key}
+                      value={params[key] || []}
+                      onChange={(urls) => setParams((prev) => ({ ...prev, [key]: urls }))}
+                      apiKey={apiKey}
+                      maxItems={schema.maxItems || 2}
+                      copy={copy}
+                      mediaKind={schema.field === "videos_list" ? "video" : "audio"}
+                      required={isRequired}
+                      description={schema.description}
+                    />
+                  );
+                }
+
+                // Structured object arrays (speakers, dialogue_turns, dialogue)
+                if (schema.type === "array" && schema.items?.type === "object") {
+                  return (
+                    <AudioObjectArrayField
+                      key={key}
+                      fieldKey={key}
+                      schema={schema}
+                      value={params[key]}
+                      onChange={(nextArr) => setParams((prev) => ({ ...prev, [key]: nextArr }))}
+                      allParams={params}
+                      copy={copy}
+                      required={isRequired}
+                    />
+                  );
+                }
+
+                // Boolean switch (matches ModelParameterControls)
+                if (schema.type === "boolean") {
+                  return (
+                    <div
+                      key={key}
+                      className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-[#0d0d0e] px-3 py-2.5 light:!border-zinc-200 light:!bg-zinc-50"
+                    >
+                      <FieldLabel
+                        label={schema.title || key}
+                        required={isRequired}
+                        description={schema.description}
+                      />
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-label={schema.title || key}
+                        aria-checked={Boolean(params[key])}
+                        onClick={() => setParams((prev) => ({ ...prev, [key]: !prev[key] }))}
+                        className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#edff52]/70 ${
+                          params[key]
+                            ? "border-[#edff52] bg-[#edff52]"
+                            : "border-white/30 bg-white/20 hover:bg-white/25 light:!border-zinc-400 light:!bg-zinc-300"
+                        }`}
+                      >
+                        <span
+                          className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full border transition-transform ${
+                            params[key]
+                              ? "translate-x-5 border-zinc-900 bg-zinc-900 shadow-sm"
+                              : "translate-x-0 border-white/70 bg-white light:!border-zinc-500"
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  );
+                }
+
+                // Enum dropdown
+                if (schema.enum) {
+                  return (
+                    <AudioEnumDropdown
+                      key={key}
+                      label={schema.title || key}
+                      schema={schema}
+                      value={params[key]}
+                      onChange={(nextVal) => setParams((prev) => ({ ...prev, [key]: nextVal }))}
+                      copy={copy}
+                      required={isRequired}
+                    />
+                  );
+                }
+
+                // Numeric range slider
+                const { isNumeric, isInteger, min, max, hasRange, step } = getNumericSpec(schema);
+                if (isNumeric && hasRange) {
+                  const currentVal =
+                    params[key] !== undefined && params[key] !== ""
+                      ? params[key]
+                      : (schema.default ?? min);
+                  return (
+                    <div
+                      key={key}
+                      className="space-y-2 rounded-lg border border-white/10 bg-[#0d0d0e] p-3 light:!border-zinc-200 light:!bg-zinc-50"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <FieldLabel
+                          label={schema.title || key}
+                          required={isRequired}
+                          description={schema.description}
+                        />
+                        <span className="shrink-0 rounded border border-[#edff52]/25 bg-[#edff52]/10 px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#edff52] light:!border-[#718400]/25 light:!bg-[#718400]/10 light:!text-[#718400]">
+                          {currentVal}
+                        </span>
                       </div>
-                    )}
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 text-right text-[10px] text-white/40 light:!text-zinc-500">
+                          {min}
+                        </span>
+                        <input
+                          type="range"
+                          min={min}
+                          max={max}
+                          step={step}
+                          value={currentVal}
+                          onChange={(e) => {
+                            const parsed = parseFloat(e.target.value);
+                            setParams((prev) => ({
+                              ...prev,
+                              [key]: isInteger ? Math.round(parsed) : parsed,
+                            }));
+                          }}
+                          className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-white/15 accent-[#edff52] light:!bg-zinc-300 light:accent-[#718400]"
+                        />
+                        <span className="w-6 text-left text-[10px] text-white/40 light:!text-zinc-500">
+                          {max}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                }
+
+                // Multiline textareas (prompt, lyrics, script, scene, sample_context, description)
+                const stringExamples = Array.isArray(schema.examples)
+                  ? schema.examples.filter((ex) => typeof ex === "string" && ex.trim() !== "")
+                  : [];
+                const isMultiline = [
+                  "prompt",
+                  "lyrics",
+                  "script",
+                  "scene",
+                  "sample_context",
+                  "description",
+                ].includes(key);
+                if (isMultiline) {
+                  return (
+                    <div key={key} className="space-y-1.5">
+                      <FieldLabel
+                        label={fieldLabel}
+                        required={isRequired}
+                        description={schema.description}
+                      />
+                      <textarea
+                        value={params[key] || ""}
+                        maxLength={schema.maxLength}
+                        onChange={(e) => setParams((prev) => ({ ...prev, [key]: e.target.value }))}
+                        rows={4}
+                        placeholder={
+                          schema.placeholder || stringExamples[0] || copy.sidebar.promptPlaceholder
+                        }
+                        className="min-h-[112px] max-h-56 w-full resize-y rounded-lg border border-white/10 bg-[#0d0d0e] px-3 py-2.5 text-xs leading-5 text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-900 light:placeholder:!text-zinc-400"
+                      />
+                    </div>
+                  );
+                }
+
+                // Standard text or unbounded numeric input
+                return (
+                  <div key={key} className="space-y-1.5">
+                    <FieldLabel
+                      label={fieldLabel}
+                      required={isRequired}
+                      description={schema.description}
+                    />
+                    <input
+                      type={isNumeric ? "number" : "text"}
+                      min={min}
+                      max={max}
+                      step={isNumeric ? step : undefined}
+                      maxLength={!isNumeric ? schema.maxLength : undefined}
+                      value={params[key] !== undefined ? params[key] : ""}
+                      placeholder={
+                        schema.placeholder ||
+                        stringExamples[0] ||
+                        copy.sidebar.fieldPlaceholder.replace("{field}", fieldLabel)
+                      }
+                      onChange={(e) => {
+                        const rawVal = e.target.value;
+                        if (!isNumeric) {
+                          setParams((prev) => ({ ...prev, [key]: rawVal }));
+                          return;
+                        }
+                        if (rawVal === "") {
+                          setParams((prev) => ({ ...prev, [key]: "" }));
+                          return;
+                        }
+                        const parsed = parseFloat(rawVal);
+                        if (!Number.isNaN(parsed)) {
+                          setParams((prev) => ({
+                            ...prev,
+                            [key]: isInteger ? Math.round(parsed) : parsed,
+                          }));
+                        }
+                      }}
+                      className={FIELD_INPUT_CLASS}
+                    />
                   </div>
                 );
-              }
-
-              // Standard Text / Input fields
-              return (
-                <div key={key} className="space-y-2">
-                  <label className="block text-xs font-bold text-zinc-200 uppercase tracking-wider">
-                    {schema.title || key}
-                  </label>
-                  <input
-                    type={isNumber ? "number" : "text"}
-                    value={params[key] !== undefined ? params[key] : ""}
-                    placeholder={schema.placeholder || schema.description || copy.sidebar.fieldPlaceholder.replace('{field}', key)}
-                    onChange={(e) => {
-                      const val = isNumber ? (e.target.value === "" ? "" : parseFloat(e.target.value)) : e.target.value;
-                      setParams(prev => ({ ...prev, [key]: val }));
-                    }}
-                    className="w-full bg-zinc-900 border border-zinc-700 hover:border-zinc-600 focus:border-primary/80 rounded px-4 py-3.5 text-xs text-white placeholder:text-zinc-400 focus:outline-none transition-all shadow-inner"
-                  />
-                  {schema.description && (
-                    <span className="block text-[11px] text-zinc-300 leading-normal">
-                      {schema.description}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
+              })}
           </div>
-
         </div>
 
-        {/* Dynamic Cost & Generate Section */}
-        <div className="p-4 border-t border-zinc-900 bg-zinc-950/80 backdrop-blur-xl absolute bottom-0 left-0 w-full lg:w-[400px] z-40">
+        {/* Full-sidebar Model Picker overlay */}
+        {modelPickerOpen && (
+          <AudioModelPicker
+            selectedModelId={selectedModelId}
+            onSelect={(id) => setSelectedModelId(id)}
+            onClose={() => setModelPickerOpen(false)}
+            copy={copy}
+          />
+        )}
+
+        {/* Sticky Generate Footer */}
+        <div className="shrink-0 border-t border-white/[0.08] bg-[#101011] p-4 light:!border-zinc-200 light:!bg-white">
           <button
             type="button"
             onClick={handleGenerate}
             disabled={isGenerating || !selectedModel}
-            className="w-full py-4 bg-primary text-black text-base font-bold rounded hover:bg-white transition-all transform hover:scale-[1.01] active:scale-95 disabled:opacity-50 disabled:grayscale shadow-glow flex items-center justify-center gap-3"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#edff52] px-4 text-sm font-medium text-black transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isGenerating ? (
               <>
-                <div className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" />
+                <FiLoader size={15} className="animate-spin" aria-hidden="true" />
                 <span>{copy.generate.generating}</span>
               </>
             ) : (
-              <>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                  <path d="M5 3l14 9-14 9V3z" />
-                </svg>
-                <span>{copy.generate.cta}</span>
-              </>
+              <span>{copy.generate.cta}</span>
             )}
           </button>
         </div>
-      </div>
-      {/* ─── RIGHT CONTENT AREA ─── */}
-      <div className="flex-1 flex flex-col min-w-0 h-full relative z-20">
-        
-        {/* Main Display panel */}
-        <div className="flex-1 overflow-y-auto custom-scrollbar p-6 lg:p-10 flex flex-col justify-between">
-          
-          <div className="flex-1 flex items-center justify-center min-h-[400px] mb-8">
-            
-            {/* 1. Error Display */}
-            {generateError && (
-              <div className="w-full max-w-md p-6 bg-red-500/10 border border-red-500/20 rounded flex flex-col items-center gap-4 animate-shake">
-                <div className="w-12 h-12 bg-red-500/20 rounded-full flex items-center justify-center text-red-500 border border-red-500/30 shadow-lg">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="12" y1="8" x2="12" y2="12" />
-                    <line x1="12" y1="16" x2="12.01" y2="16" />
-                  </svg>
-                </div>
-                <div className="text-center">
-                  <span className="text-xs font-black text-red-500 uppercase tracking-widest block mb-1">
+      </aside>
+
+      {/* ─── RIGHT WORKSPACE PANEL (matches Image & Video Studio) ─── */}
+      <main className="order-2 min-h-full min-w-0 w-full flex-none overflow-y-auto custom-scrollbar bg-[#09090a] xl:order-2 xl:min-h-0 xl:w-auto xl:flex-1 light:!bg-slate-50">
+        <div className="mx-auto flex min-h-full w-full max-w-[1600px] flex-col p-4">
+          <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <nav
+              className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#111112] p-0.5 light:!border-zinc-200 light:!bg-white"
+              role="tablist"
+              aria-label={copy.workspace.tabs}
+            >
+              {[
+                {
+                  id: "history",
+                  label: copy.workspace.history,
+                  icon: <FiClock aria-hidden="true" />,
+                  count: history.length,
+                },
+                {
+                  id: "library",
+                  label: copy.workspace.library,
+                  icon: <FiFolder aria-hidden="true" />,
+                  count: previewModels.length,
+                },
+                {
+                  id: "how",
+                  label: copy.workspace.howItWorks,
+                  icon: <FiInfo aria-hidden="true" />,
+                },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={workspaceView === tab.id}
+                  onClick={() => {
+                    setWorkspaceView(tab.id);
+                    setShowModelExamples(false);
+                  }}
+                  className={`flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-medium transition ${
+                    workspaceView === tab.id
+                      ? "bg-[#1d1d20] text-white light:!bg-zinc-100 light:!text-zinc-900"
+                      : "text-white/55 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                  }`}
+                >
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                  {tab.count !== undefined && (
+                    <span className="rounded-full bg-white/[0.07] px-1.5 py-0.5 text-[10px] text-white/50 light:!bg-zinc-200/80 light:!text-zinc-600">
+                      {tab.count}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </nav>
+          </header>
+
+          {/* Active Player / Generating / Error Banner */}
+          {workspaceView === "history" && (isGenerating || generateError || (view === "result" && activeResultUrl)) && (
+            <section className="mb-6 flex justify-center">
+              {generateError && (
+                <div className="flex w-full max-w-md flex-col items-center gap-3 rounded-xl border border-red-500/25 bg-red-500/10 p-6 text-center">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-red-400">
                     {copy.result.errorHeading}
                   </span>
-                  <p className="text-white font-medium text-sm leading-relaxed">
+                  <p className="text-sm leading-relaxed text-white light:!text-zinc-900">
                     {generateError}
                   </p>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* 2. Generating / Loading View */}
-            {isGenerating && !generateError && (
-              <div className="flex flex-col items-center gap-6 animate-fade-in">
-                <div className="relative">
-                  <div className="w-24 h-24 border-[3px] border-zinc-800 border-t-primary rounded-full animate-spin shadow-glow" />
-                  <div className="absolute inset-0 flex items-center justify-center text-primary">
-                    <MusicIcon className="animate-pulse text-primary" />
+              {isGenerating && !generateError && (
+                <div className="flex w-full max-w-2xl flex-col items-center gap-4 rounded-xl border border-white/[0.08] bg-[#111112] py-10 text-center light:!border-zinc-200 light:!bg-white">
+                  <div className="relative flex h-16 w-16 items-center justify-center">
+                    <div className="absolute inset-0 animate-spin rounded-full border-2 border-white/10 border-t-[#edff52] light:!border-zinc-300 light:!border-t-[#718400]" />
+                    <FiMusic size={22} className="animate-pulse text-[#edff52] light:!text-[#718400]" aria-hidden="true" />
                   </div>
-                </div>
-                <div className="text-center space-y-2">
-                  <div className="text-xs font-black text-primary uppercase tracking-[0.3em] animate-pulse">
-                    {copy.result.loadingHeading}
-                  </div>
-                  <div className="text-sm text-zinc-200 font-bold">
-                    {copy.result.loadingSubtext}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* 3. Empty State (no audio, not loading, no error) */}
-            {view === "input" && !isGenerating && !generateError && (
-              <div className="flex flex-col items-center gap-6 max-w-md text-center p-8 bg-zinc-900/40 border border-zinc-800 rounded backdrop-blur-sm relative group animate-fade-in-up">
-                {/* Glow behind the icon */}
-                <div className="absolute inset-0 bg-primary/5 blur-3xl rounded-full opacity-25 group-hover:opacity-40 transition-opacity duration-1000 pointer-events-none" />
-                <div className="w-20 h-20 bg-zinc-900 border border-zinc-705 rounded flex items-center justify-center shadow-inner relative z-10 transition-transform duration-500 group-hover:scale-105">
-                  <MusicIcon className="text-primary w-8 h-8 filter drop-shadow-[0_0_8px_rgba(34,211,238,0.3)]" />
-                </div>
-                <div className="relative z-10">
-                  <h3 className="text-white font-black text-xl mb-3 tracking-tight">{copy.result.emptyHeading}</h3>
-                  <p className="text-sm text-zinc-200 font-medium leading-relaxed px-4">
-                    {copy.result.emptyBody}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* 4. Active Result Player Display */}
-            {view === "result" && activeResultUrl && !isGenerating && !generateError && (
-              <div className="w-full max-w-2xl animate-fade-in-up space-y-4">
-                <div className="flex items-center justify-between px-1">
-                  <button
-                    onClick={handleNew}
-                    className="text-xs font-bold text-zinc-200 hover:text-primary flex items-center gap-2 transition-all bg-zinc-905 border border-zinc-700 hover:border-primary/30 px-4 py-2 rounded-full"
-                    type="button"
-                  >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <line x1="19" y1="12" x2="5" y2="12" />
-                      <polyline points="12 19 5 12 12 5" />
-                    </svg>
-                    <span>{copy.result.newGeneration}</span>
-                  </button>
-                  <span className="text-[11px] font-bold text-green-400 px-3.5 py-1.5 bg-green-500/10 border border-green-500/20 rounded-full flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" /> {copy.result.success}
-                  </span>
-                </div>
-                <PremiumAudioPlayer url={activeResultUrl} title={activeResultTitle} copy={copy} />
-              </div>
-            )}
-
-          </div>
-
-          {/* ─── BOTTOM HISTORY FOOTER ─── */}
-          {history.length > 0 && (
-            <div className="border-t border-zinc-900 pt-6 w-full animate-fade-in-up">
-              <h4 className="text-xs font-bold text-zinc-300 uppercase tracking-wider mb-4 px-1">
-                {copy.history.heading.replace('{count}', history.length)}
-              </h4>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-                {history.map((entry, idx) => (
-                  <div
-                    key={entry.id || idx}
-                    onClick={() => handleSelectHistory(entry, idx)}
-                    className={`p-3.5 bg-zinc-900 border rounded cursor-pointer transition-all flex flex-col justify-between h-28 border-zinc-700/80 hover:bg-zinc-850 hover:border-zinc-500 ${
-                      activeResultUrl === entry.url && view === "result"
-                        ? "border-primary bg-primary/5 shadow-glow"
-                        : ""
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className={`w-8 h-8 rounded flex items-center justify-center flex-shrink-0 ${
-                        activeResultUrl === entry.url && view === "result" ? "bg-primary/20 text-primary" : "bg-zinc-800 text-zinc-200"
-                      }`}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                        </svg>
-                      </div>
-                      <span className="text-[10px] font-bold text-primary uppercase tracking-wider truncate">
-                        {entry.model ? entry.model.split('-').slice(0, 2).join(' ') : copy.history.fallbackModel}
-                      </span>
+                  <div className="space-y-1">
+                    <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#edff52] light:!text-[#718400]">
+                      {copy.result.loadingHeading}
                     </div>
-                    <p className="text-[11px] font-semibold text-white line-clamp-2 leading-tight">
-                      {entry.title || entry.prompt || copy.history.untitled}
+                    <div className="text-xs text-white/55 light:!text-zinc-600">
+                      {copy.result.loadingSubtext}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {view === "result" && activeResultUrl && !isGenerating && !generateError && (
+                <div className="w-full max-w-2xl space-y-3">
+                  <div className="flex items-center justify-between px-1">
+                    <button
+                      onClick={handleNew}
+                      className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#111112] px-3 py-1.5 text-xs font-medium text-white/75 transition hover:border-white/25 hover:text-white light:!border-zinc-200 light:!bg-white light:!text-zinc-700 light:hover:!text-zinc-900"
+                      type="button"
+                    >
+                      <FiArrowDown className="rotate-90" size={12} aria-hidden="true" />
+                      <span>{copy.result.newGeneration}</span>
+                    </button>
+                    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-400 light:!text-emerald-700">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      {copy.result.success}
+                    </span>
+                  </div>
+                  <PremiumAudioPlayer url={activeResultUrl} title={activeResultTitle} copy={copy} />
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Library View OR Initial Showcase View */}
+          {(workspaceView === "library" ||
+            (workspaceView === "history" && showModelExamples && history.length === 0 && !isGenerating && !activeResultUrl && !generateError)) && (
+            <div className="flex flex-col gap-6 pb-6">
+              {selectedModel && (
+                <section
+                  className="grid overflow-hidden rounded-xl border border-white/[0.08] bg-[#111112] light:!border-zinc-200 light:!bg-white lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]"
+                  aria-labelledby="audio-featured-model-title"
+                >
+                  <div className="flex min-w-0 flex-col justify-center p-5 sm:p-7">
+                    <span className="mb-3 w-fit rounded border border-white/10 px-2 py-1 text-[10px] font-medium text-white/50 light:!border-zinc-200 light:!text-zinc-500">
+                      {copy.workspace.featuredModel}
+                    </span>
+                    <h1
+                      id="audio-featured-model-title"
+                      className="max-w-xl text-3xl font-semibold uppercase leading-[1.02] tracking-tight sm:text-5xl"
+                    >
+                      {selectedModel.name}
+                    </h1>
+                    <p className="mt-3 max-w-xl text-sm leading-6 text-white/55 light:!text-zinc-600">
+                      {selectedModel.description || copy.workspace.featuredDescription}
+                    </p>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWorkspaceView("history");
+                          setShowModelExamples(false);
+                        }}
+                        className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#edff52] px-3.5 text-xs font-medium text-black transition hover:brightness-95"
+                      >
+                        {copy.workspace.useModel}
+                        <FiArrowDown aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWorkspaceView("how");
+                          setShowModelExamples(false);
+                        }}
+                        className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3.5 text-xs font-medium text-white/75 transition hover:border-white/20 hover:text-white light:!border-zinc-200 light:!text-zinc-700 light:hover:!bg-zinc-50"
+                      >
+                        {copy.workspace.howItWorks}
+                        <FiInfo aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="relative min-h-[220px] overflow-hidden bg-black/20 sm:min-h-[300px] light:!bg-zinc-100">
+                    {selectedModelImage && !failedImages.has(selectedModelImage) ? (
+                      <img
+                        src={selectedModelImage}
+                        alt={selectedModel.name}
+                        onError={() => markImageFailed(selectedModelImage)}
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#edff52]/10 via-[#151516] to-[#08080a] p-4 text-center light:from-[#edff52]/20 light:via-zinc-100 light:to-white">
+                        <span className={`flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border ${selectedProvider.bg} light:!border-zinc-200 light:!bg-white`}>
+                          {selectedProvider.logo ? (
+                            <img
+                              src={selectedProvider.logo}
+                              alt=""
+                              aria-hidden="true"
+                              className={`h-full w-full object-contain p-2 ${selectedProvider.invert ? "invert" : ""}`}
+                            />
+                          ) : (
+                            <FiMusic size={20} aria-hidden="true" />
+                          )}
+                        </span>
+                      </div>
+                    )}
+                    <span className="video-model-card-overlay absolute left-3 top-3 rounded bg-black/60 px-2 py-1 text-[10px] text-white backdrop-blur-sm light:!text-white">
+                      {getModelProviderLabel(selectedModel)}
+                    </span>
+                  </div>
+                </section>
+              )}
+
+              <section aria-labelledby="audio-library-models-title">
+                <div className="mb-2.5 flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <h2
+                      id="audio-library-models-title"
+                      className="text-2xl font-semibold uppercase tracking-tight"
+                    >
+                      {copy.workspace.moreLikeThis}
+                    </h2>
+                    <p className="mt-1 text-xs leading-5 text-white/50 light:!text-zinc-600">
+                      {copy.workspace.exploreModelsDescription}
                     </p>
                   </div>
-                ))}
-              </div>
+                  <span className="text-xs text-white/40 light:!text-zinc-500">
+                    {copy.workspace.modelCount.replace("{count}", String(previewModels.length))}
+                  </span>
+                </div>
+
+                <div className="columns-2 gap-2.5 md:columns-3 xl:columns-4">
+                  {previewModels.map((model, index) => {
+                    const isSelected = model.id === selectedModelId;
+                    const thumb = model.image_url || model.example_url || model.previewUrl;
+                    const hasValidThumb = thumb && !failedImages.has(thumb);
+                    return (
+                      <button
+                        key={model.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => {
+                          setSelectedModelId(model.id);
+                          setModelPickerOpen(false);
+                        }}
+                        className={`group relative isolate mb-2.5 inline-block w-full break-inside-avoid overflow-hidden rounded-xl border bg-[#111112] text-left transition [contain:paint] light:!bg-white ${
+                          isSelected
+                            ? "border-[#edff52] ring-1 ring-[#edff52]/40 light:!border-[#718400] light:!ring-[#718400]/30"
+                            : "border-white/[0.08] hover:border-white/20 light:!border-zinc-200 light:hover:!border-zinc-300"
+                        }`}
+                      >
+                        <span
+                          className={`relative isolate block overflow-hidden bg-black/30 [contain:paint] light:!bg-zinc-100 ${
+                            index % 5 === 0
+                              ? "aspect-[4/5]"
+                              : index % 5 === 1
+                                ? "aspect-[5/4]"
+                                : "aspect-video"
+                          }`}
+                        >
+                          {hasValidThumb ? (
+                            <img
+                              src={thumb}
+                              alt=""
+                              loading="lazy"
+                              onError={() => markImageFailed(thumb)}
+                              className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            />
+                          ) : (
+                            <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#edff52]/10 via-[#151516] to-[#050505] text-[#edff52] light:from-[#edff52]/25 light:via-zinc-100 light:to-white light:text-[#718400]">
+                              <FiMusic size={28} aria-hidden="true" />
+                            </span>
+                          )}
+                          <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent opacity-80 transition group-hover:opacity-100" />
+                          <span className="video-model-preview-caption absolute inset-x-0 bottom-0 block truncate px-3 pb-3 pt-8 text-xs font-medium text-white light:[&.video-model-preview-caption]:!text-white">
+                            {model.name}
+                          </span>
+                          {isSelected && (
+                            <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#edff52] text-black">
+                              <FiCheck size={14} aria-hidden="true" />
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Saved Audio Tracks in Library */}
+              {workspaceView === "library" && (
+                <section aria-labelledby="audio-saved-library-title" className="pt-2">
+                  <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <h2
+                        id="audio-saved-library-title"
+                        className="text-lg font-medium tracking-tight"
+                      >
+                        {copy.workspace.libraryTitle}
+                      </h2>
+                      <p className="mt-1 text-xs leading-5 text-white/50 light:!text-zinc-600">
+                        {copy.workspace.libraryDescription}
+                      </p>
+                    </div>
+                    <span className="text-xs text-white/45 light:!text-zinc-500">
+                      {copy.workspace.resultCount.replace("{count}", String(savedLibrary.length))}
+                    </span>
+                  </div>
+
+                  {savedLibrary.length > 0 ? (
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
+                      {savedLibrary.map((entry, idx) => {
+                        const isPlayingEntry = activeResultUrl === entry.url && view === "result";
+                        return (
+                          <div
+                            key={entry.id || entry.url || idx}
+                            onClick={() => handleSelectHistory(entry)}
+                            className={`flex cursor-pointer flex-col justify-between gap-3 rounded-xl border p-4 transition ${
+                              isPlayingEntry
+                                ? "border-[#edff52]/55 bg-[#edff52]/[0.06] light:!border-[#718400]/50"
+                                : "border-white/[0.08] bg-[#111112] hover:border-white/25 light:!border-zinc-200 light:!bg-white"
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#edff52]/15 text-[#edff52] light:!bg-[#718400]/15 light:!text-[#718400]">
+                                  <FiPlay size={13} aria-hidden="true" />
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="truncate text-xs font-medium text-white light:!text-zinc-900">
+                                    {entry.title || entry.prompt || copy.history.untitled}
+                                  </p>
+                                  <span className="text-[10px] uppercase tracking-wider text-white/45 light:!text-zinc-500">
+                                    {entry.model || copy.history.fallbackModel}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    downloadTrackUrl(entry.url, entry.title);
+                                  }}
+                                  aria-label={copy.player.download}
+                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 text-white/60 transition hover:border-white/25 hover:text-white light:!border-zinc-200 light:!text-zinc-600"
+                                >
+                                  <FiDownload size={12} aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleSavedAudio(entry);
+                                  }}
+                                  aria-label={copy.workspace.removeFromLibrary}
+                                  className="flex h-7 items-center gap-1 rounded-md border border-[#edff52]/30 bg-[#edff52]/10 px-2 text-[11px] text-[#edff52] light:!border-[#718400]/30 light:!bg-[#718400]/10 light:!text-[#718400]"
+                                >
+                                  <FiCheck size={11} aria-hidden="true" />
+                                  {copy.workspace.saved}
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="flex min-h-[160px] flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#101011] px-5 py-6 text-center light:!border-zinc-200 light:!bg-white">
+                      <span className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.05] text-[#edff52] light:!bg-zinc-100 light:!text-[#718400]">
+                        <FiFolder size={17} aria-hidden="true" />
+                      </span>
+                      <h3 className="text-sm font-medium">{copy.workspace.libraryEmptyTitle}</h3>
+                      <p className="mt-1 max-w-md text-xs text-white/45 light:!text-zinc-500">
+                        {copy.workspace.libraryEmptyDescription}
+                      </p>
+                    </div>
+                  )}
+                </section>
+              )}
             </div>
           )}
 
-        </div>
+          {/* How It Works View */}
+          {workspaceView === "how" && (
+            <section className="animate-fade-in-up pb-6" aria-labelledby="audio-studio-how-title">
+              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-[#edff52] light:!text-[#718400]">
+                {copy.workspace.howItWorks}
+              </p>
+              <h2 id="audio-studio-how-title" className="text-xl font-medium tracking-tight">
+                {copy.workspace.howTitle}
+              </h2>
+              <p className="mt-1.5 max-w-2xl text-sm leading-5 text-white/50 light:!text-zinc-600">
+                {copy.workspace.howDescription}
+              </p>
+              <div className="mt-5 grid gap-3 md:grid-cols-3">
+                {copy.workspace.steps.map((step, index) => (
+                  <article
+                    key={step.title}
+                    className="rounded-xl border border-white/[0.08] bg-[#111112] p-4 light:!border-zinc-200 light:!bg-white"
+                  >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#edff52] text-sm font-medium text-black">
+                      {index + 1}
+                    </span>
+                    <h3 className="mt-3 text-sm font-medium">{step.title}</h3>
+                    <p className="mt-1.5 text-xs leading-5 text-white/50 light:!text-zinc-600">
+                      {step.description}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
 
-      </div>
-      <Toaster position="top-right" containerStyle={{ zIndex: 99999 }} toastOptions={{ duration: 5000, style: { background: '#18181b', color: '#ffffff', border: '1px solid rgba(255,255,255,0.15)', fontSize: '13px', borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.6)', maxWidth: '440px', wordBreak: 'break-word', whiteSpace: 'pre-wrap', padding: '12px 16px' } }} />
+          {/* History View */}
+          {workspaceView === "history" && (!showModelExamples || history.length > 0) && (
+            <>
+              {history.length > 0 && (
+                <section className="mb-4" aria-labelledby="audio-history-title">
+                  <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <h1 id="audio-history-title" className="text-xl font-medium tracking-tight">
+                        {copy.workspace.historyTitle}
+                      </h1>
+                      <p className="mt-1 text-xs leading-5 text-white/50 light:!text-zinc-600">
+                        {copy.workspace.historyDescription}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-white/45 light:!text-zinc-500">
+                        {copy.workspace.resultCount.replace("{count}", String(visibleHistory.length))}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setHistoryLayout((l) => (l === "grid" ? "list" : "grid"))}
+                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-white/55 transition hover:border-white/25 hover:text-white light:!border-zinc-200 light:!text-zinc-600"
+                        aria-label={historyLayout === "grid" ? copy.workspace.showList : copy.workspace.showGrid}
+                        title={historyLayout === "grid" ? copy.workspace.showList : copy.workspace.showGrid}
+                      >
+                        {historyLayout === "grid" ? <FiList aria-hidden="true" /> : <FiGrid aria-hidden="true" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <label className="relative block w-full sm:max-w-sm">
+                    <FiSearch
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/35 light:!text-zinc-400"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="search"
+                      value={historyQuery}
+                      onChange={(e) => setHistoryQuery(e.target.value)}
+                      placeholder={copy.workspace.searchAudio}
+                      aria-label={copy.workspace.searchAudio}
+                      className="h-9 w-full rounded-lg border border-white/10 bg-[#111112] pl-9 pr-3 text-xs text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-white light:!text-zinc-900 light:placeholder:!text-zinc-400"
+                    />
+                  </label>
+                </section>
+              )}
+
+              {visibleHistory.length > 0 ? (
+                <div
+                  className={`grid w-full grid-cols-1 gap-3 pb-6 ${
+                    historyLayout === "grid" ? "md:grid-cols-2 2xl:grid-cols-3" : ""
+                  }`}
+                >
+                  {visibleHistory.map((entry, idx) => {
+                    const entryKey = String(entry.id || entry.url || idx);
+                    const isActive = activeResultUrl === entry.url && view === "result";
+                    const isSaved = savedEntryKeys.has(String(entry.id || entry.url));
+                    const isArmedDelete = armedDeleteId === entryKey;
+                    return (
+                      <div
+                        key={entryKey}
+                        onClick={() => handleSelectHistory(entry)}
+                        className={`group flex cursor-pointer flex-col justify-between gap-3 rounded-xl border p-4 transition ${
+                          isActive
+                            ? "border-[#edff52]/55 bg-[#edff52]/[0.06] light:!border-[#718400]/50 light:!bg-[#718400]/[0.06]"
+                            : "border-white/[0.08] bg-[#111112] hover:border-white/25 light:!border-zinc-200 light:!bg-white light:hover:!border-zinc-300"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span
+                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                                isActive
+                                  ? "bg-[#edff52] text-black"
+                                  : "bg-white/[0.06] text-white/70 light:!bg-zinc-100 light:!text-zinc-600"
+                              }`}
+                            >
+                              {isActive ? <FiVolume2 size={15} aria-hidden="true" /> : <FiPlay size={14} aria-hidden="true" />}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="line-clamp-2 text-xs font-medium leading-snug text-white light:!text-zinc-900">
+                                {entry.title || entry.prompt || copy.history.untitled}
+                              </p>
+                              {entry.timestamp && (
+                                <span className="mt-0.5 block text-[10px] text-white/40 light:!text-zinc-500">
+                                  {new Date(entry.timestamp).toLocaleString(locale)}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 light:!border-zinc-100">
+                          <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-medium text-white/60 light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-600">
+                            {entry.model || copy.history.fallbackModel}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                downloadTrackUrl(entry.url, entry.title);
+                              }}
+                              title={copy.player.download}
+                              aria-label={copy.player.download}
+                              className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 text-white/55 transition hover:border-white/25 hover:text-white light:!border-zinc-200 light:!text-zinc-600"
+                            >
+                              <FiDownload size={12} aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleSavedAudio(entry);
+                              }}
+                              title={isSaved ? copy.workspace.removeFromLibrary : copy.workspace.saveToLibrary}
+                              className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] transition ${
+                                isSaved
+                                  ? "border-[#edff52]/30 bg-[#edff52]/10 text-[#edff52] light:!border-[#718400]/30 light:!bg-[#718400]/10 light:!text-[#718400]"
+                                  : "border-white/10 text-white/55 hover:border-white/20 hover:text-white light:!border-zinc-200 light:!text-zinc-600"
+                              }`}
+                            >
+                              {isSaved ? <FiCheck size={11} aria-hidden="true" /> : <FiBookmark size={11} aria-hidden="true" />}
+                              <span>{isSaved ? copy.workspace.saved : copy.workspace.save}</span>
+                            </button>
+                            {!historyItems && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDeleteHistory(entryKey);
+                                }}
+                                title={isArmedDelete ? copy.history.confirmDelete : copy.history.delete}
+                                aria-label={isArmedDelete ? copy.history.confirmDelete : copy.history.delete}
+                                className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] transition ${
+                                  isArmedDelete
+                                    ? "border-red-400/50 bg-red-500/15 text-red-300 light:!text-red-600"
+                                    : "border-white/10 text-white/55 hover:border-red-400/35 hover:text-red-300 light:!border-zinc-200 light:!text-zinc-600"
+                                }`}
+                              >
+                                <FiTrash2 size={11} aria-hidden="true" />
+                                {isArmedDelete && <span>{copy.history.confirmDelete}</span>}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : !isGenerating && !generateError && !activeResultUrl ? (
+                <div className="flex min-h-[220px] flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#101011] px-5 py-7 text-center light:!border-zinc-200 light:!bg-white">
+                  <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.05] text-[#edff52] light:!bg-zinc-100 light:!text-[#718400]">
+                    {history.length > 0 ? <FiSearch size={17} aria-hidden="true" /> : <FiClock size={17} aria-hidden="true" />}
+                  </span>
+                  <h2 className="text-sm font-medium">
+                    {history.length > 0 ? copy.workspace.noHistoryMatches : copy.workspace.historyEmptyTitle}
+                  </h2>
+                  <p className="mt-1.5 max-w-md text-xs leading-5 text-white/45 light:!text-zinc-500">
+                    {history.length > 0 ? copy.workspace.noHistoryMatchesDescription : copy.workspace.historyEmptyDescription}
+                  </p>
+                  {history.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setHistoryQuery("")}
+                      className="mt-3 rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-white/65 transition hover:border-white/25 hover:text-white light:!border-zinc-200 light:!text-zinc-700"
+                    >
+                      {copy.workspace.clearFilters}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setShowModelExamples(true)}
+                      className="mt-3 rounded-lg bg-[#edff52] px-3.5 py-2 text-xs font-medium text-black transition hover:brightness-95"
+                    >
+                      {copy.workspace.startCreating}
+                    </button>
+                  )}
+                </div>
+              ) : null}
+            </>
+          )}
+        </div>
+      </main>
+
+      <Toaster
+        position="top-right"
+        containerStyle={{ zIndex: 99999 }}
+        toastOptions={{
+          duration: 5000,
+          style: {
+            background: "#18181b",
+            color: "#ffffff",
+            border: "1px solid rgba(255,255,255,0.15)",
+            fontSize: "13px",
+            borderRadius: "12px",
+            boxShadow: "0 10px 30px rgba(0,0,0,0.6)",
+            maxWidth: "440px",
+            wordBreak: "break-word",
+            whiteSpace: "pre-wrap",
+            padding: "12px 16px",
+          },
+        }}
+      />
     </div>
   );
 }

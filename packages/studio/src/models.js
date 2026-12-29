@@ -39518,7 +39518,9 @@ export const audioModels = [
         "step": 0.05,
         "default": 0.65
       }
-    }
+    },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif"
   },
   {
     "id": "suno-remix-music",
@@ -39666,7 +39668,9 @@ export const audioModels = [
         "step": 0.05,
         "default": 0.65
       }
-    }
+    },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif"
   },
   {
     "id": "suno-extend-music",
@@ -39825,7 +39829,9 @@ export const audioModels = [
         "step": 0.05,
         "default": 0.65
       }
-    }
+    },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif"
   },
   {
     "id": "suno-generate-sounds",
@@ -39914,7 +39920,9 @@ export const audioModels = [
         "description": "Whether to fetch lyric subtitles after generation is completed.",
         "default": false
       }
-    }
+    },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif"
   },
   {
     "id": "suno-add-vocals",
@@ -40021,7 +40029,9 @@ export const audioModels = [
         "description": "Track title",
         "default": "New Vocal Track"
       }
-    }
+    },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif"
   },
   {
     "id": "suno-generate-mashup",
@@ -40124,7 +40134,9 @@ export const audioModels = [
         "description": "Mashup title",
         "default": "New Mashup"
       }
-    }
+    },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif"
   },
   {
     "id": "suno-add-instrumental",
@@ -40221,7 +40233,9 @@ export const audioModels = [
         "description": "Track title",
         "default": "Instrumental Song"
       }
-    }
+    },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif"
   },
   {
     "id": "suno-voice-clone",
@@ -40303,7 +40317,9 @@ export const audioModels = [
         "maxValue": 60,
         "step": 1
       }
-    }
+    },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif"
   },
   {
     "id": "minimax-voice-clone",
@@ -40385,7 +40401,9 @@ export const audioModels = [
         "title": "Prompt",
         "name": "prompt"
       }
-    }
+    },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif"
   },
   {
     "id": "minimax-speech-2.6-hd",
@@ -41044,7 +41062,9 @@ export const audioModels = [
         "description": "Enhance the ability to recognize specified languages and dialects.",
         "default": "auto"
       }
-    }
+    },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif"
   },
   {
     "id": "minimax-speech-2.6-turbo",
@@ -41703,8 +41723,11 @@ export const audioModels = [
         "description": "Enhance the ability to recognize specified languages and dialects.",
         "default": "auto"
       }
-    }
-  },{
+    },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif"
+  },
+  {
     "id": "mmaudio-v2-text-to-audio",
     "name": "MM Audio V2",
     "endpoint": "mmaudio-v2/text-to-audio",
@@ -41733,9 +41756,10 @@ export const audioModels = [
         "maxValue": 30,
         "step": 1
       }
-    }
-  }
-,
+    },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/mmaudio-v2-text-to-audio.avif",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/mmaudio-v2-text-to-audio.avif"
+  },
   {
     "id": "elevenlabs-text-to-dialogue-v3",
     "name": "ElevenLabs Text to Dialogue V3",
@@ -41965,7 +41989,9 @@ export const audioModels = [
           "cy"
         ]
       }
-    }
+    },
+    "example_url": "https://cdn.muapi.ai/assets/d2736591-101a-4cf9-923a-ed65fbbe5b8a.avif",
+    "image_url": "https://cdn.muapi.ai/assets/d2736591-101a-4cf9-923a-ed65fbbe5b8a.avif"
   },
   {
     "id": "suno-convert-to-wav",
@@ -41996,7 +42022,9 @@ export const audioModels = [
         "title": "Audio ID",
         "name": "audio_id"
       }
-    }
+    },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/suno-extend-music.avif"
   },
   {
     "id": "gemini-3-1-flash-tts",
@@ -42204,7 +42232,9 @@ export const audioModels = [
         "minimum": 0,
         "maximum": 2
       }
-    }
+    },
+    "example_url": "https://cdn.muapi.ai/assets/85470f40-de64-4647-b069-ab164f44edb0.avif",
+    "image_url": "https://cdn.muapi.ai/assets/85470f40-de64-4647-b069-ab164f44edb0.avif"
   },
   {
     "id": "gemini-2-5-pro-tts",
@@ -42412,7 +42442,9 @@ export const audioModels = [
         "minimum": 0,
         "maximum": 2
       }
-    }
+    },
+    "example_url": "https://cdn.muapi.ai/assets/be78bd81-872e-47b6-a4a0-b8fb42001d48.avif",
+    "image_url": "https://cdn.muapi.ai/assets/be78bd81-872e-47b6-a4a0-b8fb42001d48.avif"
   },
   {
     "id": "elevenlabs-tts-turbo-2-5",
@@ -42420,7 +42452,9 @@ export const audioModels = [
     "endpoint": "elevenlabs-tts-turbo-2-5",
     "family": "audio-generation",
     "description": "Convert text to natural-sounding speech with adjustable voice stability, similarity, and speed.",
-    "required": ["prompt"],
+    "required": [
+      "prompt"
+    ],
     "inputs": {
       "prompt": {
         "type": "string",
@@ -42434,32 +42468,110 @@ export const audioModels = [
         "name": "voice_id",
         "default": "21m00Tcm4TlvDq8ikWAM",
         "enum": [
-          {"label": "James — Husky, Engaging and Bold", "value": "ZQe5CZNOzWyzPSCn5a3c"},
-          {"label": "Arabella — Mysterious and Emotive", "value": "Z3R5wn05IrDiVCyEkUrK"},
-          {"label": "Bradford — Expressive and Articulate", "value": "NNl6r8mD7vthiJatiJt1"},
-          {"label": "Xavier — Dominating, Metallic Announcer", "value": "YOq2y2Up4RgXP2HyXjE5"},
-          {"label": "Taksh — Calm, Serious and Smooth", "value": "qDuRKMlYmrm8trt5QyBn"},
-          {"label": "Monika Sogam — Deep and Natural", "value": "iP95p4xoKVk53GoZ742B"},
-          {"label": "Mark — Casual, Relaxed and Light", "value": "UgBBYS2sOqTuMpoF3BR0"},
-          {"label": "Adeline — Feminine and Conversational", "value": "5l5f8iK3YPeGga21rQIX"},
-          {"label": "Sam — Support Agent", "value": "yoZ06aMxZJJ28mfd3POQ"},
-          {"label": "Spuds Oxley — Wise and Approachable", "value": "NOpBlnGInO9m6vDvFkFC"},
-          {"label": "Eve — Authentic, Energetic and Happy", "value": "scOwDtmlLZohaFMFCHFe"},
-          {"label": "Callum — Husky Trickster", "value": "N2lVS1w4EtoT3dr4eOWO"},
-          {"label": "Laura — Enthusiast, Quirky Attitude", "value": "FGY2WhTYpPnrIDTdsKH5"},
-          {"label": "Brian — Deep, Resonant and Comforting", "value": "zPhCVfO2NBER7bRLIdbq"},
-          {"label": "Nathan — Virtual Radio Host", "value": "nPczCjzI2devNBz1zQrb"},
-          {"label": "Charlie — Natural", "value": "IKne3meq5aSn9XLyUdCD"},
-          {"label": "George — Warm", "value": "JBFqnCBsd6RMkjVDRZzb"},
-          {"label": "Sarah — Soft", "value": "EXAVITQu4vr4xnSDxMaL"},
-          {"label": "Charlotte — Clear", "value": "XB0fDUnXU5powFXDhCwa"},
-          {"label": "Hope — Bubbly, Gossipy and Girly", "value": "tnSpp4vdxKPjI9w0GnoV"},
-          {"label": "Finn — Youthful, Eager and Energetic", "value": "DYkrAHD8iwork3YSUBbs"},
-          {"label": "Tom — Conversations and Books", "value": "56AoDkrOh6qfVPDXZ7Pt"},
-          {"label": "Lucy — Fresh and Casual", "value": "lcMyyd2HUfFzxdCaC4Ta"},
-          {"label": "Tiffany — Natural and Welcoming", "value": "6aDn1KB0hjpdcocrUkmq"},
-          {"label": "Brock — Commanding and Loud Sergeant", "value": "7ftFdxRlmR6Z9V3nTdUh"},
-          {"label": "Viraj — Rich and Soft", "value": "bajNon13EdhNMndG3z05"}
+          {
+            "label": "James — Husky, Engaging and Bold",
+            "value": "ZQe5CZNOzWyzPSCn5a3c"
+          },
+          {
+            "label": "Arabella — Mysterious and Emotive",
+            "value": "Z3R5wn05IrDiVCyEkUrK"
+          },
+          {
+            "label": "Bradford — Expressive and Articulate",
+            "value": "NNl6r8mD7vthiJatiJt1"
+          },
+          {
+            "label": "Xavier — Dominating, Metallic Announcer",
+            "value": "YOq2y2Up4RgXP2HyXjE5"
+          },
+          {
+            "label": "Taksh — Calm, Serious and Smooth",
+            "value": "qDuRKMlYmrm8trt5QyBn"
+          },
+          {
+            "label": "Monika Sogam — Deep and Natural",
+            "value": "iP95p4xoKVk53GoZ742B"
+          },
+          {
+            "label": "Mark — Casual, Relaxed and Light",
+            "value": "UgBBYS2sOqTuMpoF3BR0"
+          },
+          {
+            "label": "Adeline — Feminine and Conversational",
+            "value": "5l5f8iK3YPeGga21rQIX"
+          },
+          {
+            "label": "Sam — Support Agent",
+            "value": "yoZ06aMxZJJ28mfd3POQ"
+          },
+          {
+            "label": "Spuds Oxley — Wise and Approachable",
+            "value": "NOpBlnGInO9m6vDvFkFC"
+          },
+          {
+            "label": "Eve — Authentic, Energetic and Happy",
+            "value": "scOwDtmlLZohaFMFCHFe"
+          },
+          {
+            "label": "Callum — Husky Trickster",
+            "value": "N2lVS1w4EtoT3dr4eOWO"
+          },
+          {
+            "label": "Laura — Enthusiast, Quirky Attitude",
+            "value": "FGY2WhTYpPnrIDTdsKH5"
+          },
+          {
+            "label": "Brian — Deep, Resonant and Comforting",
+            "value": "zPhCVfO2NBER7bRLIdbq"
+          },
+          {
+            "label": "Nathan — Virtual Radio Host",
+            "value": "nPczCjzI2devNBz1zQrb"
+          },
+          {
+            "label": "Charlie — Natural",
+            "value": "IKne3meq5aSn9XLyUdCD"
+          },
+          {
+            "label": "George — Warm",
+            "value": "JBFqnCBsd6RMkjVDRZzb"
+          },
+          {
+            "label": "Sarah — Soft",
+            "value": "EXAVITQu4vr4xnSDxMaL"
+          },
+          {
+            "label": "Charlotte — Clear",
+            "value": "XB0fDUnXU5powFXDhCwa"
+          },
+          {
+            "label": "Hope — Bubbly, Gossipy and Girly",
+            "value": "tnSpp4vdxKPjI9w0GnoV"
+          },
+          {
+            "label": "Finn — Youthful, Eager and Energetic",
+            "value": "DYkrAHD8iwork3YSUBbs"
+          },
+          {
+            "label": "Tom — Conversations and Books",
+            "value": "56AoDkrOh6qfVPDXZ7Pt"
+          },
+          {
+            "label": "Lucy — Fresh and Casual",
+            "value": "lcMyyd2HUfFzxdCaC4Ta"
+          },
+          {
+            "label": "Tiffany — Natural and Welcoming",
+            "value": "6aDn1KB0hjpdcocrUkmq"
+          },
+          {
+            "label": "Brock — Commanding and Loud Sergeant",
+            "value": "7ftFdxRlmR6Z9V3nTdUh"
+          },
+          {
+            "label": "Viraj — Rich and Soft",
+            "value": "bajNon13EdhNMndG3z05"
+          }
         ]
       },
       "stability": {
@@ -42481,12 +42593,22 @@ export const audioModels = [
         "default": 1
       },
       "language_code": {
-        "enum": ["en", "fr", "de", "ja", "vi", "hu", "no"],
+        "enum": [
+          "en",
+          "fr",
+          "de",
+          "ja",
+          "vi",
+          "hu",
+          "no"
+        ],
         "type": "string",
         "title": "Language Code",
         "name": "language_code"
       }
-    }
+    },
+    "example_url": "https://cdn.muapi.ai/assets/image_download_4.avif",
+    "image_url": "https://cdn.muapi.ai/assets/image_download_4.avif"
   },
   {
     "id": "minimax-music-3.0",
@@ -42503,7 +42625,7 @@ export const audioModels = [
         "type": "string",
         "title": "Prompt",
         "name": "prompt",
-        "description": "Prompt for the music generation \u2014 style, mood, and instrumentation.",
+        "description": "Prompt for the music generation — style, mood, and instrumentation.",
         "examples": [
           "An upbeat synth-pop anthem with driving drums and a soaring chorus"
         ]
@@ -42551,14 +42673,16 @@ export const audioModels = [
         "description": "Whether to generate instrumental music with no vocals.",
         "default": false
       }
-    }
+    },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/mmaudio-v2-text-to-audio.avif",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/mmaudio-v2-text-to-audio.avif"
   },
   {
     "id": "elevenlabs-v4",
     "name": "Eleven v4",
     "endpoint": "elevenlabs-v4",
     "family": "audio-generation",
-    "description": "Eleven v4 is ElevenLabs' latest text-to-speech model, delivering highly expressive, natural single-voice narration. Send up to 2,000 characters and get back a studio-quality MP3 \u2014 ideal for voiceovers, audiobooks, ads and app audio.",
+    "description": "Eleven v4 is ElevenLabs' latest text-to-speech model, delivering highly expressive, natural single-voice narration. Send up to 2,000 characters and get back a studio-quality MP3 — ideal for voiceovers, audiobooks, ads and app audio.",
     "required": [
       "prompt"
     ],
@@ -42584,7 +42708,9 @@ export const audioModels = [
         "description": "Voice to use for the narration.",
         "default": "voice_daniel"
       }
-    }
+    },
+    "example_url": "https://cdn.muapi.ai/assets/3d05bfb2-745e-4827-a9c7-0d6a1832e634.avif",
+    "image_url": "https://cdn.muapi.ai/assets/3d05bfb2-745e-4827-a9c7-0d6a1832e634.avif"
   },
   {
     "id": "fish-s2-1-pro",
@@ -42616,7 +42742,9 @@ export const audioModels = [
         "description": "Voice to use for the narration.",
         "default": "voice_fish_narrator"
       }
-    }
+    },
+    "example_url": "https://cdn.muapi.ai/assets/55399810-cea2-4221-a5d0-27d7dc8a512e.avif",
+    "image_url": "https://cdn.muapi.ai/assets/55399810-cea2-4221-a5d0-27d7dc8a512e.avif"
   },
   {
     "id": "lyria-3-pro",
@@ -42638,14 +42766,16 @@ export const audioModels = [
         "name": "prompt",
         "maxLength": 2000
       }
-    }
+    },
+    "example_url": "https://cdn.muapi.ai/assets/545c6ed9-e3d7-43c2-92e9-364a3bd1687a.avif",
+    "image_url": "https://cdn.muapi.ai/assets/545c6ed9-e3d7-43c2-92e9-364a3bd1687a.avif"
   },
   {
     "id": "lyria-3",
     "name": "Lyria 3",
     "endpoint": "lyria-3",
     "family": "lyria",
-    "description": "Lyria 3 generates short, high-quality music clips of up to 30 seconds from a text prompt \u2014 perfect for jingles, intros, loops and background tracks. Returned as an MP3.",
+    "description": "Lyria 3 generates short, high-quality music clips of up to 30 seconds from a text prompt — perfect for jingles, intros, loops and background tracks. Returned as an MP3.",
     "required": [
       "prompt"
     ],
@@ -42660,7 +42790,9 @@ export const audioModels = [
         "name": "prompt",
         "maxLength": 2000
       }
-    }
+    },
+    "example_url": "https://cdn.muapi.ai/assets/4963fa8d-d291-499c-8c4c-d36df5e47d24.avif",
+    "image_url": "https://cdn.muapi.ai/assets/4963fa8d-d291-499c-8c4c-d36df5e47d24.avif"
   },
   {
     "id": "lyria-2",
@@ -42682,477 +42814,477 @@ export const audioModels = [
         "name": "prompt",
         "maxLength": 2000
       }
-    }
-  }
-,
-{
-  "id": "gemini-3-8-flash-tts",
-  "name": "3.8 Flash",
-  "endpoint": "gemini-3-8-flash-tts",
-  "family": "gemini-tts",
-  "description": "Gemini 3.8 Flash TTS turns written dialogue into expressive, natural multi-speaker speech with studio-grade voice fidelity, expressive acting, and long-form stability. Control voice, accent, emotional style, and pace per speaker for fast, affordable voiceovers, character dialogue, and narration.",
-  "inputs": {
-    "speakers": {
-      "type": "array",
-      "title": "Speakers",
-      "name": "speakers",
-      "description": "List of speaker voice configurations. Each dialogue turn references a speaker by its ID.",
-      "examples": [
-        [
-          {
-            "speaker_id": "Speaker 1",
-            "voice_name": "Fenrir",
-            "audio_profile": "A stern and weary gatekeeper",
-            "accent": "British (RP)",
-            "style": "Deadpan",
-            "pace": "Natural"
-          },
-          {
-            "speaker_id": "Speaker 2",
-            "voice_name": "Puck",
-            "audio_profile": "A determined and courageous traveler seeking answers.",
-            "accent": "American (Gen)",
-            "style": "Empathetic",
-            "pace": "Staccato"
-          }
-        ]
-      ],
-      "items": {
-        "type": "object",
-        "properties": {
-          "speaker_id": {
-            "type": "string",
-            "title": "Speaker ID",
-            "description": "Speaker identifier. Must be in \"Speaker N\" format (e.g. \"Speaker 1\")."
-          },
-          "voice_name": {
-            "type": "string",
-            "title": "Voice",
-            "description": "Prebuilt Gemini voice name.",
-            "enum": [
-              "Achernar",
-              "Achird",
-              "Algenib",
-              "Algieba",
-              "Alnilam",
-              "Aoede",
-              "Autonoe",
-              "Callirrhoe",
-              "Charon",
-              "Despina",
-              "Enceladus",
-              "Erinome",
-              "Fenrir",
-              "Gacrux",
-              "Iapetus",
-              "Kore",
-              "Laomedeia",
-              "Leda",
-              "Orus",
-              "Puck",
-              "Pulcherrima",
-              "Rasalgethi",
-              "Sadachbia",
-              "Sadaltager",
-              "Schedar",
-              "Sulafat",
-              "Umbriel",
-              "Vindemiatrix",
-              "Zephyr",
-              "Zubenelgenubi"
-            ]
-          },
-          "audio_profile": {
-            "type": "string",
-            "title": "Audio Profile",
-            "description": "Optional natural-language description of the persona, e.g. \"A warm and soothing narrator\"."
-          },
-          "accent": {
-            "type": "string",
-            "title": "Accent",
-            "description": "Speaking accent.",
-            "enum": [
-              "Neutral",
-              "American (Gen)",
-              "American (Valley)",
-              "American (South)",
-              "British (RP)",
-              "British (Brixton)",
-              "Transatlantic",
-              "Australian"
-            ],
-            "default": "Neutral"
-          },
-          "style": {
-            "type": "string",
-            "title": "Style",
-            "description": "Emotional delivery style.",
-            "enum": [
-              "Vocal Smile",
-              "Newscaster",
-              "Whisper",
-              "Empathetic",
-              "Promo/Hype",
-              "Deadpan"
-            ],
-            "default": "Empathetic"
-          },
-          "pace": {
-            "type": "string",
-            "title": "Pace",
-            "description": "Speaking pace.",
-            "enum": [
-              "Natural",
-              "Rapid Fire",
-              "The Drift",
-              "Staccato"
-            ],
-            "default": "Natural"
-          }
-        },
-        "required": [
-          "speaker_id",
-          "voice_name",
-          "accent",
-          "style",
-          "pace"
-        ]
-      }
     },
-    "dialogue_turns": {
-      "type": "array",
-      "title": "Dialogue Turns",
-      "name": "dialogue_turns",
-      "description": "Ordered list of dialogue lines. Each turn's speaker_id must match a speaker defined above. Text may include tone tags like [shouting] or [whispers].",
-      "examples": [
-        [
-          {
-            "speaker_id": "Speaker 1",
-            "text": "[shouting] Halt, traveler! The northern pass is sealed by order of the council."
-          },
-          {
-            "speaker_id": "Speaker 2",
-            "text": "[determination] I carry a message for the elder. Step aside, or I will force my way through."
-          },
-          {
-            "speaker_id": "Speaker 1",
-            "text": "[caution] No one passes. [pensive] The elder is... he's no longer receiving visitors."
-          },
-          {
-            "speaker_id": "Speaker 2",
-            "text": "It's too late. [whispers] The shadow... it reached him first. [urgency] You need to leave. [shouting] Now."
-          }
-        ]
-      ],
-      "items": {
-        "type": "object",
-        "properties": {
-          "speaker_id": {
-            "type": "string",
-            "title": "Speaker ID",
-            "description": "ID of the speaker delivering this line (e.g. \"Speaker 1\")."
-          },
-          "text": {
-            "type": "string",
-            "title": "Text",
-            "description": "The line to speak. Supports inline tone tags. Max 10000 characters."
-          }
-        },
-        "required": [
-          "speaker_id",
-          "text"
-        ]
-      }
-    },
-    "scene": {
-      "type": "string",
-      "title": "Scene",
-      "name": "scene",
-      "description": "Optional scene description that sets the acoustic setting, e.g. \"A quiet, warm room with a fireplace crackling softly.\"",
-      "default": ""
-    },
-    "sample_context": {
-      "type": "string",
-      "title": "Sample Context",
-      "name": "sample_context",
-      "description": "Optional overall tone/style, e.g. \"Audiobook style narration. Tone is gentle and inviting.\"",
-      "default": ""
-    },
-    "temperature": {
-      "type": "number",
-      "title": "Temperature",
-      "name": "temperature",
-      "description": "Sampling temperature (0-2). Higher values produce more varied delivery.",
-      "default": 1,
-      "minimum": 0,
-      "maximum": 2
-    }
+    "example_url": "https://cdn.muapi.ai/assets/507cb96f-a8d8-4152-b0af-76dff78af8d7.avif",
+    "image_url": "https://cdn.muapi.ai/assets/507cb96f-a8d8-4152-b0af-76dff78af8d7.avif"
   },
-  "required": [
-    "speakers",
-    "dialogue_turns"
-  ],
-  "hasPrompt": false,
-  "promptRequired": false,
-  "provider": "google",
-  "provider_name": "Google",
-  "example_url": "https://cdn.muapi.ai/assets/3302336b-a140-40d5-8629-42246cc0f40d.avif",
-  "image_url": "https://cdn.muapi.ai/assets/3302336b-a140-40d5-8629-42246cc0f40d.avif"
-},
-{
-  "id": "gemini-3-8-flash-lite-tts",
-  "name": "3.8 Flash Lite",
-  "endpoint": "gemini-3-8-flash-lite-tts",
-  "family": "gemini-tts",
-  "description": "Gemini 3.8 Flash Lite TTS is Google's high-throughput, low-latency, cost-efficient text-to-speech model for expressive multi-speaker conversational audio. Control voice, accent, emotional style, and pace per speaker for high-volume voiceovers, real-time dialogue, and budget-conscious narration.",
-  "inputs": {
-    "speakers": {
-      "type": "array",
-      "title": "Speakers",
-      "name": "speakers",
-      "description": "List of speaker voice configurations. Each dialogue turn references a speaker by its ID.",
-      "examples": [
-        [
-          {
-            "speaker_id": "Speaker 1",
-            "voice_name": "Fenrir",
-            "audio_profile": "A stern and weary gatekeeper",
-            "accent": "British (RP)",
-            "style": "Deadpan",
-            "pace": "Natural"
+  {
+    "id": "gemini-3-8-flash-tts",
+    "name": "3.8 Flash",
+    "endpoint": "gemini-3-8-flash-tts",
+    "family": "gemini-tts",
+    "description": "Gemini 3.8 Flash TTS turns written dialogue into expressive, natural multi-speaker speech with studio-grade voice fidelity, expressive acting, and long-form stability. Control voice, accent, emotional style, and pace per speaker for fast, affordable voiceovers, character dialogue, and narration.",
+    "inputs": {
+      "speakers": {
+        "type": "array",
+        "title": "Speakers",
+        "name": "speakers",
+        "description": "List of speaker voice configurations. Each dialogue turn references a speaker by its ID.",
+        "examples": [
+          [
+            {
+              "speaker_id": "Speaker 1",
+              "voice_name": "Fenrir",
+              "audio_profile": "A stern and weary gatekeeper",
+              "accent": "British (RP)",
+              "style": "Deadpan",
+              "pace": "Natural"
+            },
+            {
+              "speaker_id": "Speaker 2",
+              "voice_name": "Puck",
+              "audio_profile": "A determined and courageous traveler seeking answers.",
+              "accent": "American (Gen)",
+              "style": "Empathetic",
+              "pace": "Staccato"
+            }
+          ]
+        ],
+        "items": {
+          "type": "object",
+          "properties": {
+            "speaker_id": {
+              "type": "string",
+              "title": "Speaker ID",
+              "description": "Speaker identifier. Must be in \"Speaker N\" format (e.g. \"Speaker 1\")."
+            },
+            "voice_name": {
+              "type": "string",
+              "title": "Voice",
+              "description": "Prebuilt Gemini voice name.",
+              "enum": [
+                "Achernar",
+                "Achird",
+                "Algenib",
+                "Algieba",
+                "Alnilam",
+                "Aoede",
+                "Autonoe",
+                "Callirrhoe",
+                "Charon",
+                "Despina",
+                "Enceladus",
+                "Erinome",
+                "Fenrir",
+                "Gacrux",
+                "Iapetus",
+                "Kore",
+                "Laomedeia",
+                "Leda",
+                "Orus",
+                "Puck",
+                "Pulcherrima",
+                "Rasalgethi",
+                "Sadachbia",
+                "Sadaltager",
+                "Schedar",
+                "Sulafat",
+                "Umbriel",
+                "Vindemiatrix",
+                "Zephyr",
+                "Zubenelgenubi"
+              ]
+            },
+            "audio_profile": {
+              "type": "string",
+              "title": "Audio Profile",
+              "description": "Optional natural-language description of the persona, e.g. \"A warm and soothing narrator\"."
+            },
+            "accent": {
+              "type": "string",
+              "title": "Accent",
+              "description": "Speaking accent.",
+              "enum": [
+                "Neutral",
+                "American (Gen)",
+                "American (Valley)",
+                "American (South)",
+                "British (RP)",
+                "British (Brixton)",
+                "Transatlantic",
+                "Australian"
+              ],
+              "default": "Neutral"
+            },
+            "style": {
+              "type": "string",
+              "title": "Style",
+              "description": "Emotional delivery style.",
+              "enum": [
+                "Vocal Smile",
+                "Newscaster",
+                "Whisper",
+                "Empathetic",
+                "Promo/Hype",
+                "Deadpan"
+              ],
+              "default": "Empathetic"
+            },
+            "pace": {
+              "type": "string",
+              "title": "Pace",
+              "description": "Speaking pace.",
+              "enum": [
+                "Natural",
+                "Rapid Fire",
+                "The Drift",
+                "Staccato"
+              ],
+              "default": "Natural"
+            }
           },
-          {
-            "speaker_id": "Speaker 2",
-            "voice_name": "Puck",
-            "audio_profile": "A determined and courageous traveler seeking answers.",
-            "accent": "American (Gen)",
-            "style": "Empathetic",
-            "pace": "Staccato"
-          }
-        ]
-      ],
-      "items": {
-        "type": "object",
-        "properties": {
-          "speaker_id": {
-            "type": "string",
-            "title": "Speaker ID",
-            "description": "Speaker identifier. Must be in \"Speaker N\" format (e.g. \"Speaker 1\")."
+          "required": [
+            "speaker_id",
+            "voice_name",
+            "accent",
+            "style",
+            "pace"
+          ]
+        }
+      },
+      "dialogue_turns": {
+        "type": "array",
+        "title": "Dialogue Turns",
+        "name": "dialogue_turns",
+        "description": "Ordered list of dialogue lines. Each turn's speaker_id must match a speaker defined above. Text may include tone tags like [shouting] or [whispers].",
+        "examples": [
+          [
+            {
+              "speaker_id": "Speaker 1",
+              "text": "[shouting] Halt, traveler! The northern pass is sealed by order of the council."
+            },
+            {
+              "speaker_id": "Speaker 2",
+              "text": "[determination] I carry a message for the elder. Step aside, or I will force my way through."
+            },
+            {
+              "speaker_id": "Speaker 1",
+              "text": "[caution] No one passes. [pensive] The elder is... he's no longer receiving visitors."
+            },
+            {
+              "speaker_id": "Speaker 2",
+              "text": "It's too late. [whispers] The shadow... it reached him first. [urgency] You need to leave. [shouting] Now."
+            }
+          ]
+        ],
+        "items": {
+          "type": "object",
+          "properties": {
+            "speaker_id": {
+              "type": "string",
+              "title": "Speaker ID",
+              "description": "ID of the speaker delivering this line (e.g. \"Speaker 1\")."
+            },
+            "text": {
+              "type": "string",
+              "title": "Text",
+              "description": "The line to speak. Supports inline tone tags. Max 10000 characters."
+            }
           },
-          "voice_name": {
-            "type": "string",
-            "title": "Voice",
-            "description": "Prebuilt Gemini voice name.",
-            "enum": [
-              "Achernar",
-              "Achird",
-              "Algenib",
-              "Algieba",
-              "Alnilam",
-              "Aoede",
-              "Autonoe",
-              "Callirrhoe",
-              "Charon",
-              "Despina",
-              "Enceladus",
-              "Erinome",
-              "Fenrir",
-              "Gacrux",
-              "Iapetus",
-              "Kore",
-              "Laomedeia",
-              "Leda",
-              "Orus",
-              "Puck",
-              "Pulcherrima",
-              "Rasalgethi",
-              "Sadachbia",
-              "Sadaltager",
-              "Schedar",
-              "Sulafat",
-              "Umbriel",
-              "Vindemiatrix",
-              "Zephyr",
-              "Zubenelgenubi"
-            ]
-          },
-          "audio_profile": {
-            "type": "string",
-            "title": "Audio Profile",
-            "description": "Optional natural-language description of the persona, e.g. \"A warm and soothing narrator\"."
-          },
-          "accent": {
-            "type": "string",
-            "title": "Accent",
-            "description": "Speaking accent.",
-            "enum": [
-              "Neutral",
-              "American (Gen)",
-              "American (Valley)",
-              "American (South)",
-              "British (RP)",
-              "British (Brixton)",
-              "Transatlantic",
-              "Australian"
-            ],
-            "default": "Neutral"
-          },
-          "style": {
-            "type": "string",
-            "title": "Style",
-            "description": "Emotional delivery style.",
-            "enum": [
-              "Vocal Smile",
-              "Newscaster",
-              "Whisper",
-              "Empathetic",
-              "Promo/Hype",
-              "Deadpan"
-            ],
-            "default": "Empathetic"
-          },
-          "pace": {
-            "type": "string",
-            "title": "Pace",
-            "description": "Speaking pace.",
-            "enum": [
-              "Natural",
-              "Rapid Fire",
-              "The Drift",
-              "Staccato"
-            ],
-            "default": "Natural"
-          }
-        },
-        "required": [
-          "speaker_id",
-          "voice_name",
-          "accent",
-          "style",
-          "pace"
-        ]
+          "required": [
+            "speaker_id",
+            "text"
+          ]
+        }
+      },
+      "scene": {
+        "type": "string",
+        "title": "Scene",
+        "name": "scene",
+        "description": "Optional scene description that sets the acoustic setting, e.g. \"A quiet, warm room with a fireplace crackling softly.\"",
+        "default": ""
+      },
+      "sample_context": {
+        "type": "string",
+        "title": "Sample Context",
+        "name": "sample_context",
+        "description": "Optional overall tone/style, e.g. \"Audiobook style narration. Tone is gentle and inviting.\"",
+        "default": ""
+      },
+      "temperature": {
+        "type": "number",
+        "title": "Temperature",
+        "name": "temperature",
+        "description": "Sampling temperature (0-2). Higher values produce more varied delivery.",
+        "default": 1,
+        "minimum": 0,
+        "maximum": 2
       }
     },
-    "dialogue_turns": {
-      "type": "array",
-      "title": "Dialogue Turns",
-      "name": "dialogue_turns",
-      "description": "Ordered list of dialogue lines. Each turn's speaker_id must match a speaker defined above. Text may include tone tags like [shouting] or [whispers].",
-      "examples": [
-        [
-          {
-            "speaker_id": "Speaker 1",
-            "text": "[shouting] Halt, traveler! The northern pass is sealed by order of the council."
+    "required": [
+      "speakers",
+      "dialogue_turns"
+    ],
+    "hasPrompt": false,
+    "promptRequired": false,
+    "provider": "google",
+    "provider_name": "Google",
+    "example_url": "https://cdn.muapi.ai/assets/3302336b-a140-40d5-8629-42246cc0f40d.avif",
+    "image_url": "https://cdn.muapi.ai/assets/3302336b-a140-40d5-8629-42246cc0f40d.avif"
+  },
+  {
+    "id": "gemini-3-8-flash-lite-tts",
+    "name": "3.8 Flash Lite",
+    "endpoint": "gemini-3-8-flash-lite-tts",
+    "family": "gemini-tts",
+    "description": "Gemini 3.8 Flash Lite TTS is Google's high-throughput, low-latency, cost-efficient text-to-speech model for expressive multi-speaker conversational audio. Control voice, accent, emotional style, and pace per speaker for high-volume voiceovers, real-time dialogue, and budget-conscious narration.",
+    "inputs": {
+      "speakers": {
+        "type": "array",
+        "title": "Speakers",
+        "name": "speakers",
+        "description": "List of speaker voice configurations. Each dialogue turn references a speaker by its ID.",
+        "examples": [
+          [
+            {
+              "speaker_id": "Speaker 1",
+              "voice_name": "Fenrir",
+              "audio_profile": "A stern and weary gatekeeper",
+              "accent": "British (RP)",
+              "style": "Deadpan",
+              "pace": "Natural"
+            },
+            {
+              "speaker_id": "Speaker 2",
+              "voice_name": "Puck",
+              "audio_profile": "A determined and courageous traveler seeking answers.",
+              "accent": "American (Gen)",
+              "style": "Empathetic",
+              "pace": "Staccato"
+            }
+          ]
+        ],
+        "items": {
+          "type": "object",
+          "properties": {
+            "speaker_id": {
+              "type": "string",
+              "title": "Speaker ID",
+              "description": "Speaker identifier. Must be in \"Speaker N\" format (e.g. \"Speaker 1\")."
+            },
+            "voice_name": {
+              "type": "string",
+              "title": "Voice",
+              "description": "Prebuilt Gemini voice name.",
+              "enum": [
+                "Achernar",
+                "Achird",
+                "Algenib",
+                "Algieba",
+                "Alnilam",
+                "Aoede",
+                "Autonoe",
+                "Callirrhoe",
+                "Charon",
+                "Despina",
+                "Enceladus",
+                "Erinome",
+                "Fenrir",
+                "Gacrux",
+                "Iapetus",
+                "Kore",
+                "Laomedeia",
+                "Leda",
+                "Orus",
+                "Puck",
+                "Pulcherrima",
+                "Rasalgethi",
+                "Sadachbia",
+                "Sadaltager",
+                "Schedar",
+                "Sulafat",
+                "Umbriel",
+                "Vindemiatrix",
+                "Zephyr",
+                "Zubenelgenubi"
+              ]
+            },
+            "audio_profile": {
+              "type": "string",
+              "title": "Audio Profile",
+              "description": "Optional natural-language description of the persona, e.g. \"A warm and soothing narrator\"."
+            },
+            "accent": {
+              "type": "string",
+              "title": "Accent",
+              "description": "Speaking accent.",
+              "enum": [
+                "Neutral",
+                "American (Gen)",
+                "American (Valley)",
+                "American (South)",
+                "British (RP)",
+                "British (Brixton)",
+                "Transatlantic",
+                "Australian"
+              ],
+              "default": "Neutral"
+            },
+            "style": {
+              "type": "string",
+              "title": "Style",
+              "description": "Emotional delivery style.",
+              "enum": [
+                "Vocal Smile",
+                "Newscaster",
+                "Whisper",
+                "Empathetic",
+                "Promo/Hype",
+                "Deadpan"
+              ],
+              "default": "Empathetic"
+            },
+            "pace": {
+              "type": "string",
+              "title": "Pace",
+              "description": "Speaking pace.",
+              "enum": [
+                "Natural",
+                "Rapid Fire",
+                "The Drift",
+                "Staccato"
+              ],
+              "default": "Natural"
+            }
           },
-          {
-            "speaker_id": "Speaker 2",
-            "text": "[determination] I carry a message for the elder. Step aside, or I will force my way through."
+          "required": [
+            "speaker_id",
+            "voice_name",
+            "accent",
+            "style",
+            "pace"
+          ]
+        }
+      },
+      "dialogue_turns": {
+        "type": "array",
+        "title": "Dialogue Turns",
+        "name": "dialogue_turns",
+        "description": "Ordered list of dialogue lines. Each turn's speaker_id must match a speaker defined above. Text may include tone tags like [shouting] or [whispers].",
+        "examples": [
+          [
+            {
+              "speaker_id": "Speaker 1",
+              "text": "[shouting] Halt, traveler! The northern pass is sealed by order of the council."
+            },
+            {
+              "speaker_id": "Speaker 2",
+              "text": "[determination] I carry a message for the elder. Step aside, or I will force my way through."
+            },
+            {
+              "speaker_id": "Speaker 1",
+              "text": "[caution] No one passes. [pensive] The elder is... he's no longer receiving visitors."
+            },
+            {
+              "speaker_id": "Speaker 2",
+              "text": "It's too late. [whispers] The shadow... it reached him first. [urgency] You need to leave. [shouting] Now."
+            }
+          ]
+        ],
+        "items": {
+          "type": "object",
+          "properties": {
+            "speaker_id": {
+              "type": "string",
+              "title": "Speaker ID",
+              "description": "ID of the speaker delivering this line (e.g. \"Speaker 1\")."
+            },
+            "text": {
+              "type": "string",
+              "title": "Text",
+              "description": "The line to speak. Supports inline tone tags. Max 10000 characters."
+            }
           },
-          {
-            "speaker_id": "Speaker 1",
-            "text": "[caution] No one passes. [pensive] The elder is... he's no longer receiving visitors."
-          },
-          {
-            "speaker_id": "Speaker 2",
-            "text": "It's too late. [whispers] The shadow... it reached him first. [urgency] You need to leave. [shouting] Now."
-          }
-        ]
-      ],
-      "items": {
-        "type": "object",
-        "properties": {
-          "speaker_id": {
-            "type": "string",
-            "title": "Speaker ID",
-            "description": "ID of the speaker delivering this line (e.g. \"Speaker 1\")."
-          },
-          "text": {
-            "type": "string",
-            "title": "Text",
-            "description": "The line to speak. Supports inline tone tags. Max 10000 characters."
-          }
-        },
-        "required": [
-          "speaker_id",
-          "text"
-        ]
+          "required": [
+            "speaker_id",
+            "text"
+          ]
+        }
+      },
+      "scene": {
+        "type": "string",
+        "title": "Scene",
+        "name": "scene",
+        "description": "Optional scene description that sets the acoustic setting, e.g. \"A quiet, warm room with a fireplace crackling softly.\"",
+        "default": ""
+      },
+      "sample_context": {
+        "type": "string",
+        "title": "Sample Context",
+        "name": "sample_context",
+        "description": "Optional overall tone/style, e.g. \"Audiobook style narration. Tone is gentle and inviting.\"",
+        "default": ""
+      },
+      "temperature": {
+        "type": "number",
+        "title": "Temperature",
+        "name": "temperature",
+        "description": "Sampling temperature (0-2). Higher values produce more varied delivery.",
+        "default": 1,
+        "minimum": 0,
+        "maximum": 2
       }
     },
-    "scene": {
-      "type": "string",
-      "title": "Scene",
-      "name": "scene",
-      "description": "Optional scene description that sets the acoustic setting, e.g. \"A quiet, warm room with a fireplace crackling softly.\"",
-      "default": ""
-    },
-    "sample_context": {
-      "type": "string",
-      "title": "Sample Context",
-      "name": "sample_context",
-      "description": "Optional overall tone/style, e.g. \"Audiobook style narration. Tone is gentle and inviting.\"",
-      "default": ""
-    },
-    "temperature": {
-      "type": "number",
-      "title": "Temperature",
-      "name": "temperature",
-      "description": "Sampling temperature (0-2). Higher values produce more varied delivery.",
-      "default": 1,
-      "minimum": 0,
-      "maximum": 2
-    }
+    "required": [
+      "speakers",
+      "dialogue_turns"
+    ],
+    "hasPrompt": false,
+    "promptRequired": false,
+    "provider": "google",
+    "provider_name": "Google",
+    "example_url": "https://cdn.muapi.ai/assets/2e022307-018c-4562-9e64-6432d6c7014b.avif",
+    "image_url": "https://cdn.muapi.ai/assets/2e022307-018c-4562-9e64-6432d6c7014b.avif"
   },
-  "required": [
-    "speakers",
-    "dialogue_turns"
-  ],
-  "hasPrompt": false,
-  "promptRequired": false,
-  "provider": "google",
-  "provider_name": "Google",
-  "example_url": "https://cdn.muapi.ai/assets/2e022307-018c-4562-9e64-6432d6c7014b.avif",
-  "image_url": "https://cdn.muapi.ai/assets/2e022307-018c-4562-9e64-6432d6c7014b.avif"
-},
-{
-  "id": "elevenlabs-v4-turbo",
-  "name": "v4 Turbo Text to Speech",
-  "endpoint": "elevenlabs-v4-turbo",
-  "family": "audio-generation",
-  "description": "Eleven v4 Turbo is ElevenLabs' lower-latency, lower-cost text-to-speech model with natural, expressive single-voice narration. Send up to 5,000 characters and get back a studio-quality MP3 — ideal for fast voiceovers, bulk narration and app audio.",
-  "inputs": {
-    "prompt": {
-      "examples": [
-        "Welcome to the future of voice. This is Eleven v4 Turbo, fast and natural."
-      ],
-      "description": "Text to speak (up to 5,000 characters).",
-      "type": "string",
-      "title": "Prompt",
-      "name": "prompt",
-      "maxLength": 5000
+  {
+    "id": "elevenlabs-v4-turbo",
+    "name": "v4 Turbo Text to Speech",
+    "endpoint": "elevenlabs-v4-turbo",
+    "family": "audio-generation",
+    "description": "Eleven v4 Turbo is ElevenLabs' lower-latency, lower-cost text-to-speech model with natural, expressive single-voice narration. Send up to 5,000 characters and get back a studio-quality MP3 — ideal for fast voiceovers, bulk narration and app audio.",
+    "inputs": {
+      "prompt": {
+        "examples": [
+          "Welcome to the future of voice. This is Eleven v4 Turbo, fast and natural."
+        ],
+        "description": "Text to speak (up to 5,000 characters).",
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt",
+        "maxLength": 5000
+      },
+      "voice_id": {
+        "enum": [
+          "voice_daniel",
+          "voice_liam"
+        ],
+        "title": "Voice",
+        "name": "voice_id",
+        "type": "string",
+        "description": "Voice to use for the narration.",
+        "default": "voice_daniel"
+      }
     },
-    "voice_id": {
-      "enum": [
-        "voice_daniel",
-        "voice_liam"
-      ],
-      "title": "Voice",
-      "name": "voice_id",
-      "type": "string",
-      "description": "Voice to use for the narration.",
-      "default": "voice_daniel"
-    }
+    "required": [
+      "prompt"
+    ],
+    "hasPrompt": true,
+    "promptRequired": true,
+    "provider": "elevenlabs",
+    "provider_name": "ElevenLabs",
+    "example_url": "https://cdn.muapi.ai/assets/554c75b4-8ec7-43ff-ab94-3f0b6f3f235e.avif",
+    "image_url": "https://cdn.muapi.ai/assets/554c75b4-8ec7-43ff-ab94-3f0b6f3f235e.avif"
   },
-  "required": [
-    "prompt"
-  ],
-  "hasPrompt": true,
-  "promptRequired": true,
-  "provider": "elevenlabs",
-  "provider_name": "ElevenLabs",
-  "example_url": "https://cdn.muapi.ai/assets/3d05bfb2-745e-4827-a9c7-0d6a1832e634.avif",
-  "image_url": "https://cdn.muapi.ai/assets/3d05bfb2-745e-4827-a9c7-0d6a1832e634.avif"
-}
-,
   {
     "id": "audio-passthrough",
     "name": "Text to Audio",

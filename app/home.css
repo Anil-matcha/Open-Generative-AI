@@ -67,7 +67,7 @@
 .ff-home *::before,
 .ff-home *::after { box-sizing: border-box; }
 .ff-home a { color: inherit; text-decoration: none; }
-.ff-home button { color: inherit; font: inherit; }
+.ff-home :where(button) { color: inherit; font: inherit; }
 .ff-home img { display: block; max-width: 100%; }
 .ff-home :focus-visible { outline: 2px solid var(--ff-accent); outline-offset: 2px; border-radius: 6px; }
 .ff-home ::selection { background: var(--ff-accent); color: var(--ff-accent-ink); }
@@ -133,7 +133,7 @@
 .ff-home-language-menu summary::-webkit-details-marker { display: none; }
 .ff-home-language-menu summary:hover,
 .ff-home-language-menu[open] summary { background: #1b1b1e; color: #f4f4f2; }
-.ff-home-language-options { position: absolute; top: calc(100% + 7px); right: 0; z-index: 70; display: grid; min-width: 112px; gap: 2px; padding: 5px; border: 1px solid #2e2e33; border-radius: 10px; background: #111113; box-shadow: 0 10px 28px rgba(0, 0, 0, .35); }
+.ff-home-language-options { position: absolute; top: calc(100% + 7px); inset-inline-end: 0; z-index: 90; display: grid; min-width: 112px; gap: 2px; padding: 5px; border: 1px solid #2e2e33; border-radius: 10px; background: #111113; box-shadow: 0 10px 28px rgba(0, 0, 0, .35); }
 .ff-home-language-options a { padding: 7px 9px; border-radius: 7px; color: #b9b9c0; font-size: 12px; }
 .ff-home-language-options a:hover,
 .ff-home-language-options a[aria-current='page'] { background: #202024; color: #e8ff5a; }
@@ -189,8 +189,9 @@
 .ff-home-tag-dark { background: rgba(0, 0, 0, .58); color: var(--ff-ink); backdrop-filter: blur(6px); }
 .ff-home-hero-copy h2 { margin: 8px 0 6px; font-size: clamp(20px, 1.9vw, 28px); }
 .ff-home-hero-copy p { display: -webkit-box; max-width: 46ch; margin: 0; overflow: hidden; color: #d0d0d6; font-size: 12px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.ff-home-hero-nav { position: absolute; z-index: 3; top: 50%; display: grid; width: 40px; height: 40px; place-items: center; transform: translateY(-50%); border: 0; border-radius: 50%; background: rgba(20, 20, 22, .86); color: #fff; cursor: pointer; backdrop-filter: blur(8px); }
-.ff-home-hero-nav:hover { background: #2a2a2e; }
+.ff-home .ff-home-hero-nav { position: absolute; z-index: 3; top: 50%; display: grid; width: 40px; height: 40px; place-items: center; transform: translateY(-50%); border: 0; border-radius: 50%; background: rgba(20, 20, 22, .86); color: #fff; cursor: pointer; backdrop-filter: blur(8px); }
+.ff-home .ff-home-hero-nav[hidden] { display: none; }
+.ff-home .ff-home-hero-nav:hover { background: #2a2a2e; }
 .ff-home-hero-prev { left: 30px; }
 .ff-home-hero-next { right: 30px; }
 
@@ -404,9 +405,11 @@
 [data-theme='light'] .ff-home-mobile-links a:hover { background: #f1f3f5; color: #17181b; }
 [data-theme='light'] .ff-home-mobile-links a[aria-current='page'] { background: #f1f3f5 !important; color: #718400 !important; text-shadow: none; }
 
-/* Keep carousel copy legible over its darkened artwork in light mode. */
+/* Keep carousel copy and nav controls legible in light mode. */
 [data-theme='light'] .ff-home-hero-copy h2 { color: #fff !important; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
 [data-theme='light'] .ff-home-hero-copy p { color: #f2f2f4 !important; text-shadow: 0 1px 3px rgba(0, 0, 0, .72); }
+[data-theme='light'] .ff-home .ff-home-hero-nav { border: 1px solid #d2d5da; background: rgba(255, 255, 255, .94); color: #17181b; box-shadow: 0 6px 20px rgba(0, 0, 0, .14); }
+[data-theme='light'] .ff-home .ff-home-hero-nav:hover { background: #fff; color: #11140a; }
 
 /* The effects creator uses fixed palette utilities; remap its chrome for light mode. */
 [data-theme='light'] .effects-page-scroll { background: #f6f7f9 !important; color: #17181b !important; }
@@ -489,7 +492,7 @@
   .ff-home-page { padding: 18px 16px 80px; }
   .ff-home-hero-wrap { margin: 0 -16px; }
   .ff-home-hero-row { grid-auto-columns: 84%; padding: 0 16px; scroll-padding: 0 16px; }
-  .ff-home-hero-nav { display: none; }
+  .ff-home .ff-home-hero-nav { display: none; }
   .ff-home-tiles6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ff-home-how { grid-template-columns: 1fr; }
   .ff-home-masonry { column-count: 2; }
