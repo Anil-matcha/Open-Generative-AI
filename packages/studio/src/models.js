@@ -38913,21 +38913,32 @@ export const v2vModels = [
 // Image-based: portrait image + audio → talking video
 // Video-based: existing video + audio → lipsync video
 export const lipsyncModels = [
-  // ── Image + Audio → Video ──────────────────────────────────────────────────
   {
     "id": "infinitetalk-image-to-video",
     "name": "Infinite Talk",
     "endpoint": "infinitetalk-image-to-video",
     "family": "infinitetalk",
+    "provider": "meigenai",
+    "provider_name": "MeiGen AI",
     "category": "image",
     "hasPrompt": true,
+    "required": [
+      "image_url",
+      "audio_url"
+    ],
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/infinite-image-image.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/infinite-image-video.mp4",
     "description": "Animate a portrait image into a talking video driven by audio.",
     "inputs": {
       "resolution": {
         "type": "string",
         "title": "Resolution",
         "name": "resolution",
-        "enum": ["480p", "720p"],
+        "description": "Output resolution of the generated talking video.",
+        "enum": [
+          "480p",
+          "720p"
+        ],
         "default": "480p"
       }
     }
@@ -38937,15 +38948,27 @@ export const lipsyncModels = [
     "name": "Wan 2.2 Speech to Video",
     "endpoint": "wan2.2-speech-to-video",
     "family": "wan",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
     "category": "image",
     "hasPrompt": true,
+    "required": [
+      "image_url",
+      "audio_url"
+    ],
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/speech-to-video.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/speech-to-video.mp4",
     "description": "Generate a talking portrait video from an image and audio using Wan 2.2.",
     "inputs": {
       "resolution": {
         "type": "string",
         "title": "Resolution",
         "name": "resolution",
-        "enum": ["480p", "720p"],
+        "description": "Output resolution of the generated video.",
+        "enum": [
+          "480p",
+          "720p"
+        ],
         "default": "480p"
       }
     }
@@ -38955,17 +38978,36 @@ export const lipsyncModels = [
     "name": "LTX 2.3 Lipsync",
     "endpoint": "ltx-2.3-lipsync",
     "family": "ltx",
+    "provider": "lightricks",
+    "provider_name": "Lightricks",
     "category": "image",
     "hasPrompt": true,
     "hasSeed": true,
-    "description": "High-quality lipsync from portrait image and audio using LTX 2.3.",
+    "required": [
+      "audio_url"
+    ],
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/ltx-2.3-lipsync.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/ltx-2.3-lipsync.mp4",
+    "description": "High-quality lipsync from portrait image (optional) and audio using LTX 2.3.",
     "inputs": {
       "resolution": {
         "type": "string",
         "title": "Resolution",
         "name": "resolution",
-        "enum": ["480p", "720p", "1080p"],
+        "description": "The resolution of the generated video.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
         "default": "720p"
+      },
+      "seed": {
+        "type": "int",
+        "title": "Seed",
+        "name": "seed",
+        "description": "Random seed (-1 for random).",
+        "default": -1
       }
     }
   },
@@ -38974,27 +39016,46 @@ export const lipsyncModels = [
     "name": "LTX 2 19B Lipsync",
     "endpoint": "ltx-2-19b-lipsync",
     "family": "ltx",
+    "provider": "lightricks",
+    "provider_name": "Lightricks",
     "category": "image",
     "hasPrompt": true,
-    "description": "Lipsync from portrait image and audio using LTX 2 19B model.",
+    "required": [
+      "audio_url"
+    ],
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/ltx-2-19b-lipsync.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/ltx-2-19b-lipsync.mp4",
+    "description": "Lipsync from portrait image (optional) and audio using LTX 2 19B model.",
     "inputs": {
       "resolution": {
         "type": "string",
         "title": "Resolution",
         "name": "resolution",
-        "enum": ["480p", "720p", "1080p"],
+        "description": "Output resolution of the generated video.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
         "default": "720p"
       }
     }
   },
-  // ── Video + Audio → Video ──────────────────────────────────────────────────
   {
     "id": "sync-lipsync",
     "name": "Sync Lipsync",
     "endpoint": "sync-lipsync",
     "family": "lipsync",
+    "provider": "sync",
+    "provider_name": "Sync",
     "category": "video",
     "hasPrompt": false,
+    "required": [
+      "audio_url",
+      "video_url"
+    ],
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/data/sync-lipsync.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/data/sync-lipsync.mp4",
     "description": "Generate realistic lipsync animations from audio using Sync's advanced algorithms."
   },
   {
@@ -39002,8 +39063,16 @@ export const lipsyncModels = [
     "name": "LatentSync",
     "endpoint": "latentsync-video",
     "family": "lipsync",
+    "provider": "latentsync",
+    "provider_name": "LatentSync",
     "category": "video",
     "hasPrompt": false,
+    "required": [
+      "audio_url",
+      "video_url"
+    ],
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/data/latentsync.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/data/latentsync.mp4",
     "description": "Video-to-video lipsync using LatentSync for high-quality audio-driven lip animations."
   },
   {
@@ -39011,8 +39080,16 @@ export const lipsyncModels = [
     "name": "Creatify Lipsync",
     "endpoint": "creatify-lipsync",
     "family": "lipsync",
+    "provider": "creatify",
+    "provider_name": "Creatify",
     "category": "video",
     "hasPrompt": false,
+    "required": [
+      "audio_url",
+      "video_url"
+    ],
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/data/creatify.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/data/creatify.mp4",
     "description": "Realistic lipsync video optimized for speed, quality, and consistency by Creatify."
   },
   {
@@ -39020,8 +39097,16 @@ export const lipsyncModels = [
     "name": "Veed Lipsync",
     "endpoint": "veed-lipsync",
     "family": "lipsync",
+    "provider": "veed",
+    "provider_name": "VEED",
     "category": "video",
     "hasPrompt": false,
+    "required": [
+      "audio_url",
+      "video_url"
+    ],
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/data/veed.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/data/veed.mp4",
     "description": "Generate realistic lipsync from any audio using VEED's latest model."
   },
   {
@@ -39029,27 +39114,47 @@ export const lipsyncModels = [
     "name": "Infinite Talk V2V",
     "endpoint": "infinitetalk-video-to-video",
     "family": "infinitetalk",
+    "provider": "meigenai",
+    "provider_name": "MeiGen AI",
     "category": "video",
     "hasPrompt": true,
+    "required": [
+      "video_url",
+      "audio_url"
+    ],
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/infinite-video-image.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/infinite-video-video.mp4",
     "description": "Apply audio-driven lipsync to an existing video using Infinite Talk.",
     "inputs": {
       "resolution": {
         "type": "string",
         "title": "Resolution",
         "name": "resolution",
-        "enum": ["480p", "720p"],
+        "description": "Output resolution of the generated video.",
+        "enum": [
+          "480p",
+          "720p"
+        ],
         "default": "480p"
       }
     }
-  }
-,
+  },
   {
     "id": "volcengine-video-to-video-lip-sync",
     "name": "Volcengine Video to Video Lip Sync",
     "endpoint": "volcengine-video-to-video-lip-sync",
     "family": "volcengine-lipsync",
+    "provider": "volcengine",
+    "provider_name": "Volcengine",
     "category": "video",
     "hasPrompt": false,
+    "required": [
+      "mode",
+      "video_url",
+      "audio_url"
+    ],
+    "image_url": "https://cdn.muapi.ai/assets/971e14c3-82db-4a7b-877e-97c44fa9737b.avif",
+    "example_url": "https://cdn.muapi.ai/assets/971e14c3-82db-4a7b-877e-97c44fa9737b.avif",
     "description": "Drive a video's lip movements to match a target audio track, producing a lip-synced video output.",
     "inputs": {
       "mode": {
@@ -39062,6 +39167,44 @@ export const lipsyncModels = [
         "name": "mode",
         "description": "Service mode. 'lite' is for single-person frontal videos with faster processing. 'basic' is for single-person complex scenes, supporting scene segmentation and speaker identification.",
         "default": "lite"
+      },
+      "separate_vocal": {
+        "type": "boolean",
+        "title": "Separate Vocal",
+        "name": "separate_vocal",
+        "description": "Enable vocal separation to suppress background noise.",
+        "default": false
+      },
+      "open_scenedet": {
+        "type": "boolean",
+        "title": "Scene Detection",
+        "name": "open_scenedet",
+        "description": "Enable scene segmentation and speaker identification. Only supported in Basic mode.",
+        "default": false
+      },
+      "align_audio": {
+        "type": "boolean",
+        "title": "Align Audio (Loop Video)",
+        "name": "align_audio",
+        "description": "Supported in Lite mode. Whether to loop the video when the audio is longer than the video.",
+        "default": true
+      },
+      "align_audio_reverse": {
+        "type": "boolean",
+        "title": "Align Audio Reverse",
+        "name": "align_audio_reverse",
+        "description": "Supported in Lite mode. Whether to loop the video in reverse (backward). Requires align_audio to be true.",
+        "default": false
+      },
+      "templ_start_seconds": {
+        "type": "int",
+        "title": "Template Start Seconds",
+        "name": "templ_start_seconds",
+        "description": "Supported in Lite mode. Start time of the template video, in seconds.",
+        "default": 0,
+        "minValue": 0,
+        "maxValue": 60,
+        "step": 1
       }
     }
   },
@@ -39070,8 +39213,16 @@ export const lipsyncModels = [
     "name": "Kling v1 Avatar Standard",
     "endpoint": "kling-v1-avatar-standard",
     "family": "kling-v1",
+    "provider": "kling",
+    "provider_name": "Kling",
     "category": "image",
     "hasPrompt": true,
+    "required": [
+      "image_url",
+      "audio_url"
+    ],
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-avatar-standard.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-avatar-standard.mp4",
     "description": "Kling AI Avatar Standard creates talking avatar videos from a single image + audio input."
   },
   {
@@ -39079,8 +39230,16 @@ export const lipsyncModels = [
     "name": "Kling v1 Avatar Pro",
     "endpoint": "kling-v1-avatar-pro",
     "family": "kling-v1",
+    "provider": "kling",
+    "provider_name": "Kling",
     "category": "image",
     "hasPrompt": true,
+    "required": [
+      "image_url",
+      "audio_url"
+    ],
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-avatar-pro.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-avatar-pro.mp4",
     "description": "Kling AI Avatar Pro is the premium tier for making high-quality talking avatars."
   },
   {
@@ -39088,8 +39247,16 @@ export const lipsyncModels = [
     "name": "Kling v2 Avatar Standard",
     "endpoint": "kling-v2-avatar-standard",
     "family": "kling-v2",
+    "provider": "kling",
+    "provider_name": "Kling",
     "category": "image",
     "hasPrompt": true,
+    "required": [
+      "image_url",
+      "audio_url"
+    ],
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-avatar-v2-standard.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-avatar-v2-standard.mp4",
     "description": "AI-Avatar v2 Standard generates a talking-avatar video from a reference image and an audio dialogue."
   },
   {
@@ -39097,8 +39264,16 @@ export const lipsyncModels = [
     "name": "Kling v2 Avatar Pro",
     "endpoint": "kling-v2-avatar-pro",
     "family": "kling-v2",
+    "provider": "kling",
+    "provider_name": "Kling",
     "category": "image",
     "hasPrompt": true,
+    "required": [
+      "image_url",
+      "audio_url"
+    ],
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-avatar-v2-pro.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-avatar-v2-pro.mp4",
     "description": "AI-Avatar v2 Pro takes a reference image of a person/character and an audio dialogue clip, then generates a realistic talking-avatar video."
   },
   {
@@ -39106,10 +39281,25 @@ export const lipsyncModels = [
     "name": "Omnihuman 1 5",
     "endpoint": "omnihuman-1-5",
     "family": "omnihuman",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
     "category": "image",
     "hasPrompt": true,
-    "description": "Generate realistic talking head video from portrait image and audio using KIE OmniHuman 1.5.",
+    "required": [
+      "image_url",
+      "audio_url"
+    ],
+    "image_url": "https://cdn.muapi.ai/assets/4d081228-47c7-4c42-816f-fb30372090a7.avif",
+    "example_url": "https://cdn.muapi.ai/assets/4d081228-47c7-4c42-816f-fb30372090a7.avif",
+    "description": "Generate realistic talking head video from portrait image and audio using ByteDance OmniHuman 1.5.",
     "inputs": {
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt",
+        "description": "Optional prompt to guide lipsync style and gestures.",
+        "default": "Make her sing confidently into a microphone with natural lip sync"
+      },
       "output_resolution": {
         "enum": [
           "720",
@@ -39120,75 +39310,89 @@ export const lipsyncModels = [
         "name": "output_resolution",
         "description": "Output video resolution.",
         "default": "1080"
+      },
+      "pe_fast_mode": {
+        "type": "boolean",
+        "title": "Fast Mode",
+        "name": "pe_fast_mode",
+        "description": "Enable fast generation mode.",
+        "default": false
       }
     }
-  }
-,
-{
-  "id": "omnihuman-2-0",
-  "name": "OmniHuman 2.0",
-  "endpoint": "omnihuman-2-0",
-  "family": "omnihuman",
-  "description": "Generate realistic talking and singing avatar video from a portrait image and audio using OmniHuman 2.0. Optional text prompt controls scene, motion and camera.",
-  "inputs": {
-    "prompt": {
-      "type": "string",
-      "title": "Prompt",
-      "name": "prompt",
-      "description": "Optional prompt (max 300 characters) for scene, character motion and camera movement.",
-      "examples": [
-        "A museum guide explains how starlight lets us look into the universe's past in a friendly, engaging manner."
-      ]
-    },
-    "image_url": {
-      "type": "string",
-      "title": "Image URL",
-      "name": "image_url",
-      "description": "URL of the portrait image (jpeg, png, webp, bmp, tiff, gif, heic; under 30 MB; aspect ratio 0.4-2.5).",
-      "field": "image",
-      "examples": [
-        "https://cdn.muapi.ai/assets/omnihuman-1-5.jpg"
-      ]
-    },
-    "audio_url": {
-      "type": "string",
-      "title": "Audio URL",
-      "name": "audio_url",
-      "description": "URL of the audio that drives motion and lip sync (wav or mp3, 4-300 seconds, under 15 MB).",
-      "field": "audio",
-      "examples": [
-        "https://cdn.muapi.ai/assets/omnihuman-1-5.mp3"
-      ]
-    },
-    "enable_watermark": {
-      "type": "boolean",
-      "title": "Watermark",
-      "name": "enable_watermark",
-      "description": "Add a watermark to the output video.",
-      "default": false
-    }
   },
-  "required": [
-    "image_url",
-    "audio_url"
-  ],
-  "category": "image",
-  "hasPrompt": true,
-  "imageField": "image_url",
-  "audioField": "audio_url",
-  "provider": "bytedance",
-  "provider_name": "ByteDance",
-  "example_url": "https://cdn.muapi.ai/assets/omnihuman-1-5.mp4",
-  "image_url": "https://cdn.muapi.ai/assets/omnihuman-1-5.avif"
-},
+  {
+    "id": "omnihuman-2-0",
+    "name": "OmniHuman 2.0",
+    "endpoint": "omnihuman-2-0",
+    "family": "omnihuman",
+    "description": "Generate realistic talking and singing avatar video from a portrait image and audio using OmniHuman 2.0. Optional text prompt controls scene, motion and camera.",
+    "inputs": {
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt",
+        "description": "Optional prompt (max 300 characters) for scene, character motion and camera movement.",
+        "examples": [
+          "A museum guide explains how starlight lets us look into the universe's past in a friendly, engaging manner."
+        ]
+      },
+      "image_url": {
+        "type": "string",
+        "title": "Image URL",
+        "name": "image_url",
+        "description": "URL of the portrait image (jpeg, png, webp, bmp, tiff, gif, heic; under 30 MB; aspect ratio 0.4-2.5).",
+        "field": "image",
+        "examples": [
+          "https://cdn.muapi.ai/assets/omnihuman-1-5.jpg"
+        ]
+      },
+      "audio_url": {
+        "type": "string",
+        "title": "Audio URL",
+        "name": "audio_url",
+        "description": "URL of the audio that drives motion and lip sync (wav or mp3, 4-300 seconds, under 15 MB).",
+        "field": "audio",
+        "examples": [
+          "https://cdn.muapi.ai/assets/omnihuman-1-5.mp3"
+        ]
+      },
+      "enable_watermark": {
+        "type": "boolean",
+        "title": "Watermark",
+        "name": "enable_watermark",
+        "description": "Add a watermark to the output video.",
+        "default": false
+      }
+    },
+    "required": [
+      "image_url",
+      "audio_url"
+    ],
+    "category": "image",
+    "hasPrompt": true,
+    "imageField": "image_url",
+    "audioField": "audio_url",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "example_url": "https://cdn.muapi.ai/assets/40ed1665-6a5b-477d-b6c6-75857069bfa3.avif",
+    "image_url": "https://cdn.muapi.ai/assets/40ed1665-6a5b-477d-b6c6-75857069bfa3.avif"
+  },
   {
     "id": "ltx-2.5-fast-audio-to-video",
     "name": "LTX 2.5 Fast Audio to Video",
     "endpoint": "ltx-2.5-fast-audio-to-video",
     "family": "ltx",
+    "provider": "lightricks",
+    "provider_name": "Lightricks",
     "category": "image",
     "hasPrompt": true,
     "hasSeed": true,
+    "required": [
+      "prompt",
+      "audio_url"
+    ],
+    "image_url": "https://cdn.muapi.ai/assets/4d8d9086-a97d-4c6c-a1a9-8525ca80705c.avif",
+    "example_url": "https://cdn.muapi.ai/assets/4d8d9086-a97d-4c6c-a1a9-8525ca80705c.avif",
     "description": "Audio-driven video with native sound from a portrait image (optional) and audio using LTX 2.5 Fast, up to 1440p.",
     "inputs": {
       "resolution": {
@@ -39215,6 +39419,23 @@ export const lipsyncModels = [
         "type": "int",
         "description": "Frame rate. Does not change the price. 48 and 50 fps allow up to 10 seconds.",
         "default": 24
+      },
+      "duration": {
+        "title": "Duration (s)",
+        "name": "duration",
+        "type": "number",
+        "description": "Optional output length in seconds (2-20; max 10 at 1440p or 48/50 fps). Defaults to the audio length.",
+        "minValue": 2,
+        "maxValue": 20,
+        "step": 1
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Optional random seed (0-2147483647). Random if omitted.",
+        "minValue": 0,
+        "maxValue": 2147483647
       }
     }
   }

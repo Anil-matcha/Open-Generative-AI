@@ -84,6 +84,18 @@ export default function AppNavbar({ locale = 'en' }) {
   const isActive = (id) => {
     if (id === 'explore') return pathname === localeBase || pathname === `${localeBase}/`;
     if (id === 'workflows') return pathname.includes('/workflow');
+    if (id === 'image') {
+      return ['image', 'image-effects', 'layers', 'cinema', 'ai-influencer'].some((tab) => {
+        const href = localizeStudioPath(activeLocale, tab);
+        return pathname === href || pathname.startsWith(`${href}/`);
+      });
+    }
+    if (id === 'video') {
+      return ['video', 'effects', 'clipping', 'motion-control', 'vibe-motion', 'lipsync', 'body-swap', 'marketing'].some((tab) => {
+        const href = localizeStudioPath(activeLocale, tab);
+        return pathname === href || pathname.startsWith(`${href}/`);
+      });
+    }
     const targetHref = navItems.find((item) => item.id === id)?.href;
     return Boolean(targetHref) && (pathname === targetHref || pathname.startsWith(`${targetHref}/`));
   };

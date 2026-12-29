@@ -1,4 +1,5 @@
 import { getModelById, getVideoModelById, getI2IModelById, getI2VModelById, getV2VModelById, getRecastModelById, getLipSyncModelById, getAudioModelById, getMotionControlModelById } from './models.js';
+import { buildLipSyncPayload } from './utils/lipSyncParams.js';
 import {
     buildVideoToolPayload,
     serializeVideoToolOptions,
@@ -359,13 +360,7 @@ export async function processMotionControl(apiKey, params) {
 export async function processLipSync(apiKey, params) {
     const modelInfo = getLipSyncModelById(params.model);
     const endpoint = modelInfo?.endpoint || params.model;
-    const payload = {};
-    if (params.audio_url) payload.audio_url = params.audio_url;
-    if (params.image_url) payload.image_url = params.image_url;
-    if (params.video_url) payload.video_url = params.video_url;
-    if (modelInfo?.hasPrompt) payload.prompt = params.prompt || '';
-    if (params.resolution) payload.resolution = params.resolution;
-    if (params.seed !== undefined && params.seed !== -1) payload.seed = params.seed;
+    const payload = buildLipSyncPayload(modelInfo, params);
     return submitAndPoll(endpoint, payload, apiKey, params.onRequestId, 900);
 }
 

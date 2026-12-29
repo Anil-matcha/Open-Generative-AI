@@ -3094,8 +3094,21 @@ export default function VideoStudio({
             {[
               ["create", copy.workspace.aiModels],
               ["effects", copy.workspace.effects],
+              ["lipsync", copy.workspace.lipSync || "Lip Sync"],
             ].map(([mode, label]) => (
-              <button key={mode} type="button" aria-pressed={mode === "create" ? creatorModeTab === "create" : false} onClick={() => mode === "effects" ? onNavigateTab?.("effects") : handleCreatorModeChange("create")} className={`relative shrink-0 whitespace-nowrap text-xs font-medium transition-colors ${(mode === "create" && creatorModeTab === "create") ? "text-[#edff52] light:!text-[#718400]" : "text-white/55 hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"}`}>
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={mode === "create" ? creatorModeTab === "create" : false}
+                onClick={() =>
+                  mode === "effects"
+                    ? onNavigateTab?.("effects")
+                    : mode === "lipsync"
+                      ? onNavigateTab?.("lipsync")
+                      : handleCreatorModeChange("create")
+                }
+                className={`relative shrink-0 whitespace-nowrap text-xs font-medium transition-colors ${(mode === "create" && creatorModeTab === "create") ? "text-[#edff52] light:!text-[#718400]" : "text-white/55 hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"}`}
+              >
                 {label}
                 {mode === "create" && creatorModeTab === "create" && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#edff52] light:!bg-[#718400]" />}
               </button>
