@@ -24,6 +24,7 @@ import {
   promptControlClassName,
   promptMediaButtonClassName,
 } from "./prompt/PromptComposer.jsx";
+import { GenerationCost } from "../costEstimate.js";
 import en from "../messages/en/marketingStudio.json";
 import zh from "../messages/zh/marketingStudio.json";
 import { resolveCopy } from "../i18nUtils";
@@ -425,6 +426,16 @@ export default function MarketingStudio({
     setUploadProgress(p => ({ ...p, [target]: 0 }));
   };
 
+  // Shared by Generate and the price shown on its button.
+  const buildAdParams = () => ({
+    prompt,
+    aspect_ratio: params.ratio,
+    duration: params.duration,
+    resolution: params.res,
+    images_list: [productImage, avatarImage, ...additionalImages].filter(Boolean),
+    video_files: params.videoUrl ? [params.videoUrl] : []
+  });
+
   const handleGenerate = async () => {
     if (!prompt.trim()) return alert(copy.errors.missingScript);
     if (!productImage) return alert(copy.errors.missingProductImage);
@@ -432,14 +443,7 @@ export default function MarketingStudio({
     onGenerationStart?.();
     setIsGenerating(true);
     try {
-      const result = await generateMarketingStudioAd(apiKey, {
-        prompt,
-        aspect_ratio: params.ratio,
-        duration: params.duration,
-        resolution: params.res,
-        images_list: [productImage, avatarImage, ...additionalImages].filter(Boolean),
-        video_files: params.videoUrl ? [params.videoUrl] : []
-      });
+      const result = await generateMarketingStudioAd(apiKey, buildAdParams());
 
       if (result?.url) {
         const entry = {
@@ -812,7 +816,10 @@ export default function MarketingStudio({
                   {copy.buttons.generating}
                 </>
               ) : (
-                <span>{copy.buttons.launch}</span>
+                <>
+                  <span>{copy.buttons.launch}</span>
+                  <GenerationCost generate={generateMarketingStudioAd} params={buildAdParams()} />
+                </>
               )}
             </PromptAction>
           </PromptFooter>

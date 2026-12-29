@@ -29,6 +29,7 @@ import {
   promptControlClassName,
   promptMediaButtonClassName,
 } from "./prompt/PromptComposer.jsx";
+import { GenerationCost } from "../costEstimate.js";
 import en from "../messages/en/recastStudio.json";
 import zh from "../messages/zh/recastStudio.json";
 import { resolveCopy } from "../i18nUtils";
@@ -782,6 +783,17 @@ export default function RecastStudio({
   };
 
   // ── Generation ──────────────────────────────────────────────────────────────
+  // Shared by Generate and the price shown on its button.
+  const buildRecastParams = () => {
+    const params = { model: selectedModelId, video_url: videoUrl, image_url: imageUrl };
+    if (showAspect) params.aspect_ratio = selectedAspectRatio;
+    if (prompt && selectedModel?.hasPrompt) params.prompt = prompt;
+    if (selectedModelId === "kling-v3.0-pro-recast") {
+      params.character_orientation = characterOrientation;
+    }
+    return params;
+  };
+
   const handleGenerate = async () => {
     if (!videoUrl) {
       alert(copy.errors.missingVideo);
@@ -797,18 +809,7 @@ export default function RecastStudio({
     setGenerateError(null);
 
     try {
-      const params = {
-        model: selectedModelId,
-        video_url: videoUrl,
-        image_url: imageUrl,
-      };
-      if (showAspect) params.aspect_ratio = selectedAspectRatio;
-      if (prompt && selectedModel?.hasPrompt) params.prompt = prompt;
-      if (selectedModelId === "kling-v3.0-pro-recast") {
-        params.character_orientation = characterOrientation;
-      }
-
-      const res = await processRecast(apiKey, params);
+      const res = await processRecast(apiKey, buildRecastParams());
 
       if (!res?.url) throw new Error("No video URL returned by API");
 
@@ -1241,7 +1242,10 @@ export default function RecastStudio({
                   {copy.buttons.swapping}
                 </>
               ) : (
-                <span>{copy.buttons.swapBody}</span>
+                <>
+                  <span>{copy.buttons.swapBody}</span>
+                  <GenerationCost generate={processRecast} params={videoUrl && imageUrl ? buildRecastParams() : null} />
+                </>
               )}
             </PromptAction>
           </PromptFooter>

@@ -6,6 +6,7 @@ import { generateAudio, uploadFile } from "../muapi.js";
 import { formatErrorMessage } from "../utils/formatError.js";
 import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
 import { audioModels, getAudioModelById } from "../models.js";
+import { GenerationCost } from "../costEstimate.js";
 import en from "../messages/en/audioStudio.json";
 import zh from "../messages/zh/audioStudio.json";
 import { resolveCopy } from "../i18nUtils";
@@ -1042,6 +1043,7 @@ export default function AudioStudio({
                   <path d="M5 3l14 9-14 9V3z" />
                 </svg>
                 <span>{copy.generate.cta}</span>
+                <GenerationCost generate={generateAudio} params={selectedModel ? { ...params, _modelId: selectedModelId } : null} />
               </>
             )}
           </button>

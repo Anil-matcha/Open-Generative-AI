@@ -21,6 +21,7 @@ import {
   promptControlClassName,
   promptMediaButtonClassName,
 } from "./prompt/PromptComposer.jsx";
+import { GenerationCost } from "../costEstimate.js";
 import en from "../messages/en/cinemaStudio.json";
 import zh from "../messages/zh/cinemaStudio.json";
 import { resolveCopy } from "../i18nUtils";
@@ -698,6 +699,22 @@ export default function CinemaStudio({
 
   // ── Textarea auto-height ──
   // ── Generate ──
+  // Shared by Generate and the price shown on its button.
+  const buildCinemaParams = () => ({
+    model: uploadedImage ? "nano-banana-pro-edit" : "nano-banana-pro",
+    prompt: buildNanoBananaPrompt(
+      settings.prompt.trim(),
+      settings.camera,
+      settings.lens,
+      settings.focal,
+      settings.aperture,
+    ),
+    aspect_ratio: settings.aspect_ratio,
+    resolution: resolution.toLowerCase(),
+    negative_prompt: "blurry, low quality, distortion, bad composition",
+    images_list: uploadedImage ? [uploadedImage] : [],
+  });
+
   const handleGenerate = useCallback(async () => {
     const basePrompt = settings.prompt.trim();
     if (!basePrompt || isGenerating) return;
@@ -705,23 +722,8 @@ export default function CinemaStudio({
     onGenerationStart?.();
     setIsGenerating(true);
 
-    const finalPrompt = buildNanoBananaPrompt(
-      basePrompt,
-      settings.camera,
-      settings.lens,
-      settings.focal,
-      settings.aperture,
-    );
-
     try {
-      const res = await generateImage(apiKey, {
-        model: uploadedImage ? "nano-banana-pro-edit" : "nano-banana-pro",
-        prompt: finalPrompt,
-        aspect_ratio: settings.aspect_ratio,
-        resolution: resolution.toLowerCase(),
-        negative_prompt: "blurry, low quality, distortion, bad composition",
-        images_list: uploadedImage ? [uploadedImage] : [],
-      });
+      const res = await generateImage(apiKey, buildCinemaParams());
 
       if (res && res.url) {
         const entry = {
@@ -768,6 +770,7 @@ export default function CinemaStudio({
     resolution,
     apiKey,
     isGenerating,
+    uploadedImage,
     onGenerationComplete,
     onGenerationEnd,
     onGenerationError,
@@ -1269,6 +1272,7 @@ export default function CinemaStudio({
               ) : (
                 <>
                   <span>{copy.prompt.generate}</span>
+                  <GenerationCost generate={generateImage} params={buildCinemaParams()} />
                 </>
               )}
             </PromptAction>

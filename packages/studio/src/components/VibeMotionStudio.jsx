@@ -26,6 +26,7 @@ import {
   PromptTextarea,
   promptControlClassName,
 } from "./prompt/PromptComposer.jsx";
+import { GenerationCost } from "../costEstimate.js";
 import en from "../messages/en/vibeMotionStudio.json";
 import zh from "../messages/zh/vibeMotionStudio.json";
 import { resolveCopy } from "../i18nUtils";
@@ -152,6 +153,13 @@ export default function VibeMotionStudio({
   useEffect(() => () => stopTimer(), []);
 
   // ── Generate ──────────────────────────────────────────────────────────────
+  // Shared by Generate and the price shown on its button.
+  const buildMotionParams = () => ({
+    ...(editMode ? { request_id: editSourceId, edit_prompt: prompt.trim() } : { prompt: prompt.trim() }),
+    aspect_ratio: aspectRatio,
+    duration_seconds: duration,
+  });
+
   const handleGenerate = useCallback(async () => {
     if (!prompt.trim() || generating) return;
     onGenerationStart?.();
@@ -159,23 +167,10 @@ export default function VibeMotionStudio({
     setGenerateError(null);
     startTimer();
     try {
-      let result;
-      if (editMode) {
-        result = await runMotionGraphicsEdit(apiKey, {
-          request_id: editSourceId,
-          edit_prompt: prompt.trim(),
-          aspect_ratio: aspectRatio,
-          duration_seconds: duration,
-          onRequestId: (id) => { pendingRequestId.current = id; },
-        });
-      } else {
-        result = await runMotionGraphics(apiKey, {
-          prompt: prompt.trim(),
-          aspect_ratio: aspectRatio,
-          duration_seconds: duration,
-          onRequestId: (id) => { pendingRequestId.current = id; },
-        });
-      }
+      const result = await (editMode ? runMotionGraphicsEdit : runMotionGraphics)(apiKey, {
+        ...buildMotionParams(),
+        onRequestId: (id) => { pendingRequestId.current = id; },
+      });
 
       const videoUrl = result?.output?.video || result?.url || result?.outputs?.[0];
       const requestId = result?.id || result?.request_id || pendingRequestId.current;
@@ -707,10 +702,14 @@ export default function VibeMotionStudio({
                   <span className="animate-spin inline-block text-black">◌</span>{" "}
                   {editMode ? copy.generateButton.remixing : copy.generateButton.generating}
                 </>
-              ) : editMode ? (
-                <span>{copy.generateButton.remix}</span>
               ) : (
-                <span>{copy.generateButton.generate}</span>
+                <>
+                  <span>{editMode ? copy.generateButton.remix : copy.generateButton.generate}</span>
+                  <GenerationCost
+                    generate={editMode ? runMotionGraphicsEdit : runMotionGraphics}
+                    params={!editMode || editSourceId ? buildMotionParams() : null}
+                  />
+                </>
               )}
             </PromptAction>
           </PromptFooter>

@@ -33,6 +33,7 @@ import {
   promptControlClassName,
   promptMediaButtonClassName,
 } from "./prompt/PromptComposer.jsx";
+import { GenerationCost } from "../costEstimate.js";
 import en from "../messages/en/lipSyncStudio.json";
 import zh from "../messages/zh/lipSyncStudio.json";
 import { resolveCopy } from "../i18nUtils";
@@ -814,6 +815,17 @@ export default function LipSyncStudio({
   };
 
   // ── Generation ──────────────────────────────────────────────────────────
+  // Shared by Generate and the price shown on its button.
+  const buildLipSyncParams = () => {
+    const lipsyncParams = { model: selectedModelId, audio_url: audioUrl };
+    if (inputMode === "image") lipsyncParams.image_url = imageUrl;
+    else lipsyncParams.video_url = videoUrl;
+    if (prompt && selectedModel?.hasPrompt) lipsyncParams.prompt = prompt;
+    if (showResolution) lipsyncParams.resolution = selectedResolution;
+    if (selectedModel?.hasSeed) lipsyncParams.seed = -1;
+    return lipsyncParams;
+  };
+
   const handleGenerate = async () => {
     if (!audioUrl) {
       toast.error(copy.errors.needAudio);
@@ -833,17 +845,7 @@ export default function LipSyncStudio({
     setGenerateError(null);
 
     try {
-      const lipsyncParams = {
-        model: selectedModelId,
-        audio_url: audioUrl,
-      };
-      if (inputMode === "image") lipsyncParams.image_url = imageUrl;
-      else lipsyncParams.video_url = videoUrl;
-      if (prompt && selectedModel?.hasPrompt) lipsyncParams.prompt = prompt;
-      if (showResolution) lipsyncParams.resolution = selectedResolution;
-      if (selectedModel?.hasSeed) lipsyncParams.seed = -1;
-
-      const res = await processLipSync(apiKey, lipsyncParams);
+      const res = await processLipSync(apiKey, buildLipSyncParams());
 
       if (!res?.url) throw new Error("No video URL returned by API");
 
@@ -1300,6 +1302,10 @@ export default function LipSyncStudio({
               ) : (
                 <>
                   <span>{copy.actions.generate}</span>
+                  <GenerationCost
+                    generate={processLipSync}
+                    params={audioUrl && (inputMode === "image" ? imageUrl : videoUrl) ? buildLipSyncParams() : null}
+                  />
                 </>
               )}
             </PromptAction>

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo, useId } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { generateVideo, generateI2V, processV2V, uploadFile } from "../muapi.js";
+import { GenerationCost } from "../costEstimate.js";
 import { formatErrorMessage } from "../utils/formatError.js";
 import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
 import DrawModal from "./DrawModal.jsx";
@@ -2086,11 +2087,8 @@ export default function VideoStudio({
   }, []);
 
   // ── generate ──────────────────────────────────────────────────────────────
-  const handleGenerate = useCallback(async () => {
-    if (mediaUploading || workflowUploadSlotRef.current) {
-      toast.error(copy.errors.waitForCurrentUpload);
-      return;
-    }
+  // The request Generate will send; also used for the price on its button.
+  const buildVideoRequest = () => {
     const currentModel = getCurrentModel();
     const grouped = getGroupedVideoConfiguration(selectedModel);
     const activeParameterValues = createModelParameterValues(currentModel, modelParameterValues);
@@ -2122,6 +2120,61 @@ export default function VideoStudio({
           videoUrls: uploadedVideoUrls,
           audioUrls: uploadedAudioUrls,
         };
+
+    const referenceParams = selectedWorkflowId
+      ? buildVideoWorkflowMediaParams(currentModel, selectedWorkflowId, workflowMedia)
+      : buildReferenceParams(currentModel, workflowMedia);
+    const params = {
+      model: selectedModel,
+      ...buildSupplementalInputPayload(currentModel, generationParameterValues),
+      ...commonParams,
+      ...referenceParams,
+    };
+    let generate = generateVideo;
+    let aspectRatios = [];
+    if (v2vMode) {
+      generate = processV2V;
+      if (currentModel?.hasPrompt && trimmedPrompt) params.prompt = trimmedPrompt;
+    } else if (imageMode) {
+      generate = generateI2V;
+      if (trimmedPrompt) params.prompt = trimmedPrompt;
+      aspectRatios = getAspectRatiosForI2VModel(selectedModel);
+      if (!grouped && aspectRatios.length > 0) params.aspect_ratio = selectedAr;
+      const durations = getDurationsForI2VModel(selectedModel);
+      if (!grouped && durations.length > 0) params.duration = selectedDuration;
+      const resolutions = getResolutionsForI2VModel(selectedModel);
+      if (!grouped && resolutions.length > 0) params.resolution = selectedResolution;
+      if (!grouped && selectedQuality) params.quality = selectedQuality;
+      if (showEffect && selectedEffect) params.name = selectedEffect;
+    } else {
+      // T2V (including extend mode)
+      if (trimmedPrompt) params.prompt = trimmedPrompt;
+      if (isExtendMode) {
+        params.request_id = requestSource?.requestId;
+      } else if (!grouped) {
+        params.aspect_ratio = selectedAr;
+      }
+      const durations = getDurationsForModel(selectedModel);
+      if (!grouped && durations.length > 0) params.duration = selectedDuration;
+      const resolutions = getResolutionsForVideoModel(selectedModel);
+      if (!grouped && resolutions.length > 0) params.resolution = selectedResolution;
+      if (!grouped && !selectedVeoTool && selectedQuality) params.quality = selectedQuality;
+    }
+    return {
+      generate, params, currentModel, grouped, groupedHistorySettings, isExtendMode,
+      capabilities, requestSource, trimmedPrompt, workflowMedia, aspectRatios,
+    };
+  };
+
+  const handleGenerate = useCallback(async () => {
+    if (mediaUploading || workflowUploadSlotRef.current) {
+      toast.error(copy.errors.waitForCurrentUpload);
+      return;
+    }
+    const {
+      generate, params, currentModel, grouped, groupedHistorySettings, isExtendMode,
+      capabilities, requestSource, trimmedPrompt, workflowMedia, aspectRatios,
+    } = buildVideoRequest();
 
     if (!selectedWorkflowId && uploadedVideoUrls.length > 0 && capabilities.video.maxItems === 0) {
       alert(`${selectedFamily.name} does not support video references.`);
@@ -2184,27 +2237,11 @@ export default function VideoStudio({
 
     try {
       let res;
-      const referenceParams = selectedWorkflowId
-        ? buildVideoWorkflowMediaParams(
-            currentModel,
-            selectedWorkflowId,
-            workflowMedia,
-          )
-        : buildReferenceParams(currentModel, workflowMedia);
 
       if (v2vMode) {
         // V2V: dedicated processV2V handles single-input tools (e.g. watermark
         // remover) and motion-control models (which take video + image + prompt)
-        const v2vParams = {
-          model: selectedModel,
-          ...buildSupplementalInputPayload(currentModel, generationParameterValues),
-          ...commonParams,
-          ...referenceParams,
-        };
-        if (currentModel?.hasPrompt && trimmedPrompt) {
-          v2vParams.prompt = trimmedPrompt;
-        }
-        res = await processV2V(apiKey, v2vParams);
+        res = await generate(apiKey, params);
         if (!res?.url) throw new Error(copy.errors.noVideoUrlReturned);
 
         const genId = res.request_id || res.id || Date.now().toString();
@@ -2226,23 +2263,7 @@ export default function VideoStudio({
             type: "video",
           });
       } else if (imageMode) {
-        const i2vParams = {
-          model: selectedModel,
-          ...buildSupplementalInputPayload(currentModel, generationParameterValues),
-          ...commonParams,
-          ...referenceParams,
-        };
-        if (trimmedPrompt) i2vParams.prompt = trimmedPrompt;
-        const aspectRatios = getAspectRatiosForI2VModel(selectedModel);
-        if (!grouped && aspectRatios.length > 0) i2vParams.aspect_ratio = selectedAr;
-        const durations = getDurationsForI2VModel(selectedModel);
-        if (!grouped && durations.length > 0) i2vParams.duration = selectedDuration;
-        const resolutions = getResolutionsForI2VModel(selectedModel);
-        if (!grouped && resolutions.length > 0) i2vParams.resolution = selectedResolution;
-        if (!grouped && selectedQuality) i2vParams.quality = selectedQuality;
-        if (showEffect && selectedEffect) i2vParams.name = selectedEffect;
-
-        res = await generateI2V(apiKey, i2vParams);
+        res = await generate(apiKey, params);
         if (!res?.url) throw new Error(copy.errors.noVideoUrlReturned);
 
         const genId = res.request_id || res.id || Date.now().toString();
@@ -2271,28 +2292,7 @@ export default function VideoStudio({
             type: "video",
           });
       } else {
-        // T2V (including extend mode)
-        const params = {
-          model: selectedModel,
-          ...buildSupplementalInputPayload(currentModel, generationParameterValues),
-          ...commonParams,
-          ...referenceParams,
-        };
-        if (trimmedPrompt) params.prompt = trimmedPrompt;
-
-        if (isExtendMode) {
-          params.request_id = requestSource.requestId;
-        } else if (!grouped) {
-          params.aspect_ratio = selectedAr;
-        }
-
-        const durations = getDurationsForModel(selectedModel);
-        if (!grouped && durations.length > 0) params.duration = selectedDuration;
-        const resolutions = getResolutionsForVideoModel(selectedModel);
-        if (!grouped && resolutions.length > 0) params.resolution = selectedResolution;
-        if (!grouped && !selectedVeoTool && selectedQuality) params.quality = selectedQuality;
-
-        res = await generateVideo(apiKey, params);
+        res = await generate(apiKey, params);
         if (!res?.url) throw new Error(copy.errors.noVideoUrlReturned);
 
         const genId = res.request_id || res.id || Date.now().toString();
@@ -2365,6 +2365,15 @@ export default function VideoStudio({
     onGenerationError,
     onGenerationStart,
   ]);
+
+  const buildCostRequest = () => {
+    try {
+      const { generate, params } = buildVideoRequest();
+      return { generate, params };
+    } catch {
+      return { params: null }; // inputs still incomplete
+    }
+  };
 
   // ── reset to prompt bar ───────────────────────────────────────────────────
   const resetToPromptBar = useCallback(() => {
@@ -3416,6 +3425,7 @@ export default function VideoStudio({
               ) : (
                 <>
                   <span>{copy.controls.generate}</span>
+                  <GenerationCost {...buildCostRequest()} />
                 </>
               )}
             </PromptAction>

@@ -9,6 +9,7 @@
     "./src/models.js": "./src/models.js",
     "./package.json": "./package.json",
     "./dist/tailwind.css": "./dist/tailwind.css",
+    "./costEstimate": "./src/costEstimate.js",
     "./ImageStudio": "./src/components/ImageStudio.jsx",
     "./VideoStudio": "./src/components/VideoStudio.jsx",
     "./AudioStudio": "./src/components/AudioStudio.jsx",

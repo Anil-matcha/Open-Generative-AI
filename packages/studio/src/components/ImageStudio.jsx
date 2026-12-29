@@ -13,6 +13,7 @@ import {
   savePendingGeneration,
 } from "../utils/pendingGenerations.js";
 import { buildImageSizePayload } from "../imageSizing.js";
+import { GenerationCost } from "../costEstimate.js";
 import DrawModal from "./DrawModal.jsx";
 import ModelParameterControls from "./ModelParameterControls.jsx";
 import MobileGenerationActions, {
@@ -1426,6 +1427,33 @@ export default function ImageStudio({
   };
 
   // ── Generation ───────────────────────────────────────────────────────────
+  // Shared by Generate and the price shown on its button.
+  const buildGenerationParams = () => {
+    const genParams = {
+      model: selectedModelId,
+      ...buildSupplementalInputPayload(selectedVariant?.model, modelParameterValues),
+      ...(imageMode
+        ? { images_list: uploadedImageUrls, image_url: uploadedImageUrls[0] }
+        : buildReferenceParams(selectedVariant?.model, { imageUrls: uploadedImageUrls })),
+      aspect_ratio: selectedAr,
+    };
+    if (imageMode && swapImageUrl) genParams.swap_url = swapImageUrl;
+    if (!imageMode || prompt.trim()) genParams.prompt = prompt.trim();
+    if (currentQualityField && selectedQuality) {
+      genParams[currentQualityField] = selectedQuality;
+    }
+    if (imageMode && showEffectBtn && selectedEffect) genParams.name = selectedEffect;
+    return genParams;
+  };
+
+  const buildCostParams = () => {
+    try {
+      return buildGenerationParams();
+    } catch {
+      return null; // inputs still incomplete
+    }
+  };
+
   const handleGenerate = async () => {
     if (generating) return;
 
@@ -1483,43 +1511,7 @@ export default function ImageStudio({
     try {
       const results = await Promise.all(
         Array.from({ length: batchSize }).map(async () => {
-          if (imageMode) {
-            const genParams = {
-              model: selectedModelId,
-              ...buildSupplementalInputPayload(
-                selectedVariant?.model,
-                modelParameterValues,
-              ),
-              images_list: uploadedImageUrls,
-              image_url: uploadedImageUrls[0],
-              aspect_ratio: selectedAr,
-            };
-            if (swapImageUrl) genParams.swap_url = swapImageUrl;
-            if (prompt.trim()) genParams.prompt = prompt.trim();
-            if (currentQualityField && selectedQuality) {
-              genParams[currentQualityField] = selectedQuality;
-            }
-            if (showEffectBtn && selectedEffect) genParams.name = selectedEffect;
-            return await trackPending(generateI2I, genParams);
-          } else {
-            const referenceParams = buildReferenceParams(selectedVariant?.model, {
-              imageUrls: uploadedImageUrls,
-            });
-            const genParams = {
-              model: selectedModelId,
-              ...buildSupplementalInputPayload(
-                selectedVariant?.model,
-                modelParameterValues,
-              ),
-              ...referenceParams,
-              prompt: prompt.trim(),
-              aspect_ratio: selectedAr,
-            };
-            if (currentQualityField && selectedQuality) {
-              genParams[currentQualityField] = selectedQuality;
-            }
-            return await trackPending(generateImage, genParams);
-          }
+          return await trackPending(imageMode ? generateI2I : generateImage, buildGenerationParams());
         })
       );
 
@@ -1995,6 +1987,11 @@ export default function ImageStudio({
               ) : (
                 <>
                   <span>{copy.promptBar.generateButton}</span>
+                  <GenerationCost
+                    generate={imageMode ? generateI2I : generateImage}
+                    params={buildCostParams()}
+                    count={batchSize}
+                  />
                 </>
               )}
             </PromptAction>
