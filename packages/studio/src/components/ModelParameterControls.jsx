@@ -16,7 +16,7 @@ import {
 const FIELD_CLASS =
   "w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white outline-none transition-colors focus:border-[#22d3ee]/50 light:!border-zinc-200 light:!bg-white light:!text-zinc-900";
 const INLINE_FIELD_CLASS =
-  "h-11 w-full rounded-lg border border-white/10 bg-[#111] px-3 text-sm text-white outline-none transition-colors focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-white light:!text-zinc-900";
+  "py-2 w-full rounded-lg border border-white/10 bg-[#111] px-3 text-sm text-white outline-none transition-colors focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-white light:!text-zinc-900";
 
 function createEmptyValue(schema = {}) {
   if (schema.default !== undefined) return schema.default;

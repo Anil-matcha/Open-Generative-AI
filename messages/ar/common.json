@@ -69,6 +69,8 @@
     "effectsSubtitle": "اختر تأثيراً وجرّبه على صورتك.",
     "effectsCount": "{count} تأثيراً",
     "effectGroupCount": "{count} تأثيراً",
+    "effectsShowMore": "عرض المزيد",
+    "effectsShowLess": "عرض أقل",
     "effectGroupTitles": {
       "ai-video-effects": "تأثيرات الفيديو بالذكاء الاصطناعي",
       "motion-controls": "حركات الكاميرا",

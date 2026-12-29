@@ -69,6 +69,8 @@
     "effectsSubtitle": "Pick an effect and try it with your own photo.",
     "effectsCount": "{count} effects",
     "effectGroupCount": "{count} effects",
+    "effectsShowMore": "Show more",
+    "effectsShowLess": "Show less",
     "effectGroupTitles": {
       "ai-video-effects": "AI VIDEO EFFECTS",
       "motion-controls": "MOTION CONTROLS",

@@ -3,6 +3,16 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
+const INITIAL_ROWS = 2;
+
+function getEffectsGridColumns() {
+  if (typeof window === 'undefined') return 8;
+  if (window.innerWidth <= 760) return 2;
+  if (window.innerWidth <= 900) return 4;
+  if (window.innerWidth <= 1180) return 6;
+  return 8;
+}
+
 function EffectArtwork({ effect }) {
   const videoRef = useRef(null);
   const [videoIsNear, setVideoIsNear] = useState(false);
@@ -48,7 +58,15 @@ function EffectArtwork({ effect }) {
   return <img className="ff-home-effects-image" src={effect.previewUrl} alt="" loading="lazy" decoding="async" />;
 }
 
-function EffectGroup({ group, href, groupCountLabel }) {
+function EffectGroup({ group, columns, href, groupCountLabel, showMoreLabel, showLessLabel }) {
+  const [expanded, setExpanded] = useState(false);
+  const collapsedLimit = columns * INITIAL_ROWS;
+  const hasOverflow = group.effects.length > collapsedLimit;
+  const visibleEffects = !expanded && hasOverflow
+    ? group.effects.slice(0, Math.max(1, collapsedLimit - 1))
+    : group.effects;
+  const remainingCount = group.effects.length - visibleEffects.length;
+
   return (
     <section className="ff-home-effects-group" aria-labelledby={`ff-home-effects-group-${group.id}`}>
       <div className="ff-home-effects-group-head">
@@ -58,7 +76,7 @@ function EffectGroup({ group, href, groupCountLabel }) {
         </div>
       </div>
       <div className="ff-home-effects-grid" role="list" aria-label={group.title}>
-        {group.effects.map((effect) => (
+        {visibleEffects.map((effect) => (
           <Link
             className="ff-home-effects-card"
             href={`${href}?effectGroup=${encodeURIComponent(group.id)}&effect=${encodeURIComponent(effect.apiName)}`}
@@ -70,12 +88,46 @@ function EffectGroup({ group, href, groupCountLabel }) {
             <span>{effect.name}</span>
           </Link>
         ))}
+        {hasOverflow && (
+          <button
+            type="button"
+            className="ff-home-effects-card ff-home-effects-toggle-card"
+            aria-expanded={expanded}
+            aria-label={`${expanded ? showLessLabel : showMoreLabel} — ${group.title}`}
+            onClick={() => setExpanded((prev) => !prev)}
+          >
+            <div className="ff-home-effects-art ff-home-effects-toggle-art">
+              <span className="ff-home-effects-toggle-count">{expanded ? '−' : `+${remainingCount}`}</span>
+              <span className="ff-home-effects-toggle-sub">{expanded ? showLessLabel : showMoreLabel}</span>
+            </div>
+            <span>{expanded ? showLessLabel : showMoreLabel}</span>
+          </button>
+        )}
       </div>
     </section>
   );
 }
 
-export default function HomeEffectsGrid({ groups, title, subtitle, countLabel, tryIt, groupCountLabel, href }) {
+export default function HomeEffectsGrid({
+  groups,
+  title,
+  subtitle,
+  countLabel,
+  tryIt,
+  groupCountLabel,
+  showMoreLabel = 'Show more',
+  showLessLabel = 'Show less',
+  href,
+}) {
+  const [columns, setColumns] = useState(8);
+
+  useEffect(() => {
+    const syncColumns = () => setColumns(getEffectsGridColumns());
+    syncColumns();
+    window.addEventListener('resize', syncColumns);
+    return () => window.removeEventListener('resize', syncColumns);
+  }, []);
+
   return (
     <section className="ff-home-effects-section" aria-labelledby="ff-home-effects-title">
       <div className="ff-home-sec-head ff-home-effects-head">
@@ -90,7 +142,15 @@ export default function HomeEffectsGrid({ groups, title, subtitle, countLabel, t
       </div>
       <div className="ff-home-effects-groups">
         {groups.map((group) => (
-          <EffectGroup key={group.id} group={group} href={href} groupCountLabel={groupCountLabel} />
+          <EffectGroup
+            key={group.id}
+            group={group}
+            columns={columns}
+            href={href}
+            groupCountLabel={groupCountLabel}
+            showMoreLabel={showMoreLabel}
+            showLessLabel={showLessLabel}
+          />
         ))}
       </div>
     </section>

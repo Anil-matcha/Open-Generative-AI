@@ -190,6 +190,8 @@ export default function HomeLanding({ locale = 'en' }) {
           countLabel={home.effectsCount.replace('{count}', String(effectCount))}
           tryIt={home.tryIt}
           groupCountLabel={home.effectGroupCount}
+          showMoreLabel={home.effectsShowMore}
+          showLessLabel={home.effectsShowLess}
           href={localizeStudioPath(locale, 'effects')}
         />
 

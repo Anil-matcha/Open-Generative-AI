@@ -69,6 +69,8 @@
     "effectsSubtitle": "选择一个特效，用自己的照片试试看。",
     "effectsCount": "{count} 个特效",
     "effectGroupCount": "{count} 个特效",
+    "effectsShowMore": "展开更多",
+    "effectsShowLess": "收起",
     "effectGroupTitles": {
       "ai-video-effects": "AI 视频特效",
       "motion-controls": "镜头运动",

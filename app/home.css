@@ -348,6 +348,12 @@
 .ff-home-effects-card:hover .ff-home-effects-image,
 .ff-home-effects-card:focus-visible .ff-home-effects-image { transform: scale(1.035); }
 .ff-home-effects-card > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ff-home-effects-toggle-card { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ff-home-effects-toggle-art { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px dashed var(--ff-line-2); background: var(--ff-panel); color: var(--ff-ink); transition: border-color .18s, background .18s, color .18s; }
+.ff-home-effects-toggle-card:hover .ff-home-effects-toggle-art,
+.ff-home-effects-toggle-card:focus-visible .ff-home-effects-toggle-art { border-color: rgba(232, 255, 90, .5); color: var(--ff-accent-text); }
+.ff-home-effects-toggle-count { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.ff-home-effects-toggle-sub { font-size: 11px; font-weight: 600; color: var(--ff-dim); }
 .ff-home-rtl .ff-home-effects-card { text-align: right; }
 .ff-home-rtl .ff-home-effects-group-head { direction: rtl; }
 .ff-home-m-cap { position: absolute; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 31px 12px 10px; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .76)); font-size: 12px; font-weight: 650; opacity: 0; transition: opacity .2s; }
