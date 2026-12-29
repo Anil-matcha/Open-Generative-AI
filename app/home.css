@@ -362,11 +362,11 @@
 [data-theme='light'] .ff-home-btn-lime:hover { background-color: #f1ff8a; }
 [data-theme='light'] .ff-home-topbar { border-bottom-color: #e3e5e9; background: rgba(255, 255, 255, .96); }
 [data-theme='light'] .ff-home-logo,
-[data-theme='light'] .ff-home-logo-word { color: #e8ff5a; text-shadow: 0 1px 2px rgba(23, 26, 9, .55); }
+[data-theme='light'] .ff-home-logo-word { color: #718400; text-shadow: none; }
 [data-theme='light'] .ff-home-mark { background: #e8ff5a; color: #171a09; }
 [data-theme='light'] .ff-home-nav-main a { color: #4d525b; }
 [data-theme='light'] .ff-home-nav-main a:hover { background: #f0f1f3; color: #17181b; }
-[data-theme='light'] .ff-home-nav-main a[aria-current='page'] { border-color: transparent !important; background: transparent !important; color: #e8ff5a !important; text-shadow: 0 1px 2px rgba(23, 26, 9, .55); }
+[data-theme='light'] .ff-home-nav-main a[aria-current='page'] { border-color: transparent !important; background: transparent !important; color: #718400 !important; text-shadow: none; }
 [data-theme='light'] .ff-home-shell-control,
 [data-theme='light'] .ff-home-shell-theme-toggle { border-color: #d2d5da; background: #fff; color: #4d525b; }
 [data-theme='light'] .ff-home-shell-control:hover,
@@ -396,7 +396,7 @@
 [data-theme='light'] .ff-home-mobile-links { border-color: #d9dce1; background: #fff; box-shadow: 0 14px 36px rgba(0, 0, 0, .14); }
 [data-theme='light'] .ff-home-mobile-links a { color: #4d525b; }
 [data-theme='light'] .ff-home-mobile-links a:hover { background: #f1f3f5; color: #17181b; }
-[data-theme='light'] .ff-home-mobile-links a[aria-current='page'] { background: #f1f3f5 !important; color: #e8ff5a !important; text-shadow: 0 1px 2px rgba(23, 26, 9, .55); }
+[data-theme='light'] .ff-home-mobile-links a[aria-current='page'] { background: #f1f3f5 !important; color: #718400 !important; text-shadow: none; }
 
 /* Keep carousel copy legible over its darkened artwork in light mode. */
 [data-theme='light'] .ff-home-hero-copy h2 { color: #fff !important; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }

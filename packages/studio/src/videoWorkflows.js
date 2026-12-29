@@ -41,6 +41,7 @@ const WORKFLOW_REQUIRED_MEDIA = Object.freeze({
   }),
   edit_video: Object.freeze({
     sourceVideo: "Please upload a source video.",
+    referenceVideo: "Please upload a reference video.",
   }),
   extend_uploaded_video: Object.freeze({
     sourceVideo: "Please upload a source video.",
@@ -57,6 +58,12 @@ export const VIDEO_WORKFLOW_VARIANTS = Object.freeze({
     animate_image: ["gemini-omni-image-to-video"],
     references: ["gemini-omni-image-to-video"],
     edit_video: ["gemini-omni-video-edit"],
+  },
+  "kling-4": {
+    keyframes: ["kling-4.0-keyframe-to-video"],
+  },
+  runway: {
+    edit_video: ["runway-act-two-v2v"],
   },
   ...GROUPED_VIDEO_WORKFLOW_VARIANTS,
 });
@@ -542,6 +549,8 @@ export function getVideoWorkflowMediaSlots(model, workflowId) {
     if (!imageField) return [];
     const sharedArrayField = capabilities.image.isArray &&
       (!lastImageField || lastImageField === imageField);
+    const declaredRequired = Array.isArray(model.required) ? model.required : null;
+    const middleFrameField = model.inputs?.keyframe_urls ? "keyframe_urls" : null;
     return [
       createMediaSlot(
         "startFrame",
@@ -550,9 +559,12 @@ export function getVideoWorkflowMediaSlots(model, workflowId) {
         "Start",
         "Start frame",
         1,
-        sharedArrayField
-          ? { index: 0, isArray: true }
-          : { isArray: capabilities.image.isArray },
+        {
+          ...(sharedArrayField
+            ? { index: 0, isArray: true }
+            : { isArray: capabilities.image.isArray }),
+          ...(declaredRequired ? { required: declaredRequired.includes(imageField) } : {}),
+        },
       ),
       createMediaSlot(
         "endFrame",
@@ -561,7 +573,19 @@ export function getVideoWorkflowMediaSlots(model, workflowId) {
         "End",
         "End frame",
         1,
-        sharedArrayField ? { index: 1, isArray: true } : {},
+        {
+          ...(sharedArrayField ? { index: 1, isArray: true } : {}),
+          ...(declaredRequired && lastImageField ? { required: declaredRequired.includes(lastImageField) } : {}),
+        },
+      ),
+      middleFrameField && createMediaSlot(
+        "middleFrames",
+        "image",
+        middleFrameField,
+        "Keyframes",
+        "Middle keyframes",
+        model.inputs[middleFrameField].maxItems || model.inputs[middleFrameField].max_items || 8,
+        { isArray: true, required: false },
       ),
       audioField && createMediaSlot(
         "referenceAudios",
@@ -676,6 +700,15 @@ export function getVideoWorkflowMediaSlots(model, workflowId) {
         "Video to edit",
         1,
         { isArray: capabilities.video.isArray },
+      ),
+      model.inputs?.reference_video_url && createMediaSlot(
+        "referenceVideo",
+        "video",
+        "reference_video_url",
+        "Reference video",
+        "Performance reference",
+        model.inputs.reference_video_url.maxItems || 1,
+        { isArray: model.inputs.reference_video_url.type === "array" },
       ),
       imageField && createMediaSlot(
         "referenceImages",
@@ -893,11 +926,12 @@ export function validateVideoWorkflowMedia(workflowId, media = {}, model = null)
   const activeMedia = model
     ? projectVideoWorkflowMedia(model, workflowId, media)
     : media;
-  for (const [slotId, message] of Object.entries(
-    WORKFLOW_REQUIRED_MEDIA[workflowId] || {},
-  )) {
-    if (mediaCount(activeMedia, slotId) === 0) {
-      return { valid: false, message };
+  for (const slot of slots) {
+    if (slot.required && mediaCount(activeMedia, slot.id) === 0) {
+      return {
+        valid: false,
+        message: WORKFLOW_REQUIRED_MEDIA[workflowId]?.[slot.id] || `Please upload ${slot.description.toLowerCase()}.`,
+      };
     }
   }
   for (const slot of slots) {

@@ -31,7 +31,11 @@ export function getSupplementalModelInputs(model) {
   if (!model?.inputs) return [];
   const mediaKeys = mediaInputKeys(model);
   return Object.entries(model.inputs)
-    .filter(([key, schema]) => (schema.configurable || !COMMON_INPUT_KEYS.has(key)) && !mediaKeys.has(key))
+    .filter(([key, schema]) => (
+      schema.configurable ||
+      !COMMON_INPUT_KEYS.has(key) ||
+      (key === "mode" && Array.isArray(schema.enum) && schema.enum.length > 1)
+    ) && !mediaKeys.has(key))
     .map(([key, schema]) => ({ key, schema }));
 }
 

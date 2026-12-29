@@ -327,9 +327,9 @@ function EffectCard({ effect, isSelected, onSelect }) {
       type="button"
       aria-pressed={isSelected}
       onClick={onSelect}
-      className={`group min-w-0 text-left ${isSelected ? "text-[#edff52]" : "text-white"}`}
+      className={`group min-w-0 text-left ${isSelected ? "text-[#edff52] light:!text-[#718400]" : "text-white light:!text-zinc-900"}`}
     >
-      <div className={`rounded-[16px] p-[2px] transition-colors ${isSelected ? "bg-[#edff52]" : "bg-transparent group-hover:bg-white/20"}`}>
+      <div className={`rounded-[16px] p-[2px] transition-colors ${isSelected ? "bg-[#edff52] light:!bg-[#718400]" : "bg-transparent group-hover:bg-white/20 light:group-hover:!bg-zinc-200"}`}>
         <EffectPreview effect={effect} />
       </div>
       <span className="mt-2 block truncate text-[13px] font-semibold leading-5 sm:text-sm">{effect.name}</span>
@@ -401,7 +401,7 @@ function EffectDropdown({ effect, copy, onSelect }) {
                       role="option"
                       aria-selected={isSelected}
                       onClick={() => { onSelect({ ...item, groupId: group.id, groupTitle: group.title }); setIsOpen(false); }}
-                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition ${isSelected ? "bg-[#edff52]/10 text-[#edff52]" : "text-white/75 hover:bg-white/[0.06] hover:text-white"}`}
+                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition ${isSelected ? "bg-[#edff52]/10 text-[#edff52] light:!bg-[#718400]/10 light:!text-[#596a00]" : "text-white/75 hover:bg-white/[0.06] hover:text-white light:!text-zinc-700 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"}`}
                     >
                       <span className="truncate">{item.name}</span>{isSelected && <FiCheck className="shrink-0" aria-hidden="true" />}
                     </button>
@@ -502,7 +502,7 @@ function OptionSelect({ label, value, options, onChange, unit = "" }) {
                 tabIndex={-1}
                 onFocus={() => setActiveIndex(index)}
                 onClick={() => chooseOption(option)}
-                className={`flex min-h-9 w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition ${isSelected ? "bg-[#edff52]/10 text-[#edff52]" : "text-white/75 hover:bg-white/[0.06] hover:text-white"}`}
+                className={`flex min-h-9 w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition ${isSelected ? "bg-[#edff52]/10 text-[#edff52] light:!bg-[#718400]/10 light:!text-[#596a00]" : "text-white/75 hover:bg-white/[0.06] hover:text-white light:!text-zinc-700 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"}`}
               >
                 <span>{optionValue}{unit}</span>{isSelected && <FiCheck aria-hidden="true" />}
               </button>
@@ -521,6 +521,7 @@ export default function EffectStudio({
   onGenerationComplete,
   onGenerationError,
   locale = "en",
+  onNavigateTab,
 }) {
   const copy = useMemo(() => resolveCopy(en, { zh }, locale), [locale]);
   const allEffects = useMemo(
@@ -532,6 +533,23 @@ export default function EffectStudio({
   const [selectedEffectId, setSelectedEffectId] = useState(`${defaultEffect.groupId}:${defaultEffect.apiName}`);
   const [libraryEffectId, setLibraryEffectId] = useState(`${defaultLibraryEffect.groupId}:${defaultLibraryEffect.apiName}`);
   const [activeFilter, setActiveFilter] = useState(defaultLibraryEffect.groupId);
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const effectId = searchParams.get("effectId");
+    const groupId = searchParams.get("effectGroup") || searchParams.get("group");
+    const effectName = searchParams.get("effect") || searchParams.get("effectName");
+    const requestedEffect = allEffects.find((effect) => (
+      (effectId && `${effect.groupId}:${effect.apiName}` === effectId) ||
+      (groupId && effectName && effect.groupId === groupId && effect.apiName === effectName) ||
+      (!groupId && effectName && (effect.apiName === effectName || effect.name === effectName))
+    )) || null;
+    if (!requestedEffect) return;
+    const requestedEffectId = `${requestedEffect.groupId}:${requestedEffect.apiName}`;
+    setSelectedEffectId(requestedEffectId);
+    setLibraryEffectId(requestedEffectId);
+    setActiveFilter(requestedEffect.groupId);
+  }, [allEffects]);
   const [librarySection, setLibrarySection] = useState("effects");
   const [uploadedImage, setUploadedImage] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -642,6 +660,12 @@ export default function EffectStudio({
     const isChangingGroup = selectedEffect.groupId !== effect.groupId;
     setSelectedEffectId(`${effect.groupId}:${effect.apiName}`);
     setErrorMessage("");
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("effectGroup", effect.groupId);
+      url.searchParams.set("effect", effect.apiName);
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    }
     if (!isChangingGroup) return;
     const model = getI2VModelById(effect.groupId);
     for (const [field, setter] of [
@@ -659,6 +683,7 @@ export default function EffectStudio({
   const selectLibraryEffect = (effect) => {
     setLibraryEffectId(`${effect.groupId}:${effect.apiName}`);
     setActiveFilter(effect.groupId);
+    selectEffect(effect);
   };
 
   const loadLibraryEffect = () => {
@@ -847,9 +872,15 @@ export default function EffectStudio({
     <main className="effects-page-scroll h-full w-full overflow-hidden bg-[#09090a] text-white">
       <div className="flex h-full min-h-0 flex-col xl:flex-row">
         <aside className="flex max-h-[54vh] w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:h-full xl:max-h-none xl:w-[350px] xl:border-b-0 xl:border-r">
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3">
-            <h1 className="text-sm font-black tracking-tight">{copy.title}</h1>
-          </div>
+          <nav className="flex h-12 min-w-0 shrink-0 items-stretch gap-3 border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200" aria-label={copy.studioNavigation}>
+            <button type="button" aria-pressed="false" onClick={() => onNavigateTab?.("video")} className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900">
+              {copy.aiModelsTab}
+            </button>
+            <button type="button" aria-pressed="true" className="relative shrink-0 whitespace-nowrap text-xs font-medium text-[#edff52] transition-colors light:!text-[#718400]">
+              {copy.effectsTab}
+              <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#edff52] light:!bg-[#718400]" />
+            </button>
+          </nav>
 
           <form id="muapi-effect-form" noValidate onSubmit={handleGenerate} className="flex min-h-0 flex-1 flex-col">
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
@@ -865,13 +896,13 @@ export default function EffectStudio({
                     <div className="relative overflow-hidden rounded-xl border border-white/10 bg-black">
                     <img src={uploadedImage.previewUrl || uploadedImage.url} alt={copy.uploadedImageAlt} className="max-h-[190px] w-full object-contain" />
                     {uploading && (
-                      <div className="absolute inset-x-0 bottom-0 bg-black/75 p-3 text-xs font-semibold">
+                      <div className="absolute inset-x-0 bottom-0 bg-black/75 p-3 text-xs font-semibold text-white light:!text-white">
                         <div className="mb-2 flex items-center justify-between"><span>{copy.uploading}</span><span>{uploadProgress}%</span></div>
                         <div className="h-1.5 overflow-hidden rounded-full bg-white/15"><div className="h-full bg-[#edff52] transition-all" style={{ width: `${uploadProgress}%` }} /></div>
                       </div>
                     )}
-                    <button type="button" onClick={clearImage} aria-label={copy.removeImage} disabled={uploading || generating} className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/75 text-white transition hover:bg-[#edff52] hover:text-black disabled:opacity-50"><FiX aria-hidden="true" /></button>
-                    <span className="absolute bottom-3 left-3 max-w-[70%] truncate rounded-full bg-black/70 px-3 py-1.5 text-xs text-white/75">{uploadedImage.name}</span>
+                    <button type="button" onClick={clearImage} aria-label={copy.removeImage} disabled={uploading || generating} className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/75 text-white transition hover:bg-[#edff52] hover:text-black light:!text-white light:hover:!text-black disabled:opacity-50"><FiX aria-hidden="true" /></button>
+                    <span className="absolute bottom-3 left-3 max-w-[70%] truncate rounded-full bg-black/70 px-3 py-1.5 text-xs text-white/75 light:!text-white/90">{uploadedImage.name}</span>
                   </div>
                 ) : (
                   <button
@@ -881,9 +912,9 @@ export default function EffectStudio({
                     onDragOver={(event) => event.preventDefault()}
                     onDragLeave={(event) => { event.preventDefault(); setIsDragging(false); }}
                     onDrop={(event) => { event.preventDefault(); setIsDragging(false); handleImage(event.dataTransfer.files?.[0]); }}
-                    className={`flex min-h-[148px] w-full flex-col items-center justify-center rounded-xl border border-dashed px-4 py-3.5 text-center transition ${isDragging ? "border-[#edff52] bg-[#edff52]/[0.06]" : "border-white/15 bg-black/25 hover:border-white/30 hover:bg-black/40"}`}
+                    className={`flex min-h-[148px] w-full flex-col items-center justify-center rounded-xl border border-dashed px-4 py-3.5 text-center transition ${isDragging ? "border-[#edff52] bg-[#edff52]/[0.06] light:!border-[#718400] light:!bg-[#718400]/[0.06]" : "border-white/15 bg-black/25 hover:border-white/30 hover:bg-black/40 light:!border-zinc-300 light:!bg-zinc-50 light:hover:!border-zinc-400 light:hover:!bg-white"}`}
                   >
-                    <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.06] text-[#edff52]"><FiUploadCloud aria-hidden="true" size={21} /></span>
+                    <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.06] text-[#edff52] light:!bg-zinc-100 light:!text-[#718400]"><FiUploadCloud aria-hidden="true" size={21} /></span>
                     <span className="text-sm font-bold">{copy.uploadTitle}</span>
                     <span className="mt-1.5 max-w-xs text-[13px] leading-5 text-white/45">{copy.uploadDescription}</span>
                     <span className="mt-3 rounded-full bg-[#edff52] px-3.5 py-1.5 text-xs font-extrabold text-black">{copy.chooseImage}</span>
@@ -931,7 +962,7 @@ export default function EffectStudio({
               <button
                 type="submit"
                 disabled={generating || uploading || !uploadedImage?.url || !apiKey}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#edff52] px-5 text-sm font-medium text-black transition hover:brightness-95 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/35"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#edff52] px-5 text-sm font-medium text-black transition hover:brightness-95 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/35 light:disabled:!bg-zinc-100 light:disabled:!text-zinc-400"
               >
                 {generating ? <><FiLoader aria-hidden="true" className="animate-spin" />{copy.generating}</> : <><FiZap aria-hidden="true" />{copy.generate}</>}
               </button>
@@ -942,7 +973,7 @@ export default function EffectStudio({
         <section className="min-h-0 min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-[1600px] p-4">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <nav className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#111112] p-0.5" role="tablist" aria-label={copy.workspaceTabs}>
+            <nav className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#111112] p-0.5 light:!border-zinc-200 light:!bg-white" role="tablist" aria-label={copy.workspaceTabs}>
               {[
                 { id: "history", label: copy.historyTab, icon: <FiClock aria-hidden="true" />, count: results.length },
                 { id: "library", label: copy.libraryTab, icon: <FiFolder aria-hidden="true" /> },
@@ -954,10 +985,10 @@ export default function EffectStudio({
                   role="tab"
                   aria-selected={mainView === tab.id}
                   onClick={() => setMainView(tab.id)}
-                  className={`flex py-2 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition ${mainView === tab.id ? "bg-[#1d1d20] text-white" : "text-white/55 hover:bg-white/[0.05] hover:text-white"}`}
+                  className={`flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-medium transition ${mainView === tab.id ? "bg-[#1d1d20] text-white light:!bg-zinc-100 light:!text-zinc-900" : "text-white/55 hover:text-white"}`}
                 >
                   {tab.icon}<span>{tab.label}</span>
-                  {typeof tab.count === "number" && <span className="rounded-full bg-white/[0.07] px-1.5 py-0.5 text-xs text-white/50">{tab.count}</span>}
+                  {typeof tab.count === "number" && <span className="rounded-full bg-white/[0.07] px-1.5 py-0.5 text-[10px] text-white/50">{tab.count}</span>}
                 </button>
               ))}
             </nav>
@@ -1013,9 +1044,9 @@ export default function EffectStudio({
                         <h2 id="effect-more-title" className="text-2xl font-extrabold uppercase tracking-tight sm:text-[28px]">{copy.moreLikeThis}</h2>
                       </div>
                       <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label={copy.allEffects}>
-                        <button type="button" role="tab" aria-selected={activeFilter === FILTER_ALL} onClick={() => setActiveFilter(FILTER_ALL)} className={`shrink-0 rounded-full border px-3.5 py-2 text-[13px] font-medium transition ${activeFilter === FILTER_ALL ? "border-[#edff52] bg-[#edff52] text-black" : "border-white/10 bg-white/[0.03] text-white/65 hover:bg-white/[0.08]"}`}>{copy.allEffects}</button>
+                        <button type="button" role="tab" aria-selected={activeFilter === FILTER_ALL} onClick={() => setActiveFilter(FILTER_ALL)} className={`shrink-0 rounded-full border px-3.5 py-2 text-[13px] font-medium transition ${activeFilter === FILTER_ALL ? "border-[#edff52] bg-[#edff52] text-black" : "border-white/10 bg-white/[0.03] text-white/65 hover:bg-white/[0.08] light:!border-zinc-200 light:!bg-white light:!text-zinc-600 light:hover:!bg-zinc-50"}`}>{copy.allEffects}</button>
                         {videoEffectGroups.map((group) => (
-                          <button key={group.id} type="button" role="tab" aria-selected={activeFilter === group.id} onClick={() => setActiveFilter(group.id)} className={`shrink-0 rounded-full border px-3.5 py-2 text-[13px] font-medium transition ${activeFilter === group.id ? "border-[#edff52] bg-[#edff52] text-black" : "border-white/10 bg-white/[0.03] text-white/65 hover:bg-white/[0.08]"}`}>{copy.groups[group.id]}</button>
+                          <button key={group.id} type="button" role="tab" aria-selected={activeFilter === group.id} onClick={() => setActiveFilter(group.id)} className={`shrink-0 rounded-full border px-3.5 py-2 text-[13px] font-medium transition ${activeFilter === group.id ? "border-[#edff52] bg-[#edff52] text-black" : "border-white/10 bg-white/[0.03] text-white/65 hover:bg-white/[0.08] light:!border-zinc-200 light:!bg-white light:!text-zinc-600 light:hover:!bg-zinc-50"}`}>{copy.groups[group.id]}</button>
                         ))}
                       </div>
                       {visibleGroups.map((group) => (
@@ -1056,8 +1087,8 @@ export default function EffectStudio({
                         {library.map((result) => <GeneratedVideoCard key={result.id} result={result} locale={locale} copy={copy} isSaved onToggleSave={toggleLibraryResult} />)}
                       </div>
                     ) : (
-                      <div className="flex min-h-[240px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-[#101011] px-5 py-8 text-center">
-                        <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.05] text-[#edff52]"><FiFolder size={18} aria-hidden="true" /></span>
+                      <div className="flex min-h-[240px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-[#101011] px-5 py-8 text-center light:!border-zinc-300 light:!bg-white">
+                        <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.05] text-[#edff52] light:!bg-zinc-100 light:!text-[#718400]"><FiFolder size={18} aria-hidden="true" /></span>
                         <h3 className="text-base font-bold">{copy.libraryEmptyTitle}</h3>
                         <p className="mt-1.5 max-w-md text-sm leading-5 text-white/45">{copy.libraryEmptyDescription}</p>
                         <button type="button" onClick={() => setMainView("history")} className="mt-4 rounded-lg border border-white/10 px-3.5 py-2 text-sm font-medium text-white/75 transition hover:border-white/25 hover:text-white">{copy.historyTab}</button>
@@ -1094,11 +1125,11 @@ export default function EffectStudio({
                       ["completed", copy.completedStatus],
                       ["processing", copy.processingStatus],
                       ["failed", copy.failedStatus],
-                    ].map(([value, label]) => <button key={value} type="button" aria-pressed={historyStatusFilter === value} onClick={() => setHistoryStatusFilter(value)} className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-xs transition ${historyStatusFilter === value ? "border-[#edff52]/45 bg-[#edff52]/[0.07] text-[#edff52]" : "border-white/10 text-white/55 hover:text-white"}`}>{label}</button>)}
+                    ].map(([value, label]) => <button key={value} type="button" aria-pressed={historyStatusFilter === value} onClick={() => setHistoryStatusFilter(value)} className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-xs transition ${historyStatusFilter === value ? "border-[#edff52]/45 bg-[#edff52]/[0.07] text-[#edff52] light:!border-[#718400]/45 light:!bg-[#718400]/[0.07] light:!text-[#596a00]" : "border-white/10 text-white/55 hover:text-white light:!border-zinc-200 light:!text-zinc-600 light:hover:!text-zinc-900"}`}>{label}</button>)}
                   </div>
                   <div className="flex gap-1.5 overflow-x-auto pb-1" aria-label={copy.historyGroup}>
-                    <button type="button" aria-pressed={historyGroupFilter === FILTER_ALL} onClick={() => setHistoryGroupFilter(FILTER_ALL)} className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-xs transition ${historyGroupFilter === FILTER_ALL ? "border-[#edff52]/45 bg-[#edff52]/[0.07] text-[#edff52]" : "border-white/10 text-white/55 hover:text-white"}`}>{copy.allEffects}</button>
-                    {videoEffectGroups.map((group) => <button key={group.id} type="button" aria-pressed={historyGroupFilter === group.id} onClick={() => setHistoryGroupFilter(group.id)} className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-xs transition ${historyGroupFilter === group.id ? "border-[#edff52]/45 bg-[#edff52]/[0.07] text-[#edff52]" : "border-white/10 text-white/55 hover:text-white"}`}>{copy.groups[group.id]}</button>)}
+                    <button type="button" aria-pressed={historyGroupFilter === FILTER_ALL} onClick={() => setHistoryGroupFilter(FILTER_ALL)} className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-xs transition ${historyGroupFilter === FILTER_ALL ? "border-[#edff52]/45 bg-[#edff52]/[0.07] text-[#edff52] light:!border-[#718400]/45 light:!bg-[#718400]/[0.07] light:!text-[#596a00]" : "border-white/10 text-white/55 hover:text-white light:!border-zinc-200 light:!text-zinc-600 light:hover:!text-zinc-900"}`}>{copy.allEffects}</button>
+                    {videoEffectGroups.map((group) => <button key={group.id} type="button" aria-pressed={historyGroupFilter === group.id} onClick={() => setHistoryGroupFilter(group.id)} className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-xs transition ${historyGroupFilter === group.id ? "border-[#edff52]/45 bg-[#edff52]/[0.07] text-[#edff52] light:!border-[#718400]/45 light:!bg-[#718400]/[0.07] light:!text-[#596a00]" : "border-white/10 text-white/55 hover:text-white light:!border-zinc-200 light:!text-zinc-600 light:hover:!text-zinc-900"}`}>{copy.groups[group.id]}</button>)}
                   </div>
                 </div>
                 {filteredHistory.length > 0 ? (
@@ -1108,13 +1139,13 @@ export default function EffectStudio({
                     ))}
                   </div>
                 ) : results.length > 0 ? (
-                  <div className="flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#101011] px-5 py-8 text-center">
+                  <div className="flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#101011] px-5 py-8 text-center light:!border-zinc-300 light:!bg-white">
                     <p className="text-sm text-white/55">{copy.noHistoryMatches}</p>
                     <button type="button" onClick={() => { setHistoryQuery(""); setHistoryGroupFilter(FILTER_ALL); setHistoryStatusFilter(FILTER_ALL); }} className="mt-3 rounded-lg border border-white/10 px-3 py-2 text-xs text-white/65 hover:text-white">{copy.clearFilters}</button>
                   </div>
                 ) : (
-                  <div className="flex min-h-[240px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-[#101011] px-5 py-8 text-center">
-                    <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.05] text-[#edff52]"><FiClock size={17} aria-hidden="true" /></span>
+                  <div className="flex min-h-[240px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-[#101011] px-5 py-8 text-center light:!border-zinc-300 light:!bg-white">
+                    <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.05] text-[#edff52] light:!bg-zinc-100 light:!text-[#718400]"><FiClock size={17} aria-hidden="true" /></span>
                     <h3 className="text-sm font-medium">{copy.historyEmptyTitle}</h3>
                     <p className="mt-1.5 max-w-md text-xs leading-5 text-white/45">{copy.historyEmptyDescription}</p>
                     <button type="button" onClick={() => { setMainView("library"); setLibrarySection("effects"); }} className="mt-4 rounded-lg border border-white/10 px-3.5 py-2 text-sm font-medium text-white/75 transition hover:border-white/25 hover:text-white">{copy.browseEffects}</button>

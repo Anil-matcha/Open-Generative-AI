@@ -180,9 +180,11 @@ export const PromptPopover = forwardRef(function PromptPopover(
       const popover = popoverRef.current;
       popover.style.translate = "";
       popover.style.height = "";
+      if (getComputedStyle(popover).position === "fixed") return;
       let left = 16;
       let right = window.innerWidth - 16;
       let top = 16;
+      let bottom = window.innerHeight - 16;
       for (let parent = popover.parentElement; parent; parent = parent.parentElement) {
         const style = getComputedStyle(parent);
         const clipsX = /auto|scroll|hidden|clip/.test(style.overflowX);
@@ -193,20 +195,32 @@ export const PromptPopover = forwardRef(function PromptPopover(
           left = Math.max(left, bounds.left + 16);
           right = Math.min(right, bounds.right - 16);
         }
-        if (clipsY) top = Math.max(top, bounds.top + 16);
+        if (clipsY) {
+          top = Math.max(top, bounds.top + 16);
+          bottom = Math.min(bottom, bounds.bottom - 16);
+        }
       }
       const bounds = popover.getBoundingClientRect();
-      const shift = Math.max(left - bounds.left, Math.min(0, right - bounds.right));
-      popover.style.translate = `${shift}px 0`;
-      if (bounds.top < top) popover.style.height = `${Math.max(0, bounds.bottom - top)}px`;
+      const shiftX = Math.max(left - bounds.left, Math.min(0, right - bounds.right));
+      let shiftY = 0;
+      const availableHeight = Math.max(0, bottom - top);
+      if (bounds.height > availableHeight) {
+        popover.style.height = `${availableHeight}px`;
+        shiftY = top - bounds.top;
+      } else {
+        shiftY = Math.max(top - bounds.top, Math.min(0, bottom - bounds.bottom));
+      }
+      popover.style.translate = `${shiftX}px ${shiftY}px`;
     };
     position();
     const popover = popoverRef.current;
     popover.addEventListener("toggle", position, true);
     window.addEventListener("resize", position);
+    window.addEventListener("scroll", position, true);
     return () => {
       popover.removeEventListener("toggle", position, true);
       window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", position, true);
     };
   }, [fitViewport, children]);
   return (

@@ -57,11 +57,11 @@ function AgentCard({ agent, onClick, onEdit, copy }) {
           <div className="text-[10px] font-bold text-[#22d3ee] uppercase tracking-wider mb-1 opacity-80">
             {agent.category || copy.card.defaultCategory}
           </div>
-          <h3 className="text-sm font-bold text-white truncate group-hover:text-[#22d3ee] transition-colors">
+            <h3 className="text-sm font-bold text-white truncate group-hover:text-[#22d3ee] transition-colors light:!text-white">
             {agent.name || copy.card.unnamedAgent}
           </h3>
           {agent.owner_username && (
-            <p className="text-[9px] text-white/40 mt-1 uppercase tracking-tighter font-black">
+            <p className="text-[9px] text-white/40 mt-1 uppercase tracking-tighter font-black light:!text-white/70">
               {copy.card.byPrefix} {agent.owner_username}
             </p>
           )}
@@ -74,7 +74,7 @@ function AgentCard({ agent, onClick, onEdit, copy }) {
             e.stopPropagation();
             onEdit(agent);
           }}
-          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 border border-white/10 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-all hover:bg-[#22d3ee] hover:text-black hover:scale-110 z-10"
+          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 border border-white/10 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-all hover:bg-[#22d3ee] hover:text-black hover:scale-110 z-10 light:!text-white"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>

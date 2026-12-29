@@ -61,7 +61,7 @@ function EffectGroup({ group, href, groupCountLabel }) {
         {group.effects.map((effect) => (
           <Link
             className="ff-home-effects-card"
-            href={href}
+            href={`${href}?effectGroup=${encodeURIComponent(group.id)}&effect=${encodeURIComponent(effect.apiName)}`}
             key={`${group.id}:${effect.apiName}`}
             aria-label={`${effect.name} — ${group.title}`}
             role="listitem"

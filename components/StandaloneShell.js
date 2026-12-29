@@ -807,7 +807,7 @@ export default function StandaloneShell({ locale = 'en' }) {
       )}
 
       {/* Vadoo promo banner */}
-      {showVadooBanner && activeTab !== 'effects' && (
+      {showVadooBanner && activeTab !== 'effects' && activeTab !== 'video' && (
         <div className="flex-shrink-0 w-full bg-indigo-600 flex items-center justify-center px-4 py-2 gap-3 relative z-50">
           <a
             href="https://vadoo.tv"
@@ -994,10 +994,10 @@ export default function StandaloneShell({ locale = 'en' }) {
           <LayersStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onGenerationStart={makeGenerationStartCallback('layers')} onGenerationEnd={makeGenerationEndCallback('layers')} onGenerationComplete={makeSuccessCallback('layers')} onGenerationError={makeErrorCallback('layers')} />
         </div>
         <div className={activeTab === 'video' ? "h-full w-full" : "hidden"}>
-          <VideoStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onGenerationStart={makeGenerationStartCallback('video')} onGenerationEnd={makeGenerationEndCallback('video')} onGenerationComplete={makeSuccessCallback('video')} onGenerationError={makeErrorCallback('video')} />
+          <VideoStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('video')} onGenerationEnd={makeGenerationEndCallback('video')} onGenerationComplete={makeSuccessCallback('video')} onGenerationError={makeErrorCallback('video')} />
         </div>
         <div className={activeTab === 'effects' ? "h-full w-full" : "hidden"}>
-          <EffectStudio apiKey={apiKey} locale={locale} onGenerationStart={makeGenerationStartCallback('effects')} onGenerationEnd={makeGenerationEndCallback('effects')} onGenerationComplete={makeSuccessCallback('effects')} onGenerationError={makeErrorCallback('effects')} />
+          <EffectStudio apiKey={apiKey} locale={locale} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('effects')} onGenerationEnd={makeGenerationEndCallback('effects')} onGenerationComplete={makeSuccessCallback('effects')} onGenerationError={makeErrorCallback('effects')} />
         </div>
         <div className={activeTab === 'clipping' ? "h-full w-full" : "hidden"}>
           <ClippingStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onGenerationStart={makeGenerationStartCallback('clipping')} onGenerationEnd={makeGenerationEndCallback('clipping')} onGenerationComplete={makeSuccessCallback('clipping')} onGenerationError={makeErrorCallback('clipping')} />

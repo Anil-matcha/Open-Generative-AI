@@ -1,22 +1,15 @@
 "use client";
 
 import { useId } from "react";
+import { FiChevronDown } from "react-icons/fi";
 
 import usePromptMenu from "./prompt/usePromptMenu.js";
 import ModelParameterControls from "./ModelParameterControls.jsx";
-import {
-  PROMPT_CONTROL_LABEL_CLASS,
-  PromptChevronIcon,
-  PromptMenuItem,
-  PromptPopover,
-  PromptPopoverHeader,
-  promptControlClassName,
-} from "./prompt/PromptComposer.jsx";
+import { PromptPopover } from "./prompt/PromptComposer.jsx";
 
-const SELECT_CLASS = "w-full rounded-lg border border-white/10 bg-[#17191c] px-3 py-2 text-xs text-white outline-none focus:border-[#22d3ee]/50";
 const ADVANCED_KEYS = ["seed"];
 
-export function VideoOptionControl({ label, field, icon, open, onToggle, onSelect, copy }) {
+export function VideoOptionControl({ label, field, open, onToggle, onSelect, copy, hint = "" }) {
   const controlId = useId();
   const menuId = `${controlId}-menu`;
   const { triggerRef, menuRef, onTriggerKeyDown, onMenuKeyDown, restoreFocus } = usePromptMenu({
@@ -24,25 +17,27 @@ export function VideoOptionControl({ label, field, icon, open, onToggle, onSelec
   });
   if (!field) return null;
   const selected = field.options.find((option) => option.value === field.value);
-  const optionLabel = (option) => field.key === "speed"
-    ? copy.speeds[option.value] || option.label
-    : option.label;
+  const optionLabel = (option) => {
+    if (field.key === "speed") return copy.speeds?.[option.value] || option.label;
+    if (field.key === "profile") return copy.profiles?.[option.value]?.label || option.label;
+    return option.label;
+  };
   const selectedLabel = selected ? optionLabel(selected) : field.label || label;
   if (field.options.length === 0 || (field.options.length === 1 && selected)) {
     if (field.key === "speed" || (field.options.length === 0 && !field.label)) return null;
     return (
-      <div
-        role="group"
-        aria-label={`${label}: ${selectedLabel}`}
-        className={promptControlClassName({ className: "pointer-events-none" })}
-      >
-        {icon}
-        <span className="text-xs font-semibold">{selectedLabel}</span>
+      <div className="flex w-full min-w-0 flex-col gap-2">
+        <span className="text-xs font-medium text-white/65 light:!text-zinc-600">{label}</span>
+        <span role="group" aria-label={`${label}: ${selectedLabel}`} className="flex py-2 w-full min-w-0 items-center rounded-lg border border-white/10 bg-[#111] px-3 text-sm text-white/80 light:!border-zinc-200 light:!bg-white light:!text-zinc-800">
+          <span className="truncate">{selectedLabel}</span>
+        </span>
+        {hint && <span className="-mt-1 text-[10px] leading-relaxed text-white/40 light:!text-zinc-500">{hint}</span>}
       </div>
     );
   }
   return (
-    <div className="relative">
+    <div className="relative flex w-full min-w-0 flex-col gap-2">
+      <span className="text-xs font-medium text-white/65 light:!text-zinc-600">{label}</span>
       <button
         type="button"
         ref={triggerRef}
@@ -53,139 +48,101 @@ export function VideoOptionControl({ label, field, icon, open, onToggle, onSelec
         aria-expanded={open}
         onClick={onToggle}
         onKeyDown={onTriggerKeyDown}
-        className={promptControlClassName({ active: open })}
+        className={`flex py-2 w-full min-w-0 items-center justify-between gap-3 rounded-lg border px-3 text-left text-sm outline-none transition ${open ? "border-[#edff52]/55 bg-[#edff52]/[0.06] text-white light:!border-[#718400]/45 light:!bg-[#718400]/[0.06] light:!text-zinc-900" : "border-white/10 bg-[#111] text-white hover:border-white/20 light:!border-zinc-200 light:!bg-white light:!text-zinc-900 light:hover:!border-zinc-300"}`}
       >
-        {icon}
-        <span className={PROMPT_CONTROL_LABEL_CLASS}>{selectedLabel}</span>
-        <PromptChevronIcon />
+        <span className="min-w-0 truncate">{selectedLabel}</span>
+        <FiChevronDown aria-hidden="true" className={`shrink-0 text-current/50 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <PromptPopover
           fitViewport
           solid
-          className="w-[min(280px,calc(100vw-2rem))]"
-          style={{ maxHeight: "60vh" }}
+          positionClassName="absolute bottom-full right-0 z-50 mb-2"
+          className="w-full !rounded-lg !p-1.5"
+          style={{ maxHeight: "min(60vh, 360px)" }}
           onClick={(event) => event.stopPropagation()}
         >
-          <PromptPopoverHeader>{label}</PromptPopoverHeader>
-          <div ref={menuRef} id={menuId} role="menu" aria-labelledby={controlId} onKeyDown={onMenuKeyDown} className="flex flex-col gap-1">
-            {field.options.map((option) => (
-              <PromptMenuItem
-                key={option.value}
-                selected={field.value === option.value}
-                disabled={option.disabled}
-                className="disabled:opacity-40 disabled:cursor-not-allowed"
-                wrapDescription
-                description={(option.description || option.adjustmentDescription || option.disabled) && (
-                  <span className="block">
-                    {option.description}
-                    {option.adjustmentDescription && (
-                      <span className="block text-[#22d3ee]/75">{option.adjustmentDescription}</span>
+          <div ref={menuRef} id={menuId} role="menu" aria-labelledby={controlId} onKeyDown={onMenuKeyDown} className="flex max-h-[min(58vh,340px)] flex-col gap-1 overflow-y-auto custom-scrollbar">
+            {field.options.map((option) => {
+              const isSelected = field.value === option.value;
+              const description = field.key === "profile"
+                ? copy.profiles?.[option.value]?.description || option.description
+                : option.description;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={isSelected}
+                  disabled={option.disabled}
+                  className={`flex min-h-9 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs transition disabled:cursor-not-allowed disabled:opacity-40 ${isSelected ? "bg-[#edff52]/10 text-[#edff52] light:!bg-[#718400]/[0.08] light:!text-[#718400]" : "text-white/75 hover:bg-white/[0.06] hover:text-white light:!text-zinc-700 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"}`}
+                  onClick={() => {
+                    onSelect(option);
+                    restoreFocus();
+                  }}
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate">{optionLabel(option)}</span>
+                    {(description || option.adjustmentDescription || option.disabled) && (
+                      <span className="mt-0.5 block whitespace-normal text-[10px] leading-relaxed text-white/45 light:!text-zinc-500">
+                        {description}
+                        {option.adjustmentDescription && <span className="block text-[#edff52]/75 light:!text-[#718400]">{option.adjustmentDescription}</span>}
+                        {option.disabled && <span className="block">{copy.incompatibleShort}</span>}
+                      </span>
                     )}
-                    {option.disabled && <span className="block">{copy.incompatibleShort}</span>}
                   </span>
-                )}
-                onClick={() => {
-                  onSelect(option);
-                  restoreFocus();
-                }}
-              >
-                {optionLabel(option)}
-              </PromptMenuItem>
-            ))}
+                </button>
+              );
+            })}
           </div>
         </PromptPopover>
       )}
+      {hint && <span className="-mt-1 text-[10px] leading-relaxed text-white/40 light:!text-zinc-500">{hint}</span>}
     </div>
   );
 }
 
 export function VideoSettingsControl({
-  profile, qualities, quality, onProfileChange, onQualityChange, onDefaultResolution,
-  inputs, values, onChange, open, onToggle, copy,
+  profile, qualities, quality, onProfileChange, onQualityChange,
+  inputs, values, onChange, openProfile, onToggleProfile, openQuality, onToggleQuality, copy,
 }) {
-  const profileGroupId = useId();
-  const profileCopy = (option) => copy.profiles[option.value] || option;
-  const renderProfile = (option) => {
-    const text = profileCopy(option);
-    const descriptionId = `${profileGroupId}-${option.value}-description`;
-    const hasDescription = text.description || option.adjustmentDescription || option.disabled;
-    return (
-      <label
-        key={option.value}
-        className={`flex items-start gap-3 rounded-lg px-3 py-2 text-xs transition-colors focus-within:ring-1 focus-within:ring-[#22d3ee]/50 ${
-          option.disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer hover:bg-white/[0.04]"
-        } ${profile.value === option.value ? "bg-[#22d3ee]/[0.07]" : ""}`}
-      >
-        <input
-          type="radio"
-          name={profileGroupId}
-          value={option.value}
-          checked={profile.value === option.value}
-          disabled={option.disabled}
-          aria-label={text.label}
-          aria-describedby={hasDescription ? descriptionId : undefined}
-          onChange={() => onProfileChange(option.value)}
-          className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#22d3ee]"
-        />
-        <span className="min-w-0">
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-white/80">
-            {text.label}
-            {option.value === "standard" && (
-              <span className="text-[10px] font-medium text-white/45">{copy.defaultVariant}</span>
-            )}
-          </span>
-          {hasDescription && (
-            <span id={descriptionId} className="mt-1 block text-[11px] leading-relaxed text-white/45">
-              {text.description}
-              {option.adjustmentDescription && (
-                <span className="block text-[#22d3ee]/75">{option.adjustmentDescription}</span>
-              )}
-              {option.disabled && <span className="block">{copy.incompatibleShort}</span>}
-            </span>
-          )}
-        </span>
-      </label>
-    );
+  const qualityField = {
+    key: "quality",
+    value: quality,
+    options: qualities.map((value) => ({ value, label: String(value) })),
   };
-  const profileControl = profile?.options.length > 1 && (
-    <fieldset className="min-w-0">
-      <legend className="text-xs font-semibold text-white/75">{copy.provider}</legend>
-      {copy.providerHelp && <p className="mb-2 mt-1 text-[11px] leading-relaxed text-white/45">{copy.providerHelp}</p>}
-      {profile.options.map(renderProfile)}
-      {onDefaultResolution && (
-        <button type="button" onClick={onDefaultResolution}
-          className="mt-2 px-3 py-2 text-xs text-[#22d3ee] hover:underline focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#22d3ee]">
-          {copy.restoreDefaultResolution}
-        </button>
-      )}
-    </fieldset>
-  );
   return (
-    <ModelParameterControls
-      inputs={inputs}
-      values={values}
-      onChange={onChange}
-      open={open}
-      onToggle={onToggle}
-      label={copy.settings}
-      title={copy.settings}
-      summary=""
-      fitViewport
-      solid
-      advancedKeys={ADVANCED_KEYS}
-      advancedLabel={copy.advanced}
-      advancedChildren={profile?.advanced !== false && profileControl}
-    >
-      {profile?.advanced === false && profileControl}
-      {qualities.length > 0 && (
-        <label className="flex flex-col gap-2 text-xs text-white/75">
-          <span className="font-semibold">{copy.quality}</span>
-          <select aria-label={copy.quality} className={SELECT_CLASS} value={quality} onChange={(event) => onQualityChange(event.target.value)}>
-            {qualities.map((value) => <option key={value} value={value}>{value}</option>)}
-          </select>
-        </label>
+    <>
+      {profile?.options.length > 1 && (
+        <VideoOptionControl
+          label={copy.provider}
+          field={profile}
+          open={openProfile}
+          onToggle={onToggleProfile}
+          onSelect={(option) => onProfileChange(option.value)}
+          copy={copy}
+        />
       )}
-    </ModelParameterControls>
+      {qualities.length > 0 && (
+        <VideoOptionControl
+          label={copy.quality}
+          field={qualityField}
+          open={openQuality}
+          onToggle={onToggleQuality}
+          onSelect={(option) => onQualityChange(option.value)}
+          copy={copy}
+        />
+      )}
+      {inputs.length > 0 && (
+        <ModelParameterControls
+          inline
+          inputs={inputs}
+          values={values}
+          onChange={onChange}
+          advancedKeys={ADVANCED_KEYS}
+          advancedLabel={copy.advanced}
+        />
+      )}
+    </>
   );
 }

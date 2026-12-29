@@ -75,7 +75,7 @@ export function getMediaCapability(model, mediaType) {
 
   const lastField = mediaType === "image"
     ? model.lastImageField ||
-      ["last_image", "last_image_url", "end_image_url"].find(
+      ["last_image", "last_image_url", "last_frame_url", "end_image_url"].find(
         (name) => model.inputs?.[name],
       ) ||
       null

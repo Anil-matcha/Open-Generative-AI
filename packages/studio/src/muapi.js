@@ -240,11 +240,9 @@ export async function processV2V(apiKey, params) {
     if (modelInfo?.hasPrompt && params.prompt) {
         payload.prompt = params.prompt;
     }
-    if (getGroupedVideoConfiguration(modelInfo?.id)) {
-        for (const field of ['duration', 'aspect_ratio', 'resolution', 'quality']) {
-            if (modelInfo.inputs?.[field] && params[field] !== undefined) {
-                payload[field] = params[field];
-            }
+    for (const field of ['duration', 'aspect_ratio', 'resolution', 'quality']) {
+        if (modelInfo?.inputs?.[field] && params[field] !== undefined) {
+            payload[field] = params[field];
         }
     }
     payload = includeRequiredArrayDefaults(modelInfo, payload);

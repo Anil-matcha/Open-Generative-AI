@@ -1070,18 +1070,18 @@ export default function DrawModal({
   const bbox = getObjectBoundingBox(selectedObj);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
       {/* Modal Box */}
-      <div className="relative w-full max-w-5xl bg-[#0b0b0d] border border-white/10 rounded-2xl flex flex-col shadow-[0_20px_50px_rgba(0,0,0,0.9)] overflow-hidden h-[90vh]">
+      <div className="relative flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0b0b0d] shadow-[0_20px_50px_rgba(0,0,0,0.9)] light:!border-zinc-200 light:!bg-white light:!shadow-[0_20px_50px_rgba(0,0,0,0.18)]">
         {/* Header Tab Selector */}
-        <div className="flex items-center justify-between border-b border-white/5 p-4 shrink-0 bg-[#0f0f12]">
-          <div className="flex items-center gap-1.5 bg-[#131316]/60 border border-white/5 p-1 rounded-full select-none">
+        <div className="flex shrink-0 items-center justify-between border-b border-white/5 bg-[#0f0f12] p-4 light:!border-zinc-200 light:!bg-white">
+          <div className="flex select-none items-center gap-1.5 rounded-full border border-white/5 bg-[#131316]/60 p-1 light:!border-zinc-200 light:!bg-zinc-100">
             {/* <button
               onClick={() => setActiveTab("sketch-to-video")}
               className={`px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all ${
                 activeTab === "sketch-to-video"
-                  ? "bg-white/10 text-white"
-                  : "text-white/40 hover:text-white/70"
+                  ? "bg-white/10 text-white light:!bg-white light:!text-zinc-900"
+                  : "text-white/40 hover:text-white/70 light:!text-zinc-500 light:hover:!text-zinc-900"
               }`}
             >
               Sketch to Video
@@ -1114,14 +1114,14 @@ export default function DrawModal({
           {/* Close button */}
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/5 transition-all"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-white/60 transition-all hover:bg-white/5 hover:text-white light:!border-zinc-200 light:!text-zinc-500 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"
           >
             ×
           </button>
         </div>
 
         {/* Workspace Body */}
-        <div className="flex-1 flex flex-col items-center justify-center p-6 overflow-y-auto custom-scrollbar relative bg-[#070708]/30">
+        <div className="relative flex flex-1 flex-col items-center justify-center overflow-y-auto bg-[#070708]/30 p-6 custom-scrollbar light:!bg-zinc-50">
           {viewState === "setup" ? (
             /* Setup Card */
             <div
@@ -1129,40 +1129,40 @@ export default function DrawModal({
               onDragLeave={handleBgDragLeave}
               onDragOver={handleBgDragOver}
               onDrop={handleBgDrop}
-              className={`border-2 border-dashed rounded-2xl p-8 max-w-md w-full text-center flex flex-col items-center gap-6 bg-[#070708]/50 transition-colors ${
+              className={`flex w-full max-w-md flex-col items-center gap-6 rounded-xl border-2 border-dashed bg-[#070708]/50 p-8 text-center transition-colors light:!border-zinc-200 light:!bg-white light:shadow-sm ${
                 isBgDragging
-                  ? "border-[#b5f500] bg-[#b5f500]/5"
+                  ? "border-[#b5f500] bg-[#b5f500]/5 light:!border-[#718400] light:!bg-[#718400]/[0.06]"
                   : "border-white/10"
               }`}
             >
-              <div className="w-56 h-36 rounded-xl border border-white/5 overflow-hidden shadow-lg select-none relative bg-black/40">
+              <div className="relative h-36 w-56 select-none overflow-hidden rounded-lg border border-white/5 bg-black/40 shadow-lg light:!border-zinc-200">
                 <img
                   src="https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/neta-lumina.avif"
                   alt="Draw visual representation"
-                  className="w-full h-full object-cover opacity-60"
+                  className="h-full w-full object-cover opacity-60 light:!opacity-100"
                 />
-                <div className="absolute bottom-2 left-2 right-2 bg-black/80 backdrop-blur-md rounded-md p-1 px-2 border border-white/5 flex items-center gap-1">
+                <div className="absolute bottom-2 left-2 right-2 flex items-center gap-1 rounded-md border border-white/5 bg-black/80 p-1 px-2 backdrop-blur-md light:!border-white/10 light:!bg-black/80">
                   <div className="w-2.5 h-2.5 rounded-full bg-[#b5f500] animate-pulse"></div>
-                  <span className="text-[9px] text-white/50 tracking-wider uppercase font-bold">
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-white/50 light:!text-white/80">
                     Sketchpad active
                   </span>
                 </div>
               </div>
 
               <div>
-                <h2 className="text-white font-extrabold text-lg tracking-wide mb-1.5 uppercase">
+                <h2 className="mb-1.5 text-lg font-extrabold uppercase tracking-wide text-white light:!text-zinc-900">
                   DRAW TO EDIT
                 </h2>
-                <p className="text-white/40 text-xs font-medium max-w-xs leading-relaxed mx-auto">
+                <p className="mx-auto max-w-xs text-xs font-medium leading-relaxed text-white/40 light:!text-zinc-600">
                   From sketch to a complete picture in a second. No prompt
                   needed.
                 </p>
               </div>
 
-              <div className="flex flex-col gap-2.5 w-full max-w-[240px]">
+              <div className="flex w-full max-w-[240px] flex-col gap-2.5">
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="bg-white hover:bg-white/90 text-black font-bold text-sm px-6 py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md active:scale-95"
+                  className="flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-2.5 text-sm font-bold text-black shadow-md transition-all hover:bg-white/90 active:scale-95 light:!bg-[#edff52] light:hover:!bg-[#e3f536]"
                 >
                   <svg
                     width="14"
@@ -1189,7 +1189,7 @@ export default function DrawModal({
                     setBgImageUrl(null);
                     setViewState("canvas");
                   }}
-                  className="bg-[#131316]/80 hover:bg-[#1c1c22] text-white border border-white/10 font-bold text-sm px-6 py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-95 shadow-inner"
+                  className="flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#131316]/80 px-6 py-2.5 text-sm font-bold text-white shadow-inner transition-all hover:bg-[#1c1c22] active:scale-95 light:!border-zinc-200 light:!bg-white light:!text-zinc-800 light:hover:!bg-zinc-100"
                 >
                   <svg
                     width="14"
@@ -1216,7 +1216,7 @@ export default function DrawModal({
                 {/* Stacked Canvases Wrapper - width auto-derived from height via aspect-ratio */}
                 <div
                   ref={canvasWrapperRef}
-                  className="relative border border-white/10 shadow-2xl rounded-lg overflow-hidden bg-black select-none"
+                  className="relative select-none overflow-hidden rounded-lg border border-white/10 bg-black shadow-2xl light:!border-zinc-300 light:!bg-white"
                   style={{
                     height: "100%",
                     width: "auto",
@@ -1392,7 +1392,7 @@ export default function DrawModal({
                   {activeTool === "pointer" && selectedObjectId && (
                     <button
                       onClick={handleRemoveSelected}
-                      className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/90 hover:bg-black text-white border border-white/10 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xl z-30 transition-all pointer-events-auto select-none"
+                      className="absolute bottom-4 left-1/2 z-30 flex -translate-x-1/2 select-none items-center gap-1.5 rounded-lg border border-white/10 bg-black/90 px-4 py-2 text-xs font-bold text-white shadow-2xl transition-all hover:bg-black pointer-events-auto light:!text-white"
                     >
                       <svg
                         width="12"
@@ -1413,7 +1413,7 @@ export default function DrawModal({
               </div>
 
               {/* Centered Drawing Toolbar */}
-              <div className="mt-6 bg-[#0f0f11]/90 backdrop-blur-md border border-white/10 px-4 py-2.5 rounded-2xl flex items-center gap-3 shadow-2xl z-20 select-none">
+              <div className="z-20 mt-6 flex select-none items-center gap-3 rounded-xl border border-white/10 bg-[#0f0f11]/90 px-4 py-2.5 shadow-xl backdrop-blur-md light:!border-zinc-700 light:!bg-zinc-900">
                 {/* Pointer tool */}
                 <button
                   onClick={() => {
@@ -1424,7 +1424,7 @@ export default function DrawModal({
                   className={`p-1.5 rounded-lg transition-all ${
                     activeTool === "pointer"
                       ? "bg-white text-black"
-                      : "text-white/60 hover:text-white"
+                      : "text-white/60 hover:text-white light:!text-zinc-300 light:hover:!text-white"
                   }`}
                 >
                   <svg
@@ -1449,7 +1449,7 @@ export default function DrawModal({
                   className={`p-1.5 rounded-lg transition-all ${
                     activeTool === "pencil"
                       ? "bg-white text-black"
-                      : "text-white/60 hover:text-white"
+                      : "text-white/60 hover:text-white light:!text-zinc-300 light:hover:!text-white"
                   }`}
                 >
                   <svg
@@ -1474,7 +1474,7 @@ export default function DrawModal({
                   className={`p-1.5 rounded-lg transition-all ${
                     activeTool === "eraser"
                       ? "bg-white text-black"
-                      : "text-white/60 hover:text-white"
+                      : "text-white/60 hover:text-white light:!text-zinc-300 light:hover:!text-white"
                   }`}
                 >
                   <svg
@@ -1499,7 +1499,7 @@ export default function DrawModal({
                   className={`p-1.5 rounded-lg transition-all ${
                     activeTool === "rect"
                       ? "bg-white text-black"
-                      : "text-white/60 hover:text-white"
+                      : "text-white/60 hover:text-white light:!text-zinc-300 light:hover:!text-white"
                   }`}
                 >
                   <svg
@@ -1524,7 +1524,7 @@ export default function DrawModal({
                   className={`p-1.5 rounded-lg transition-all ${
                     activeTool === "arrow"
                       ? "bg-white text-black"
-                      : "text-white/60 hover:text-white"
+                      : "text-white/60 hover:text-white light:!text-zinc-300 light:hover:!text-white"
                   }`}
                 >
                   <svg
@@ -1550,7 +1550,7 @@ export default function DrawModal({
                   className={`p-1.5 rounded-lg transition-all ${
                     activeTool === "text"
                       ? "bg-white text-black"
-                      : "text-white/60 hover:text-white"
+                      : "text-white/60 hover:text-white light:!text-zinc-300 light:hover:!text-white"
                   }`}
                 >
                   <span className="text-sm font-black tracking-tight select-none px-0.5">
@@ -1571,7 +1571,7 @@ export default function DrawModal({
                       ? "bg-[#b5f500] text-black ring-2 ring-[#b5f500]"
                       : activeTool === "image"
                       ? "bg-white text-black"
-                      : "text-white/60 hover:text-white"
+                      : "text-white/60 hover:text-white light:!text-zinc-300 light:hover:!text-white"
                   }`}
                 >
                   <svg
@@ -1595,10 +1595,10 @@ export default function DrawModal({
                   className="hidden"
                 />
 
-                <div className="h-6 w-px bg-white/10 mx-0.5" />
+                <div className="mx-0.5 h-6 w-px bg-white/10 light:!bg-white/15" />
 
                 {/* Inline Preset Color Selection */}
-                <div className="flex items-center gap-1.5 bg-[#16161a]/60 px-2 py-1 rounded-xl border border-white/5">
+                <div className="flex items-center gap-1.5 rounded-lg border border-white/5 bg-[#16161a]/60 px-2 py-1">
                   {PRESET_COLORS.map((col) => (
                     <button
                       key={col}
@@ -1613,14 +1613,14 @@ export default function DrawModal({
                   ))}
                 </div>
 
-                <div className="h-6 w-px bg-white/10 mx-0.5" />
+                <div className="mx-0.5 h-6 w-px bg-white/10 light:!bg-white/15" />
 
                 {/* Undo */}
                 <button
                   onClick={handleUndo}
                   disabled={!canUndo}
                   title="Undo"
-                  className="p-1.5 rounded-lg text-white/60 hover:text-white disabled:opacity-25 transition-all"
+                  className="rounded-lg p-1.5 text-white/60 transition-all hover:text-white disabled:opacity-25 light:!text-zinc-300 light:hover:!text-white"
                 >
                   <svg
                     width="16"
@@ -1639,7 +1639,7 @@ export default function DrawModal({
                   onClick={handleRedo}
                   disabled={!canRedo}
                   title="Redo"
-                  className="p-1.5 rounded-lg text-white/60 hover:text-white disabled:opacity-25 transition-all"
+                  className="rounded-lg p-1.5 text-white/60 transition-all hover:text-white disabled:opacity-25 light:!text-zinc-300 light:hover:!text-white"
                 >
                   <svg
                     width="16"
@@ -1657,7 +1657,7 @@ export default function DrawModal({
                 <button
                   onClick={handleGenerateClick}
                   disabled={generating}
-                  className="ml-1 bg-[#b5f500] hover:opacity-90 active:scale-[0.97] transition-all text-black font-extrabold text-xs px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-md shadow-[#b5f500]/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="ml-1 flex items-center gap-1.5 rounded-lg bg-[#b5f500] px-4 py-2 text-xs font-extrabold text-black shadow-md shadow-[#b5f500]/10 transition-all hover:opacity-90 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {generating ? (
                     <>
@@ -1677,13 +1677,13 @@ export default function DrawModal({
 
         {/* Static Footer Control Row (Overlap Prevention) */}
         {viewState === "canvas" && (
-          <div className="border-t border-white/5 p-4 shrink-0 bg-[#0f0f12] flex items-center justify-between z-20">
+          <div className="z-20 flex shrink-0 items-center justify-between border-t border-white/5 bg-[#0f0f12] p-4 light:!border-zinc-200 light:!bg-white">
             {/* Left Options */}
             <div className="flex items-center gap-2">
               <div className="relative" ref={modelDropdownRef}>
                 <button
                   onClick={() => setIsModelDropdownOpen(!isModelDropdownOpen)}
-                  className="h-[38px] flex items-center gap-2 px-3 bg-[#131316]/80 hover:bg-[#1c1c22] rounded-xl border border-white/5 text-xs text-white/70 whitespace-nowrap shadow-xl"
+                  className="flex h-[38px] items-center gap-2 whitespace-nowrap rounded-lg border border-white/5 bg-[#131316]/80 px-3 text-xs text-white/70 shadow-sm transition-colors hover:bg-[#1c1c22] light:!border-zinc-200 light:!bg-white light:!text-zinc-700 light:hover:!bg-zinc-100"
                 >
                   <span className="text-[10px] text-[#b5f500] font-black bg-[#b5f500]/10 px-1.5 rounded border border-[#b5f500]/25">
                     G
@@ -1695,7 +1695,7 @@ export default function DrawModal({
                 </button>
 
                 {isModelDropdownOpen && (
-                  <div className="absolute bottom-[calc(100%+8px)] left-0 bg-[#0f0f12] border border-white/10 rounded-2xl p-2 w-64 shadow-2xl flex flex-col gap-1 z-30">
+                  <div className="absolute bottom-[calc(100%+8px)] left-0 z-30 flex w-64 flex-col gap-1 rounded-xl border border-white/10 bg-[#0f0f12] p-2 shadow-xl light:!border-zinc-200 light:!bg-white">
                     <div className="text-[10px] font-black text-white/30 uppercase tracking-widest p-1.5 pb-1 select-none">
                       Select model
                     </div>
@@ -1705,7 +1705,7 @@ export default function DrawModal({
                         setSelectedModel("nano-banana-2-edit");
                         setIsModelDropdownOpen(false);
                       }}
-                      className={`flex flex-col text-left p-2.5 rounded-xl transition-all ${
+                      className={`flex flex-col text-left p-2.5 rounded-lg transition-all ${
                         selectedModel === "nano-banana-2-edit"
                           ? "bg-[#b5f500]/10 text-white"
                           : "hover:bg-white/5 text-white/70"
@@ -1727,7 +1727,7 @@ export default function DrawModal({
                         setSelectedModel("nano-banana-pro-edit");
                         setIsModelDropdownOpen(false);
                       }}
-                      className={`flex flex-col text-left p-2.5 rounded-xl transition-all ${
+                      className={`flex flex-col text-left p-2.5 rounded-lg transition-all ${
                         selectedModel === "nano-banana-pro-edit"
                           ? "bg-[#b5f500]/10 text-white"
                           : "hover:bg-white/5 text-white/70"
@@ -1751,7 +1751,7 @@ export default function DrawModal({
               <div className="relative">
                 <button
                   onClick={() => setShowSettingsPopover(!showSettingsPopover)}
-                  className="h-[38px] w-[38px] flex items-center justify-center bg-[#131316]/80 hover:bg-[#1c1c22] rounded-xl border border-white/5 text-white/60 shadow-xl transition-all"
+                  className="flex h-[38px] w-[38px] items-center justify-center rounded-lg border border-white/5 bg-[#131316]/80 text-white/60 shadow-sm transition-all hover:bg-[#1c1c22] light:!border-zinc-200 light:!bg-white light:!text-zinc-600 light:hover:!bg-zinc-100"
                   title="Adjust Brush / Font Size"
                 >
                   <svg
@@ -1775,7 +1775,7 @@ export default function DrawModal({
                 </button>
 
                 {showSettingsPopover && (
-                  <div className="absolute bottom-[calc(100%+8px)] left-0 bg-[#0f0f12] border border-white/10 rounded-2xl p-3.5 w-44 shadow-2xl flex flex-col gap-2 z-30">
+                  <div className="absolute bottom-[calc(100%+8px)] left-0 z-30 flex w-44 flex-col gap-2 rounded-xl border border-white/10 bg-[#0f0f12] p-3.5 shadow-xl light:!border-zinc-200 light:!bg-white">
                     <div className="text-[10px] font-black text-white/30 uppercase tracking-widest">
                       {selectedObj && selectedObj.type === "text"
                         ? "Text Size"
@@ -1806,7 +1806,7 @@ export default function DrawModal({
                 if (e.key === "Enter" && !generating) handleGenerateClick();
               }}
               placeholder="Describe what you want to generate…"
-              className="flex-1 mx-3 h-[38px] bg-[#131316]/80 border border-white/5 rounded-xl px-3 text-xs text-white/80 placeholder-white/25 outline-none focus:border-[#b5f500]/40 focus:ring-1 focus:ring-[#b5f500]/20 transition-all"
+              className="mx-3 h-[38px] flex-1 rounded-lg border border-white/5 bg-[#131316]/80 px-3 text-xs text-white/80 outline-none transition-all placeholder:text-white/25 focus:border-[#b5f500]/40 focus:ring-1 focus:ring-[#b5f500]/20 light:!border-zinc-200 light:!bg-white light:!text-zinc-900 light:placeholder:!text-zinc-400 light:focus:!border-[#718400]/50"
             />
 
             {/* Right Options */}
@@ -1814,7 +1814,7 @@ export default function DrawModal({
               <div className="relative" ref={arDropdownRef}>
                 <button
                   onClick={() => setIsArDropdownOpen(!isArDropdownOpen)}
-                  className="h-[38px] flex items-center gap-2 px-3 bg-[#131316]/80 hover:bg-[#1c1c22] rounded-xl border border-white/5 text-xs text-white/70 whitespace-nowrap shadow-xl"
+                  className="flex h-[38px] items-center gap-2 whitespace-nowrap rounded-lg border border-white/5 bg-[#131316]/80 px-3 text-xs text-white/70 shadow-sm transition-colors hover:bg-[#1c1c22] light:!border-zinc-200 light:!bg-white light:!text-zinc-700 light:hover:!bg-zinc-100"
                 >
                   <svg
                     width="12"
@@ -1832,7 +1832,7 @@ export default function DrawModal({
                 </button>
 
                 {isArDropdownOpen && (
-                  <div className="absolute bottom-[calc(100%+8px)] right-0 bg-[#0f0f12] border border-white/10 rounded-xl p-2 w-36 max-h-72 overflow-y-auto shadow-2xl flex flex-col gap-1 z-30">
+                  <div className="absolute bottom-[calc(100%+8px)] right-0 z-30 flex max-h-72 w-36 flex-col gap-1 overflow-y-auto rounded-lg border border-white/10 bg-[#0f0f12] p-2 shadow-xl light:!border-zinc-200 light:!bg-white">
                     <div className="text-[10px] font-black text-white/30 uppercase tracking-widest p-1.5 pb-1 select-none">
                       Aspect Ratio
                     </div>
@@ -1843,7 +1843,7 @@ export default function DrawModal({
                           setAspectRatio(r);
                           setIsArDropdownOpen(false);
                         }}
-                        className={`text-left p-1.5 px-2.5 rounded-xl text-xs font-bold transition-all ${
+                        className={`rounded-md px-2.5 py-1.5 text-left text-xs font-bold transition-all ${
                           aspectRatio === r
                             ? "bg-[#b5f500]/10 text-white"
                             : "hover:bg-white/5 text-white/70"
@@ -1859,7 +1859,7 @@ export default function DrawModal({
               <button
                 onClick={handleClearCanvas}
                 title="Clear drawings"
-                className="h-[38px] w-[38px] flex items-center justify-center bg-[#131316]/80 hover:bg-[#1c1c22] rounded-xl border border-white/5 text-white/60 shadow-xl transition-all"
+                className="flex h-[38px] w-[38px] items-center justify-center rounded-lg border border-white/5 bg-[#131316]/80 text-white/60 shadow-sm transition-all hover:bg-[#1c1c22] light:!border-zinc-200 light:!bg-white light:!text-zinc-600 light:hover:!bg-zinc-100"
               >
                 <svg
                   width="15"
@@ -1881,7 +1881,7 @@ export default function DrawModal({
                   )
                 }
                 title="Info"
-                className="h-[38px] w-[38px] flex items-center justify-center bg-[#131316]/80 hover:bg-[#1c1c22] rounded-xl border border-white/5 text-white/60 shadow-xl transition-all"
+                className="flex h-[38px] w-[38px] items-center justify-center rounded-lg border border-white/5 bg-[#131316]/80 text-white/60 shadow-sm transition-all hover:bg-[#1c1c22] light:!border-zinc-200 light:!bg-white light:!text-zinc-600 light:hover:!bg-zinc-100"
               >
                 <span className="text-xs font-bold leading-none">i</span>
               </button>

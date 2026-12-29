@@ -16,12 +16,15 @@
     "video": "视频",
     "audio": "音频",
     "endFrame": "结束帧",
-    "removePrefix": "移除"
+    "removePrefix": "移除",
+    "playAudio": "播放音频",
+    "pauseAudio": "暂停音频"
   },
   "upload": {
     "uploadStartFrame": "上传起始帧",
     "uploadEndFrame": "上传结束帧",
     "uploadUpToReferenceImages": "最多可上传 {count} 张参考图片",
+    "dropOrChoose": "点击或拖放文件",
     "uploadingProgress": "{title}：已上传 {progress}%"
   },
   "placeholders": {
@@ -62,6 +65,76 @@
     "noPromptProvided": "未提供提示词",
     "fallbackTitle": "视频工作室"
   },
+  "workspace": {
+    "title": "视频工作室",
+    "creatorTitle": "创建视频",
+    "creatorModes": "视频创建模式",
+    "aiModels": "AI 模型",
+    "effects": "特效",
+    "editVideo": "编辑视频",
+    "motionControl": "动作控制",
+    "templates": "模板",
+    "changeModel": "更换",
+    "tabs": "视频工作区",
+    "history": "历史记录",
+    "library": "图库",
+    "howItWorks": "使用方法",
+    "modelAndSettings": "模型和设置",
+    "referenceMedia": "参考素材",
+    "uploadedMedia": "已上传的素材",
+    "addMedia": "添加素材",
+    "promptLabel": "提示词",
+    "historyTitle": "生成历史",
+    "historyDescription": "管理生成的视频，可播放、下载、继续生成或保存。",
+    "libraryTitle": "已保存视频",
+    "libraryDescription": "从生成历史中保存的视频会显示在这里。",
+    "resultCount": "{count} 个视频",
+    "searchVideos": "搜索提示词或模型",
+    "allStatuses": "全部",
+    "completedStatus": "已完成",
+    "processingStatus": "处理中",
+    "failedStatus": "失败",
+    "showGrid": "网格视图",
+    "showList": "列表视图",
+    "noHistoryMatches": "没有符合这些筛选条件的视频。",
+    "noHistoryMatchesDescription": "试试其他搜索词或状态筛选。",
+    "clearFilters": "清除筛选",
+    "startCreating": "开始创作",
+    "save": "保存",
+    "saved": "已保存",
+    "saveToLibrary": "保存到图库",
+    "removeFromLibrary": "从图库移除",
+    "historyEmptyTitle": "暂无视频",
+    "historyEmptyDescription": "生成的视频会显示在这里，你可以播放、下载、延长或移除视频。",
+    "featuredExample": "精选模型",
+    "featuredDescription": "选择此模型，添加提示词或素材，然后创建视频。",
+    "useModel": "使用此模型",
+    "moreLikeThis": "更多示例",
+    "providerModelsDescription": "浏览 {provider} 的所有模型。选择卡片即可在创作区中使用。",
+    "modelCount": "{count} 个模型",
+    "exampleModelsDescription": "浏览 OpenGen 可用模型的视频示例。",
+    "examples": "个示例",
+    "examplePreview": "示例预览",
+    "previewUnavailable": "预览不可用",
+    "libraryEmptyTitle": "图库为空",
+    "libraryEmptyDescription": "在历史记录中保存视频，它们就会显示在这里。",
+    "howTitle": "几步即可创建视频",
+    "howDescription": "选择模型和工作流，添加所需素材，调整可用选项，然后开始生成。",
+    "steps": [
+      {
+        "title": "选择模型和工作流",
+        "description": "选择视频模型和模式，例如文生视频、图片动画、关键帧或视频编辑。"
+      },
+      {
+        "title": "添加素材并设置选项",
+        "description": "上传所需的图片、视频或音频。每个模型都会显示它支持的选项。"
+      },
+      {
+        "title": "生成并管理结果",
+        "description": "生成视频后，可以播放、下载、延长兼容的视频，或将视频保存到图库。"
+      }
+    ]
+  },
   "empty": {
     "heading": "开始使用",
     "subtitle": "通过动态效果将图片转化为精美的 AI 视频"
@@ -73,6 +146,7 @@
     "asset4": "创意素材 4"
   },
   "errors": {
+    "audioPlaybackFailed": "无法加载或播放此音频。",
     "modelChangedDuringUpload": "上传过程中模型已更改，请重新添加文件。",
     "modelDoesNotSupportReference": "{family} 不支持{mediaType}参考素材。",
     "sourceDoesNotAcceptImages": "所选来源不接受图片。",
