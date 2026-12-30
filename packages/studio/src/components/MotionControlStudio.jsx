@@ -1171,6 +1171,7 @@ export default function MotionControlStudio({
       active: true,
     },
     { id: "vibe-motion", label: copy.tabs?.vibeMotion || "Vibe Motion" },
+    { id: "marketing", label: copy.tabs?.marketing || "Marketing" },
   ];
 
   return (

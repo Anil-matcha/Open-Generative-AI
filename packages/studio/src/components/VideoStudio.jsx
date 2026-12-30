@@ -3307,6 +3307,7 @@ export default function VideoStudio({
               ["clipping", copy.workspace.clipping || "AI Clipping"],
               ["motion-control", copy.workspace.motionControl || "Motion Control"],
               ["vibe-motion", copy.workspace.vibeMotion || "Vibe Motion"],
+              ["marketing", copy.workspace.marketing || "Marketing"],
             ].map(([mode, label]) => (
               <button
                 key={mode}
@@ -3323,7 +3324,9 @@ export default function VideoStudio({
                           ? onNavigateTab?.("motion-control")
                           : mode === "vibe-motion"
                             ? onNavigateTab?.("vibe-motion")
-                            : handleCreatorModeChange("create")
+                            : mode === "marketing"
+                              ? onNavigateTab?.("marketing")
+                              : handleCreatorModeChange("create")
                 }
                 className={`relative shrink-0 whitespace-nowrap text-xs font-medium transition-colors ${(mode === "create" && creatorModeTab === "create") ? "text-[#edff52] light:!text-[#718400]" : "text-white/55 hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"}`}
               >

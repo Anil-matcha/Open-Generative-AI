@@ -878,6 +878,7 @@ export default function VibeMotionStudio({
       label: copy.tabs?.vibeMotion || "Vibe Motion",
       active: true,
     },
+    { id: "marketing", label: copy.tabs?.marketing || "Marketing" },
   ];
 
   const activePreviewUrl = isEditMode

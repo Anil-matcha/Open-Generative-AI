@@ -902,6 +902,9 @@ export default function EffectStudio({
             <button type="button" aria-pressed="false" onClick={() => onNavigateTab?.("vibe-motion")} className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900">
               {copy.vibeMotionTab || "Vibe Motion"}
             </button>
+            <button type="button" aria-pressed="false" onClick={() => onNavigateTab?.("marketing")} className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900">
+              {copy.marketingTab || "Marketing"}
+            </button>
           </nav>
 
           <form id="muapi-effect-form" noValidate onSubmit={handleGenerate} className="flex min-h-0 flex-1 flex-col">
