@@ -52,6 +52,7 @@ let BINARY_PATH;
 
 // ─── State ────────────────────────────────────────────────────────────────────
 let activeProcess = null;
+const cancelledProcesses = new WeakSet(); // killed by the user, not by a crash
 const activeDownloads = new Map(); // modelId → request object
 
 // ─── GitHub release asset matcher per platform ───────────────────────────────
@@ -596,12 +597,19 @@ async function generate(params, mainWindow) {
             }
         };
 
-        activeProcess.stdout.on('data', handleOutput);
-        activeProcess.stderr.on('data', handleOutput);
+        const child = activeProcess;
+        child.stdout.on('data', handleOutput);
+        child.stderr.on('data', handleOutput);
 
-        activeProcess.on('close', (code) => {
+        child.on('close', (code) => {
             stopStartupHeartbeat();
-            activeProcess = null;
+            // A cancelled run can close after the next one has started.
+            if (activeProcess === child) activeProcess = null;
+            if (cancelledProcesses.has(child)) {
+                fs.rmSync(outPath, { force: true });
+                reject(new Error('Generation cancelled'));
+                return;
+            }
             const allOutput = outputLines.filter(l => l.trim()).join('\n');
             console.error('[sd-cli] full output:\n' + allOutput);
             if (code !== 0) {
@@ -628,9 +636,9 @@ async function generate(params, mainWindow) {
             }
         });
 
-        activeProcess.on('error', (err) => {
+        child.on('error', (err) => {
             stopStartupHeartbeat();
-            activeProcess = null;
+            if (activeProcess === child) activeProcess = null;
             reject(err);
         });
     });
@@ -638,6 +646,7 @@ async function generate(params, mainWindow) {
 
 function cancelGeneration() {
     if (activeProcess) {
+        cancelledProcesses.add(activeProcess);
         activeProcess.kill('SIGTERM');
         activeProcess = null;
     }
