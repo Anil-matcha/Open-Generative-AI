@@ -24,6 +24,7 @@ import {
   promptControlClassName,
   promptMediaButtonClassName,
 } from "./prompt/PromptComposer.jsx";
+import { GenerationCost } from "../costEstimate.js";
 import en from "../messages/en/marketingStudio.json";
 import zh from "../messages/zh/marketingStudio.json";
 import { resolveCopy } from "../i18nUtils";
@@ -425,6 +426,16 @@ export default function MarketingStudio({
     setUploadProgress(p => ({ ...p, [target]: 0 }));
   };
 
+  // Shared by Generate and the price shown on its button.
+  const buildAdParams = () => ({
+    prompt,
+    aspect_ratio: params.ratio,
+    duration: params.duration,
+    resolution: params.res,
+    images_list: [productImage, avatarImage, ...additionalImages].filter(Boolean),
+    video_files: params.videoUrl ? [params.videoUrl] : []
+  });
+
   const handleGenerate = async () => {
     if (!prompt.trim()) return alert(copy.errors.missingScript);
     if (!productImage) return alert(copy.errors.missingProductImage);
@@ -432,14 +443,7 @@ export default function MarketingStudio({
     onGenerationStart?.();
     setIsGenerating(true);
     try {
-      const result = await generateMarketingStudioAd(apiKey, {
-        prompt,
-        aspect_ratio: params.ratio,
-        duration: params.duration,
-        resolution: params.res,
-        images_list: [productImage, avatarImage, ...additionalImages].filter(Boolean),
-        video_files: params.videoUrl ? [params.videoUrl] : []
-      });
+      const result = await generateMarketingStudioAd(apiKey, buildAdParams());
 
       if (result?.url) {
         const entry = {
@@ -470,7 +474,7 @@ export default function MarketingStudio({
       <style>{SCROLLBAR_STYLE}</style>
       
       {/* ── MAIN CONTENT AREA ── */}
-      <div className="flex-1 w-full max-w-7xl mx-auto overflow-y-auto custom-scrollbar pb-40 lg:pb-32 px-2">
+      <div className="flex-1 w-full max-w-7xl mx-auto overflow-y-auto custom-scrollbar pb-4 md:pb-40 lg:pb-32 px-2">
         {history.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full pt-4 animate-fade-in-up">
             {history.map(entry => (
@@ -812,7 +816,10 @@ export default function MarketingStudio({
                   {copy.buttons.generating}
                 </>
               ) : (
-                <span>{copy.buttons.launch}</span>
+                <>
+                  <span>{copy.buttons.launch}</span>
+                  <GenerationCost generate={generateMarketingStudioAd} params={buildAdParams()} />
+                </>
               )}
             </PromptAction>
           </PromptFooter>

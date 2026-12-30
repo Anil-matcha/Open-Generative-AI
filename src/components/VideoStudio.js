@@ -3,7 +3,7 @@ import { t2vModels, getAspectRatiosForVideoModel, getDurationsForModel, getResol
 import { AuthModal } from './AuthModal.js';
 import { t, tf } from '../lib/i18n.js';
 import { createUploadPicker } from './UploadPicker.js';
-import { savePendingJob, removePendingJob, getPendingJobs } from '../lib/pendingJobs.js';
+import { savePendingJob, removePendingJob, removePendingJobIfFinished, resumePendingJob, getPendingJobs } from '../lib/pendingJobs.js';
 import { localAI, isLocalAIAvailable } from '../lib/localInferenceClient.js';
 import { isWan2gpModelId, getLocalModelById, localT2VModels, localI2VModels } from '../lib/localModels.js';
 import { createHistoryMediaWithDownload } from '../lib/historyDom.mjs';
@@ -1178,18 +1178,14 @@ export function VideoStudio() {
 
         let remaining = pending.length;
         pending.forEach(async (job) => {
-            const elapsedAttempts = Math.floor((Date.now() - job.submittedAt) / job.interval);
-            const attemptsLeft = Math.max(1, job.maxAttempts - elapsedAttempts);
             try {
-                const result = await muapi.pollForResult(job.requestId, apiKey, attemptsLeft, job.interval);
-                const url = result.outputs?.[0] || result.url || result.output?.url;
-                if (url) {
-                    addToHistory({ id: job.requestId, url, ...job.historyMeta, timestamp: new Date().toISOString() });
-                }
+                await resumePendingJob(job, {
+                    pollForResult: (requestId, attempts, interval) => muapi.pollForResult(requestId, apiKey, attempts, interval),
+                    onResult: (url) => addToHistory({ id: job.requestId, url, ...job.historyMeta, timestamp: new Date().toISOString() }),
+                });
             } catch (e) {
                 console.warn('[VideoStudio] Pending job failed on resume:', job.requestId, e.message);
             } finally {
-                removePendingJob(job.requestId);
                 remaining--;
                 if (remaining === 0) banner.remove();
                 else banner.querySelector('.banner-text').textContent = `Resuming ${remaining} pending generation${remaining > 1 ? 's' : ''}…`;
@@ -1475,7 +1471,7 @@ export function VideoStudio() {
             }
         } catch (e) {
             hadError = true;
-            if (capturedRequestId) removePendingJob(capturedRequestId);
+            if (capturedRequestId) removePendingJobIfFinished(capturedRequestId, e);
             console.error(e);
             // Restore hero so the page doesn't look broken after a failed generation
             hero.classList.remove('opacity-0', 'scale-95', '-translate-y-10', 'pointer-events-none');

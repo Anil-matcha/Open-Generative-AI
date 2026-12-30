@@ -41,6 +41,7 @@ import {
 } from "../utils/audioParams.js";
 import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
 import { audioModels, getAudioModelById } from "../models.js";
+import { GenerationCost } from "../costEstimate.js";
 import en from "../messages/en/audioStudio.json";
 import zh from "../messages/zh/audioStudio.json";
 import { resolveCopy } from "../i18nUtils";
@@ -1558,7 +1559,7 @@ export default function AudioStudio({
       {/* ─── LEFT SIDEBAR CONTROLS (matches Image & Video Studio) ─── */}
       <aside
         ref={sidebarRef}
-        className="order-1 relative flex h-full min-h-0 max-h-none w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:h-full xl:w-[clamp(350px,22vw,425px)] xl:border-b-0 xl:border-r light:!border-zinc-200 light:!bg-white"
+        className={`${history.length > 0 ? "order-2 h-auto" : "order-1 h-full"} relative flex min-h-0 max-h-none w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:order-1 xl:h-full xl:w-[clamp(350px,22vw,425px)] xl:border-b-0 xl:border-r light:!border-zinc-200 light:!bg-white`}
       >
         <nav
           className="flex h-12 min-w-0 shrink-0 items-stretch gap-4 border-b border-white/[0.08] px-4 light:!border-zinc-200"
@@ -1895,14 +1896,20 @@ export default function AudioStudio({
                 <span>{copy.generate.generating}</span>
               </>
             ) : (
-              <span>{copy.generate.cta}</span>
+              <>
+                <span>{copy.generate.cta}</span>
+                <GenerationCost
+                  generate={generateAudio}
+                  params={selectedModel ? { ...buildAudioPayload(selectedModel, params), _modelId: selectedModelId } : null}
+                />
+              </>
             )}
           </button>
         </div>
       </aside>
 
       {/* ─── RIGHT WORKSPACE PANEL (matches Image & Video Studio) ─── */}
-      <main className="order-2 min-h-full min-w-0 w-full flex-none overflow-y-auto custom-scrollbar bg-[#09090a] xl:order-2 xl:min-h-0 xl:w-auto xl:flex-1 light:!bg-slate-50">
+      <main className={`${history.length > 0 ? "order-1 min-h-0" : "order-2 min-h-full"} min-w-0 w-full flex-none overflow-y-auto custom-scrollbar bg-[#09090a] xl:order-2 xl:min-h-0 xl:w-auto xl:flex-1 light:!bg-slate-50`}>
         <div className="mx-auto flex min-h-full w-full max-w-[1600px] flex-col p-4">
           <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <nav

@@ -18,10 +18,18 @@ import {
   FiUploadCloud,
   FiX,
 } from "react-icons/fi";
-import { generateImage, generateI2I, uploadFile } from "../muapi.js";
+import { fetchGenerationResult, generateImage, generateI2I, uploadFile } from "../muapi.js";
 import { formatErrorMessage } from "../utils/formatError.js";
 import { appendReferenceUrls, remainingReferenceSlots } from "../utils/referenceUrls.js";
 import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
+import {
+  isGenerationFinished,
+  removePendingGenerations,
+  resumePendingGenerations,
+  savePendingGeneration,
+} from "../utils/pendingGenerations.js";
+import { buildImageSizePayload } from "../imageSizing.js";
+import { GenerationCost } from "../costEstimate.js";
 import DrawModal from "./DrawModal.jsx";
 import ModelParameterControls from "./ModelParameterControls.jsx";
 import { VideoOptionControl } from "./VideoModelControls.jsx";
@@ -518,6 +526,7 @@ export default function ImageStudio({
   const LEGACY_PERSIST_KEY = "hg_image_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
   const LIBRARY_PERSIST_KEY = scopedPersistKey("hg_image_studio_library", apiKey);
+  const PENDING_KEY = scopedPersistKey("hg_image_studio_pending", apiKey);
   useEffect(() => {
     migrateLegacyPersistKey(LEGACY_PERSIST_KEY, PERSIST_KEY);
   }, [PERSIST_KEY]);
@@ -617,10 +626,11 @@ export default function ImageStudio({
       if (historyItems && onDeleteHistoryItem) {
         await onDeleteHistoryItem(entry);
       } else {
+        if (entry.requestId) removePendingGenerations(PENDING_KEY, [entry.requestId]);
         setLocalHistory((prev) => prev.filter((_, i) => i !== idx));
       }
     },
-    [historyItems, onDeleteHistoryItem],
+    [historyItems, onDeleteHistoryItem, PENDING_KEY],
   );
 
   // ── Library persistence ─────────────────────────────────────────────────
@@ -701,6 +711,8 @@ export default function ImageStudio({
           localHistory,
         };
         localStorage.setItem(PERSIST_KEY, JSON.stringify(state));
+        // Results are safely in the saved gallery now, so stop tracking them.
+        removePendingGenerations(PENDING_KEY, localHistory.map((entry) => entry.requestId));
       } catch (err) {
         console.warn("Failed to save ImageStudio persistence:", err);
       }
@@ -757,7 +769,10 @@ export default function ImageStudio({
   const selectedModelDisplayName = selectedPickerEntry?.name || selectedFamily.name;
   const currentMode = imageMode ? "i2i" : "t2i";
   const selectedVariant = imageModelCatalog.variantById.get(selectedModelId);
-  const supplementalInputs = getSupplementalModelInputs(selectedVariant?.model);
+  const supplementalInputs = getSupplementalModelInputs(
+    selectedVariant?.model,
+    buildImageSizePayload(selectedVariant?.model, selectedAr),
+  );
   const referenceVariant = getImageReferenceVariant(
     imageModelCatalog,
     selectedFamily,
@@ -1119,7 +1134,12 @@ export default function ImageStudio({
   const addToHistory = useCallback(
     (entry) => {
       if (!historyItems) {
-        setLocalHistory((prev) => [entry, ...prev.slice(0, 49)]);
+        setLocalHistory((prev) => [
+          entry,
+          ...prev
+            .filter((item) => !entry.requestId || item.requestId !== entry.requestId)
+            .slice(0, 49),
+        ]);
       }
       setShowModelExamples(false);
       setWorkspaceView("history");
@@ -1127,7 +1147,76 @@ export default function ImageStudio({
     [historyItems],
   );
 
-  // ── Generation ──────────────────────────────────────────────────────────
+  // ── Resume generations interrupted by a reload ───────────────────────────
+  const resumeStartedRef = useRef(false);
+  useEffect(() => {
+    // Server-backed galleries (historyItems) recover finished jobs themselves.
+    if (resumeStartedRef.current || !apiKey || historyItems) return;
+    resumeStartedRef.current = true;
+
+    resumePendingGenerations({
+      storageKey: PENDING_KEY,
+      fetchResult: async (requestId) => {
+        onGenerationStart?.();
+        try {
+          return await fetchGenerationResult(apiKey, requestId);
+        } finally {
+          onGenerationEnd?.();
+        }
+      },
+      onResult: (job, result) => {
+        addToHistory({
+          ...job.entry,
+          id: result.id || job.requestId,
+          requestId: job.requestId,
+          url: result.url,
+          timestamp: new Date().toISOString(),
+        });
+        onGenerationComplete?.({
+          url: result.url,
+          model: job.entry?.model,
+          prompt: job.entry?.prompt,
+          type: "image",
+        });
+      },
+      onError: (error) => {
+        console.error("[ImageStudio] Resumed generation failed:", error);
+        const message = formatErrorMessage(error, copy.errors.generationFailed);
+        if (onGenerationError) onGenerationError(message);
+        else toast.error(message);
+      },
+    });
+    // Runs once per mount; the parent remounts the studio when the key changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ── Generation ───────────────────────────────────────────────────────────
+  // Shared by Generate and the price shown on its button.
+  const buildGenerationParams = () => {
+    const genParams = {
+      model: selectedModelId,
+      ...buildSupplementalInputPayload(selectedVariant?.model, modelParameterValues),
+      ...(imageMode
+        ? { images_list: uploadedImageUrls, image_url: uploadedImageUrls[0] }
+        : buildReferenceParams(selectedVariant?.model, { imageUrls: uploadedImageUrls })),
+      aspect_ratio: selectedAr,
+    };
+    if (imageMode && swapImageUrl) genParams.swap_url = swapImageUrl;
+    if (!imageMode || prompt.trim()) genParams.prompt = prompt.trim();
+    if (currentQualityField && selectedQuality) {
+      genParams[currentQualityField] = selectedQuality;
+    }
+    if (imageMode && showEffectBtn && selectedEffect) genParams.name = selectedEffect;
+    return genParams;
+  };
+
+  const buildCostParams = () => {
+    try {
+      return buildGenerationParams();
+    } catch {
+      return null; // inputs still incomplete
+    }
+  };
   const handleGenerate = async () => {
     if (generating) return;
     if (mediaUploading) {
@@ -1160,40 +1249,35 @@ export default function ImageStudio({
     onGenerationStart?.();
     setGenerating(true);
 
+    // Saved as soon as the job is accepted, before the first status check.
+    const trackPending = async (generate, genParams) => {
+      if (historyItems) return generate(apiKey, genParams);
+      let requestId;
+      try {
+        const res = await generate(apiKey, {
+          ...genParams,
+          onRequestId: (id) => {
+            requestId = id;
+            savePendingGeneration(PENDING_KEY, {
+              requestId: id,
+              entry: { prompt: prompt.trim(), model: selectedModelId, aspect_ratio: selectedAr },
+            });
+          },
+        });
+        if (requestId && !res?.url) removePendingGenerations(PENDING_KEY, [requestId]);
+        return res;
+      } catch (error) {
+        if (requestId && isGenerationFinished(error)) {
+          removePendingGenerations(PENDING_KEY, [requestId]);
+        }
+        throw error;
+      }
+    };
+
     try {
       const results = await Promise.all(
         Array.from({ length: batchSize }).map(async () => {
-          if (imageMode) {
-            const genParams = {
-              model: selectedModelId,
-              ...buildSupplementalInputPayload(selectedVariant?.model, modelParameterValues),
-              images_list: uploadedImageUrls,
-              image_url: uploadedImageUrls[0],
-              aspect_ratio: selectedAr,
-            };
-            if (swapImageUrl) genParams.swap_url = swapImageUrl;
-            if (prompt.trim()) genParams.prompt = prompt.trim();
-            if (currentQualityField && selectedQuality) {
-              genParams[currentQualityField] = selectedQuality;
-            }
-            if (showEffectBtn && selectedEffect) genParams.name = selectedEffect;
-            return await generateI2I(apiKey, genParams);
-          } else {
-            const referenceParams = buildReferenceParams(selectedVariant?.model, {
-              imageUrls: uploadedImageUrls,
-            });
-            const genParams = {
-              model: selectedModelId,
-              ...buildSupplementalInputPayload(selectedVariant?.model, modelParameterValues),
-              ...referenceParams,
-              prompt: prompt.trim(),
-              aspect_ratio: selectedAr,
-            };
-            if (currentQualityField && selectedQuality) {
-              genParams[currentQualityField] = selectedQuality;
-            }
-            return await generateImage(apiKey, genParams);
-          }
+          return await trackPending(imageMode ? generateI2I : generateImage, buildGenerationParams());
         }),
       );
 
@@ -1201,6 +1285,7 @@ export default function ImageStudio({
         if (res && res.url) {
           const entry = {
             id: res.id || Math.random().toString(36).substring(7),
+            requestId: res.request_id,
             url: res.url,
             prompt: prompt.trim(),
             model: selectedModelId,
@@ -1252,7 +1337,7 @@ export default function ImageStudio({
   return (
     <div className="video-studio-workspace relative flex h-full min-h-0 w-full flex-col overflow-x-hidden overflow-y-auto custom-scrollbar bg-[#09090a] text-white xl:flex-row xl:overflow-hidden light:!bg-slate-50 light:!text-zinc-900">
       {/* ── CENTRAL GALLERY AREA ── */}
-      <main className="order-2 min-h-full min-w-0 w-full flex-none overflow-y-auto custom-scrollbar bg-[#09090a] xl:order-2 xl:min-h-0 xl:w-auto xl:flex-1 light:!bg-slate-50">
+      <main className={`${history.length > 0 ? "order-1 min-h-0" : "order-2 min-h-full"} min-w-0 w-full flex-none overflow-y-auto custom-scrollbar bg-[#09090a] xl:order-2 xl:min-h-0 xl:w-auto xl:flex-1 light:!bg-slate-50`}>
         <div className="mx-auto flex min-h-full w-full max-w-[1600px] flex-col p-4">
           <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <nav
@@ -1870,7 +1955,7 @@ export default function ImageStudio({
       </main>
 
       {/* ── LEFT SIDEBAR CONTROLS ── */}
-      <aside className="order-1 relative flex h-full min-h-0 max-h-none w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:h-full xl:w-[clamp(350px,22vw,425px)] xl:border-b-0 xl:border-r light:!border-zinc-200 light:!bg-white">
+      <aside className={`${history.length > 0 ? "order-2 h-auto" : "order-1 h-full"} relative flex min-h-0 max-h-none w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:order-1 xl:h-full xl:w-[clamp(350px,22vw,425px)] xl:border-b-0 xl:border-r light:!border-zinc-200 light:!bg-white`}>
         <nav
           className="flex h-12 min-w-0 shrink-0 items-stretch gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200"
           aria-label={copy.workspace.creatorModes}
@@ -2303,7 +2388,14 @@ export default function ImageStudio({
                 {copy.promptBar.generating}
               </>
             ) : (
-              <span>{copy.promptBar.generateButton}</span>
+              <>
+                <span>{copy.promptBar.generateButton}</span>
+                <GenerationCost
+                  generate={imageMode ? generateI2I : generateImage}
+                  params={buildCostParams()}
+                  count={batchSize}
+                />
+              </>
             )}
           </PromptAction>
         </div>

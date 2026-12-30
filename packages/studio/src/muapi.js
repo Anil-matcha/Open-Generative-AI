@@ -10,6 +10,7 @@ import { pollForGenerationResult } from './utils/generationLifecycle.js';
 import { getModelMediaCapabilities, mapReferenceParams } from './modelCapabilities.js';
 import { buildSupplementalInputPayload } from './modelParameters.js';
 import { getGroupedVideoConfiguration } from './groupedVideoModels.js';
+import { QUOTE_KEY } from './costEstimate.js';
 
 // In an http(s) browser we route through the host app's proxy (Next.js routes
 // under /api/* re-issue the call server-side) so api.muapi.ai CORS is bypassed.
@@ -63,6 +64,7 @@ function normalizePredictionResult(submitData, result, outputUrl) {
 }
 
 async function submitAndPoll(endpoint, payload, key, onRequestId, maxAttempts = 60) {
+    if (key === QUOTE_KEY) return { quote: { endpoint, payload } };
     const url = `${BASE_URL}/api/v1/${endpoint}`;
     const response = await fetch(url, {
         method: 'POST',
@@ -97,9 +99,14 @@ async function submitAndPoll(endpoint, payload, key, onRequestId, maxAttempts = 
     const requestId = submitData.request_id || submitData.id;
     if (!requestId) return submitData;
     if (onRequestId) onRequestId(requestId);
-    const result = await pollForResult(requestId, key, maxAttempts);
+    return fetchGenerationResult(key, requestId, maxAttempts);
+}
+
+// Waits for an already submitted job. Only checks status, so it never bills.
+export async function fetchGenerationResult(apiKey, requestId, maxAttempts = 60) {
+    const result = await pollForResult(requestId, apiKey, maxAttempts);
     const outputUrl = result.outputs?.[0] || result.url || result.output?.url;
-    return normalizePredictionResult(submitData, result, outputUrl);
+    return normalizePredictionResult({ request_id: requestId }, result, outputUrl);
 }
 
 export async function generateImage(apiKey, params) {

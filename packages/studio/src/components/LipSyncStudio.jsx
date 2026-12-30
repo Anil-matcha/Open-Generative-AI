@@ -47,6 +47,7 @@ import {
   videoLipSyncModels,
   getLipSyncModelById,
 } from "../models.js";
+import { GenerationCost } from "../costEstimate.js";
 import en from "../messages/en/lipSyncStudio.json";
 import zh from "../messages/zh/lipSyncStudio.json";
 import { resolveCopy } from "../i18nUtils";
@@ -1077,6 +1078,22 @@ export default function LipSyncStudio({
   };
 
   // Generation
+  const lipSyncCostParams = useMemo(() => {
+    if (!selectedModel) return null;
+    if (validateLipSyncParams(selectedModel, { audioUrl, imageUrl, videoUrl, params })) {
+      return null;
+    }
+    return {
+      ...buildLipSyncPayload(selectedModel, {
+        ...params,
+        audio_url: audioUrl,
+        image_url: imageUrl,
+        video_url: videoUrl,
+      }),
+      model: selectedModel.id,
+    };
+  }, [selectedModel, audioUrl, imageUrl, videoUrl, params]);
+
   const handleGenerate = async () => {
     if (!selectedModel) return;
     const err = validateLipSyncParams(
@@ -1196,7 +1213,7 @@ export default function LipSyncStudio({
   return (
     <div className="video-studio-workspace relative flex h-full min-h-0 w-full flex-col overflow-x-hidden overflow-y-auto custom-scrollbar bg-[#09090a] text-white xl:flex-row xl:overflow-hidden light:!bg-slate-50 light:!text-zinc-900">
       {/* ─── LEFT SIDEBAR CONTROLS (matches Image, Video & Audio Studios) ─── */}
-      <aside className="order-1 relative flex h-full min-h-0 max-h-none w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:h-full xl:w-[clamp(350px,22vw,425px)] xl:border-b-0 xl:border-r light:!border-zinc-200 light:!bg-white">
+      <aside className={`${history.length > 0 ? "order-2 h-auto" : "order-1 h-full"} relative flex min-h-0 max-h-none w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:order-1 xl:h-full xl:w-[clamp(350px,22vw,425px)] xl:border-b-0 xl:border-r light:!border-zinc-200 light:!bg-white`}>
         <nav
           className="flex h-12 min-w-0 shrink-0 items-stretch gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200"
           aria-label={copy.model.studioNavigation}
@@ -1569,14 +1586,17 @@ export default function LipSyncStudio({
                 <span>{copy.actions.generating}</span>
               </>
             ) : (
-              <span>{copy.actions.generate}</span>
+              <>
+                <span>{copy.actions.generate}</span>
+                <GenerationCost generate={processLipSync} params={lipSyncCostParams} />
+              </>
             )}
           </button>
         </div>
       </aside>
 
       {/* ─── RIGHT WORKSPACE PANEL (matches Image, Video & Audio Studios) ─── */}
-      <main className="order-2 min-h-full min-w-0 w-full flex-none overflow-y-auto custom-scrollbar bg-[#09090a] xl:order-2 xl:min-h-0 xl:w-auto xl:flex-1 light:!bg-slate-50">
+      <main className={`${history.length > 0 ? "order-1 min-h-0" : "order-2 min-h-full"} min-w-0 w-full flex-none overflow-y-auto custom-scrollbar bg-[#09090a] xl:order-2 xl:min-h-0 xl:w-auto xl:flex-1 light:!bg-slate-50`}>
         <div className="mx-auto flex min-h-full w-full max-w-[1600px] flex-col p-4">
           <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <nav

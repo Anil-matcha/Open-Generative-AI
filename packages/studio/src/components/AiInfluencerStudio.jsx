@@ -7,6 +7,7 @@ import { formatErrorMessage } from "../utils/formatError.js";
 import MobileGenerationActions, {
   GenerationCopyButtons,
 } from "./MobileGenerationActions.jsx";
+import { GenerationCost } from "../costEstimate.js";
 import en from "../messages/en/aiInfluencerStudio.json";
 import zh from "../messages/zh/aiInfluencerStudio.json";
 import { resolveCopy } from "../i18nUtils";
@@ -621,7 +622,13 @@ export default function AiInfluencerStudio({
                   {copy.toolbar.generating}
                 </>
               ) : (
-                <><BoltIcon />{copy.toolbar.generate}</>
+                <>
+                  <BoltIcon />{copy.toolbar.generate}
+                  <GenerationCost
+                    generate={generateImage}
+                    params={onGenerate ? null : { model: INFLUENCER_MODEL, prompt: buildPrompt(), aspect_ratio: aspectRatio }}
+                  />
+                </>
               )}
             </button>
           </div>

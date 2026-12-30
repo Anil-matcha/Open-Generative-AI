@@ -5339,9 +5339,10 @@ export const t2vModels = [
         "type": "int",
         "description": "The duration of the generated video in seconds",
         "default": 5,
-        "minValue": 3,
-        "maxValue": 12,
-        "step": 1
+        "enum": [
+          5,
+          10
+        ]
       },
       "resolution": {
         "enum": [
@@ -5360,6 +5361,151 @@ export const t2vModels = [
     "provider_name": "ByteDance",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/videos/186/954281813717/a521eb80-071a-4b22-8f94-389bb400d272.mp4",
     "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/seedance-lite-t2v.avif"
+  },
+  {
+    "id": "seedance-2.6-spicy-text-to-video",
+    "name": "Seedance 2.6 Spicy",
+    "endpoint": "seedance-2.6-spicy-text-to-video",
+    "family": "seedance-2.6",
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the video scene and motion.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "type": "boolean",
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "provider": "bytedance",
+    "provider_name": "ByteDance"
+  },
+  {
+    "id": "happywan-spicy-text-to-video",
+    "name": "HappyWan Spicy",
+    "endpoint": "happywan-spicy-text-to-video",
+    "family": "happywan-spicy",
+    "inputs": {
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt",
+        "description": "Describe the scene, action, camera movement and sound.",
+        "examples": [
+          "A red vintage tram climbs a steep street in Lisbon at golden hour, passengers waving from the windows. Cinematic, smooth tracking shot."
+        ]
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "description": "Output aspect ratio. `adaptive` picks the ratio from the inputs and prompt.",
+        "enum": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ],
+        "default": "16:9"
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "description": "Length in seconds: a whole number from 2 to 45, or -1 to let the model choose (billed on the chosen length). The slider covers 2-45; the API also accepts -1.",
+        "type": "int",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "type": "boolean",
+        "title": "Audio",
+        "name": "audio",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "provider": "muapi",
+    "provider_name": "MuAPI"
   },
   {
     "id": "seedance-pro-t2v",
@@ -12498,6 +12644,130 @@ export const t2vModels = [
     },
     "provider": "bytedance",
     "provider_name": "ByteDance"
+  },
+  {
+    "id": "vidu-q3-pro-spicy-text-to-video",
+    "name": "Vidu Q3 Pro Spicy",
+    "endpoint": "vidu-q3-pro-spicy-text-to-video",
+    "inputs": {
+      "prompt": {
+        "examples": [
+          "The whale crashes downward through the street, releasing an enormous wave of water that floods the city instantly. Cars flip and streetlights bend while the camera dives through the rushing floodwater beside the whale."
+        ],
+        "description": "Text prompt describing the video.",
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt"
+      },
+      "resolution": {
+        "enum": [
+          "360p",
+          "540p",
+          "720p",
+          "1080p"
+        ],
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "The resolution of the generated video.",
+        "default": "720p"
+      },
+      "aspect_ratio": {
+        "enum": [
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "1:1"
+        ],
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the output video.",
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "The duration of the generated video in seconds.",
+        "default": 5,
+        "minValue": 1,
+        "maxValue": 16,
+        "step": 1
+      },
+      "audio": {
+        "type": "boolean",
+        "title": "Audio",
+        "name": "audio",
+        "description": "Whether to generate audio for the video.",
+        "default": false
+      }
+    },
+    "provider": "vidu",
+    "provider_name": "Vidu"
+  },
+  {
+    "id": "vidu-q3-turbo-spicy-text-to-video",
+    "name": "Vidu Q3 Turbo Spicy",
+    "endpoint": "vidu-q3-turbo-spicy-text-to-video",
+    "inputs": {
+      "prompt": {
+        "examples": [
+          "A tiny astronaut standing on a kitchen countertop beside giant cooking equipment, dramatic cinematic scale contrast"
+        ],
+        "description": "Text prompt describing the video.",
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt"
+      },
+      "resolution": {
+        "enum": [
+          "360p",
+          "540p",
+          "720p",
+          "1080p"
+        ],
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "The resolution of the generated video.",
+        "default": "720p"
+      },
+      "aspect_ratio": {
+        "enum": [
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "1:1"
+        ],
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the output video.",
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "The duration of the generated video in seconds.",
+        "default": 5,
+        "minValue": 1,
+        "maxValue": 16,
+        "step": 1
+      },
+      "audio": {
+        "type": "boolean",
+        "title": "Audio",
+        "name": "audio",
+        "description": "Whether to generate audio for the video.",
+        "default": false
+      }
+    },
+    "provider": "vidu",
+    "provider_name": "Vidu"
   }
 ];
 
@@ -18196,6 +18466,167 @@ export const i2vModels = [
     "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/ai-video-effects.avif"
   },
   {
+    "id": "seedance-2.6-spicy-image-to-video",
+    "name": "Seedance 2.6 Spicy",
+    "endpoint": "seedance-2.6-spicy-image-to-video",
+    "family": "seedance-2.6",
+    "imageField": "image_url",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the motion.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "image_url": {
+        "type": "string",
+        "title": "Image URL",
+        "name": "image_url",
+        "description": "First-frame image. Output follows the image's aspect ratio.",
+        "field": "image",
+        "examples": [
+          "https://cdn.muapi.ai/assets/image_download_23.avif"
+        ]
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "type": "boolean",
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "provider": "bytedance",
+    "provider_name": "ByteDance"
+  },
+  {
+    "id": "happywan-spicy-image-to-video",
+    "name": "HappyWan Spicy",
+    "endpoint": "happywan-spicy-image-to-video",
+    "family": "happywan-spicy",
+    "imageField": "image_url",
+    "lastImageField": "last_image",
+    "hasPrompt": true,
+    "promptRequired": false,
+    "inputs": {
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt",
+        "description": "Describe the scene, action, camera movement and sound.",
+        "examples": [
+          "The girl slowly turns toward the camera and smiles as the light shifts from cool to warm."
+        ]
+      },
+      "image_url": {
+        "type": "string",
+        "title": "First Frame",
+        "name": "image_url",
+        "description": "URL of the first-frame image (JPG, PNG, WEBP or BMP).",
+        "field": "image"
+      },
+      "last_image": {
+        "type": "string",
+        "title": "Last Frame",
+        "name": "last_image",
+        "description": "Optional URL of the last-frame image (JPG, PNG, WEBP or BMP).",
+        "field": "image"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "description": "Output aspect ratio. `adaptive` picks the ratio from the inputs and prompt.",
+        "enum": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ],
+        "default": "adaptive"
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "description": "Length in seconds: a whole number from 2 to 45, or -1 to let the model choose (billed on the chosen length). The slider covers 2-45; the API also accepts -1.",
+        "type": "int",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "type": "boolean",
+        "title": "Audio",
+        "name": "audio",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "provider": "muapi",
+    "provider_name": "MuAPI"
+  },
+  {
     "id": "motion-controls",
     "name": "Motion Controls",
     "endpoint": "generate_wan_ai_effects",
@@ -19239,9 +19670,10 @@ export const i2vModels = [
         "name": "duration",
         "description": "The duration of the generated video in seconds",
         "default": 5,
-        "minValue": 3,
-        "maxValue": 12,
-        "step": 1
+        "enum": [
+          5,
+          10
+        ]
       },
       "camera_fixed": {
         "type": "boolean",
@@ -33559,6 +33991,474 @@ export const i2vModels = [
     },
     "provider": "bytedance",
     "provider_name": "ByteDance"
+  },
+  {
+    "id": "vidu-q3-pro-spicy-image-to-video",
+    "name": "Vidu Q3 Pro Spicy",
+    "endpoint": "vidu-q3-pro-spicy-image-to-video",
+    "family": "vidu-q3-pro-spicy",
+    "imageField": "image_url",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "inputs": {
+      "prompt": {
+        "examples": [
+          "The floating train suddenly accelerates violently through the sky while sections of the track collapse behind it. Sparks explode beneath the wheels as the camera races alongside the train through tight gaps between skyscrapers. Pieces of the city break apart during the chase."
+        ],
+        "description": "Text prompt describing the motion.",
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt"
+      },
+      "image_url": {
+        "examples": [
+          "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-pro-image-to-video.jpg"
+        ],
+        "description": "URL of the starting frame image.",
+        "field": "image",
+        "type": "string",
+        "title": "Image URL",
+        "name": "image_url"
+      },
+      "resolution": {
+        "enum": [
+          "360p",
+          "540p",
+          "720p",
+          "1080p"
+        ],
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "The resolution of the generated video.",
+        "default": "720p"
+      },
+      "aspect_ratio": {
+        "enum": [
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "1:1"
+        ],
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the output video.",
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "The duration of the generated video in seconds.",
+        "default": 5,
+        "minValue": 1,
+        "maxValue": 16,
+        "step": 1
+      },
+      "audio": {
+        "type": "boolean",
+        "title": "Audio",
+        "name": "audio",
+        "description": "Whether to generate audio for the video.",
+        "default": false
+      }
+    },
+    "provider": "vidu",
+    "provider_name": "Vidu"
+  },
+  {
+    "id": "vidu-q3-pro-spicy-first-last-frames",
+    "name": "Vidu Q3 Pro First Last Frames Spicy",
+    "endpoint": "vidu-q3-pro-spicy-first-last-frames",
+    "family": "vidu-q3-pro-spicy",
+    "imageField": "image_url",
+    "lastImageField": "last_image",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "inputs": {
+      "prompt": {
+        "examples": [
+          "The frozen bird begins cracking from within as glowing orange light shines through the ice. Steam bursts outward while flames ignite across the wings. The sculpture violently shatters apart and transforms into a blazing phoenix that launches upward through fire and smoke."
+        ],
+        "description": "Text prompt describing the transition.",
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt"
+      },
+      "image_url": {
+        "examples": [
+          "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-pro-first-last-frames-1.jpg"
+        ],
+        "description": "URL of the starting (first) frame image.",
+        "field": "image",
+        "type": "string",
+        "title": "First Image URL",
+        "name": "image_url"
+      },
+      "last_image": {
+        "examples": [
+          "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-pro-first-last-frames-2.jpg"
+        ],
+        "description": "URL of the ending (last) frame image.",
+        "field": "image",
+        "type": "string",
+        "title": "Last Image URL",
+        "name": "last_image"
+      },
+      "resolution": {
+        "enum": [
+          "540p",
+          "720p",
+          "1080p"
+        ],
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "The resolution of the generated video.",
+        "default": "720p"
+      },
+      "aspect_ratio": {
+        "enum": [
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "1:1"
+        ],
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the output video.",
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "The duration of the generated video in seconds.",
+        "default": 5,
+        "minValue": 1,
+        "maxValue": 16,
+        "step": 1
+      },
+      "audio": {
+        "type": "boolean",
+        "title": "Audio",
+        "name": "audio",
+        "description": "Whether to generate audio for the video.",
+        "default": false
+      }
+    },
+    "provider": "vidu",
+    "provider_name": "Vidu"
+  },
+  {
+    "id": "vidu-q3-turbo-spicy-image-to-video",
+    "name": "Vidu Q3 Turbo Spicy",
+    "endpoint": "vidu-q3-turbo-spicy-image-to-video",
+    "family": "vidu-q3-turbo-spicy",
+    "imageField": "image_url",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "inputs": {
+      "prompt": {
+        "examples": [
+          "The shark crashes through moving traffic, flipping cars into the air while water bursts across the highway. The camera races alongside the destruction as vehicles spin and explode behind the creature."
+        ],
+        "description": "Text prompt describing the motion.",
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt"
+      },
+      "image_url": {
+        "examples": [
+          "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-turbo-image-to-video.jpg"
+        ],
+        "description": "URL of the starting frame image.",
+        "field": "image",
+        "type": "string",
+        "title": "Image URL",
+        "name": "image_url"
+      },
+      "resolution": {
+        "enum": [
+          "360p",
+          "540p",
+          "720p",
+          "1080p"
+        ],
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "The resolution of the generated video.",
+        "default": "720p"
+      },
+      "aspect_ratio": {
+        "enum": [
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "1:1"
+        ],
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the output video.",
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "The duration of the generated video in seconds.",
+        "default": 5,
+        "minValue": 1,
+        "maxValue": 16,
+        "step": 1
+      },
+      "audio": {
+        "type": "boolean",
+        "title": "Audio",
+        "name": "audio",
+        "description": "Whether to generate audio for the video.",
+        "default": false
+      }
+    },
+    "provider": "vidu",
+    "provider_name": "Vidu"
+  },
+  {
+    "id": "vidu-q3-turbo-spicy-first-last-frames",
+    "name": "Vidu Q3 Turbo First Last Frames Spicy",
+    "endpoint": "vidu-q3-turbo-spicy-first-last-frames",
+    "family": "vidu-q3-turbo-spicy",
+    "imageField": "image_url",
+    "lastImageField": "last_image",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "inputs": {
+      "prompt": {
+        "examples": [
+          "Dark smoke begins leaking from the woman’s body and rapidly expands outward. Her form dissolves into swirling vapor while glowing eyes emerge from the smoke cloud. The alley fills with violent rotating smoke as the camera circles aggressively around the transformation."
+        ],
+        "description": "Text prompt describing the transition.",
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt"
+      },
+      "image_url": {
+        "examples": [
+          "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-turbo-first-last-frames-1.jpg"
+        ],
+        "description": "URL of the starting (first) frame image.",
+        "field": "image",
+        "type": "string",
+        "title": "First Image URL",
+        "name": "image_url"
+      },
+      "last_image": {
+        "examples": [
+          "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-turbo-first-last-frames-2.jpg"
+        ],
+        "description": "URL of the ending (last) frame image.",
+        "field": "image",
+        "type": "string",
+        "title": "Last Image URL",
+        "name": "last_image"
+      },
+      "resolution": {
+        "enum": [
+          "360p",
+          "540p",
+          "720p",
+          "1080p"
+        ],
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "The resolution of the generated video.",
+        "default": "720p"
+      },
+      "aspect_ratio": {
+        "enum": [
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "1:1"
+        ],
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the output video.",
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "The duration of the generated video in seconds.",
+        "default": 5,
+        "minValue": 1,
+        "maxValue": 16,
+        "step": 1
+      },
+      "audio": {
+        "type": "boolean",
+        "title": "Audio",
+        "name": "audio",
+        "description": "Whether to generate audio for the video.",
+        "default": false
+      }
+    },
+    "provider": "vidu",
+    "provider_name": "Vidu"
+  },
+  {
+    "id": "vidu-q4-spicy-image-to-video",
+    "name": "Vidu Q4 Spicy",
+    "endpoint": "vidu-q4-spicy-image-to-video",
+    "family": "vidu-q4-spicy",
+    "imageField": "image_url",
+    "hasPrompt": true,
+    "promptRequired": false,
+    "inputs": {
+      "prompt": {
+        "examples": [
+          "The astronaut waves and the camera slowly moves up."
+        ],
+        "description": "Text description of the motion and scene. Optional.",
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt"
+      },
+      "image_url": {
+        "examples": [
+          "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-pro-image-to-video.jpg"
+        ],
+        "description": "First-frame image URL. The video inherits this image's aspect ratio.",
+        "field": "image",
+        "type": "string",
+        "title": "Image URL",
+        "name": "image_url"
+      },
+      "resolution": {
+        "enum": [
+          "540p",
+          "720p",
+          "1080p",
+          "2k",
+          "4k"
+        ],
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution.",
+        "default": "720p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video length in seconds (3-16).",
+        "default": 5,
+        "minValue": 3,
+        "maxValue": 16,
+        "step": 1
+      },
+      "audio": {
+        "type": "boolean",
+        "title": "Audio",
+        "name": "audio",
+        "description": "Generate synchronized audio (dialogue and sound effects).",
+        "default": true
+      }
+    },
+    "provider": "vidu",
+    "provider_name": "Vidu"
+  },
+  {
+    "id": "vidu-q4-spicy-reference-to-video",
+    "name": "Vidu Q4 Reference Spicy",
+    "endpoint": "vidu-q4-spicy-reference-to-video",
+    "family": "vidu-q4-spicy",
+    "imageField": "images_list",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "maxImages": 15,
+    "inputs": {
+      "images_list": {
+        "examples": [],
+        "description": "Reference image URLs (1 to 15).",
+        "field": "images_list",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "title": "Reference Image URLs",
+        "name": "images_list",
+        "maxItems": 15
+      },
+      "prompt": {
+        "examples": [
+          "In the scene of reference image 1, the person in reference image 2 turns to the person in reference image 3 and says: \"What are you doing?\""
+        ],
+        "description": "Describe the video; refer to inputs by order, e.g. reference image 2.",
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt"
+      },
+      "aspect_ratio": {
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4"
+        ],
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio.",
+        "default": "16:9"
+      },
+      "resolution": {
+        "enum": [
+          "540p",
+          "720p",
+          "1080p",
+          "2k",
+          "4k"
+        ],
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution.",
+        "default": "720p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video length in seconds (3-16).",
+        "default": 5,
+        "minValue": 3,
+        "maxValue": 16,
+        "step": 1
+      },
+      "audio": {
+        "type": "boolean",
+        "title": "Audio",
+        "name": "audio",
+        "description": "Generate synchronized audio (dialogue and sound effects).",
+        "default": true
+      }
+    },
+    "provider": "vidu",
+    "provider_name": "Vidu"
   }
 ];
 
