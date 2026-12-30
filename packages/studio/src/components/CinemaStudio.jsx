@@ -1,54 +1,58 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import { generateImage, uploadFile } from "../muapi.js";
-import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
-import MobileGenerationActions, {
-  CopyContentIcon,
-} from "./MobileGenerationActions.jsx";
+import { useState, useEffect, useRef, useCallback, useMemo, useId } from "react";
+import toast, { Toaster } from "react-hot-toast";
 import {
-  PromptAspectRatioIcon,
-  PromptAction,
-  PromptComposer,
-  PromptControls,
-  PromptFooter,
-  PromptMenuItem,
-  PromptMenuList,
-  PromptPopover,
-  PromptPopoverHeader,
-  PromptQualityIcon,
-  PromptTextarea,
-  promptControlClassName,
-  promptMediaButtonClassName,
-} from "./prompt/PromptComposer.jsx";
+  FiBookmark,
+  FiCamera,
+  FiCheck,
+  FiChevronDown,
+  FiClock,
+  FiCopy,
+  FiDownload,
+  FiFolder,
+  FiGrid,
+  FiImage,
+  FiInfo,
+  FiList,
+  FiLoader,
+  FiSearch,
+  FiSliders,
+  FiTrash2,
+  FiUploadCloud,
+  FiX,
+} from "react-icons/fi";
+import { generateImage, uploadFile } from "../muapi.js";
+import { formatErrorMessage } from "../utils/formatError.js";
+import {
+  APERTURES,
+  ASPECT_RATIOS,
+  ASSET_URLS,
+  CAMERAS,
+  CINEMA_PRESETS,
+  FOCAL_LENGTHS,
+  LENSES,
+  RESOLUTIONS,
+  buildCinemaPayload,
+} from "../utils/cinemaPresets.js";
+import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
+import MobileGenerationActions from "./MobileGenerationActions.jsx";
 import { GenerationCost } from "../costEstimate.js";
 import en from "../messages/en/cinemaStudio.json";
 import zh from "../messages/zh/cinemaStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
-// ─── Constants (inlined from promptUtils) ───────────────────────────────────
-
-const CAMERA_MAP = {
-  "Modular 8K Digital": "modular 8K digital cinema camera",
-  "Full-Frame Cine Digital": "full-frame digital cinema camera",
-  "Grand Format 70mm Film": "grand format 70mm film camera",
-  "Studio Digital S35": "Super 35 studio digital camera",
-  "Classic 16mm Film": "classic 16mm film camera",
-  "Premium Large Format Digital": "premium large-format digital cinema camera",
+const UPLOAD_STATE = {
+  IDLE: "idle",
+  UPLOADING: "uploading",
+  READY: "ready",
 };
 
-const LENS_MAP = {
-  "Creative Tilt Lens": "creative tilt lens effect",
-  "Compact Anamorphic": "compact anamorphic lens",
-  "Extreme Macro": "extreme macro lens",
-  "70s Cinema Prime": "1970s cinema prime lens",
-  "Classic Anamorphic": "classic anamorphic lens",
-  "Premium Modern Prime": "premium modern prime lens",
-  "Warm Cinema Prime": "warm-toned cinema prime lens",
-  "Swirl Bokeh Portrait": "swirl bokeh portrait lens",
-  "Vintage Prime": "vintage prime lens",
-  "Halation Diffusion": "halation diffusion filter",
-  "Clinical Sharp Prime": "ultra-sharp clinical prime lens",
+const isImageFile = (file) => {
+  if (!file) return false;
+  if (file.type && file.type.startsWith("image/")) return true;
+  const ext = file.name?.split(".").pop()?.toLowerCase();
+  return ["jpg", "jpeg", "png", "webp", "avif", "gif", "bmp"].includes(ext);
 };
 
 async function fetchImageAsPngBlob(url) {
@@ -93,305 +97,483 @@ async function fetchImageAsPngBlob(url) {
   }
 }
 
-const FOCAL_PERSPECTIVE = {
-  8: "ultra-wide perspective",
-  14: "wide-angle perspective",
-  24: "wide-angle dynamic perspective",
-  35: "natural cinematic perspective",
-  50: "standard portrait perspective",
-  85: "classic portrait perspective",
-};
-
-const APERTURE_EFFECT = {
-  "f/1.4": "shallow depth of field, creamy bokeh",
-  "f/4": "balanced depth of field",
-  "f/11": "deep focus clarity, sharp foreground to background",
-};
-
-const ASSET_URLS = {
-  "Modular 8K Digital": "/assets/cinema/modular_8k_digital.webp",
-  "Full-Frame Cine Digital": "/assets/cinema/full_frame_cine_digital.webp",
-  "Grand Format 70mm Film": "/assets/cinema/grand_format_70mm_film.webp",
-  "Studio Digital S35": "/assets/cinema/studio_digital_s35.webp",
-  "Classic 16mm Film": "/assets/cinema/classic_16mm_film.webp",
-  "Premium Large Format Digital":
-    "/assets/cinema/premium_large_format_digital.webp",
-  "Creative Tilt Lens": "/assets/cinema/creative_tilt_lens.webp",
-  "Compact Anamorphic": "/assets/cinema/compact_anamorphic.webp",
-  "Extreme Macro": "/assets/cinema/extreme_macro.webp",
-  "70s Cinema Prime": "/assets/cinema/70s_cinema_prime.webp",
-  "Classic Anamorphic": "/assets/cinema/classic_anamorphic.webp",
-  "Premium Modern Prime": "/assets/cinema/premium_modern_prime.webp",
-  "Warm Cinema Prime": "/assets/cinema/warm_cinema_prime.webp",
-  "Swirl Bokeh Portrait": "/assets/cinema/swirl_bokeh_portrait.webp",
-  "Vintage Prime": "/assets/cinema/vintage_prime.webp",
-  "Halation Diffusion": "/assets/cinema/halation_diffusion.webp",
-  "Clinical Sharp Prime": "/assets/cinema/clinical_sharp_prime.webp",
-  "f/1.4": "/assets/cinema/f_1_4.webp",
-  "f/4": "/assets/cinema/f_4.webp",
-  "f/11": "/assets/cinema/f_11.webp",
-};
-
-const ASPECT_RATIOS = ["16:9", "21:9", "9:16", "1:1", "4:5"];
-const RESOLUTIONS = ["1K", "2K", "4K"];
-const CAMERAS = Object.keys(CAMERA_MAP);
-const LENSES = Object.keys(LENS_MAP);
-const FOCAL_LENGTHS = Object.keys(FOCAL_PERSPECTIVE).map((k) => parseInt(k));
-const APERTURES = Object.keys(APERTURE_EFFECT);
-
-function buildNanoBananaPrompt(
-  basePrompt,
-  camera,
-  lens,
-  focalLength,
-  aperture,
-) {
-  const cameraDesc = CAMERA_MAP[camera] || camera;
-  const lensDesc = LENS_MAP[lens] || lens;
-  const perspective = FOCAL_PERSPECTIVE[focalLength] || "";
-  const depthEffect = APERTURE_EFFECT[aperture] || "";
-  const qualityTags = [
-    "professional photography",
-    "ultra-detailed",
-    "8K resolution",
-  ];
-  const parts = [
-    basePrompt,
-    `shot on a ${cameraDesc}`,
-    `using a ${lensDesc} at ${focalLength}mm ${perspective ? `(${perspective})` : ""}`,
-    `aperture ${aperture}`,
-    depthEffect,
-    "cinematic lighting",
-    "natural color science",
-    "high dynamic range",
-    qualityTags.join(", "),
-  ];
-  return parts.filter((p) => p && p.trim() !== "").join(", ");
+async function downloadShotUrl(url, filename) {
+  try {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(blobUrl);
+  } catch {
+    window.open(url, "_blank");
+  }
 }
 
-// ─── Dropdown ────────────────────────────────────────────────────────────────
+// ---------------------------------------------------------------------------
+// Viewport-safe 'i' Info Tooltip
+// ---------------------------------------------------------------------------
+function InfoTooltip({ text, label }) {
+  const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState({ top: 0, left: 0, below: false, width: 256 });
+  const triggerRef = useRef(null);
+  const tooltipId = useId();
 
-function Dropdown({ title, items, selected, onSelect, triggerRef, onClose }) {
-  const menuRef = useRef(null);
+  if (!text || String(text).trim() === "") return null;
 
-  useEffect(() => {
-    const handler = (e) => {
-      if (
-        menuRef.current &&
-        !menuRef.current.contains(e.target) &&
-        triggerRef.current &&
-        !triggerRef.current.contains(e.target)
-      ) {
-        onClose();
-      }
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [onClose, triggerRef]);
+  const updateCoords = () => {
+    const el = triggerRef.current;
+    if (!el || typeof window === "undefined") return;
+    const rect = el.getBoundingClientRect();
+    const width = Math.min(264, window.innerWidth - 24);
+    const below = rect.top < 120;
+    const top = below ? rect.bottom + 8 : rect.top - 8;
+    const left = Math.min(Math.max(12, rect.left - 8), window.innerWidth - width - 12);
+    setCoords({ top, left, below, width });
+  };
+
+  const show = () => {
+    updateCoords();
+    setOpen(true);
+  };
+
+  const hide = () => setOpen(false);
 
   return (
-    <PromptPopover
-      ref={menuRef}
-    >
-      <PromptPopoverHeader>{title}</PromptPopoverHeader>
-      <PromptMenuList>
-      {items.map((item) => (
-        <PromptMenuItem
-          key={item}
-          selected={item === selected}
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelect(item);
-            onClose();
+    <span className="relative inline-flex items-center">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={label ? `${label}: ${text}` : text}
+        aria-describedby={open ? tooltipId : undefined}
+        onMouseEnter={show}
+        onMouseLeave={hide}
+        onFocus={show}
+        onBlur={hide}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (open) hide();
+          else show();
+        }}
+        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-white/40 transition-colors hover:bg-white/[0.08] hover:text-[#edff52] focus-visible:text-[#edff52] focus-visible:outline-none light:!text-zinc-400 light:hover:!bg-zinc-200/70 light:hover:!text-[#718400]"
+      >
+        <FiInfo size={12} aria-hidden="true" />
+      </button>
+      {open && (
+        <span
+          id={tooltipId}
+          role="tooltip"
+          style={{
+            position: "fixed",
+            top: coords.top,
+            left: coords.left,
+            width: coords.width,
+            transform: coords.below ? "translateY(0)" : "translateY(-100%)",
           }}
+          className="pointer-events-none z-[120] rounded-lg border border-zinc-200 bg-white px-3 py-2 text-[11px] font-normal normal-case tracking-normal leading-relaxed text-zinc-900 shadow-2xl light:!border-zinc-700 light:!bg-zinc-900 light:!text-white"
         >
-          {item}
-        </PromptMenuItem>
-      ))}
-      </PromptMenuList>
-    </PromptPopover>
+          {text}
+        </span>
+      )}
+    </span>
   );
 }
 
-// Camera configuration controls
+function FieldLabel({ label, required = false, description, compact = false, htmlFor }) {
+  return (
+    <div className="flex min-w-0 items-center gap-1.5">
+      <label
+        htmlFor={htmlFor}
+        className={`${compact ? "text-[11px]" : "text-xs"} truncate font-medium text-white/65 light:!text-zinc-600`}
+      >
+        {label}
+        {required && (
+          <span className="ml-1 text-[#edff52] light:!text-[#718400]" aria-hidden="true">
+            *
+          </span>
+        )}
+      </label>
+      <InfoTooltip text={description} label={label} />
+    </div>
+  );
+}
 
-function ScrollColumn({ title, items, columnKey, value, onChange }) {
-  const listRef = useRef(null);
-  const isDragging = useRef(false);
-  const startY = useRef(0);
-  const scrollTopStart = useRef(0);
+// ---------------------------------------------------------------------------
+// Searchable Enum Dropdown (matches Image, Video & Audio Studios)
+// ---------------------------------------------------------------------------
+function CinemaDropdown({
+  label,
+  options,
+  value,
+  onChange,
+  copy = en,
+  description,
+  compact = false,
+  formatLabel = (v) => String(v),
+  getIconUrl,
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const containerRef = useRef(null);
+
+  const showSearch = options.length > 7;
+  const filteredOptions = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter((opt) =>
+      `${opt} ${formatLabel(opt)}`.toLowerCase().includes(q),
+    );
+  }, [options, search, formatLabel]);
 
   useEffect(() => {
-    const list = listRef.current;
-    if (!list) return undefined;
-
-    const timer = setTimeout(() => {
-      const target = Array.from(list.children).find(
-        (child) => child.dataset.value === String(value),
-      );
-      if (target) target.scrollIntoView({ block: "center" });
-    }, 100);
-
-    return () => clearTimeout(timer);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const handleScroll = useCallback(() => {
-    const list = listRef.current;
-    if (!list) return;
-
-    const centerY = list.scrollTop + list.clientHeight / 2;
-    const children = Array.from(list.children).filter(
-      (child) => child.dataset.value,
-    );
-    let closest = null;
-    let minimumDistance = Infinity;
-
-    children.forEach((child) => {
-      const childCenter = child.offsetTop + child.offsetHeight / 2;
-      const distance = Math.abs(centerY - childCenter);
-      if (distance < minimumDistance) {
-        minimumDistance = distance;
-        closest = child;
+    if (!isOpen) return undefined;
+    const handleOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setIsOpen(false);
       }
-    });
-
-    children.forEach((child) => {
-      const selected = child === closest;
-      child.dataset.selected = String(selected);
-      child.setAttribute("aria-selected", String(selected));
-    });
-
-    if (closest) {
-      const nextValue =
-        columnKey === "focal"
-          ? parseInt(closest.dataset.value, 10)
-          : closest.dataset.value;
-      if (String(nextValue) !== String(value)) onChange(nextValue);
-    }
-  }, [columnKey, onChange, value]);
-
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list) return undefined;
-
-    list.addEventListener("scroll", handleScroll);
-    const timer = setTimeout(handleScroll, 150);
-
-    return () => {
-      list.removeEventListener("scroll", handleScroll);
-      clearTimeout(timer);
     };
-  }, [handleScroll]);
+    const handleEscape = (e) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("pointerdown", handleOutside);
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      window.removeEventListener("pointerdown", handleOutside);
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen]);
 
-  const handleMouseDown = (event) => {
-    const list = listRef.current;
-    if (!list) return;
-
-    isDragging.current = true;
-    list.classList.add("cursor-grabbing");
-    list.classList.remove("snap-y");
-    startY.current = event.pageY - list.offsetTop;
-    scrollTopStart.current = list.scrollTop;
-    event.preventDefault();
-  };
-
-  const stopDragging = () => {
-    const list = listRef.current;
-    isDragging.current = false;
-    if (!list) return;
-    list.classList.remove("cursor-grabbing");
-    list.classList.add("snap-y");
-  };
-
-  const handleMouseMove = (event) => {
-    const list = listRef.current;
-    if (!isDragging.current || !list) return;
-
-    event.preventDefault();
-    const y = event.pageY - list.offsetTop;
-    list.scrollTop = scrollTopStart.current - (y - startY.current) * 1.5;
-  };
-
-  const handleItemClick = (item) => {
-    const list = listRef.current;
-    if (!list) return;
-
-    const target = Array.from(list.children).find(
-      (child) => child.dataset.value === String(item),
-    );
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
-  };
+  const activeIconUrl = getIconUrl?.(value);
 
   return (
-    <section className="flex w-[170px] shrink-0 snap-center flex-col md:w-[190px]">
-      <div className="mb-3 flex items-center justify-between px-1">
-        <h3 className="text-xs font-semibold text-white/75">{title}</h3>
-        <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-b from-[#22d3ee] to-[#a855f7] shadow-[0_0_6px_rgba(34,211,238,0.5)]" />
+    <div ref={containerRef} className={compact ? "space-y-1" : "space-y-1.5"}>
+      <FieldLabel label={label} description={description} compact={compact} />
+      <div className="relative">
+        <button
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          onClick={() => {
+            setSearch("");
+            setIsOpen((prev) => !prev);
+          }}
+          className={`flex py-2 w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 text-left text-sm outline-none transition ${
+            isOpen
+              ? "border-[#edff52]/55 bg-[#edff52]/[0.06] text-white light:!border-[#718400]/45 light:!bg-[#718400]/[0.06] light:!text-zinc-900"
+              : "border-white/10 bg-[#111] text-white hover:border-white/20 light:!border-zinc-200 light:!bg-white light:!text-zinc-900 light:hover:!border-zinc-300"
+          }`}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            {activeIconUrl && (
+              <img
+                src={activeIconUrl}
+                alt=""
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0 rounded bg-white/[0.06] object-contain p-0.5 light:!bg-zinc-100"
+              />
+            )}
+            <span className={`min-w-0 truncate ${compact ? "text-xs" : "text-sm"}`}>
+              {formatLabel(value) || copy.rig.selectOption}
+            </span>
+          </span>
+          <FiChevronDown
+            aria-hidden="true"
+            className={`shrink-0 text-current/50 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          />
+        </button>
+
+        {isOpen && (
+          <div className="audio-dropdown-panel absolute bottom-full left-0 right-0 z-50 mb-1.5 rounded-lg border border-white/10 bg-[#141417] p-1.5 shadow-2xl light:!border-zinc-200 light:!bg-white">
+            {showSearch && (
+              <div className="relative mb-1.5">
+                <FiSearch className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-white/35 light:!text-zinc-400" size={12} aria-hidden="true" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={copy.rig.searchOptions}
+                  aria-label={copy.rig.searchOptions}
+                  className="w-full rounded-md border border-white/10 bg-[#0d0d0e] py-1.5 pl-8 pr-2.5 text-xs text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-900"
+                />
+              </div>
+            )}
+            <div className="flex max-h-56 flex-col gap-0.5 overflow-y-auto custom-scrollbar">
+              {filteredOptions.map((opt) => {
+                const isSelected = String(opt) === String(value);
+                const iconUrl = getIconUrl?.(opt);
+                return (
+                  <button
+                    key={String(opt)}
+                    type="button"
+                    onClick={() => {
+                      onChange(opt);
+                      setIsOpen(false);
+                    }}
+                    className={`flex min-h-8 w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition ${
+                      isSelected
+                        ? "bg-[#edff52]/10 text-[#edff52] light:!bg-[#718400]/[0.08] light:!text-[#718400]"
+                        : "text-white/75 hover:bg-white/[0.06] hover:text-white light:!text-zinc-700 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      {iconUrl && (
+                        <img
+                          src={iconUrl}
+                          alt=""
+                          aria-hidden="true"
+                          className="h-5 w-5 shrink-0 rounded bg-white/[0.06] object-contain p-0.5 light:!bg-zinc-100"
+                        />
+                      )}
+                      <span className="truncate">{formatLabel(opt)}</span>
+                    </span>
+                    {isSelected && <FiCheck size={12} className="shrink-0" aria-hidden="true" />}
+                  </button>
+                );
+              })}
+              {filteredOptions.length === 0 && (
+                <p className="px-3 py-3 text-center text-xs text-white/45 light:!text-zinc-500">
+                  {copy.rig.noOptions}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Reference Image Dropzone
+// ---------------------------------------------------------------------------
+function ReferenceFrameDropzone({
+  value,
+  uploadState,
+  progress,
+  onUpload,
+  onClear,
+  copy = en,
+}) {
+  const inputRef = useRef(null);
+  const dragCounterRef = useRef(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <FieldLabel
+          label={copy.referenceImage.label}
+          description={copy.referenceImage.description}
+        />
+        {uploadState === UPLOAD_STATE.READY && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onClear();
+            }}
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-red-400 transition-colors hover:text-red-300 light:!text-red-600 light:hover:!text-red-700"
+          >
+            <FiTrash2 size={11} aria-hidden="true" />
+            {copy.referenceImage.clear}
+          </button>
+        )}
       </div>
 
-      <div className="relative h-[320px] overflow-hidden rounded-2xl border border-white/[0.06] bg-[#030303] shadow-inner">
-        <div className="pointer-events-none absolute inset-x-2 top-1/2 z-0 h-[82px] -translate-y-1/2 rounded-xl border border-[#22d3ee]/20 bg-gradient-to-r from-[#22d3ee]/15 to-purple-500/10 shadow-[0_0_15px_rgba(34,211,238,0.1)]" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-20 bg-gradient-to-b from-[#030303] via-[#030303]/85 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-20 bg-gradient-to-t from-[#030303] via-[#030303]/85 to-transparent" />
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => uploadState === UPLOAD_STATE.IDLE && inputRef.current?.click()}
+        onKeyDown={(e) => {
+          if ((e.key === "Enter" || e.key === " ") && uploadState === UPLOAD_STATE.IDLE) {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        onDragEnter={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (uploadState !== UPLOAD_STATE.IDLE) return;
+          dragCounterRef.current += 1;
+          if (e.dataTransfer?.items?.length) setIsDragging(true);
+        }}
+        onDragLeave={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (uploadState !== UPLOAD_STATE.IDLE) return;
+          dragCounterRef.current -= 1;
+          if (dragCounterRef.current <= 0) {
+            dragCounterRef.current = 0;
+            setIsDragging(false);
+          }
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dragCounterRef.current = 0;
+          setIsDragging(false);
+          if (uploadState === UPLOAD_STATE.UPLOADING) return;
+          const files = Array.from(e.dataTransfer?.files || []).filter(isImageFile);
+          if (files.length > 0) onUpload(files);
+        }}
+        className={`group relative flex items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors cursor-pointer ${
+          isDragging
+            ? "border-[#edff52] bg-[#edff52]/10"
+            : uploadState === UPLOAD_STATE.READY
+              ? "border-[#edff52]/40 bg-[#edff52]/[0.06] light:!border-[#718400]/40 light:!bg-[#718400]/[0.06]"
+              : "border-dashed border-white/15 bg-white/[0.02] hover:border-[#edff52]/45 hover:bg-white/[0.04] light:!border-zinc-300 light:!bg-zinc-50 light:hover:!border-[#718400]/50 light:hover:!bg-zinc-100"
+        }`}
+      >
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onClick={(e) => e.stopPropagation()}
+          onChange={(e) => {
+            const files = Array.from(e.target.files || []);
+            e.target.value = "";
+            if (files.length > 0) onUpload(files);
+          }}
+        />
 
-        <div
-          ref={listRef}
-          role="listbox"
-          aria-label={title}
-          className="relative z-10 h-full cursor-grab snap-y snap-mandatory overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          onMouseDown={handleMouseDown}
-          onMouseLeave={stopDragging}
-          onMouseUp={stopDragging}
-          onMouseMove={handleMouseMove}
-        >
-          <div aria-hidden="true" style={{ height: "calc(50% - 41px)" }} />
-          {items.map((item) => {
-            const imageUrl = ASSET_URLS[item];
-            const selected = String(item) === String(value);
+        {uploadState === UPLOAD_STATE.IDLE && (
+          <>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-white/60 transition-colors group-hover:text-[#edff52] light:!bg-zinc-100 light:!text-zinc-500 light:group-hover:!text-[#718400]">
+              <FiUploadCloud size={16} aria-hidden="true" />
+            </span>
+            <div className="min-w-0 text-left">
+              <div className="truncate text-xs font-medium text-white/85 light:!text-zinc-800">
+                {copy.referenceImage.uploadPrompt}
+              </div>
+              <div className="mt-0.5 text-[10px] text-white/45 light:!text-zinc-500">
+                {copy.referenceImage.uploadHint}
+              </div>
+            </div>
+          </>
+        )}
 
-            return (
-              <button
-                key={item}
-                type="button"
-                role="option"
-                aria-selected={selected}
-                data-value={item}
-                data-selected={selected}
-                onClick={() => handleItemClick(item)}
-                className="group flex h-[82px] w-full snap-center select-none items-center justify-center gap-2.5 px-4 text-left opacity-30 transition-all duration-200 data-[selected=true]:opacity-100"
-              >
-                <span
-                  className={`flex shrink-0 items-center justify-center font-semibold transition-colors ${
-                    imageUrl
-                      ? "h-10 w-10"
-                      : "text-base text-white/55 group-data-[selected=true]:text-[#22d3ee]"
-                  }`}
-                >
-                  {imageUrl ? (
+        {uploadState === UPLOAD_STATE.UPLOADING && (
+          <div className="flex w-full items-center gap-3">
+            <FiLoader size={16} className="shrink-0 animate-spin text-[#edff52] light:!text-[#718400]" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <div className="mb-1 flex justify-between text-[11px] font-medium text-white/85 light:!text-zinc-800">
+                <span>{copy.referenceImage.uploading}</span>
+                <span>{progress}%</span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-white/10 light:!bg-zinc-200">
+                <div
+                  className="h-full bg-[#edff52] transition-all duration-300 light:!bg-[#718400]"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {uploadState === UPLOAD_STATE.READY && value && (
+          <>
+            <img
+              src={value}
+              alt={copy.referenceImage.alt}
+              className="h-9 w-9 shrink-0 rounded-md border border-white/15 object-cover light:!border-zinc-300"
+            />
+            <div className="min-w-0 flex-1 text-left">
+              <div className="truncate text-xs font-medium text-white light:!text-zinc-900">
+                {copy.referenceImage.alt}
+              </div>
+              <div className="text-[10px] font-medium text-[#edff52] light:!text-[#718400]">
+                {copy.referenceImage.ready}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Minimal 4-Column Optical Configurator Modal (Camera, Lens, Focal, Aperture)
+// ---------------------------------------------------------------------------
+function OpticalOptionColumn({ title, items, columnKey, value, onChange }) {
+  return (
+    <section className="flex min-w-0 flex-col">
+      <div className="mb-2 flex items-center justify-between px-1">
+        <h3 className="text-[11px] font-medium uppercase tracking-wider text-white/45 light:!text-zinc-500">
+          {title}
+        </h3>
+        <span className="text-[11px] font-medium text-[#edff52] light:!text-[#718400]">
+          {columnKey === "focal" ? `${value}mm` : value}
+        </span>
+      </div>
+
+      <div
+        role="listbox"
+        aria-label={title}
+        className={`custom-scrollbar max-h-[296px] overflow-y-auto rounded-xl border border-white/[0.06] bg-[#0b0b0c] p-1.5 light:!border-zinc-200/80 light:!bg-zinc-50/70 ${
+          columnKey === "focal" ? "grid grid-cols-2 gap-1.5 sm:grid-cols-1" : "flex flex-col gap-1"
+        }`}
+      >
+        {items.map((item) => {
+          const imageUrl = ASSET_URLS[item];
+          const selected = String(item) === String(value);
+
+          return (
+            <button
+              key={item}
+              type="button"
+              role="option"
+              aria-selected={selected}
+              onClick={() => onChange(item)}
+              className={`flex w-full items-center justify-between gap-2.5 rounded-lg border px-2.5 py-2 text-left transition ${
+                selected
+                  ? "border-[#edff52]/50 bg-[#edff52]/[0.09] text-white light:!border-[#718400]/45 light:!bg-[#718400]/[0.08] light:!text-zinc-900"
+                  : "border-transparent text-white/65 hover:bg-white/[0.05] hover:text-white light:!text-zinc-600 light:hover:!bg-white light:hover:!text-zinc-900"
+              }`}
+            >
+              <span className="flex min-w-0 items-center gap-2.5">
+                {imageUrl && (
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md p-1 ${
+                      selected
+                        ? "bg-white/[0.08] light:!bg-white"
+                        : "bg-white/[0.03] light:!bg-white/80"
+                    }`}
+                  >
                     <img
                       src={imageUrl}
                       alt=""
+                      aria-hidden="true"
                       className="h-full w-full object-contain"
                     />
-                  ) : (
-                    <>
-                      {item}
-                      {columnKey === "focal" ? "mm" : ""}
-                    </>
-                  )}
-                </span>
-                {columnKey !== "focal" && (
-                  <span className="line-clamp-2 min-w-0 text-[10px] font-medium leading-snug text-white/60 transition-colors group-data-[selected=true]:text-white">
-                    {item}
                   </span>
                 )}
-              </button>
-            );
-          })}
-          <div aria-hidden="true" style={{ height: "calc(50% - 41px)" }} />
-        </div>
+                <span className="truncate text-xs font-medium">
+                  {item}
+                  {columnKey === "focal" ? "mm" : ""}
+                </span>
+              </span>
+              {selected && (
+                <FiCheck
+                  size={13}
+                  className="shrink-0 text-[#edff52] light:!text-[#718400]"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          );
+        })}
       </div>
-
     </section>
   );
 }
@@ -415,21 +597,22 @@ function CameraControlsOverlay({
 
   useEffect(() => {
     if (!isOpen) return undefined;
-
     const handleKeyDown = (event) => {
       if (event.key === "Escape") onClose();
     };
-
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
+  const activeCameraImg = ASSET_URLS[settings.camera];
+  const activeLensImg = ASSET_URLS[settings.lens];
+
   return (
     <div
       ref={backdropRef}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-xl animate-fade-in"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-fade-in light:!bg-zinc-950/35"
       onClick={handleBackdropClick}
     >
       <div
@@ -437,36 +620,20 @@ function CameraControlsOverlay({
         aria-modal="true"
         aria-labelledby="camera-config-title"
         aria-describedby="camera-config-description"
-        className="flex max-h-[calc(100vh-2rem)] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0a0a0b]/95 shadow-[0_24px_100px_rgba(0,0,0,0.75)] backdrop-blur-2xl animate-scale-up"
+        className="flex max-h-[calc(100vh-2rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#101011] text-white shadow-2xl animate-scale-up light:!border-zinc-200 light:!bg-white light:!text-zinc-900 light:shadow-[0_24px_64px_rgba(15,23,42,0.16)]"
       >
-        <div className="flex items-start justify-between border-b border-white/[0.05] px-5 py-5 md:px-7 md:py-6">
-          <div>
-            <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#22d3ee]">
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M14.5 4H9.5L8 6H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3Z" />
-                <circle cx="12" cy="12.5" r="3.5" />
-              </svg>
-              {copy.cameraOverlay.eyebrow}
-            </div>
+        {/* Minimal Header */}
+        <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] px-5 py-4 light:!border-zinc-200">
+          <div className="min-w-0">
             <h2
               id="camera-config-title"
-              className="text-xl font-semibold tracking-tight text-white md:text-2xl"
+              className="text-sm font-semibold tracking-tight text-white light:!text-zinc-900"
             >
               {copy.cameraOverlay.title}
             </h2>
             <p
               id="camera-config-description"
-              className="mt-1.5 max-w-2xl text-xs leading-relaxed text-white/45 md:text-sm"
+              className="mt-0.5 truncate text-xs text-white/50 light:!text-zinc-500"
             >
               {copy.cameraOverlay.description}
             </p>
@@ -476,45 +643,37 @@ function CameraControlsOverlay({
             onClick={onClose}
             aria-label={copy.cameraOverlay.closeAria}
             title={copy.cameraOverlay.close}
-            className="ml-4 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.06] bg-white/[0.03] text-white/40 transition-all hover:border-white/15 hover:bg-white/[0.07] hover:text-white"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] text-white/55 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-white light:!border-zinc-200 light:!text-zinc-500 light:hover:!border-zinc-300 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
+            <FiX size={15} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="overflow-x-auto px-5 py-6 no-scrollbar md:px-7 md:py-7">
-          <div className="mx-auto flex w-max min-w-full justify-start gap-3 sm:justify-center md:gap-5">
-            <ScrollColumn
+        {/* 4-Column Minimal Selector Grid */}
+        <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1.3fr_1.3fr_0.75fr_0.85fr]">
+            <OpticalOptionColumn
               title={copy.cameraOverlay.columns.camera}
               items={CAMERAS}
               columnKey="camera"
               value={settings.camera}
               onChange={updateSetting("camera")}
             />
-            <ScrollColumn
+            <OpticalOptionColumn
               title={copy.cameraOverlay.columns.lens}
               items={LENSES}
               columnKey="lens"
               value={settings.lens}
               onChange={updateSetting("lens")}
             />
-            <ScrollColumn
+            <OpticalOptionColumn
               title={copy.cameraOverlay.columns.focalLength}
               items={FOCAL_LENGTHS}
               columnKey="focal"
               value={settings.focal}
               onChange={updateSetting("focal")}
             />
-            <ScrollColumn
+            <OpticalOptionColumn
               title={copy.cameraOverlay.columns.aperture}
               items={APERTURES}
               columnKey="aperture"
@@ -523,13 +682,40 @@ function CameraControlsOverlay({
             />
           </div>
         </div>
+
+        {/* Minimal Footer Summary + Done */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-[#0c0c0d] px-5 py-3.5 light:!border-zinc-200 light:!bg-zinc-50">
+          <div className="flex min-w-0 items-center gap-2.5 text-xs text-white/65 light:!text-zinc-600">
+            {(activeCameraImg || activeLensImg) && (
+              <span className="flex shrink-0 items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.04] px-1.5 py-1 light:!border-zinc-200 light:!bg-white">
+                {activeCameraImg && (
+                  <img src={activeCameraImg} alt="" className="h-4 w-4 object-contain" />
+                )}
+                {activeLensImg && (
+                  <img src={activeLensImg} alt="" className="h-4 w-4 object-contain" />
+                )}
+              </span>
+            )}
+            <span className="truncate font-medium text-white/85 light:!text-zinc-800">
+              {settings.camera} · {settings.lens} · {settings.focal}mm · {settings.aperture}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#edff52] px-4 text-xs font-medium text-black transition hover:brightness-95"
+          >
+            {copy.cameraOverlay.done || copy.cameraOverlay.close}
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-// ─── Main Component ───────────────────────────────────────────────────────────
-
+// ---------------------------------------------------------------------------
+// Main Cinema Studio Component (Split-Pane Image/Video Studio Architecture)
+// ---------------------------------------------------------------------------
 export default function CinemaStudio({
   apiKey,
   onGenerationStart,
@@ -537,16 +723,21 @@ export default function CinemaStudio({
   onGenerationComplete,
   onGenerationError,
   historyItems,
+  droppedFiles,
+  onFilesHandled,
+  onNavigateTab,
   locale = "en",
 }) {
-  const copy = resolveCopy(en, { zh }[locale], locale);
+  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
   const LEGACY_PERSIST_KEY = "hg_cinema_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
+  const LIBRARY_PERSIST_KEY = scopedPersistKey("hg_cinema_studio_library_v1", apiKey);
+
   useEffect(() => {
     migrateLegacyPersistKey(LEGACY_PERSIST_KEY, PERSIST_KEY);
   }, [PERSIST_KEY]);
 
-  // ── Settings state ──
+  // ── Rig & Shot Settings ──────────────────────────────────────────────────
   const [settings, setSettings] = useState({
     prompt: "",
     aspect_ratio: "16:9",
@@ -556,177 +747,188 @@ export default function CinemaStudio({
     aperture: "f/1.4",
   });
   const [resolution, setResolution] = useState("2K");
+  const [selectedPresetId, setSelectedPresetId] = useState(CINEMA_PRESETS[0]?.id || "");
 
-  // ── UI state ──
-  const [isOverlayOpen, setIsOverlayOpen] = useState(false);
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [canvasUrl, setCanvasUrl] = useState(null); // null = prompt view
-  const [fullscreenUrl, setFullscreenUrl] = useState(null);
+  // ── Reference Upload State ───────────────────────────────────────────────
   const [uploadedImage, setUploadedImage] = useState(null);
-  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [uploadState, setUploadState] = useState(UPLOAD_STATE.IDLE);
   const [imageUploadProgress, setImageUploadProgress] = useState(0);
-  const imageInputRef = useRef(null);
-  const [activeHistoryIndex, setactiveHistoryIndex] = useState(null);
+
+  // ── Workspace UI State ───────────────────────────────────────────────────
+  const [isOverlayOpen, setIsOverlayOpen] = useState(false);
+  const [workspaceView, setWorkspaceView] = useState("history"); // 'history' | 'library' | 'how'
+  const [showExamples, setShowExamples] = useState(true);
+  const [historyQuery, setHistoryQuery] = useState("");
+  const [historyLayout, setHistoryLayout] = useState("grid");
+  const [savedLibrary, setSavedLibrary] = useState([]);
+  const [restoredLibraryKey, setRestoredLibraryKey] = useState(null);
+  const [armedDeleteId, setArmedDeleteId] = useState(null);
+  const [fullscreenUrl, setFullscreenUrl] = useState(null);
+
+  // ── Generation State ─────────────────────────────────────────────────────
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generateError, setGenerateError] = useState(null);
+  const [internalHistory, setInternalHistory] = useState([]);
   const [copiedPromptIndex, setCopiedPromptIndex] = useState(null);
   const [copiedImageIndex, setCopiedImageIndex] = useState(null);
-
-  // ── Internal history state (used when historyItems prop is not provided) ──
-  const [internalHistory, setInternalHistory] = useState([]);
-
-  // ── Dropdown state ──
-  const [openDropdown, setOpenDropdown] = useState(null); // 'ar' | 'res' | null
-  const arBtnRef = useRef(null);
-  const resBtnRef = useRef(null);
-
-  // ── Textarea auto-grow ──
+  const hasRestored = useRef(false);
   const textareaRef = useRef(null);
-  const resultImgRef = useRef(null);
-
-  const handleImageFiles = async (files) => {
-    const file = files?.[0];
-    if (!file) return;
-
-    setIsUploadingImage(true);
-    setImageUploadProgress(0);
-
-    try {
-      const url = await uploadFile(apiKey, file, (progress) => {
-        setImageUploadProgress(progress);
-      });
-      if (url) setUploadedImage(url);
-    } catch (err) {
-      console.error("Image upload failed:", err);
-    } finally {
-      setIsUploadingImage(false);
-      setImageUploadProgress(0);
-      if (imageInputRef.current) imageInputRef.current.value = "";
-    }
-  };
-
-  const handleImageUpload = async (e) => {
-    await handleImageFiles(Array.from(e.target.files || []));
-  };
-
-  const removeImage = () => {
-    setUploadedImage(null);
-  };
-
-  // ── Image drag-and-drop ─────────────────────────────────────────────────
-  const [isImageDragging, setIsImageDragging] = useState(false);
-  const imageDragCounterRef = useRef(0);
-
-  const handleImageDragEnter = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    imageDragCounterRef.current += 1;
-    if (e.dataTransfer?.items && e.dataTransfer.items.length > 0) {
-      setIsImageDragging(true);
-    }
-  };
-
-  const handleImageDragLeave = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    imageDragCounterRef.current -= 1;
-    if (imageDragCounterRef.current <= 0) {
-      imageDragCounterRef.current = 0;
-      setIsImageDragging(false);
-    }
-  };
-
-  const handleImageDragOver = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
-  const handleImageDrop = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    imageDragCounterRef.current = 0;
-    setIsImageDragging(false);
-    if (isUploadingImage) return;
-    const files = e.dataTransfer?.files;
-    if (files && files.length > 0) {
-      handleImageFiles(Array.from(files));
-    }
-  };
-
-  // ── Persistence: Load ────────────────────────────────────────────────────
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(PERSIST_KEY);
-      if (stored) {
-        const data = JSON.parse(stored);
-        if (data.settings) setSettings(data.settings);
-        if (data.resolution) setResolution(data.resolution);
-        if (data.internalHistory) setInternalHistory(data.internalHistory);
-        if (data.uploadedImage) setUploadedImage(data.uploadedImage);
-      }
-    } catch (err) {
-      console.warn("Failed to load CinemaStudio persistence:", err);
-    }
-  }, []);
-
-  // ── Adjust height on load ────────────────────────────────────────────────
-  // ── Persistence: Save ────────────────────────────────────────────────────
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      try {
-        const state = {
-          settings,
-          resolution,
-          internalHistory,
-          uploadedImage,
-        };
-        localStorage.setItem(PERSIST_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.warn("Failed to save CinemaStudio persistence:", err);
-      }
-    }, 500); // 500ms debounce
-    return () => clearTimeout(timer);
-  }, [settings, resolution, internalHistory, uploadedImage]);
 
   // Derive effective history (prop wins over internal)
   const history = historyItems != null ? historyItems : internalHistory;
 
+  // ── Library Persistence ──────────────────────────────────────────────────
   useEffect(() => {
-    setCanvasUrl(history[0]?.url || null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [historyItems]);
+    try {
+      const storedLib = JSON.parse(localStorage.getItem(LIBRARY_PERSIST_KEY) || "[]");
+      setSavedLibrary(Array.isArray(storedLib) ? storedLib.slice(0, 60) : []);
+    } catch {
+      setSavedLibrary([]);
+    }
+    setRestoredLibraryKey(LIBRARY_PERSIST_KEY);
+  }, [LIBRARY_PERSIST_KEY]);
 
-  const formatSummaryValue = () =>
-    `${settings.lens}, ${settings.focal}mm, ${settings.aperture}`;
+  useEffect(() => {
+    if (restoredLibraryKey !== LIBRARY_PERSIST_KEY) return;
+    try {
+      localStorage.setItem(LIBRARY_PERSIST_KEY, JSON.stringify(savedLibrary.slice(0, 60)));
+    } catch (err) {
+      console.warn("Failed to save CinemaStudio library:", err);
+    }
+  }, [LIBRARY_PERSIST_KEY, savedLibrary, restoredLibraryKey]);
 
-  // ── Textarea auto-height ──
-  // ── Generate ──
-  // Shared by Generate and the price shown on its button.
-  const buildCinemaParams = () => ({
-    model: uploadedImage ? "nano-banana-pro-edit" : "nano-banana-pro",
-    prompt: buildNanoBananaPrompt(
-      settings.prompt.trim(),
-      settings.camera,
-      settings.lens,
-      settings.focal,
-      settings.aperture,
-    ),
-    aspect_ratio: settings.aspect_ratio,
-    resolution: resolution.toLowerCase(),
-    negative_prompt: "blurry, low quality, distortion, bad composition",
-    images_list: uploadedImage ? [uploadedImage] : [],
-  });
+  // ── Persistence: Load ────────────────────────────────────────────────────
+  useEffect(() => {
+    hasRestored.current = false;
+    try {
+      const stored = localStorage.getItem(PERSIST_KEY);
+      if (stored) {
+        const data = JSON.parse(stored);
+        if (data.settings) setSettings((prev) => ({ ...prev, ...data.settings }));
+        if (data.resolution) setResolution(data.resolution);
+        if (Array.isArray(data.internalHistory)) {
+          setInternalHistory(data.internalHistory);
+          if (data.internalHistory.length > 0) setShowExamples(false);
+        }
+        if (data.uploadedImage) {
+          setUploadedImage(data.uploadedImage);
+          setUploadState(UPLOAD_STATE.READY);
+        }
+      }
+    } catch (err) {
+      console.warn("Failed to load CinemaStudio persistence:", err);
+    } finally {
+      hasRestored.current = true;
+    }
+  }, [PERSIST_KEY]);
 
-  const handleGenerate = useCallback(async () => {
+  // ── Persistence: Save ────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!hasRestored.current) return;
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(
+          PERSIST_KEY,
+          JSON.stringify({
+            settings,
+            resolution,
+            internalHistory,
+            uploadedImage,
+          }),
+        );
+      } catch (err) {
+        console.warn("Failed to save CinemaStudio persistence:", err);
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [PERSIST_KEY, settings, resolution, internalHistory, uploadedImage]);
+
+  useEffect(() => {
+    if (!fullscreenUrl) return undefined;
+    const handleEsc = (e) => {
+      if (e.key === "Escape") setFullscreenUrl(null);
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [fullscreenUrl]);
+
+  // ── Reference Upload Handler ─────────────────────────────────────────────
+  const handleImageUpload = useCallback(
+    async (files) => {
+      const file = Array.isArray(files) ? files[0] : files;
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error(copy.referenceImage.tooLarge);
+        return;
+      }
+      setUploadState(UPLOAD_STATE.UPLOADING);
+      setImageUploadProgress(0);
+      try {
+        const url = await uploadFile(apiKey, file, (progress) => {
+          setImageUploadProgress(progress);
+        });
+        if (url) {
+          setUploadedImage(url);
+          setUploadState(UPLOAD_STATE.READY);
+        } else {
+          setUploadState(UPLOAD_STATE.IDLE);
+        }
+      } catch (err) {
+        setUploadState(UPLOAD_STATE.IDLE);
+        toast.error(copy.referenceImage.uploadFailed.replace("{message}", err.message));
+      } finally {
+        setImageUploadProgress(0);
+      }
+    },
+    [apiKey, copy],
+  );
+
+  // Dropped files handler
+  useEffect(() => {
+    if (!droppedFiles || droppedFiles.length === 0) return;
+    const imageFile = droppedFiles.find(isImageFile);
+    if (imageFile) handleImageUpload(imageFile);
+    onFilesHandled?.();
+  }, [droppedFiles, onFilesHandled, handleImageUpload]);
+
+  // ── Cost & Payload Builder ───────────────────────────────────────────────
+  const buildCinemaParams = useCallback(
+    () =>
+      buildCinemaPayload({
+        prompt: settings.prompt,
+        camera: settings.camera,
+        lens: settings.lens,
+        focal: settings.focal,
+        aperture: settings.aperture,
+        aspect_ratio: settings.aspect_ratio,
+        resolution,
+        uploadedImage,
+      }),
+    [settings, resolution, uploadedImage],
+  );
+
+  // ── Generate ─────────────────────────────────────────────────────────────
+  const handleGenerate = async () => {
     const basePrompt = settings.prompt.trim();
-    if (!basePrompt || isGenerating) return;
+    if (!basePrompt) {
+      toast.error(copy.errors.missingPrompt);
+      return;
+    }
+    if (isGenerating) return;
 
     onGenerationStart?.();
     setIsGenerating(true);
+    setGenerateError(null);
+    setWorkspaceView("history");
+    setShowExamples(false);
 
     try {
-      const res = await generateImage(apiKey, buildCinemaParams());
+      const payload = buildCinemaParams();
+      const res = await generateImage(apiKey, payload);
 
       if (res && res.url) {
         const entry = {
+          id: res.id || Date.now().toString(),
           url: res.url,
           timestamp: Date.now(),
           settings: {
@@ -740,92 +942,93 @@ export default function CinemaStudio({
           },
         };
 
-        // Only update internal history if not using prop-driven history
         if (historyItems == null) {
           setInternalHistory((prev) => [entry, ...prev].slice(0, 50));
         }
 
-        setCanvasUrl(res.url);
-
         if (onGenerationComplete) {
           onGenerationComplete({
             url: res.url,
-            model: "nano-banana-pro",
+            model: payload.model,
             prompt: basePrompt,
             type: "cinema",
           });
         }
       } else {
-        throw new Error("No data returned");
+        throw new Error(copy.errors.generationFailed);
       }
     } catch (e) {
-      console.error(e);
-      onGenerationError?.(e.message?.slice(0, 120) || "Cinema generation failed");
+      console.error("[CinemaStudio]", e);
+      const errMsg = formatErrorMessage(e, copy.errors.generationFailed);
+      setGenerateError(errMsg);
+      if (onGenerationError) onGenerationError(errMsg);
+      else toast.error(errMsg);
     } finally {
       setIsGenerating(false);
       onGenerationEnd?.();
     }
-  }, [
-    settings,
-    resolution,
-    apiKey,
-    isGenerating,
-    uploadedImage,
-    onGenerationComplete,
-    onGenerationEnd,
-    onGenerationError,
-    onGenerationStart,
-    historyItems,
-  ]);
+  };
 
-  // ── Regenerate ──
-  const handleRegenerate = useCallback(() => {
-    setCanvasUrl(null);
-    // Small delay then generate
-    setTimeout(() => handleGenerate(), 300);
-  }, [handleGenerate]);
+  const applyPreset = (preset) => {
+    setSelectedPresetId(preset.id);
+    setSettings((prev) => ({
+      ...prev,
+      camera: preset.camera,
+      lens: preset.lens,
+      focal: preset.focal,
+      aperture: preset.aperture,
+      aspect_ratio: preset.aspect_ratio,
+      prompt: prev.prompt.trim() ? prev.prompt : preset.samplePrompt,
+    }));
+    if (preset.resolution) setResolution(preset.resolution);
+  };
 
-  // ── Download ──
-  const handleDownload = useCallback(async () => {
-    if (!canvasUrl) return;
-    try {
-      const response = await fetch(canvasUrl);
-      const blob = await response.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = `cinema-shot-${Date.now()}.jpg`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(blobUrl);
-    } catch {
-      window.open(canvasUrl, "_blank");
+  const savedEntryKeys = useMemo(
+    () => new Set(savedLibrary.map((item) => String(item.id || item.url))),
+    [savedLibrary],
+  );
+
+  const toggleSavedShot = useCallback((entry) => {
+    const key = String(entry.id || entry.url);
+    setSavedLibrary((prev) => {
+      const exists = prev.some((item) => String(item.id || item.url) === key);
+      return exists
+        ? prev.filter((item) => String(item.id || item.url) !== key)
+        : [entry, ...prev].slice(0, 60);
+    });
+  }, []);
+
+  const handleDeleteHistory = (entryKey) => {
+    if (armedDeleteId !== entryKey) {
+      setArmedDeleteId(entryKey);
+      return;
     }
-  }, [canvasUrl]);
+    setArmedDeleteId(null);
+    setInternalHistory((prev) =>
+      prev.filter((item, idx) => String(item.id || item.url || idx) !== entryKey),
+    );
+  };
 
   const handleCopyPrompt = useCallback(
-    async (prompt, index) => {
-      if (!prompt) return;
-
+    async (promptText, index) => {
+      if (!promptText) return;
       try {
-        await navigator.clipboard.writeText(prompt);
+        await navigator.clipboard.writeText(promptText);
         setCopiedPromptIndex(index);
         window.setTimeout(() => {
           setCopiedPromptIndex((current) => (current === index ? null : current));
         }, 1600);
       } catch (error) {
         console.error("Failed to copy the prompt:", error);
-        onGenerationError?.("Could not copy the prompt to the clipboard.");
+        toast.error("Could not copy the prompt to the clipboard.");
       }
     },
-    [onGenerationError],
+    [],
   );
 
   const handleCopyImage = useCallback(
     async (url, index) => {
       if (!url) return;
-
       try {
         if (
           !window.isSecureContext ||
@@ -834,7 +1037,6 @@ export default function CinemaStudio({
         ) {
           throw new Error("Image clipboard access requires HTTPS or localhost.");
         }
-
         await navigator.clipboard.write([
           new window.ClipboardItem({
             "image/png": fetchImageAsPngBlob(url),
@@ -846,471 +1048,900 @@ export default function CinemaStudio({
         }, 1600);
       } catch (error) {
         console.error("Failed to copy the image:", error);
-        onGenerationError?.(
-          "Could not copy the image. Image copy requires HTTPS or localhost.",
-        );
+        toast.error("Could not copy the image. Image copy requires HTTPS or localhost.");
       }
     },
-    [onGenerationError],
+    [],
   );
 
-  const resetToPrompt = () => {
-    setCanvasUrl(null);
-    setSettings((prev) => ({ ...prev, prompt: "" }));
-    if (textareaRef.current) {
-      setTimeout(() => textareaRef.current?.focus(), 50);
-    }
-  };
+  const visibleHistory = useMemo(() => {
+    const q = historyQuery.trim().toLowerCase();
+    if (!q) return history;
+    return history.filter((entry) =>
+      [
+        entry.settings?.prompt,
+        entry.settings?.camera,
+        entry.settings?.lens,
+        entry.settings?.aperture,
+      ].some((v) => String(v || "").toLowerCase().includes(q)),
+    );
+  }, [history, historyQuery]);
 
-  // ── Render ───────────────────────────────────────────────────────────────
+  const activeCameraAsset = ASSET_URLS[settings.camera] || ASSET_URLS[CAMERAS[0]];
+  const activeLensAsset = ASSET_URLS[settings.lens];
+  const featuredPreset =
+    CINEMA_PRESETS.find((p) => p.id === selectedPresetId) || CINEMA_PRESETS[0];
+
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center bg-black relative overflow-hidden">
-      
-      {/* ── CENTRAL GALLERY AREA ── */}
-      <div className="flex-1 w-full max-w-7xl mx-auto overflow-y-auto custom-scrollbar pb-4 md:pb-40 lg:pb-32 px-2">
-        {history.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full pt-4 animate-fade-in-up">
-            {history.map((entry, idx) => (
-              <div
-                key={entry.timestamp ?? idx}
-                className="relative group rounded-lg overflow-hidden border border-white/10 bg-[#0a0a0a] shadow-xl hover:border-[#22d3ee]/50 transition-all duration-300 flex flex-col cursor-pointer"
-                onClick={() => setFullscreenUrl(entry.url)}
-              >
-                <img
-                  src={entry.url}
-                  alt={copy.card.historyItemAlt.replace("{index}", idx + 1)}
-                  className="w-full aspect-[4/3] object-cover bg-black/40"
-                />
-                
-                {/* Overlay actions */}
-                <div className="absolute top-2 right-2 hidden md:flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button
-                    type="button"
-                    title={copiedPromptIndex === idx ? copy.actions.promptCopied : copy.actions.copyPrompt}
-                    aria-label={copiedPromptIndex === idx ? copy.actions.promptCopied : copy.actions.copyPrompt}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      handleCopyPrompt(entry.settings?.prompt, idx);
-                    }}
-                    className={`flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-black/60 font-black backdrop-blur-md transition-all hover:bg-[#22d3ee] hover:text-black ${
-                      copiedPromptIndex === idx ? "text-[#22d3ee]" : "text-white"
-                    }`}
-                  >
-                    {copiedPromptIndex === idx ? (
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <path d="M5 12l4 4L19 6" />
-                      </svg>
-                    ) : (
-                      <CopyContentIcon kind="text" size={17} />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    title={copiedImageIndex === idx ? copy.actions.imageCopied : copy.actions.copyImage}
-                    aria-label={copiedImageIndex === idx ? copy.actions.imageCopied : copy.actions.copyImage}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      handleCopyImage(entry.url, idx);
-                    }}
-                    className={`flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-black/60 backdrop-blur-md transition-all hover:bg-[#22d3ee] hover:text-black ${
-                      copiedImageIndex === idx ? "text-[#22d3ee]" : "text-white"
-                    }`}
-                  >
-                    {copiedImageIndex === idx ? (
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <path d="M5 12l4 4L19 6" />
-                      </svg>
-                    ) : (
-                      <CopyContentIcon kind="image" size={17} />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    title={copy.actions.download}
-                    onClick={async (e) => {
-                      e.stopPropagation();
-                      try {
-                        const response = await fetch(entry.url);
-                        const blob = await response.blob();
-                        const blobUrl = URL.createObjectURL(blob);
-                        const a = document.createElement("a");
-                        a.href = blobUrl;
-                        a.download = `cinema-shot-${entry.id || idx}.jpg`;
-                        document.body.appendChild(a);
-                        a.click();
-                        document.body.removeChild(a);
-                        URL.revokeObjectURL(blobUrl);
-                      } catch {
-                        window.open(entry.url, "_blank");
-                      }
-                    }}
-                    className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-[#22d3ee] hover:text-black transition-all border border-white/10"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    title={copy.actions.delete}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (confirm(copy.actions.deleteConfirm)) {
-                        setInternalHistory(prev => prev.filter((_, i) => i !== idx));
-                      }
-                    }}
-                    className="p-2 bg-black/60 backdrop-blur-md rounded-full text-red-400 hover:bg-red-500 hover:text-white transition-all border border-white/10"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <polyline points="3 6 5 6 21 6" />
-                      <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
-                      <line x1="10" y1="11" x2="10" y2="17" />
-                      <line x1="14" y1="11" x2="14" y2="17" />
-                    </svg>
-                  </button>
-                </div>
-                <MobileGenerationActions
-                  actions={[
-                    {
-                      kind: "text",
-                      label: copy.actions.copyPrompt,
-                      onSelect: () =>
-                        handleCopyPrompt(entry.settings?.prompt, idx),
-                    },
-                    {
-                      kind: "image",
-                      label: copy.actions.copyImage,
-                      onSelect: () => handleCopyImage(entry.url, idx),
-                    },
-                    {
-                      kind: "download",
-                      label: copy.actions.download,
-                      onSelect: async () => {
-                        try {
-                          const response = await fetch(entry.url);
-                          const blob = await response.blob();
-                          const blobUrl = URL.createObjectURL(blob);
-                          const anchor = document.createElement("a");
-                          anchor.href = blobUrl;
-                          anchor.download = `cinema-shot-${entry.id || idx}.jpg`;
-                          document.body.appendChild(anchor);
-                          anchor.click();
-                          document.body.removeChild(anchor);
-                          URL.revokeObjectURL(blobUrl);
-                        } catch {
-                          window.open(entry.url, "_blank");
-                        }
-                      },
-                    },
-                    {
-                      kind: "delete",
-                      label: copy.actions.delete,
-                      danger: true,
-                      onSelect: () => {
-                        if (confirm(copy.actions.deleteConfirm)) {
-                          setInternalHistory((prev) => prev.filter((_, i) => i !== idx));
-                        }
-                      },
-                    },
-                  ]}
-                />
+    <div className="video-studio-workspace relative flex h-full min-h-0 w-full flex-col overflow-x-hidden overflow-y-auto custom-scrollbar bg-[#09090a] text-white xl:flex-row xl:overflow-hidden light:!bg-slate-50 light:!text-zinc-900">
+      {/* ─── LEFT SIDEBAR CONTROLS (matches Image, Video, Audio & LipSync Studios) ─── */}
+      <aside
+        className={`${history.length > 0 ? "order-2 h-auto" : "order-1 h-full"} relative flex min-h-0 max-h-none w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:order-1 xl:h-full xl:w-[clamp(350px,22vw,425px)] xl:border-b-0 xl:border-r light:!border-zinc-200 light:!bg-white`}
+      >
+        <nav
+          className="flex h-12 min-w-0 shrink-0 items-stretch gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200"
+          aria-label={copy.tabs.studioNavigation}
+        >
+          <button
+            type="button"
+            aria-pressed="false"
+            onClick={() => onNavigateTab?.("image")}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+          >
+            {copy.tabs.aiModels}
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            onClick={() => onNavigateTab?.("image-effects")}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+          >
+            {copy.tabs.effects}
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            onClick={() => onNavigateTab?.("layers")}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+          >
+            {copy.tabs.layers}
+          </button>
+          <button
+            type="button"
+            aria-pressed="true"
+            onClick={() => {
+              setWorkspaceView("history");
+              setShowExamples(history.length === 0 && !isGenerating);
+            }}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-[#edff52] transition-colors light:!text-[#718400]"
+          >
+            {copy.tabs.cinema}
+            <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#edff52] light:!bg-[#718400]" />
+          </button>
+        </nav>
 
-                {/* Details */}
-                <div className="p-3 bg-black/80 backdrop-blur-sm border-t border-white/5 flex-1 flex flex-col justify-between gap-2">
-                  <p
-                    className="w-full text-left text-xs line-clamp-3 leading-relaxed text-white/70"
-                    title={entry.settings?.prompt || copy.card.noPrompt}
-                  >
-                    {entry.settings?.prompt || copy.card.noPrompt}
-                  </p>
-                  <span className="sr-only" aria-live="polite">
-                    {copiedPromptIndex === idx
-                      ? copy.actions.promptCopied
-                      : copiedImageIndex === idx
-                        ? copy.actions.imageCopied
-                        : ""}
-                  </span>
-                  <div className="flex items-center mt-1 flex-wrap gap-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold text-[#22d3ee] px-2 py-0.5 bg-[#22d3ee]/10 rounded border border-[#22d3ee]/20">
-                        {copy.card.badge}
-                      </span>
-                      {entry.settings?.camera && (
-                        <span className="text-[10px] text-white/40">{entry.settings.camera}</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center h-full text-center px-4 animate-fade-in-up transition-all duration-700 min-h-[50vh]">
-            {/* Overlapping floating cards */}
-            <div className="flex items-center justify-center gap-1.5 md:gap-3 mb-10 select-none scale-90 sm:scale-100">
-              <div className="w-18 h-22 sm:w-24 sm:h-28 rounded-2xl border border-white/10 shadow-2xl -rotate-[12deg] transform hover:rotate-0 hover:scale-110 hover:z-20 transition-all duration-300 overflow-hidden bg-white/[0.01] flex-shrink-0">
-                <img
-                  src="https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/sdxl-image.avif"
-                  alt="Creative asset 1"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="w-18 h-22 sm:w-24 sm:h-28 rounded-2xl border border-white/10 shadow-2xl -rotate-[4deg] transform hover:rotate-0 hover:scale-110 hover:z-20 transition-all duration-300 overflow-hidden bg-white/[0.01] -ml-3 sm:-ml-4 flex-shrink-0">
-                <img
-                  src="https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/chroma-image.avif"
-                  alt="Creative asset 2"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="w-18 h-18 sm:w-24 sm:h-24 rounded-full border border-white/10 shadow-2xl rotate-[6deg] transform hover:rotate-0 hover:scale-110 hover:z-20 transition-all duration-300 overflow-hidden bg-white/[0.01] -ml-3 sm:-ml-4 flex-shrink-0">
-                <img
-                  src="https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/neta-lumina.avif"
-                  alt="Creative asset 3"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="w-18 h-22 sm:w-24 sm:h-28 rounded-2xl border border-white/10 shadow-2xl rotate-[12deg] transform hover:rotate-0 hover:scale-110 hover:z-20 transition-all duration-300 overflow-hidden bg-white/[0.01] -ml-3 sm:-ml-4 flex-shrink-0">
-                <img
-                  src="https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/perfect-pony-xl.avif"
-                  alt="Creative asset 4"
-                  className="w-full h-full object-cover"
-                />
-              </div>
+        <div className="min-h-0 min-w-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto custom-scrollbar p-4">
+          {/* Camera Rig Card */}
+          <section className="space-y-2" aria-label={copy.rig.label}>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-xs font-medium text-white/55 light:!text-zinc-600">
+                {copy.rig.label}
+              </h3>
+              <InfoTooltip text={copy.rig.description} label={copy.rig.label} />
             </div>
 
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-4 text-center px-4 flex flex-col items-center">
-              <span className="text-white font-black uppercase text-xl sm:text-3xl tracking-wide mb-1 opacity-90">{copy.empty.kicker}</span>
-              <span className="text-[#22d3ee] font-black uppercase text-2xl sm:text-4xl sm:mt-1 tracking-tight">
-                {copy.empty.title}
-              </span>
-            </h1>
-            <p className="text-white/40 text-xs sm:text-sm font-medium tracking-wide text-center max-w-lg leading-relaxed px-4">
-              {copy.empty.description}
-            </p>
-          </div>
-        )}
-      </div>
-
-      {/* ── BOTTOM PROMPT BAR ── */}
-      <PromptComposer
-        positionClassName="relative shrink-0 w-full px-2 pb-2 md:px-0 md:pb-0 md:absolute md:bottom-4 md:left-0 md:right-0 md:mx-auto md:max-w-[95%] lg:max-w-4xl z-30 transition-all duration-700 animate-fade-in-up"
-        style={null}
-      >
-          {/* Upper Row: Image Upload & Textarea */}
-          <div className="flex items-start gap-4 w-full px-1">
-            {/* Image Upload Button */}
-            <div
-              className="relative pt-0.5"
-              onDragEnter={handleImageDragEnter}
-              onDragLeave={handleImageDragLeave}
-              onDragOver={handleImageDragOver}
-              onDrop={handleImageDrop}
-            >
-              <input
-                type="file"
-                ref={imageInputRef}
-                className="hidden"
-                accept="image/*"
-                onChange={handleImageUpload}
-              />
-
+            <div className="space-y-3 rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-2 light:!border-zinc-200 light:!bg-zinc-50">
               <button
-                onClick={() =>
-                  uploadedImage
-                    ? removeImage()
-                    : imageInputRef.current?.click()
-                }
-                disabled={isUploadingImage}
-                className={promptMediaButtonClassName({
-                  active: Boolean(uploadedImage) || isImageDragging,
-                }) + (isImageDragging ? " ring-2 ring-[#22d3ee] ring-offset-1 ring-offset-black scale-105" : "")}
+                type="button"
+                onClick={() => setIsOverlayOpen(true)}
+                className="group/rig relative flex h-[136px] w-full items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-gradient-to-br from-[#17181d] via-[#101014] to-[#08080a] text-left transition-colors hover:border-[#edff52]/45 light:!border-zinc-200 light:!from-zinc-100 light:!via-zinc-50 light:!to-white light:hover:!border-[#718400]/45"
               >
-                {isUploadingImage ? (
-                  <div className="flex flex-col items-center justify-center w-full h-full absolute inset-0 bg-black/80 z-20 backdrop-blur-[2px]">
-                    <svg className="w-8 h-8 -rotate-90">
-                      <circle
-                        cx="16"
-                        cy="16"
-                        r="14"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        fill="transparent"
-                        className="text-white/10"
-                      />
-                      <circle
-                        cx="16"
-                        cy="16"
-                        r="14"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        fill="transparent"
-                        strokeDasharray={88}
-                        strokeDashoffset={88 - (88 * imageUploadProgress) / 100}
-                        className="text-primary transition-all duration-300"
-                      />
-                    </svg>
-                    <span className="absolute text-[8px] font-bold text-white">
-                      {imageUploadProgress}%
-                    </span>
-                  </div>
-                ) : uploadedImage ? (
-                  <div className="relative w-full h-full group">
+                <div className="flex items-center justify-center gap-4 px-4 pb-6">
+                  {activeCameraAsset && (
                     <img
-                      src={uploadedImage}
-                      alt={copy.referenceImage.alt}
-                      className="w-full h-full object-cover opacity-80 group-hover:opacity-40 transition-opacity"
+                      src={activeCameraAsset}
+                      alt={settings.camera}
+                      className="h-16 w-16 object-contain drop-shadow-xl transition-transform duration-300 group-hover/rig:scale-105"
                     />
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-white">
-                        <path d="M18 6L6 18M6 6l12 12" />
-                      </svg>
-                    </div>
-                  </div>
-                ) : (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-white/40 group-hover:text-[#22d3ee] transition-colors">
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                    <circle cx="8.5" cy="8.5" r="1.5" />
-                    <polyline points="21 15 16 10 5 21" />
-                  </svg>
-                )}
+                  )}
+                  {activeLensAsset && (
+                    <img
+                      src={activeLensAsset}
+                      alt={settings.lens}
+                      className="h-14 w-14 object-contain opacity-90 drop-shadow-xl transition-transform duration-300 group-hover/rig:scale-105"
+                    />
+                  )}
+                </div>
+                <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent light:!from-zinc-100/95 light:!via-zinc-50/50 light:!to-transparent" />
+                <span className="absolute left-3 top-3 rounded border border-white/15 bg-zinc-950/75 px-2 py-1 text-[10px] font-medium text-white backdrop-blur-sm light:!border-zinc-200 light:!bg-white/90 light:!text-zinc-800 light:shadow-sm">
+                  {settings.focal}mm · {settings.aperture}
+                </span>
+                <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-zinc-950/75 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm light:!border-zinc-200 light:!bg-white/90 light:!text-zinc-900 light:shadow-sm">
+                  <FiSliders size={11} aria-hidden="true" />
+                  <span>{copy.rig.change}</span>
+                </span>
+                <span className="absolute inset-x-3 bottom-2.5 truncate text-left text-xs font-medium text-white light:!text-zinc-900">
+                  {settings.camera} · {settings.lens}
+                </span>
               </button>
             </div>
+          </section>
 
-            <PromptTextarea
+          {/* Prompt */}
+          <div className="space-y-1.5">
+            <FieldLabel
+              htmlFor="cinema-studio-prompt"
+              label={copy.prompt.label}
+              required
+              description={copy.prompt.description}
+            />
+            <textarea
+              id="cinema-studio-prompt"
               ref={textareaRef}
               value={settings.prompt}
               onChange={(e) =>
                 setSettings((prev) => ({ ...prev, prompt: e.target.value }))
               }
+              rows={4}
               placeholder={copy.prompt.placeholder}
+              className="min-h-[112px] max-h-56 w-full resize-y rounded-lg border border-white/10 bg-[#0d0d0e] px-3 py-2.5 text-xs leading-5 text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-900 light:placeholder:!text-zinc-400"
             />
           </div>
 
-          {/* Bottom Row: Controls & Generate */}
-          <PromptFooter>
-            <PromptControls>
-              {/* Aspect Ratio Button */}
-              <div className="relative">
-                <button
-                  ref={arBtnRef}
-                  className={promptControlClassName({
-                    active: openDropdown === "ar",
-                    className: "text-xs font-semibold",
-                  })}
-                  onClick={() =>
-                    setOpenDropdown((d) => (d === "ar" ? null : "ar"))
-                  }
-                >
-                  <PromptAspectRatioIcon />
-                  {settings.aspect_ratio}
-                </button>
-                {openDropdown === "ar" && (
-                  <Dropdown
-                    title={copy.dropdowns.aspectRatio}
-                    items={ASPECT_RATIOS}
-                    selected={settings.aspect_ratio}
-                    onSelect={(val) =>
-                      setSettings((prev) => ({ ...prev, aspect_ratio: val }))
-                    }
-                    triggerRef={arBtnRef}
-                    onClose={() => setOpenDropdown(null)}
-                  />
-                )}
-              </div>
+          {/* Reference Image */}
+          <ReferenceFrameDropzone
+            value={uploadedImage}
+            uploadState={uploadState}
+            progress={imageUploadProgress}
+            onUpload={handleImageUpload}
+            onClear={() => {
+              setUploadedImage(null);
+              setUploadState(UPLOAD_STATE.IDLE);
+            }}
+            copy={copy}
+          />
 
-              {/* Resolution Button */}
-              <div className="relative">
-                <button
-                  ref={resBtnRef}
-                  className={promptControlClassName({
-                    active: openDropdown === "res",
-                    className: "text-xs font-semibold",
-                  })}
-                  onClick={() =>
-                    setOpenDropdown((d) => (d === "res" ? null : "res"))
-                  }
-                >
-                  <PromptQualityIcon />
-                  {resolution}
-                </button>
-                {openDropdown === "res" && (
-                  <Dropdown
-                    title={copy.dropdowns.resolution}
-                    items={RESOLUTIONS}
-                    selected={resolution}
-                    onSelect={setResolution}
-                    triggerRef={resBtnRef}
-                    onClose={() => setOpenDropdown(null)}
-                  />
-                )}
-              </div>
+          {/* Camera & Optical Controls */}
+          <CinemaDropdown
+            label={copy.rig.cameraLabel}
+            options={CAMERAS}
+            value={settings.camera}
+            onChange={(camera) => setSettings((prev) => ({ ...prev, camera }))}
+            getIconUrl={(item) => ASSET_URLS[item]}
+            copy={copy}
+          />
 
-              {/* Summary Card (triggers overlay) */}
-              <button
-                className={promptControlClassName({
-                  className: "text-left overflow-hidden text-xs font-semibold text-white/70 hover:text-white",
-                })}
-                onClick={() => setIsOverlayOpen(true)}
-              >
-                <div className="w-1.5 h-1.5 bg-[#22d3ee] rounded-full shadow-lg shadow-[#22d3ee]/20 shrink-0" />
-                <span className="max-w-[120px] truncate text-xs font-semibold text-white/70 group-hover:text-[#22d3ee] transition-colors">
-                  {settings.camera} · {formatSummaryValue()}
-                </span>
-              </button>
-            </PromptControls>
+          <CinemaDropdown
+            label={copy.rig.lensLabel}
+            options={LENSES}
+            value={settings.lens}
+            onChange={(lens) => setSettings((prev) => ({ ...prev, lens }))}
+            getIconUrl={(item) => ASSET_URLS[item]}
+            copy={copy}
+          />
 
-            {/* Generate Button */}
-            <PromptAction
-              disabled={isGenerating || !settings.prompt.trim()}
-              onClick={handleGenerate}
+          <div className="grid grid-cols-2 gap-3">
+            <CinemaDropdown
+              label={copy.rig.focalLabel}
+              options={FOCAL_LENGTHS}
+              value={settings.focal}
+              onChange={(focal) => setSettings((prev) => ({ ...prev, focal }))}
+              formatLabel={(v) => `${v}mm`}
+              compact
+              copy={copy}
+            />
+            <CinemaDropdown
+              label={copy.rig.apertureLabel}
+              options={APERTURES}
+              value={settings.aperture}
+              onChange={(aperture) => setSettings((prev) => ({ ...prev, aperture }))}
+              getIconUrl={(item) => ASSET_URLS[item]}
+              compact
+              copy={copy}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <CinemaDropdown
+              label={copy.dropdowns.aspectRatio}
+              description={copy.dropdowns.aspectRatioDesc}
+              options={ASPECT_RATIOS}
+              value={settings.aspect_ratio}
+              onChange={(aspect_ratio) =>
+                setSettings((prev) => ({ ...prev, aspect_ratio }))
+              }
+              compact
+              copy={copy}
+            />
+            <CinemaDropdown
+              label={copy.dropdowns.resolution}
+              description={copy.dropdowns.resolutionDesc}
+              options={RESOLUTIONS}
+              value={resolution}
+              onChange={setResolution}
+              compact
+              copy={copy}
+            />
+          </div>
+        </div>
+
+        {/* Sticky Generate Footer */}
+        <div className="shrink-0 border-t border-white/[0.08] bg-[#101011] p-4 light:!border-zinc-200 light:!bg-white">
+          <button
+            type="button"
+            onClick={handleGenerate}
+            disabled={isGenerating || uploadState === UPLOAD_STATE.UPLOADING || !settings.prompt.trim()}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#edff52] px-4 text-sm font-medium text-black transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isGenerating ? (
+              <>
+                <FiLoader size={15} className="animate-spin" aria-hidden="true" />
+                <span>{copy.prompt.generating}</span>
+              </>
+            ) : (
+              <>
+                <span>{copy.prompt.generate}</span>
+                <GenerationCost generate={generateImage} params={buildCinemaParams()} />
+              </>
+            )}
+          </button>
+        </div>
+      </aside>
+
+      {/* ─── RIGHT WORKSPACE PANEL ─── */}
+      <main
+        className={`${history.length > 0 ? "order-1 min-h-0" : "order-2 min-h-full"} min-w-0 w-full flex-none overflow-y-auto custom-scrollbar bg-[#09090a] xl:order-2 xl:min-h-0 xl:w-auto xl:flex-1 light:!bg-slate-50`}
+      >
+        <div className="mx-auto flex min-h-full w-full max-w-[1600px] flex-col p-4">
+          <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <nav
+              className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#111112] p-0.5 light:!border-zinc-200 light:!bg-white"
+              role="tablist"
+              aria-label={copy.workspace.tabs}
             >
-              {isGenerating ? (
-                <>
-                  <span className="animate-spin inline-block text-black">◌</span>
-                  <span>{copy.prompt.generating}</span>
-                </>
-              ) : (
-                <>
-                  <span>{copy.prompt.generate}</span>
-                  <GenerationCost generate={generateImage} params={buildCinemaParams()} />
-                </>
+              {[
+                {
+                  id: "history",
+                  label: copy.workspace.history,
+                  icon: <FiClock aria-hidden="true" />,
+                  count: history.length,
+                },
+                {
+                  id: "library",
+                  label: copy.workspace.library,
+                  icon: <FiFolder aria-hidden="true" />,
+                  count: CINEMA_PRESETS.length,
+                },
+                {
+                  id: "how",
+                  label: copy.workspace.howItWorks,
+                  icon: <FiInfo aria-hidden="true" />,
+                },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={workspaceView === tab.id}
+                  onClick={() => {
+                    setWorkspaceView(tab.id);
+                    setShowExamples(false);
+                  }}
+                  className={`flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-medium transition ${
+                    workspaceView === tab.id
+                      ? "bg-[#1d1d20] text-white light:!bg-zinc-100 light:!text-zinc-900"
+                      : "text-white/55 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                  }`}
+                >
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                  {tab.count !== undefined && (
+                    <span className="rounded-full bg-white/[0.07] px-1.5 py-0.5 text-[10px] text-white/50 light:!bg-zinc-200/80 light:!text-zinc-600">
+                      {tab.count}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </nav>
+          </header>
+
+          {/* Error Feedback Banner */}
+          {workspaceView === "history" && generateError && (
+            <section className="mb-4 flex justify-center">
+              <div className="flex w-full max-w-md flex-col items-center gap-3 rounded-xl border border-red-500/25 bg-red-500/10 p-5 text-center">
+                <span className="text-xs font-semibold uppercase tracking-wider text-red-400 light:!text-red-600">
+                  {copy.result.errorHeading}
+                </span>
+                <p className="text-sm leading-relaxed text-white light:!text-zinc-900">
+                  {generateError}
+                </p>
+              </div>
+            </section>
+          )}
+
+          {/* Library View OR Initial Featured Showcase View */}
+          {(workspaceView === "library" ||
+            (workspaceView === "history" && showExamples && history.length === 0 && !isGenerating && !generateError)) && (
+            <div className="flex flex-col gap-6 pb-6">
+              {featuredPreset && (
+                <section
+                  className="grid overflow-hidden rounded-xl border border-white/[0.08] bg-[#111112] light:!border-zinc-200 light:!bg-white lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]"
+                  aria-labelledby="cinema-featured-rig-title"
+                >
+                  <div className="flex min-w-0 flex-col justify-center p-5 sm:p-7">
+                    <span className="mb-3 w-fit rounded border border-white/10 px-2 py-1 text-[10px] font-medium text-white/50 light:!border-zinc-200 light:!text-zinc-500">
+                      {copy.workspace.featuredRig}
+                    </span>
+                    <h1
+                      id="cinema-featured-rig-title"
+                      className="max-w-xl text-3xl font-semibold uppercase leading-[1.02] tracking-tight sm:text-5xl"
+                    >
+                      {settings.camera}
+                    </h1>
+                    <p className="mt-3 max-w-xl text-sm leading-6 text-white/55 light:!text-zinc-600">
+                      {settings.lens} · {settings.focal}mm · {settings.aperture} · {settings.aspect_ratio} · {resolution}
+                    </p>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setIsOverlayOpen(true)}
+                        className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#edff52] px-3.5 text-xs font-medium text-black transition hover:brightness-95"
+                      >
+                        <FiSliders size={13} aria-hidden="true" />
+                        <span>{copy.workspace.useRig}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWorkspaceView("how");
+                          setShowExamples(false);
+                        }}
+                        className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3.5 text-xs font-medium text-white/75 transition hover:border-white/20 hover:text-white light:!border-zinc-200 light:!text-zinc-700 light:hover:!bg-zinc-50"
+                      >
+                        {copy.workspace.howItWorks}
+                        <FiInfo aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="relative flex min-h-[220px] items-center justify-center overflow-hidden bg-gradient-to-br from-[#1b1c22] via-[#121216] to-[#08080a] p-6 sm:min-h-[300px] light:!from-zinc-100 light:!via-zinc-50 light:!to-white">
+                    <div className="flex items-center justify-center gap-6">
+                      {activeCameraAsset && (
+                        <img
+                          src={activeCameraAsset}
+                          alt={settings.camera}
+                          className="h-32 w-32 object-contain drop-shadow-2xl sm:h-40 sm:w-40"
+                        />
+                      )}
+                      {activeLensAsset && (
+                        <img
+                          src={activeLensAsset}
+                          alt={settings.lens}
+                          className="h-24 w-24 object-contain opacity-95 drop-shadow-2xl sm:h-32 sm:w-32"
+                        />
+                      )}
+                    </div>
+                    <span className="absolute left-3 top-3 rounded border border-white/10 bg-zinc-950/75 px-2 py-1 text-[10px] font-medium text-white backdrop-blur-sm light:!border-zinc-200 light:!bg-white/90 light:!text-zinc-800 light:shadow-sm">
+                      {settings.focal}mm · {settings.aperture}
+                    </span>
+                  </div>
+                </section>
               )}
-            </PromptAction>
-          </PromptFooter>
-      </PromptComposer>
+
+              <section aria-labelledby="cinema-presets-title">
+                <div className="mb-2.5 flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <h2
+                      id="cinema-presets-title"
+                      className="text-2xl font-semibold uppercase tracking-tight"
+                    >
+                      {copy.workspace.moreLikeThis}
+                    </h2>
+                    <p className="mt-1 text-xs leading-5 text-white/50 light:!text-zinc-600">
+                      {copy.workspace.explorePresetsDescription}
+                    </p>
+                  </div>
+                  <span className="text-xs text-white/40 light:!text-zinc-500">
+                    {copy.workspace.presetCount.replace("{count}", String(CINEMA_PRESETS.length))}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+                  {CINEMA_PRESETS.map((preset) => {
+                    const isSelected = preset.id === selectedPresetId;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => applyPreset(preset)}
+                        className={`group relative isolate flex flex-col overflow-hidden rounded-xl border bg-[#111112] text-left transition light:!bg-white ${
+                          isSelected
+                            ? "border-[#edff52] ring-1 ring-[#edff52]/40 light:!border-[#718400] light:!ring-[#718400]/30"
+                            : "border-white/[0.08] hover:border-white/20 light:!border-zinc-200 light:hover:!border-zinc-300"
+                        }`}
+                      >
+                        <span className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#191a20] to-[#0b0b0d] p-5 light:!from-zinc-100 light:!to-white">
+                          <img
+                            src={preset.image}
+                            alt={preset.name}
+                            loading="lazy"
+                            className="h-24 w-24 -translate-y-2 object-contain drop-shadow-xl transition-transform duration-300 group-hover:scale-110"
+                          />
+                          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-3 pb-2.5 pt-6 light:!from-zinc-100/95 light:!via-zinc-50/75 light:!to-transparent">
+                            <span className="block truncate text-xs font-medium text-white light:!text-zinc-900">
+                              {preset.name}
+                            </span>
+                            <span className="block truncate text-[10px] text-white/65 light:!text-zinc-600">
+                              {preset.focal}mm · {preset.aperture} · {preset.aspect_ratio}
+                            </span>
+                          </span>
+                          {isSelected && (
+                            <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#edff52] text-black shadow-sm">
+                              <FiCheck size={14} aria-hidden="true" />
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Saved Shots in Library (matches Video & Image Studio: hidden when empty) */}
+              {workspaceView === "library" && savedLibrary.length > 0 && (
+                <section aria-labelledby="cinema-saved-library-title" className="pt-2">
+                  <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <h2
+                        id="cinema-saved-library-title"
+                        className="text-lg font-medium tracking-tight"
+                      >
+                        {copy.workspace.libraryTitle}
+                      </h2>
+                      <p className="mt-1 text-xs leading-5 text-white/50 light:!text-zinc-600">
+                        {copy.workspace.libraryDescription}
+                      </p>
+                    </div>
+                    <span className="text-xs text-white/45 light:!text-zinc-500">
+                      {copy.workspace.resultCount.replace("{count}", String(savedLibrary.length))}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
+                    {savedLibrary.map((entry, idx) => (
+                      <div
+                        key={entry.id || entry.url || idx}
+                        onClick={() => setFullscreenUrl(entry.url)}
+                        className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#101011] transition-colors hover:border-white/20 light:!border-zinc-200 light:!bg-white"
+                      >
+                        <img
+                          src={entry.url}
+                          alt={copy.card.historyItemAlt.replace("{index}", idx + 1)}
+                          className="aspect-[4/3] w-full bg-black/40 object-cover transition-opacity hover:opacity-85 light:!bg-zinc-100"
+                        />
+                        <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] p-3 light:!border-zinc-100">
+                          <span className="truncate text-xs font-medium text-white light:!text-zinc-900">
+                            {entry.settings?.prompt || copy.card.noPrompt}
+                          </span>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                downloadShotUrl(entry.url, `cinema-shot-${entry.id || idx}.jpg`);
+                              }}
+                              aria-label={copy.actions.download}
+                              className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 text-white/60 transition hover:border-white/25 hover:text-white light:!border-zinc-200 light:!text-zinc-600"
+                            >
+                              <FiDownload size={12} aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleSavedShot(entry);
+                              }}
+                              aria-label={copy.workspace.removeFromLibrary}
+                              className="flex h-7 items-center gap-1 rounded-md border border-[#edff52]/30 bg-[#edff52]/10 px-2 text-[11px] text-[#edff52] light:!border-[#718400]/30 light:!bg-[#718400]/10 light:!text-[#718400]"
+                            >
+                              <FiCheck size={11} aria-hidden="true" />
+                              {copy.workspace.saved}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+          )}
+
+          {/* How It Works View */}
+          {workspaceView === "how" && (
+            <section className="animate-fade-in-up pb-6" aria-labelledby="cinema-studio-how-title">
+              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-[#edff52] light:!text-[#718400]">
+                {copy.workspace.howItWorks}
+              </p>
+              <h2 id="cinema-studio-how-title" className="text-xl font-medium tracking-tight">
+                {copy.workspace.howTitle}
+              </h2>
+              <p className="mt-1.5 max-w-2xl text-sm leading-5 text-white/50 light:!text-zinc-600">
+                {copy.workspace.howDescription}
+              </p>
+              <div className="mt-5 grid gap-3 md:grid-cols-3">
+                {copy.workspace.steps.map((step, index) => (
+                  <article
+                    key={step.title}
+                    className="rounded-xl border border-white/[0.08] bg-[#111112] p-4 light:!border-zinc-200 light:!bg-white"
+                  >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#edff52] text-sm font-medium text-black">
+                      {index + 1}
+                    </span>
+                    <h3 className="mt-3 text-sm font-medium">{step.title}</h3>
+                    <p className="mt-1.5 text-xs leading-5 text-white/50 light:!text-zinc-600">
+                      {step.description}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* History View */}
+          {workspaceView === "history" && (!showExamples || history.length > 0 || isGenerating) && (
+            <>
+              {(history.length > 0 || isGenerating) && (
+                <section className="mb-4" aria-labelledby="cinema-history-title">
+                  <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <h1 id="cinema-history-title" className="text-xl font-medium tracking-tight">
+                        {copy.workspace.historyTitle}
+                      </h1>
+                      <p className="mt-1 text-xs leading-5 text-white/50 light:!text-zinc-600">
+                        {copy.workspace.historyDescription}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-white/45 light:!text-zinc-500">
+                        {copy.workspace.resultCount.replace("{count}", String(visibleHistory.length))}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setHistoryLayout((l) => (l === "grid" ? "list" : "grid"))}
+                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-white/55 transition hover:border-white/25 hover:text-white light:!border-zinc-200 light:!text-zinc-600"
+                        aria-label={historyLayout === "grid" ? copy.workspace.showList : copy.workspace.showGrid}
+                        title={historyLayout === "grid" ? copy.workspace.showList : copy.workspace.showGrid}
+                      >
+                        {historyLayout === "grid" ? <FiList aria-hidden="true" /> : <FiGrid aria-hidden="true" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {history.length > 0 && (
+                    <label className="relative block w-full sm:max-w-sm">
+                      <FiSearch
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/35 light:!text-zinc-400"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="search"
+                        value={historyQuery}
+                        onChange={(e) => setHistoryQuery(e.target.value)}
+                        placeholder={copy.workspace.searchShots}
+                        aria-label={copy.workspace.searchShots}
+                        className="h-9 w-full rounded-lg border border-white/10 bg-[#111112] pl-9 pr-3 text-xs text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-white light:!text-zinc-900 light:placeholder:!text-zinc-400"
+                      />
+                    </label>
+                  )}
+                </section>
+              )}
+
+              {(visibleHistory.length > 0 || isGenerating) ? (
+                <div
+                  className={`grid w-full grid-cols-1 gap-3 pb-6 ${
+                    historyLayout === "grid" ? "md:grid-cols-2 2xl:grid-cols-3" : ""
+                  }`}
+                >
+                  {isGenerating && !generateError && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className={`flex flex-col overflow-hidden rounded-xl border border-[#edff52]/35 bg-[#101011] light:!border-[#718400]/35 light:!bg-white ${
+                        historyLayout === "list" ? "md:flex-row" : ""
+                      }`}
+                    >
+                      <div
+                        className={`flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 bg-[#0c0c0e] px-4 text-center light:!bg-zinc-50 ${
+                          historyLayout === "list" ? "md:w-64 md:shrink-0" : ""
+                        }`}
+                      >
+                        <div className="relative flex h-12 w-12 items-center justify-center">
+                          <div className="absolute inset-0 animate-spin rounded-full border-2 border-white/10 border-t-[#edff52] light:!border-zinc-300 light:!border-t-[#718400]" />
+                          <FiCamera
+                            size={18}
+                            className="animate-pulse text-[#edff52] light:!text-[#718400]"
+                            aria-hidden="true"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#edff52] light:!text-[#718400]">
+                            {copy.result.loadingHeading}
+                          </div>
+                          <div className="text-[11px] text-white/50 light:!text-zinc-500">
+                            {copy.result.loadingSubtext}
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        className={`flex flex-1 flex-col justify-between gap-2 border-t border-white/[0.06] bg-[#111112] p-3 light:!border-zinc-100 light:!bg-white ${
+                          historyLayout === "list" ? "md:min-w-0 md:border-l md:border-t-0" : ""
+                        }`}
+                      >
+                        <p className="line-clamp-2 text-xs leading-relaxed text-white/75 light:!text-zinc-700">
+                          {settings.prompt.trim() || copy.card.noPrompt}
+                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="rounded-md border border-[#edff52]/25 bg-[#edff52]/10 px-2 py-0.5 text-[10px] font-medium text-[#edff52] light:!border-[#718400]/25 light:!bg-[#718400]/10 light:!text-[#718400]">
+                              {settings.camera}
+                            </span>
+                            <span className="text-[10px] text-white/45 light:!text-zinc-500">
+                              {settings.focal}mm · {settings.aperture}
+                            </span>
+                          </div>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#edff52] light:!text-[#718400]">
+                            <FiLoader size={11} className="animate-spin" aria-hidden="true" />
+                            <span>{copy.prompt.generating}</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {visibleHistory.map((entry, idx) => {
+                    const entryKey = String(entry.id || entry.url || entry.timestamp || idx);
+                    const isSaved = savedEntryKeys.has(String(entry.id || entry.url));
+                    const isArmedDelete = armedDeleteId === entryKey;
+                    const listView = historyLayout === "list";
+                    return (
+                      <div
+                        key={entryKey}
+                        onClick={() => setFullscreenUrl(entry.url)}
+                        className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#101011] transition-colors hover:border-white/20 light:!border-zinc-200 light:!bg-white ${
+                          listView ? "md:flex-row" : ""
+                        }`}
+                      >
+                        <img
+                          src={entry.url}
+                          alt={copy.card.historyItemAlt.replace("{index}", idx + 1)}
+                          className={`aspect-[4/3] w-full bg-black/40 object-cover transition-opacity hover:opacity-85 light:!bg-zinc-100 ${
+                            listView ? "md:w-64 md:shrink-0" : ""
+                          }`}
+                        />
+
+                        {/* Desktop quick overlay actions */}
+                        <div className="absolute right-2 top-2 hidden flex-col gap-2 opacity-0 transition-opacity group-hover:opacity-100 md:flex">
+                          <button
+                            type="button"
+                            title={copiedPromptIndex === idx ? copy.actions.promptCopied : copy.actions.copyPrompt}
+                            aria-label={copiedPromptIndex === idx ? copy.actions.promptCopied : copy.actions.copyPrompt}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCopyPrompt(entry.settings?.prompt, idx);
+                            }}
+                            className={`flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-zinc-950/75 backdrop-blur-md transition-all hover:bg-[#edff52] hover:text-black light:!bg-zinc-950/80 light:hover:!bg-[#edff52] light:hover:!text-black ${
+                              copiedPromptIndex === idx ? "text-[#edff52] light:!text-[#edff52]" : "text-white light:!text-white"
+                            }`}
+                          >
+                            {copiedPromptIndex === idx ? <FiCheck size={13} /> : <FiCopy size={13} />}
+                          </button>
+                          <button
+                            type="button"
+                            title={copiedImageIndex === idx ? copy.actions.imageCopied : copy.actions.copyImage}
+                            aria-label={copiedImageIndex === idx ? copy.actions.imageCopied : copy.actions.copyImage}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCopyImage(entry.url, idx);
+                            }}
+                            className={`flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-zinc-950/75 backdrop-blur-md transition-all hover:bg-[#edff52] hover:text-black light:!bg-zinc-950/80 light:hover:!bg-[#edff52] light:hover:!text-black ${
+                              copiedImageIndex === idx ? "text-[#edff52] light:!text-[#edff52]" : "text-white light:!text-white"
+                            }`}
+                          >
+                            {copiedImageIndex === idx ? <FiCheck size={13} /> : <FiImage size={13} />}
+                          </button>
+                          <button
+                            type="button"
+                            title={copy.actions.download}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              downloadShotUrl(entry.url, `cinema-shot-${entry.id || idx}.jpg`);
+                            }}
+                            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-zinc-950/75 text-white backdrop-blur-md transition-all hover:bg-[#edff52] hover:text-black light:!bg-zinc-950/80 light:!text-white light:hover:!bg-[#edff52] light:hover:!text-black"
+                          >
+                            <FiDownload size={13} aria-hidden="true" />
+                          </button>
+                        </div>
+
+                        <MobileGenerationActions
+                          actions={[
+                            {
+                              kind: "text",
+                              label: copy.actions.copyPrompt,
+                              onSelect: () => handleCopyPrompt(entry.settings?.prompt, idx),
+                            },
+                            {
+                              kind: "image",
+                              label: copy.actions.copyImage,
+                              onSelect: () => handleCopyImage(entry.url, idx),
+                            },
+                            {
+                              kind: "download",
+                              label: copy.actions.download,
+                              onSelect: () =>
+                                downloadShotUrl(entry.url, `cinema-shot-${entry.id || idx}.jpg`),
+                            },
+                            historyItems == null && {
+                              kind: "delete",
+                              label: copy.actions.delete,
+                              danger: true,
+                              onSelect: () => handleDeleteHistory(entryKey),
+                            },
+                          ]}
+                        />
+
+                        <div
+                          className={`flex flex-1 flex-col justify-between gap-2 border-t border-white/[0.06] bg-[#111112] p-3 light:!border-zinc-100 light:!bg-white ${
+                            listView ? "md:min-w-0 md:border-l md:border-t-0" : ""
+                          }`}
+                        >
+                          <p
+                            className="line-clamp-2 text-xs leading-relaxed text-white/75 light:!text-zinc-700"
+                            title={entry.settings?.prompt || copy.card.noPrompt}
+                          >
+                            {entry.settings?.prompt || copy.card.noPrompt}
+                          </p>
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="rounded-md border border-[#edff52]/25 bg-[#edff52]/10 px-2 py-0.5 text-[10px] font-medium text-[#edff52] light:!border-[#718400]/25 light:!bg-[#718400]/10 light:!text-[#718400]">
+                                {entry.settings?.camera || copy.card.badge}
+                              </span>
+                              {entry.settings?.focal && (
+                                <span className="text-[10px] text-white/45 light:!text-zinc-500">
+                                  {entry.settings.focal}mm · {entry.settings.aperture}
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleSavedShot(entry);
+                                }}
+                                title={isSaved ? copy.workspace.removeFromLibrary : copy.workspace.saveToLibrary}
+                                className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] transition ${
+                                  isSaved
+                                    ? "border-[#edff52]/30 bg-[#edff52]/10 text-[#edff52] light:!border-[#718400]/30 light:!bg-[#718400]/10 light:!text-[#718400]"
+                                    : "border-white/10 text-white/55 hover:border-white/20 hover:text-white light:!border-zinc-200 light:!text-zinc-600"
+                                }`}
+                              >
+                                {isSaved ? <FiCheck size={11} aria-hidden="true" /> : <FiBookmark size={11} aria-hidden="true" />}
+                                <span>{isSaved ? copy.workspace.saved : copy.workspace.save}</span>
+                              </button>
+                              {historyItems == null && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteHistory(entryKey);
+                                  }}
+                                  title={isArmedDelete ? copy.actions.confirmDelete : copy.actions.delete}
+                                  aria-label={isArmedDelete ? copy.actions.confirmDelete : copy.actions.delete}
+                                  className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] transition ${
+                                    isArmedDelete
+                                      ? "border-red-400/50 bg-red-500/15 text-red-300 light:!text-red-600"
+                                      : "border-white/10 text-white/55 hover:border-red-400/35 hover:text-red-300 light:!border-zinc-200 light:!text-zinc-600"
+                                  }`}
+                                >
+                                  <FiTrash2 size={11} aria-hidden="true" />
+                                  {isArmedDelete && <span>{copy.actions.confirmDelete}</span>}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : !isGenerating && !generateError ? (
+                <div className="flex min-h-[220px] flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#101011] px-5 py-7 text-center light:!border-zinc-200 light:!bg-white">
+                  <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.05] text-[#edff52] light:!bg-zinc-100 light:!text-[#718400]">
+                    {history.length > 0 ? <FiSearch size={17} aria-hidden="true" /> : <FiClock size={17} aria-hidden="true" />}
+                  </span>
+                  <h2 className="text-sm font-medium">
+                    {history.length > 0 ? copy.workspace.noHistoryMatches : copy.workspace.historyEmptyTitle}
+                  </h2>
+                  <p className="mt-1.5 max-w-md text-xs leading-5 text-white/45 light:!text-zinc-500">
+                    {history.length > 0 ? copy.workspace.noHistoryMatchesDescription : copy.workspace.historyEmptyDescription}
+                  </p>
+                  {history.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setHistoryQuery("")}
+                      className="mt-3 rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-white/65 transition hover:border-white/25 hover:text-white light:!border-zinc-200 light:!text-zinc-700"
+                    >
+                      {copy.workspace.clearFilters}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setShowExamples(true)}
+                      className="mt-3 rounded-lg bg-[#edff52] px-3.5 py-2 text-xs font-medium text-black transition hover:brightness-95"
+                    >
+                      {copy.workspace.startCreating}
+                    </button>
+                  )}
+                </div>
+              ) : null}
+            </>
+          )}
+        </div>
+      </main>
+
+      {/* Fullscreen Modal */}
       {fullscreenUrl && (
-        <div 
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-sm animate-fade-in"
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-sm animate-fade-in light:!bg-black/90"
           onClick={() => setFullscreenUrl(null)}
         >
           <button
             type="button"
-            className="absolute top-6 right-6 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors border border-white/10"
+            aria-label={copy.cameraOverlay.close}
+            className="absolute right-6 top-6 rounded-full border border-white/10 bg-white/10 p-3 text-white transition-colors hover:bg-white/20 light:!border-white/20 light:!bg-white/15 light:!text-white light:hover:!bg-white/25"
             onClick={(e) => {
               e.stopPropagation();
               setFullscreenUrl(null);
             }}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <FiX size={22} aria-hidden="true" />
           </button>
           <img
             src={fullscreenUrl}
             alt={copy.fullscreen.alt}
-            className="max-w-[95vw] max-h-[95vh] rounded-2xl shadow-2xl object-contain animate-scale-up" 
+            className="max-h-[95vh] max-w-[95vw] rounded-2xl object-contain shadow-2xl animate-scale-up"
             onClick={(e) => e.stopPropagation()}
           />
         </div>
-      )}  
-      {/* ── Camera Controls Overlay ── */}
+      )}
+
+      {/* Interactive 4-Column Camera Rig Overlay */}
       <CameraControlsOverlay
         isOpen={isOverlayOpen}
         onClose={() => setIsOverlayOpen(false)}
         settings={settings}
         onSettingsChange={setSettings}
         copy={copy}
+      />
+
+      <Toaster
+        position="top-right"
+        containerStyle={{ zIndex: 99999 }}
+        toastOptions={{
+          duration: 5000,
+          style: {
+            background: "#18181b",
+            color: "#ffffff",
+            border: "1px solid rgba(255,255,255,0.15)",
+            fontSize: "13px",
+            borderRadius: "12px",
+            boxShadow: "0 10px 30px rgba(0,0,0,0.6)",
+            maxWidth: "440px",
+            wordBreak: "break-word",
+            whiteSpace: "pre-wrap",
+            padding: "12px 16px",
+          },
+        }}
       />
     </div>
   );

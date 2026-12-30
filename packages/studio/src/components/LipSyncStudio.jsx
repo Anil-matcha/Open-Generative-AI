@@ -161,7 +161,7 @@ function InfoTooltip({ text, label }) {
             width: coords.width,
             transform: coords.below ? "translateY(0)" : "translateY(-100%)",
           }}
-          className="pointer-events-none z-[120] rounded-lg border border-white/15 bg-[#18181b] px-3 py-2 text-[11px] font-normal normal-case tracking-normal leading-relaxed text-zinc-100 shadow-2xl light:!border-zinc-700 light:!bg-zinc-900 light:!text-white"
+          className="pointer-events-none z-[120] rounded-lg border border-zinc-200 bg-white px-3 py-2 text-[11px] font-normal normal-case tracking-normal leading-relaxed text-zinc-900 shadow-2xl light:!border-zinc-700 light:!bg-zinc-900 light:!text-white"
         >
           {text}
         </span>

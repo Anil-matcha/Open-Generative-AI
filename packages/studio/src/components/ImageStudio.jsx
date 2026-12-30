@@ -1991,6 +1991,14 @@ export default function ImageStudio({
               >
                 {copy.workspace.layers}
               </button>
+              <button
+                type="button"
+                aria-pressed="false"
+                onClick={() => onNavigateTab("cinema")}
+                className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+              >
+                {copy.workspace.cinema || "Cinema Studio"}
+              </button>
             </>
           )}
         </nav>
