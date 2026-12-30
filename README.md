@@ -8,8 +8,8 @@
 **Community:** Join [Discord](https://discord.com/invite/zpnuBRXhKg) for discussions and support
 
 
-<p align="center"><a href="https://youtu.be/QMpau_yHJ7o"><img src="https://i.ytimg.com/vi/QMpau_yHJ7o/maxresdefault.jpg" width="720"></a></p>
-<p align="center"><a href="https://youtu.be/QMpau_yHJ7o"><b>▶ Watch: How To Run Magi 2.5 API Guide: Uncensored, Spicy, 10x Cheaper Alternative to Seedance 2.6 </b></a></p>
+<p align="center"><a href="https://youtu.be/mdnqMixKiuM"><img src="https://i.ytimg.com/vi/mdnqMixKiuM/maxresdefault.jpg" width="720"></a></p>
+<p align="center"><a href="https://youtu.be/mdnqMixKiuM"><b>▶ Watch: How To Run Qwen Image 3.5 API Guide: Generate and Edit Images (Muapi) </b></a></p>
 
 <p align="center">
   <a href="https://github.com/Anil-matcha/awesome-generative-ai-apps">
