@@ -42,6 +42,9 @@ import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
 import MobileGenerationActions, {
   GenerationCopyButtons,
 } from "./MobileGenerationActions.jsx";
+import UploadedMediaDropdown, {
+  useUploadedMediaLibrary,
+} from "./UploadedMediaDropdown.jsx";
 import {
   lipsyncModels,
   imageLipSyncModels,
@@ -791,6 +794,13 @@ export default function LipSyncStudio({
   const [audioName, setAudioName] = useState("");
   const [audioUrl, setAudioUrl] = useState(null);
   const [audioProgress, setAudioProgress] = useState(0);
+  const {
+    images: uploadedImages,
+    videos: uploadedVideos,
+    audio: uploadedAudios,
+    recordMedia,
+    deleteMedia,
+  } = useUploadedMediaLibrary(apiKey);
 
   // Workspace UI
   const [modelPickerOpen, setModelPickerOpen] = useState(false);
@@ -970,6 +980,7 @@ export default function LipSyncStudio({
         setImageUrl(url);
         setImageName(file.name);
         setImageState(UPLOAD_STATE.READY);
+        recordMedia("images", url, file.name);
       } catch (err) {
         setImageState(UPLOAD_STATE.IDLE);
         toast.error(copy.errors.imageUploadFailed.replace("{message}", err.message));
@@ -977,7 +988,7 @@ export default function LipSyncStudio({
         setImageProgress(0);
       }
     },
-    [apiKey, copy],
+    [apiKey, copy, recordMedia],
   );
 
   const handleVideoUpload = useCallback(
@@ -995,6 +1006,7 @@ export default function LipSyncStudio({
         setVideoUrl(url);
         setVideoName(file.name);
         setVideoState(UPLOAD_STATE.READY);
+        recordMedia("videos", url, file.name);
       } catch (err) {
         setVideoState(UPLOAD_STATE.IDLE);
         toast.error(copy.errors.videoUploadFailed.replace("{message}", err.message));
@@ -1002,7 +1014,7 @@ export default function LipSyncStudio({
         setVideoProgress(0);
       }
     },
-    [apiKey, copy],
+    [apiKey, copy, recordMedia],
   );
 
   const handleAudioUpload = useCallback(
@@ -1020,6 +1032,7 @@ export default function LipSyncStudio({
         setAudioUrl(url);
         setAudioName(file.name);
         setAudioState(UPLOAD_STATE.READY);
+        recordMedia("audio", url, file.name);
       } catch (err) {
         setAudioState(UPLOAD_STATE.IDLE);
         toast.error(copy.errors.audioUploadFailed.replace("{message}", err.message));
@@ -1027,7 +1040,7 @@ export default function LipSyncStudio({
         setAudioProgress(0);
       }
     },
-    [apiKey, copy],
+    [apiKey, copy, recordMedia],
   );
 
   // Apply model change (syncs mode & resets incompatible parameters)
@@ -1329,6 +1342,14 @@ export default function LipSyncStudio({
           >
             {copy.model.clippingTab || "AI Clipping"}
           </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            onClick={() => onNavigateTab?.("motion-control")}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+          >
+            {copy.model.motionControlTab || "Motion Control"}
+          </button>
         </nav>
 
         <div className="min-h-0 min-w-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto custom-scrollbar p-4">
@@ -1417,57 +1438,91 @@ export default function LipSyncStudio({
             </h3>
 
             {inputMode === "image" ? (
-              <MediaDropzone
-                mediaKind="image"
-                label={selectedModel?.inputs?.image_url?.title || copy.media.imageLabel}
-                accept="image/*"
-                promptText={copy.media.uploadImagePrompt}
-                hintText={copy.media.uploadImageHint}
-                uploadState={imageState}
-                progress={imageProgress}
-                fileName={imageName}
-                previewUrl={imageUrl}
-                required={requiredFields.has("image_url")}
-                invalid={Boolean(
-                  validationError &&
-                    requiredFields.has("image_url") &&
-                    !imageUrl,
-                )}
-                description={selectedModel?.inputs?.image_url?.description}
-                onUpload={handleImageUpload}
-                onClear={() => {
-                  setImageUrl(null);
-                  setImageState(UPLOAD_STATE.IDLE);
-                  setImageName("");
-                }}
-                copy={copy}
-              />
+              <>
+                <MediaDropzone
+                  mediaKind="image"
+                  label={selectedModel?.inputs?.image_url?.title || copy.media.imageLabel}
+                  accept="image/*"
+                  promptText={copy.media.uploadImagePrompt}
+                  hintText={copy.media.uploadImageHint}
+                  uploadState={imageState}
+                  progress={imageProgress}
+                  fileName={imageName}
+                  previewUrl={imageUrl}
+                  required={requiredFields.has("image_url")}
+                  invalid={Boolean(
+                    validationError &&
+                      requiredFields.has("image_url") &&
+                      !imageUrl,
+                  )}
+                  description={selectedModel?.inputs?.image_url?.description}
+                  onUpload={handleImageUpload}
+                  onClear={() => {
+                    setImageUrl(null);
+                    setImageState(UPLOAD_STATE.IDLE);
+                    setImageName("");
+                  }}
+                  copy={copy}
+                />
+                <UploadedMediaDropdown
+                  label={locale === "zh" ? "已上传图片" : "Uploaded images"}
+                  type="image"
+                  items={uploadedImages}
+                  isSelected={(item) => imageUrl === item.url}
+                  onSelect={(item) => {
+                    setImageUrl(item.url);
+                    setImageName(item.name || copy.media.imageLabel);
+                    setImageState(UPLOAD_STATE.READY);
+                  }}
+                  onDelete={(item) => deleteMedia("images", item.url)}
+                  deleteTitle={copy.media.clear || "Remove"}
+                  defaultName={copy.media.imageLabel || "Image"}
+                  closeOnSelect
+                />
+              </>
             ) : (
-              <MediaDropzone
-                mediaKind="video"
-                label={selectedModel?.inputs?.video_url?.title || copy.media.videoLabel}
-                accept="video/*"
-                promptText={copy.media.uploadVideoPrompt}
-                hintText={copy.media.uploadVideoHint}
-                uploadState={videoState}
-                progress={videoProgress}
-                fileName={videoName}
-                previewUrl={videoUrl}
-                required={requiredFields.has("video_url")}
-                invalid={Boolean(
-                  validationError &&
-                    requiredFields.has("video_url") &&
-                    !videoUrl,
-                )}
-                description={selectedModel?.inputs?.video_url?.description}
-                onUpload={handleVideoUpload}
-                onClear={() => {
-                  setVideoUrl(null);
-                  setVideoState(UPLOAD_STATE.IDLE);
-                  setVideoName("");
-                }}
-                copy={copy}
-              />
+              <>
+                <MediaDropzone
+                  mediaKind="video"
+                  label={selectedModel?.inputs?.video_url?.title || copy.media.videoLabel}
+                  accept="video/*"
+                  promptText={copy.media.uploadVideoPrompt}
+                  hintText={copy.media.uploadVideoHint}
+                  uploadState={videoState}
+                  progress={videoProgress}
+                  fileName={videoName}
+                  previewUrl={videoUrl}
+                  required={requiredFields.has("video_url")}
+                  invalid={Boolean(
+                    validationError &&
+                      requiredFields.has("video_url") &&
+                      !videoUrl,
+                  )}
+                  description={selectedModel?.inputs?.video_url?.description}
+                  onUpload={handleVideoUpload}
+                  onClear={() => {
+                    setVideoUrl(null);
+                    setVideoState(UPLOAD_STATE.IDLE);
+                    setVideoName("");
+                  }}
+                  copy={copy}
+                />
+                <UploadedMediaDropdown
+                  label={locale === "zh" ? "已上传视频" : "Uploaded videos"}
+                  type="video"
+                  items={uploadedVideos}
+                  isSelected={(item) => videoUrl === item.url}
+                  onSelect={(item) => {
+                    setVideoUrl(item.url);
+                    setVideoName(item.name || copy.media.videoLabel);
+                    setVideoState(UPLOAD_STATE.READY);
+                  }}
+                  onDelete={(item) => deleteMedia("videos", item.url)}
+                  deleteTitle={copy.media.clear || "Remove"}
+                  defaultName={copy.media.videoLabel || "Video"}
+                  closeOnSelect
+                />
+              </>
             )}
 
             <MediaDropzone
@@ -1494,6 +1549,21 @@ export default function LipSyncStudio({
                 setAudioName("");
               }}
               copy={copy}
+            />
+            <UploadedMediaDropdown
+              label={locale === "zh" ? "已上传音频" : "Uploaded audio"}
+              type="audio"
+              items={uploadedAudios}
+              isSelected={(item) => audioUrl === item.url}
+              onSelect={(item) => {
+                setAudioUrl(item.url);
+                setAudioName(item.name || copy.media.audioLabel);
+                setAudioState(UPLOAD_STATE.READY);
+              }}
+              onDelete={(item) => deleteMedia("audio", item.url)}
+              deleteTitle={copy.media.clear || "Remove"}
+              defaultName={copy.media.audioLabel || "Audio"}
+              closeOnSelect
             />
           </section>
 
@@ -1717,7 +1787,7 @@ export default function LipSyncStudio({
         <div className="mx-auto flex min-h-full w-full max-w-[1600px] flex-col p-4">
           <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <nav
-              className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#111112] p-0.5 light:!border-zinc-200 light:!bg-white"
+              className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#101011] p-1 light:!border-zinc-200 light:!bg-zinc-100"
               role="tablist"
               aria-label={copy.workspace.tabs}
             >
@@ -1739,31 +1809,40 @@ export default function LipSyncStudio({
                   label: copy.workspace.howItWorks,
                   icon: <FiInfo aria-hidden="true" />,
                 },
-              ].map((tab) => (
+              ].map((tab) => {
+                const isActive = workspaceView === tab.id;
+                return (
                 <button
                   key={tab.id}
                   type="button"
                   role="tab"
-                  aria-selected={workspaceView === tab.id}
+                  aria-selected={isActive}
                   onClick={() => {
                     setWorkspaceView(tab.id);
                     setShowModelExamples(false);
                   }}
-                  className={`flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-medium transition ${
-                    workspaceView === tab.id
-                      ? "bg-[#1d1d20] text-white light:!bg-zinc-100 light:!text-zinc-900"
-                      : "text-white/55 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                  className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition ${
+                    isActive
+                      ? "bg-[#edff52] text-black"
+                      : "text-white/60 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
                   }`}
                 >
                   {tab.icon}
                   <span>{tab.label}</span>
                   {tab.count !== undefined && (
-                    <span className="rounded-full bg-white/[0.07] px-1.5 py-0.5 text-[10px] text-white/50 light:!bg-zinc-200/80 light:!text-zinc-600">
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                        isActive
+                          ? "bg-black/15 text-black"
+                          : "bg-white/10 text-white/70 light:!bg-zinc-200 light:!text-zinc-700"
+                      }`}
+                    >
                       {tab.count}
                     </span>
                   )}
                 </button>
-              ))}
+                );
+              })}
             </nav>
           </header>
 

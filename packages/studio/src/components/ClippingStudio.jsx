@@ -29,6 +29,9 @@ import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
 import MobileGenerationActions, {
   GenerationCopyButtons,
 } from "./MobileGenerationActions.jsx";
+import UploadedMediaDropdown, {
+  useUploadedMediaLibrary,
+} from "./UploadedMediaDropdown.jsx";
 import { GenerationCost } from "../costEstimate.js";
 import en from "../messages/en/clippingStudio.json";
 import zh from "../messages/zh/clippingStudio.json";
@@ -422,6 +425,11 @@ export default function ClippingStudio({
   const [activeHighlightIndex, setActiveHighlightIndex] = useState(0);
   const [history, setHistory] = useState([]);
   const [savedKeys, setSavedKeys] = useState([]);
+  const {
+    videos: uploadedVideos,
+    recordMedia,
+    deleteMedia,
+  } = useUploadedMediaLibrary(apiKey);
   const [historyFilter, setHistoryFilter] = useState("all");
   const [historyLayout, setHistoryLayout] = useState("grid");
   const [historyQuery, setHistoryQuery] = useState("");
@@ -536,6 +544,7 @@ export default function ClippingStudio({
       uploadFile(apiKey, file, (pct) => setVideoProgress(pct))
         .then((url) => {
           setVideoUrl(url);
+          recordMedia("videos", url, file.name);
           setVideoUploading(false);
         })
         .catch((err) => {
@@ -586,6 +595,7 @@ export default function ClippingStudio({
     try {
       const url = await uploadFile(apiKey, file, (pct) => setVideoProgress(pct));
       setVideoUrl(url);
+      recordMedia("videos", url, file.name);
     } catch (err) {
       console.error("[ClippingStudio] Video upload failed:", err);
       showVideoUploadError(err, copy);
@@ -813,6 +823,7 @@ export default function ClippingStudio({
       label: copy.tabs?.clipping || "AI Clipping",
       active: true,
     },
+    { id: "motion-control", label: copy.tabs?.motionControl || "Motion Control" },
   ];
 
   return (
@@ -965,6 +976,21 @@ export default function ClippingStudio({
                 )}
               </div>
             )}
+
+            <UploadedMediaDropdown
+              label={locale === "zh" ? "已上传视频" : "Uploaded videos"}
+              type="video"
+              items={uploadedVideos}
+              isSelected={(item) => videoUrl === item.url}
+              onSelect={(item) => {
+                setVideoUrl(item.url);
+                setGenerateError?.(null);
+              }}
+              onDelete={(item) => deleteMedia("videos", item.url)}
+              deleteTitle={copy.actions.clear || "Remove"}
+              defaultName={copy.sourceVideoFallback || "Video"}
+              closeOnSelect
+            />
           </div>
 
           {/* Prompt or Direct Video URL */}
@@ -1059,17 +1085,17 @@ export default function ClippingStudio({
                 aria-checked={returnCoordinatesOnly}
                 aria-label={copy.buttons.coordinatesOnly}
                 onClick={() => setReturnCoordinatesOnly((prev) => !prev)}
-                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${
+                className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#edff52]/70 ${
                   returnCoordinatesOnly
-                    ? "border-[#edff52] bg-[#edff52] light:!border-[#718400] light:!bg-[#718400]"
-                    : "border-white/15 bg-white/10 light:!border-zinc-300 light:!bg-zinc-200"
+                    ? "border-[#edff52] bg-[#edff52]"
+                    : "border-white/30 bg-white/20 hover:bg-white/25 light:!border-zinc-400 light:!bg-zinc-300"
                 }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full transition-transform ${
+                  className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full border transition-transform ${
                     returnCoordinatesOnly
-                      ? "translate-x-6 bg-black light:!bg-white"
-                      : "translate-x-1 bg-white/80 light:!bg-white"
+                      ? "translate-x-5 border-zinc-900 bg-zinc-900 shadow-sm"
+                      : "translate-x-0 border-white/70 bg-white light:!border-zinc-500"
                   }`}
                 />
               </button>

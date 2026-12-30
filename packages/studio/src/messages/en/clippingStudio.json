@@ -4,7 +4,8 @@
     "aiModels": "AI Models",
     "effects": "Effects",
     "lipSync": "Lip Sync",
-    "clipping": "AI Clipping"
+    "clipping": "AI Clipping",
+    "motionControl": "Motion Control"
   },
   "workspace": {
     "tabs": "AI Clipping workspace",

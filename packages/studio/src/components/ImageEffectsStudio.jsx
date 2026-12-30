@@ -30,6 +30,9 @@ import { generateI2I, uploadFile } from "../muapi.js";
 import { getI2IModelById } from "../models.js";
 import { scopedPersistKey } from "../persistKey.js";
 import { imageEffectDisplayGroups } from "../imageEffectCatalog.js";
+import UploadedMediaDropdown, {
+  useUploadedMediaLibrary,
+} from "./UploadedMediaDropdown.jsx";
 import en from "../messages/en/imageEffectsStudio.json";
 import zh from "../messages/zh/imageEffectsStudio.json";
 import { resolveCopy } from "../i18nUtils";
@@ -825,6 +828,11 @@ export default function ImageEffectsStudio({
     `${defaultLibraryEffect.groupId}:${defaultLibraryEffect.apiName}`,
   );
   const [activeFilter, setActiveFilter] = useState(FILTER_ALL);
+  const {
+    images: uploadedImages,
+    recordMedia,
+    deleteMedia,
+  } = useUploadedMediaLibrary(apiKey);
 
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
@@ -1055,6 +1063,7 @@ export default function ImageEffectsStudio({
     try {
       const url = await uploadFile(apiKey, file, setUploadProgress);
       setUploadedImage({ name: file.name, previewUrl, url });
+      recordMedia("images", url, file.name);
       toast.success(copy.messages.imageUploaded);
     } catch (error) {
       URL.revokeObjectURL(previewUrl);
@@ -1380,6 +1389,25 @@ export default function ImageEffectsStudio({
                     </span>
                   </button>
                 )}
+
+                <UploadedMediaDropdown
+                  label={locale === "zh" ? "已上传图片" : "Uploaded images"}
+                  type="image"
+                  items={uploadedImages}
+                  isSelected={(item) => uploadedImage?.url === item.url}
+                  onSelect={(item) => {
+                    setUploadedImage({
+                      name: item.name || "Image",
+                      previewUrl: item.url,
+                      url: item.url,
+                    });
+                    setErrorMessage("");
+                  }}
+                  onDelete={(item) => deleteMedia("images", item.url)}
+                  deleteTitle={copy.removeImage || "Remove"}
+                  defaultName="Image"
+                  closeOnSelect
+                />
 
                 <EffectDropdown effect={selectedEffect} copy={copy} onSelect={selectEffect} />
 

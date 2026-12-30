@@ -62,16 +62,18 @@ function ScalarInput({ schema, value, onChange, label, inline = false }) {
         aria-label={label}
         aria-checked={!!value}
         onClick={() => onChange(!value)}
-        className={`model-parameter-switch relative h-6 w-11 shrink-0 rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#edff52]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111] light:focus-visible:ring-offset-white ${
+        className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#edff52]/70 ${
           value
-            ? "border-[#edff52] bg-[#edff52] light:!border-[#edff52] light:!bg-[#edff52]"
-            : "border-white/30 bg-white/20 hover:bg-white/25 light:!border-zinc-500 light:!bg-zinc-300 light:hover:!bg-zinc-400"
+            ? "border-[#edff52] bg-[#edff52]"
+            : "border-white/30 bg-white/20 hover:bg-white/25 light:!border-zinc-400 light:!bg-zinc-300"
         }`}
       >
         <span
-          className={`model-parameter-switch-thumb absolute left-0.5 top-0.5 h-4 w-4 rounded-full border transition-transform ${
-            value ? "translate-x-5" : "translate-x-0"
-          } ${value ? "border-zinc-900 bg-zinc-900 shadow-sm" : "border-white/70 bg-white shadow-[0_1px_3px_rgba(0,0,0,.4)] light:!border-zinc-500 light:!bg-white"}`}
+          className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full border transition-transform ${
+            value
+              ? "translate-x-5 border-zinc-900 bg-zinc-900 shadow-sm"
+              : "translate-x-0 border-white/70 bg-white light:!border-zinc-500"
+          }`}
         />
       </button>
     );
@@ -261,7 +263,7 @@ export default function ModelParameterControls({
       <div key={key} className="flex flex-col gap-2">
         {inline ? (
           schema.type === "boolean" ? (
-            <div className="flex min-h-11 items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-[#0d0d0e] px-3 py-2.5 light:!border-zinc-200 light:!bg-zinc-50">
               <div className="min-w-0 flex-1">{fieldLabel}</div>
               {control}
             </div>

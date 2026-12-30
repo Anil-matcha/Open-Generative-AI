@@ -13,6 +13,9 @@ import { VideoOptionControl, VideoSettingsControl } from "./VideoModelControls.j
 import MobileGenerationActions, {
   GenerationCopyButtons,
 } from "./MobileGenerationActions.jsx";
+import UploadedMediaDropdown, {
+  useUploadedMediaLibrary,
+} from "./UploadedMediaDropdown.jsx";
 import {
   t2vModels,
   getEffectsForI2VModel,
@@ -759,18 +762,19 @@ export default function VideoStudio({
   const [uploadedAudioUrls, setUploadedAudioUrls] = useState([]);
   const [audioUploading, setAudioUploading] = useState(false);
   const [audioProgress, setAudioProgress] = useState(0);
+  const {
+    images: libraryImages,
+    videos: libraryVideos,
+    audio: libraryAudios,
+    recordMedia,
+    deleteMedia,
+  } = useUploadedMediaLibrary(apiKey);
   const [workflowMediaDrafts, setWorkflowMediaDrafts] = useState({});
   const [workflowUploadSlotId, setWorkflowUploadSlotId] = useState(null);
   const mediaUploading = imageUploading || endImageUploading || videoUploading ||
     audioUploading || Boolean(workflowUploadSlotId);
   const uploadedImageUrl = uploadedImageUrls[0] || null;
   const uploadedVideoUrl = uploadedVideoUrls[0] || null;
-
-  useEffect(() => {
-    if (validationError) setValidationError(null);
-    // Clear previous validation warning once user updates required inputs
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prompt, uploadedImageUrls, uploadedVideoUrls, uploadedAudioUrls, workflowMediaDrafts, selectedModel, imageMode, v2vMode, selectedWorkflowId]);
 
   // ── generation / canvas ──
   const [generating, setGenerating] = useState(false);
@@ -820,6 +824,12 @@ export default function VideoStudio({
 
   // ── prompt ──
   const [prompt, setPrompt] = useState("");
+
+  useEffect(() => {
+    if (validationError) setValidationError(null);
+    // Clear previous validation warning once user updates required inputs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prompt, uploadedImageUrls, uploadedVideoUrls, uploadedAudioUrls, workflowMediaDrafts, selectedModel, imageMode, v2vMode, selectedWorkflowId]);
 
   // ── refs ──
   const containerRef = useRef(null);
@@ -1651,9 +1661,17 @@ export default function VideoStudio({
             .replace('{label}', label)
             .replace('{message}', failures.join('\n')));
         }
-        return results.flatMap((result) =>
-          result.status === "fulfilled" ? [result.value] : [],
-        );
+        return results.flatMap((result, index) => {
+          if (result.status !== "fulfilled" || !result.value) return [];
+          const file = selectedFiles[index];
+          const bucket = file?.type?.startsWith("video/")
+            ? "videos"
+            : file?.type?.startsWith("audio/")
+              ? "audio"
+              : "images";
+          recordMedia(bucket, result.value, file?.name || "");
+          return [result.value];
+        });
       } catch (err) {
         console.error(`[VideoStudio] ${label} upload failed:`, err);
         alert(copy.errors.labelUploadFailed.replace('{label}', label).replace('{message}', err.message));
@@ -1663,7 +1681,7 @@ export default function VideoStudio({
         setProgress(0);
       }
     },
-    [apiKey, copy.errors.labelExceedsLimit, copy.errors.labelUploadFailed],
+    [apiKey, copy.errors.labelExceedsLimit, copy.errors.labelUploadFailed, recordMedia],
   );
 
   const uploadWorkflowSlotFiles = useCallback(
@@ -1915,6 +1933,7 @@ export default function VideoStudio({
       const url = await uploadFile(apiKey, file, (pct) => {
         setEndImageProgress(pct);
       });
+      recordMedia("images", url, file.name);
       const latestModel = videoModelCatalog.variantById.get(
         selectionRef.current.selectedModel,
       )?.model;
@@ -2712,6 +2731,90 @@ export default function VideoStudio({
   const hasUploadedReferenceMedia = uploadedReferenceCards.length > 0;
   const hasReferenceMediaUploadInputs = referenceUploadCards.some(Boolean);
   const hasReferenceMedia = hasUploadedReferenceMedia || hasReferenceMediaUploadInputs;
+  const canPickImage = Boolean(
+    (canUploadImageReference && uploadedImageUrls.length < imageUploadLimit) ||
+      (showEndImageUpload && !uploadedEndImageUrl) ||
+      (selectedWorkflowId &&
+        workflowMediaSlots.some(
+          (slot) =>
+            slot.mediaType === "image" &&
+            getVideoWorkflowSlotRemaining(slot, activeWorkflowMediaDraft) > 0,
+        )),
+  );
+  const canPickVideo = Boolean(
+    (videoUploadLimit > 0 && uploadedVideoUrls.length < videoUploadLimit) ||
+      (selectedWorkflowId &&
+        workflowMediaSlots.some(
+          (slot) =>
+            slot.mediaType === "video" &&
+            getVideoWorkflowSlotRemaining(slot, activeWorkflowMediaDraft) > 0,
+        )),
+  );
+  const canPickAudio = Boolean(
+    (audioUploadLimit > 0 && uploadedAudioUrls.length < audioUploadLimit) ||
+      (selectedWorkflowId &&
+        workflowMediaSlots.some(
+          (slot) =>
+            slot.mediaType === "audio" &&
+            getVideoWorkflowSlotRemaining(slot, activeWorkflowMediaDraft) > 0,
+        )),
+  );
+  const handleSelectLibraryMedia = useCallback(
+    (mediaType, url) => {
+      if (!url) return;
+      if (selectedWorkflowId && workflowMediaDraftKey) {
+        const slot = workflowMediaSlots.find(
+          (s) =>
+            s.mediaType === mediaType &&
+            getVideoWorkflowSlotRemaining(s, activeWorkflowMediaDraft) > 0,
+        );
+        if (slot) {
+          const targetModel = videoModelCatalog.variantById.get(
+            selectionRef.current.selectedModel,
+          )?.model;
+          const appendUploads = (drafts) =>
+            appendVideoWorkflowMedia(
+              drafts,
+              workflowMediaDraftKey,
+              slot,
+              [url],
+              projectVideoWorkflowMedia(
+                targetModel,
+                selectedWorkflowId,
+                drafts[workflowMediaDraftKey] || {},
+              ),
+            );
+          workflowMediaDraftsRef.current = appendUploads(
+            workflowMediaDraftsRef.current,
+          );
+          setWorkflowMediaDrafts(appendUploads);
+          return;
+        }
+      }
+      if (
+        mediaType === "image" &&
+        !(canUploadImageReference && uploadedImageUrls.length < imageUploadLimit) &&
+        showEndImageUpload &&
+        !uploadedEndImageUrl
+      ) {
+        setUploadedEndImageUrl(url);
+        return;
+      }
+      applyReferenceUrls(mediaType, [url]);
+    },
+    [
+      selectedWorkflowId,
+      workflowMediaDraftKey,
+      workflowMediaSlots,
+      activeWorkflowMediaDraft,
+      canUploadImageReference,
+      uploadedImageUrls.length,
+      imageUploadLimit,
+      showEndImageUpload,
+      uploadedEndImageUrl,
+      applyReferenceUrls,
+    ],
+  );
   const hasAdditionalVideoParameters = Boolean(
     groupedSpeed?.options.length > 1 ||
     groupedProfile?.options.length ||
@@ -2803,27 +2906,44 @@ export default function VideoStudio({
       <main className={`${history.length > 0 ? "order-1 min-h-0" : "order-2 min-h-full"} min-w-0 w-full flex-none overflow-y-auto custom-scrollbar bg-[#09090a] xl:order-2 xl:min-h-0 xl:w-auto xl:flex-1 light:!bg-slate-50`}>
         <div className="mx-auto flex min-h-full w-full max-w-[1600px] flex-col p-4">
           <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <nav className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#111112] p-0.5 light:!border-zinc-200 light:!bg-white" role="tablist" aria-label={copy.workspace.tabs}>
+            <nav className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#101011] p-1 light:!border-zinc-200 light:!bg-zinc-100" role="tablist" aria-label={copy.workspace.tabs}>
               {[
                 { id: "history", label: copy.workspace.history, icon: <FiClock aria-hidden="true" />, count: history.length },
                 { id: "library", label: copy.workspace.library, icon: <FiFolder aria-hidden="true" />, count: exampleCards.length },
                 { id: "how", label: copy.workspace.howItWorks, icon: <FiInfo aria-hidden="true" /> },
-              ].map((tab) => (
+              ].map((tab) => {
+                const isActive = workspaceView === tab.id;
+                return (
                 <button
                   key={tab.id}
                   type="button"
                   role="tab"
-                  aria-selected={workspaceView === tab.id}
+                  aria-selected={isActive}
                   onClick={() => {
                     setWorkspaceView(tab.id);
                     setShowModelExamples(false);
                   }}
-                  className={`flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-medium transition ${workspaceView === tab.id ? "bg-[#1d1d20] text-white light:!bg-zinc-100 light:!text-zinc-900" : "text-white/55 hover:text-white"}`}
+                  className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition ${
+                    isActive
+                      ? "bg-[#edff52] text-black"
+                      : "text-white/60 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                  }`}
                 >
                   {tab.icon}<span>{tab.label}</span>
-                  {tab.count !== undefined && <span className="rounded-full bg-white/[0.07] px-1.5 py-0.5 text-[10px] text-white/50">{tab.count}</span>}
+                  {tab.count !== undefined && (
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                        isActive
+                          ? "bg-black/15 text-black"
+                          : "bg-white/10 text-white/70 light:!bg-zinc-200 light:!text-zinc-700"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  )}
                 </button>
-              ))}
+                );
+              })}
             </nav>
           </header>
 
@@ -3185,6 +3305,7 @@ export default function VideoStudio({
               ["effects", copy.workspace.effects],
               ["lipsync", copy.workspace.lipSync || "Lip Sync"],
               ["clipping", copy.workspace.clipping || "AI Clipping"],
+              ["motion-control", copy.workspace.motionControl || "Motion Control"],
             ].map(([mode, label]) => (
               <button
                 key={mode}
@@ -3197,7 +3318,9 @@ export default function VideoStudio({
                       ? onNavigateTab?.("lipsync")
                       : mode === "clipping"
                         ? onNavigateTab?.("clipping")
-                        : handleCreatorModeChange("create")
+                        : mode === "motion-control"
+                          ? onNavigateTab?.("motion-control")
+                          : handleCreatorModeChange("create")
                 }
                 className={`relative shrink-0 whitespace-nowrap text-xs font-medium transition-colors ${(mode === "create" && creatorModeTab === "create") ? "text-[#edff52] light:!text-[#718400]" : "text-white/55 hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"}`}
               >
@@ -3422,6 +3545,45 @@ export default function VideoStudio({
                     <div className="grid grid-cols-[repeat(auto-fit,minmax(136px,1fr))] items-start gap-2.5">
                       {referenceUploadCards}
                     </div>
+                    {canPickImage && (
+                      <UploadedMediaDropdown
+                        label={locale === "zh" ? "已上传图片" : "Uploaded images"}
+                        type="image"
+                        items={libraryImages}
+                        isSelected={(item) =>
+                          uploadedImageUrls.includes(item.url) ||
+                          uploadedEndImageUrl === item.url
+                        }
+                        onSelect={(item) => handleSelectLibraryMedia("image", item.url)}
+                        onDelete={(item) => deleteMedia("images", item.url)}
+                        defaultName={copy.media.image || "Image"}
+                        closeOnSelect={imageUploadLimit <= 1}
+                      />
+                    )}
+                    {canPickVideo && (
+                      <UploadedMediaDropdown
+                        label={locale === "zh" ? "已上传视频" : "Uploaded videos"}
+                        type="video"
+                        items={libraryVideos}
+                        isSelected={(item) => uploadedVideoUrls.includes(item.url)}
+                        onSelect={(item) => handleSelectLibraryMedia("video", item.url)}
+                        onDelete={(item) => deleteMedia("videos", item.url)}
+                        defaultName={copy.media.video || "Video"}
+                        closeOnSelect
+                      />
+                    )}
+                    {canPickAudio && (
+                      <UploadedMediaDropdown
+                        label={locale === "zh" ? "已上传音频" : "Uploaded audio"}
+                        type="audio"
+                        items={libraryAudios}
+                        isSelected={(item) => uploadedAudioUrls.includes(item.url)}
+                        onSelect={(item) => handleSelectLibraryMedia("audio", item.url)}
+                        onDelete={(item) => deleteMedia("audio", item.url)}
+                        defaultName={copy.media.audio || "Audio"}
+                        closeOnSelect
+                      />
+                    )}
                   </div>
                 )}
               </section>

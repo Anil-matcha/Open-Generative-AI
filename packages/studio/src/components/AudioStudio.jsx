@@ -42,6 +42,10 @@ import {
 import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
 import { audioModels, getAudioModelById } from "../models.js";
 import { GenerationCost } from "../costEstimate.js";
+import UploadedMediaDropdown, {
+  useUploadedMediaLibrary,
+} from "./UploadedMediaDropdown.jsx";
+import { recordUploadedMedia } from "../utils/uploadedMediaLibrary.js";
 import en from "../messages/en/audioStudio.json";
 import zh from "../messages/zh/audioStudio.json";
 import { resolveCopy } from "../i18nUtils";
@@ -184,6 +188,21 @@ function AudioFileUploader({
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef(null);
   const dragCounterRef = useRef(0);
+  const {
+    images: uploadedImages,
+    videos: uploadedVideos,
+    audio: uploadedAudios,
+    recordMedia,
+    deleteMedia,
+  } = useUploadedMediaLibrary(apiKey);
+  const mediaBucket =
+    mediaKind === "video" ? "videos" : mediaKind === "image" ? "images" : "audio";
+  const reusableItems =
+    mediaKind === "video"
+      ? uploadedVideos
+      : mediaKind === "image"
+        ? uploadedImages
+        : uploadedAudios;
 
   const acceptAttr = mediaKind === "video" ? "video/*" : mediaKind === "image" ? "image/*" : "audio/*";
   const maxBytes = mediaKind === "video" ? 100 * 1024 * 1024 : mediaKind === "image" ? 10 * 1024 * 1024 : 20 * 1024 * 1024;
@@ -235,6 +254,7 @@ function AudioFileUploader({
       });
       setFileName(file.name);
       setUploadState(UPLOAD_STATE.READY);
+      recordMedia(mediaBucket, url, file.name);
       onChange(url);
     } catch (err) {
       setUploadState(UPLOAD_STATE.IDLE);
@@ -399,6 +419,24 @@ function AudioFileUploader({
           </>
         )}
       </div>
+
+      <UploadedMediaDropdown
+        label={
+          mediaKind === "video"
+            ? copy.uploader.uploadedVideos || "Uploaded videos"
+            : mediaKind === "image"
+              ? copy.uploader.uploadedImages || "Uploaded images"
+              : copy.uploader.uploadedAudio || "Uploaded audio"
+        }
+        type={mediaKind}
+        items={reusableItems}
+        isSelected={(item) => value === item.url}
+        onSelect={(item) => onChange(item.url)}
+        onDelete={(item) => deleteMedia(mediaBucket, item.url)}
+        deleteTitle={copy.uploader.clear || "Remove"}
+        defaultName={label || "Media"}
+        closeOnSelect
+      />
     </div>
   );
 }
@@ -704,16 +742,16 @@ function AudioObjectArrayField({ fieldKey, schema, value, onChange, allParams, c
                       role="switch"
                       aria-checked={Boolean(propVal)}
                       onClick={() => handleUpdate(index, propKey, !propVal)}
-                      className={`relative h-5 w-10 shrink-0 rounded-full border transition-colors ${
+                      className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#edff52]/70 ${
                         propVal
                           ? "border-[#edff52] bg-[#edff52]"
-                          : "border-white/30 bg-white/20 light:!border-zinc-400 light:!bg-zinc-300"
+                          : "border-white/30 bg-white/20 hover:bg-white/25 light:!border-zinc-400 light:!bg-zinc-300"
                       }`}
                     >
                       <span
-                        className={`absolute left-0.5 top-0.5 h-3.5 w-3.5 rounded-full border transition-transform ${
+                        className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full border transition-transform ${
                           propVal
-                            ? "translate-x-5 border-zinc-900 bg-zinc-900"
+                            ? "translate-x-5 border-zinc-900 bg-zinc-900 shadow-sm"
                             : "translate-x-0 border-white/70 bg-white light:!border-zinc-500"
                         }`}
                       />
@@ -1379,6 +1417,13 @@ export default function AudioStudio({
         const [key, schema] = fieldSchemaEntry;
         uploadFile(apiKey, file, () => {})
           .then((url) => {
+            const mediaBucket =
+              schema.field === "image"
+                ? "images"
+                : schema.field === "videos_list"
+                  ? "videos"
+                  : "audio";
+            recordUploadedMedia(apiKey, mediaBucket, url, file.name);
             setParams((prev) => {
               if (!isList) return { ...prev, [key]: url };
               const maxItems = schema.maxItems || 2;
@@ -1946,7 +1991,7 @@ export default function AudioStudio({
         <div className="mx-auto flex min-h-full w-full max-w-[1600px] flex-col p-4">
           <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <nav
-              className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#111112] p-0.5 light:!border-zinc-200 light:!bg-white"
+              className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#101011] p-1 light:!border-zinc-200 light:!bg-zinc-100"
               role="tablist"
               aria-label={copy.workspace.tabs}
             >
@@ -1968,31 +2013,40 @@ export default function AudioStudio({
                   label: copy.workspace.howItWorks,
                   icon: <FiInfo aria-hidden="true" />,
                 },
-              ].map((tab) => (
+              ].map((tab) => {
+                const isActive = workspaceView === tab.id;
+                return (
                 <button
                   key={tab.id}
                   type="button"
                   role="tab"
-                  aria-selected={workspaceView === tab.id}
+                  aria-selected={isActive}
                   onClick={() => {
                     setWorkspaceView(tab.id);
                     setShowModelExamples(false);
                   }}
-                  className={`flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-medium transition ${
-                    workspaceView === tab.id
-                      ? "bg-[#1d1d20] text-white light:!bg-zinc-100 light:!text-zinc-900"
-                      : "text-white/55 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                  className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition ${
+                    isActive
+                      ? "bg-[#edff52] text-black"
+                      : "text-white/60 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
                   }`}
                 >
                   {tab.icon}
                   <span>{tab.label}</span>
                   {tab.count !== undefined && (
-                    <span className="rounded-full bg-white/[0.07] px-1.5 py-0.5 text-[10px] text-white/50 light:!bg-zinc-200/80 light:!text-zinc-600">
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                        isActive
+                          ? "bg-black/15 text-black"
+                          : "bg-white/10 text-white/70 light:!bg-zinc-200 light:!text-zinc-700"
+                      }`}
+                    >
                       {tab.count}
                     </span>
                   )}
                 </button>
-              ))}
+                );
+              })}
             </nav>
           </header>
 

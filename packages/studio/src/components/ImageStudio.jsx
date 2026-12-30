@@ -36,6 +36,9 @@ import { VideoOptionControl } from "./VideoModelControls.jsx";
 import MobileGenerationActions, {
   GenerationCopyButtons,
 } from "./MobileGenerationActions.jsx";
+import UploadedMediaDropdown, {
+  useUploadedMediaLibrary,
+} from "./UploadedMediaDropdown.jsx";
 import {
   t2iModels,
   getAspectRatiosForModel,
@@ -557,6 +560,11 @@ export default function ImageStudio({
   const [imageProgress, setImageProgress] = useState(0);
   const [swapUploading, setSwapUploading] = useState(false);
   const [swapProgress, setSwapProgress] = useState(0);
+  const {
+    images: libraryImages,
+    recordMedia,
+    deleteMedia,
+  } = useUploadedMediaLibrary(apiKey);
 
   // ── UI / workspace state ────────────────────────────────────────────────
   const [dropdownOpen, setDropdownOpen] = useState(null); // 'model' | 'mode' | 'ar' | 'quality' | 'effect' | 'recent' | null
@@ -748,8 +756,7 @@ export default function ImageStudio({
       if (
         !dropdownRef.current?.contains(e.target) &&
         !parameterDropdownRef.current?.contains(e.target) &&
-        !modelPickerRef.current?.contains(e.target) &&
-        !recentPickerRef.current?.contains(e.target)
+        !modelPickerRef.current?.contains(e.target)
       ) {
         setDropdownOpen(null);
       }
@@ -1039,6 +1046,7 @@ export default function ImageStudio({
                 Math.round(progress.reduce((sum, val) => sum + val, 0) / progress.length),
               );
             });
+            recordMedia("images", url, file.name);
             setUploadHistory((prev) => {
               const filtered = prev.filter((item) => item.url !== url);
               return [{ id: `${Date.now()}-${index}`, name: file.name, url, progress: 100 }, ...filtered].slice(0, 30);
@@ -1069,6 +1077,7 @@ export default function ImageStudio({
       setSwapProgress(0);
       try {
         const url = await uploadFile(apiKey, file, (pct) => setSwapProgress(pct));
+        recordMedia("images", url, file.name);
         setSwapImageUrl(url);
       } catch (err) {
         alert(copy.uploadButton.uploadFailedAlert.replace("{message}", err.message));
@@ -1343,10 +1352,17 @@ export default function ImageStudio({
     setDropdownOpen((prev) => (prev === type ? null : type));
   };
 
-  const availableRecentUploads = useMemo(
-    () => uploadHistory.filter((item) => item.url && !uploadedImageUrls.includes(item.url)),
-    [uploadHistory, uploadedImageUrls],
-  );
+  const mergedUploadedImages = useMemo(() => {
+    const seen = new Set();
+    const list = [];
+    for (const item of [...uploadHistory, ...libraryImages]) {
+      if (item?.url && !seen.has(item.url)) {
+        seen.add(item.url);
+        list.push(item);
+      }
+    }
+    return list;
+  }, [uploadHistory, libraryImages]);
 
   const hasReferenceMedia = Boolean(
     referenceVariant || uploadedImageUrls.length > 0 || swapFieldEnabled,
@@ -1360,7 +1376,7 @@ export default function ImageStudio({
         <div className="mx-auto flex min-h-full w-full max-w-[1600px] flex-col p-4">
           <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <nav
-              className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#111112] p-0.5 light:!border-zinc-200 light:!bg-white"
+              className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#101011] p-1 light:!border-zinc-200 light:!bg-zinc-100"
               role="tablist"
               aria-label={copy.workspace.tabs}
             >
@@ -1382,31 +1398,40 @@ export default function ImageStudio({
                   label: copy.workspace.howItWorks,
                   icon: <FiInfo aria-hidden="true" />,
                 },
-              ].map((tab) => (
+              ].map((tab) => {
+                const isActive = workspaceView === tab.id;
+                return (
                 <button
                   key={tab.id}
                   type="button"
                   role="tab"
-                  aria-selected={workspaceView === tab.id}
+                  aria-selected={isActive}
                   onClick={() => {
                     setWorkspaceView(tab.id);
                     setShowModelExamples(false);
                   }}
-                  className={`flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-medium transition ${
-                    workspaceView === tab.id
-                      ? "bg-[#1d1d20] text-white light:!bg-zinc-100 light:!text-zinc-900"
-                      : "text-white/55 hover:text-white"
+                  className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition ${
+                    isActive
+                      ? "bg-[#edff52] text-black"
+                      : "text-white/60 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
                   }`}
                 >
                   {tab.icon}
                   <span>{tab.label}</span>
                   {tab.count !== undefined && (
-                    <span className="rounded-full bg-white/[0.07] px-1.5 py-0.5 text-[10px] text-white/50">
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                        isActive
+                          ? "bg-black/15 text-black"
+                          : "bg-white/10 text-white/70 light:!bg-zinc-200 light:!text-zinc-700"
+                      }`}
+                    >
                       {tab.count}
                     </span>
                   )}
                 </button>
-              ))}
+                );
+              })}
             </nav>
           </header>
 
@@ -2192,63 +2217,6 @@ export default function ImageStudio({
                   <h3 className="text-xs font-medium text-white/55">
                     {copy.workspace.referenceMedia}
                   </h3>
-                  {availableRecentUploads.length > 0 &&
-                    referenceVariant &&
-                    uploadedImageUrls.length < referenceImageLimit && (
-                      <div ref={recentPickerRef} className="relative">
-                        <button
-                          type="button"
-                          onClick={toggleDropdown("recent")}
-                          className="text-[11px] font-medium text-[#edff52]/85 transition hover:text-[#edff52] light:!text-[#718400]"
-                        >
-                          {copy.uploadButton.recentUploads} ({availableRecentUploads.length})
-                        </button>
-                        {dropdownOpen === "recent" && (
-                          <PromptPopover
-                            fitViewport
-                            solid
-                            positionClassName="absolute right-0 top-full z-50 mt-2"
-                            className="w-72 max-w-[calc(100vw-2rem)] !rounded-lg !p-2.5"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <PromptPopoverHeader>
-                              {copy.uploadButton.headerTitle}
-                            </PromptPopoverHeader>
-                            <div className="grid max-h-56 grid-cols-3 gap-2 overflow-y-auto custom-scrollbar">
-                              {availableRecentUploads.map((item) => (
-                                <div
-                                  key={item.id || item.url}
-                                  className="group/cell relative aspect-square cursor-pointer overflow-hidden rounded-lg border border-white/10 transition hover:border-[#edff52]"
-                                  onClick={() => {
-                                    handleUploadSelect({ urls: [item.url], append: true });
-                                    setDropdownOpen(null);
-                                  }}
-                                >
-                                  <img
-                                    src={item.url}
-                                    alt={item.name || ""}
-                                    className="h-full w-full object-cover"
-                                  />
-                                  <button
-                                    type="button"
-                                    title={copy.uploadButton.removeFromHistory}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setUploadHistory((prev) =>
-                                        prev.filter((h) => h.url !== item.url),
-                                      );
-                                    }}
-                                    className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded bg-black/75 text-white opacity-0 transition group-hover/cell:opacity-100 hover:bg-red-500"
-                                  >
-                                    <FiX size={11} aria-hidden="true" />
-                                  </button>
-                                </div>
-                              ))}
-                            </div>
-                          </PromptPopover>
-                        )}
-                      </div>
-                    )}
                 </div>
 
                 {(uploadedImageUrls.length > 0 || swapImageUrl) && (
@@ -2281,6 +2249,34 @@ export default function ImageStudio({
                         />
                       )}
                     </div>
+                    <UploadedMediaDropdown
+                      label={locale === "zh" ? "已上传图片" : "Uploaded images"}
+                      type="image"
+                      items={mergedUploadedImages}
+                      isSelected={(item) =>
+                        uploadedImageUrls.includes(item.url) ||
+                        swapImageUrl === item.url
+                      }
+                      onSelect={(item) => {
+                        if (
+                          referenceVariant &&
+                          uploadedImageUrls.length < referenceImageLimit
+                        ) {
+                          handleUploadSelect({ urls: [item.url], append: true });
+                        } else if (swapFieldEnabled && !swapImageUrl) {
+                          setSwapImageUrl(item.url);
+                        }
+                      }}
+                      onDelete={(item) => {
+                        deleteMedia("images", item.url);
+                        setUploadHistory((prev) =>
+                          prev.filter((h) => h.url !== item.url),
+                        );
+                      }}
+                      deleteTitle={copy.uploadButton.removeFromHistory || "Remove"}
+                      defaultName={copy.media.image || "Image"}
+                      closeOnSelect={referenceImageLimit <= 1}
+                    />
                   </div>
                 )}
 
@@ -2329,6 +2325,34 @@ export default function ImageStudio({
                         />
                       )}
                     </div>
+                    <UploadedMediaDropdown
+                      label={locale === "zh" ? "已上传图片" : "Uploaded images"}
+                      type="image"
+                      items={mergedUploadedImages}
+                      isSelected={(item) =>
+                        uploadedImageUrls.includes(item.url) ||
+                        swapImageUrl === item.url
+                      }
+                      onSelect={(item) => {
+                        if (
+                          referenceVariant &&
+                          uploadedImageUrls.length < referenceImageLimit
+                        ) {
+                          handleUploadSelect({ urls: [item.url], append: true });
+                        } else if (swapFieldEnabled && !swapImageUrl) {
+                          setSwapImageUrl(item.url);
+                        }
+                      }}
+                      onDelete={(item) => {
+                        deleteMedia("images", item.url);
+                        setUploadHistory((prev) =>
+                          prev.filter((h) => h.url !== item.url),
+                        );
+                      }}
+                      deleteTitle={copy.uploadButton.removeFromHistory || "Remove"}
+                      defaultName={copy.media.image || "Image"}
+                      closeOnSelect={referenceImageLimit <= 1}
+                    />
                   </div>
                 )}
               </section>

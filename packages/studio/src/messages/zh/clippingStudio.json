@@ -4,7 +4,8 @@
     "aiModels": "AI 模型",
     "effects": "特效",
     "lipSync": "唇形同步",
-    "clipping": "AI 剪辑"
+    "clipping": "AI 剪辑",
+    "motionControl": "动作控制"
   },
   "workspace": {
     "tabs": "AI 剪辑工作区",

@@ -31,6 +31,9 @@ import { generateI2V, uploadFile } from "../muapi.js";
 import { getI2VModelById } from "../models.js";
 import { scopedPersistKey } from "../persistKey.js";
 import { videoEffectGroups } from "../videoEffectCatalog.js";
+import UploadedMediaDropdown, {
+  useUploadedMediaLibrary,
+} from "./UploadedMediaDropdown.jsx";
 import en from "../messages/en/effectStudio.json";
 import zh from "../messages/zh/effectStudio.json";
 import { resolveCopy } from "../i18nUtils";
@@ -523,6 +526,11 @@ export default function EffectStudio({
   locale = "en",
   onNavigateTab,
 }) {
+  const {
+    images: uploadedImages,
+    recordMedia,
+    deleteMedia,
+  } = useUploadedMediaLibrary(apiKey);
   const copy = useMemo(() => resolveCopy(en, { zh }, locale), [locale]);
   const allEffects = useMemo(
     () => videoEffectGroups.flatMap((group) => group.effects.map((effect) => ({ ...effect, groupId: group.id, groupTitle: group.title }))),
@@ -716,6 +724,7 @@ export default function EffectStudio({
     try {
       const url = await uploadFile(apiKey, file, setUploadProgress);
       setUploadedImage({ name: file.name, previewUrl, url });
+      recordMedia("images", url, file.name);
       toast.success(copy.messages.imageUploaded);
     } catch (error) {
       URL.revokeObjectURL(previewUrl);
@@ -887,6 +896,9 @@ export default function EffectStudio({
             <button type="button" aria-pressed="false" onClick={() => onNavigateTab?.("clipping")} className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900">
               {copy.clippingTab || "AI Clipping"}
             </button>
+            <button type="button" aria-pressed="false" onClick={() => onNavigateTab?.("motion-control")} className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900">
+              {copy.motionControlTab || "Motion Control"}
+            </button>
           </nav>
 
           <form id="muapi-effect-form" noValidate onSubmit={handleGenerate} className="flex min-h-0 flex-1 flex-col">
@@ -934,6 +946,25 @@ export default function EffectStudio({
                     <span className="mt-2 text-[11px] text-white/35">{copy.uploadLimit}</span>
                   </button>
                 )}
+
+                <UploadedMediaDropdown
+                  label={locale === "zh" ? "已上传图片" : "Uploaded images"}
+                  type="image"
+                  items={uploadedImages}
+                  isSelected={(item) => uploadedImage?.url === item.url}
+                  onSelect={(item) => {
+                    setUploadedImage({
+                      name: item.name || "Image",
+                      previewUrl: item.url,
+                      url: item.url,
+                    });
+                    setErrorMessage("");
+                  }}
+                  onDelete={(item) => deleteMedia("images", item.url)}
+                  deleteTitle={copy.removeImage || "Remove"}
+                  defaultName="Image"
+                  closeOnSelect
+                />
 
                 <EffectDropdown effect={selectedEffect} copy={copy} onSelect={selectEffect} />
                 <div className="overflow-hidden rounded-[16px] border border-white/[0.08] bg-black/30 p-1.5">
@@ -1004,30 +1035,47 @@ export default function EffectStudio({
         <section className="min-h-0 min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-[1600px] p-4">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <nav className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#111112] p-0.5 light:!border-zinc-200 light:!bg-white" role="tablist" aria-label={copy.workspaceTabs}>
+            <nav className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#101011] p-1 light:!border-zinc-200 light:!bg-zinc-100" role="tablist" aria-label={copy.workspaceTabs}>
               {[
                 { id: "history", label: copy.historyTab, icon: <FiClock aria-hidden="true" />, count: results.length },
                 { id: "library", label: copy.libraryTab, icon: <FiFolder aria-hidden="true" /> },
                 { id: "how", label: copy.howItWorksTab, icon: <FiInfo aria-hidden="true" /> },
-              ].map((tab) => (
+              ].map((tab) => {
+                const isActive = mainView === tab.id;
+                return (
                 <button
                   key={tab.id}
                   type="button"
                   role="tab"
-                  aria-selected={mainView === tab.id}
+                  aria-selected={isActive}
                   onClick={() => setMainView(tab.id)}
-                  className={`flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-medium transition ${mainView === tab.id ? "bg-[#1d1d20] text-white light:!bg-zinc-100 light:!text-zinc-900" : "text-white/55 hover:text-white"}`}
+                  className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition ${
+                    isActive
+                      ? "bg-[#edff52] text-black"
+                      : "text-white/60 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                  }`}
                 >
                   {tab.icon}<span>{tab.label}</span>
-                  {typeof tab.count === "number" && <span className="rounded-full bg-white/[0.07] px-1.5 py-0.5 text-[10px] text-white/50">{tab.count}</span>}
+                  {typeof tab.count === "number" && (
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                        isActive
+                          ? "bg-black/15 text-black"
+                          : "bg-white/10 text-white/70 light:!bg-zinc-200 light:!text-zinc-700"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  )}
                 </button>
-              ))}
+                );
+              })}
             </nav>
             {mainView === "library" && (
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex gap-0.5 rounded-lg border border-white/[0.08] bg-[#111112] p-0.5" role="tablist" aria-label={copy.librarySections}>
-                  <button type="button" role="tab" aria-selected={librarySection === "effects"} onClick={() => setLibrarySection("effects")} className={`flex h-8 items-center rounded-lg px-3 text-[13px] font-medium transition ${librarySection === "effects" ? "bg-[#1d1d20] text-white" : "text-white/55 hover:text-white"}`}>{copy.effectExamples}</button>
-                  <button type="button" role="tab" aria-selected={librarySection === "saved"} onClick={() => setLibrarySection("saved")} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition ${librarySection === "saved" ? "bg-[#1d1d20] text-white" : "text-white/55 hover:text-white"}`}>{copy.savedVideosTab}<span className="rounded-full bg-white/[0.07] px-1.5 py-0.5 text-[11px] text-white/50">{library.length}</span></button>
+                <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#101011] p-1 light:!border-zinc-200 light:!bg-zinc-100" role="tablist" aria-label={copy.librarySections}>
+                  <button type="button" role="tab" aria-selected={librarySection === "effects"} onClick={() => setLibrarySection("effects")} className={`inline-flex h-7 items-center rounded-lg px-3 text-xs font-medium transition ${librarySection === "effects" ? "bg-[#edff52] text-black" : "text-white/60 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"}`}>{copy.effectExamples}</button>
+                  <button type="button" role="tab" aria-selected={librarySection === "saved"} onClick={() => setLibrarySection("saved")} className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition ${librarySection === "saved" ? "bg-[#edff52] text-black" : "text-white/60 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"}`}>{copy.savedVideosTab}<span className={`rounded-md px-1.5 py-0.5 text-[10px] ${librarySection === "saved" ? "bg-black/15 text-black" : "bg-white/10 text-white/70 light:!bg-zinc-200 light:!text-zinc-700"}`}>{library.length}</span></button>
                 </div>
               </div>
             )}

@@ -626,7 +626,3 @@ button[role="switch"][aria-checked="true"] > span {
   background-color: #ffffff !important;
   border-color: #52525b !important;
 }
-:root[data-theme="light"] .model-parameter-switch-thumb {
-  background-color: #ffffff !important;
-  border-color: #71717a !important;
-}
