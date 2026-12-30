@@ -64,6 +64,8 @@ export default function AppNavbar({ locale = 'en' }) {
     { id: 'audio', label: home.navAudio, href: localizeStudioPath(activeLocale, 'audio') },
     { id: 'apps', label: home.navApps, href: localizeStudioPath(activeLocale, 'apps') },
     { id: 'workflows', label: copy.tabs.workflows, href: localizeStudioPath(activeLocale, 'workflows') },
+    { id: 'agents', label: copy.tabs.agents, href: localizeStudioPath(activeLocale, 'agents') },
+    { id: 'design-agent', label: copy.tabs['design-agent'], href: localizeStudioPath(activeLocale, 'design-agent') },
   ];
   const isStudioRoute = pathname.includes('/studio/') || pathname.includes('/workflow/') || pathname.startsWith('/workflow/');
 
@@ -177,8 +179,17 @@ export default function AppNavbar({ locale = 'en' }) {
   const isActive = (id) => {
     if (id === 'explore') return pathname === localeBase || pathname === `${localeBase}/`;
     if (id === 'workflows') return pathname.includes('/workflow');
+    if (id === 'agents') {
+      const agentsHref = localizeStudioPath(activeLocale, 'agents');
+      return (
+        pathname === '/agents' ||
+        pathname.startsWith('/agents/') ||
+        pathname === agentsHref ||
+        pathname.startsWith(`${agentsHref}/`)
+      );
+    }
     if (id === 'image') {
-      return ['image', 'image-effects', 'layers', 'cinema', 'ai-influencer', 'design-agent'].some((tab) => {
+      return ['image', 'image-effects', 'layers', 'cinema', 'ai-influencer'].some((tab) => {
         const href = localizeStudioPath(activeLocale, tab);
         return pathname === href || pathname.startsWith(`${href}/`);
       });

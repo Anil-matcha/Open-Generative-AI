@@ -1525,7 +1525,7 @@ export default function ImageEffectsStudio({
           <div className="mx-auto w-full max-w-[1600px] p-4">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <nav
-                className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#111112] p-0.5 light:!border-zinc-200 light:!bg-white"
+                className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#101011] p-1 light:!border-zinc-200 light:!bg-zinc-100"
                 role="tablist"
                 aria-label={copy.workspaceTabs}
               >
@@ -1546,34 +1546,43 @@ export default function ImageEffectsStudio({
                     label: copy.howItWorksTab,
                     icon: <FiInfo aria-hidden="true" />,
                   },
-                ].map((tab) => (
+                ].map((tab) => {
+                  const isActive = mainView === tab.id;
+                  return (
                   <button
                     key={tab.id}
                     type="button"
                     role="tab"
-                    aria-selected={mainView === tab.id}
+                    aria-selected={isActive}
                     onClick={() => setMainView(tab.id)}
-                    className={`flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-medium transition ${
-                      mainView === tab.id
-                        ? "bg-[#1d1d20] text-white light:!bg-zinc-100 light:!text-zinc-900"
-                        : "text-white/55 hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+                    className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition ${
+                      isActive
+                        ? "bg-[#edff52] text-black"
+                        : "text-white/60 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
                     }`}
                   >
                     {tab.icon}
                     <span>{tab.label}</span>
                     {typeof tab.count === "number" && (
-                      <span className="rounded-full bg-white/[0.07] px-1.5 py-0.5 text-[10px] text-white/50 light:!bg-zinc-100 light:!text-zinc-500">
+                      <span
+                        className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                          isActive
+                            ? "bg-black/15 text-black"
+                            : "bg-white/10 text-white/70 light:!bg-zinc-200 light:!text-zinc-700"
+                        }`}
+                      >
                         {tab.count}
                       </span>
                     )}
                   </button>
-                ))}
+                  );
+                })}
               </nav>
 
               {mainView === "library" && (
                 <div className="flex flex-wrap items-center gap-2">
                   <div
-                    className="flex gap-0.5 rounded-lg border border-white/[0.08] bg-[#111112] p-0.5 light:!border-zinc-200 light:!bg-white"
+                    className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#101011] p-1 light:!border-zinc-200 light:!bg-zinc-100"
                     role="tablist"
                     aria-label={copy.librarySections}
                   >
@@ -1582,10 +1591,10 @@ export default function ImageEffectsStudio({
                       role="tab"
                       aria-selected={librarySection === "effects"}
                       onClick={() => setLibrarySection("effects")}
-                      className={`flex h-8 items-center rounded-lg px-3 text-[13px] font-medium transition ${
+                      className={`inline-flex h-7 items-center rounded-lg px-3 text-xs font-medium transition ${
                         librarySection === "effects"
-                          ? "bg-[#1d1d20] text-white light:!bg-zinc-100 light:!text-zinc-900"
-                          : "text-white/55 hover:text-white light:!text-zinc-500"
+                          ? "bg-[#edff52] text-black"
+                          : "text-white/60 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
                       }`}
                     >
                       {copy.effectExamples}
@@ -1595,14 +1604,20 @@ export default function ImageEffectsStudio({
                       role="tab"
                       aria-selected={librarySection === "saved"}
                       onClick={() => setLibrarySection("saved")}
-                      className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition ${
+                      className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition ${
                         librarySection === "saved"
-                          ? "bg-[#1d1d20] text-white light:!bg-zinc-100 light:!text-zinc-900"
-                          : "text-white/55 hover:text-white light:!text-zinc-500"
+                          ? "bg-[#edff52] text-black"
+                          : "text-white/60 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
                       }`}
                     >
                       {copy.savedImagesTab}
-                      <span className="rounded-full bg-white/[0.07] px-1.5 py-0.5 text-[11px] text-white/50 light:!bg-zinc-100 light:!text-zinc-500">
+                      <span
+                        className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                          librarySection === "saved"
+                            ? "bg-black/15 text-black"
+                            : "bg-white/10 text-white/70 light:!bg-zinc-200 light:!text-zinc-700"
+                        }`}
+                      >
                         {library.length}
                       </span>
                     </button>
