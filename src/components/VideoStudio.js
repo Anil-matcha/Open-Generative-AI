@@ -1,3 +1,4 @@
+import { saveGenerationHistory } from '../lib/generationHistory.js';
 import { muapi } from '../lib/muapi.js';
 import { t2vModels, getAspectRatiosForVideoModel, getDurationsForModel, getResolutionsForVideoModel, i2vModels, getAspectRatiosForI2VModel, getDurationsForI2VModel, getResolutionsForI2VModel, v2vModels } from '../lib/models.js';
 import { AuthModal } from './AuthModal.js';
@@ -1078,7 +1079,7 @@ export function VideoStudio() {
     // --- Helper: Add to history ---
     const addToHistory = (entry) => {
         generationHistory.unshift(entry);
-        localStorage.setItem('video_history', JSON.stringify(generationHistory.slice(0, 30)));
+        saveGenerationHistory('video_history', generationHistory, 30);
         historySidebar.classList.remove('translate-x-full', 'opacity-0');
         historySidebar.classList.add('translate-x-0', 'opacity-100');
         renderHistory();
@@ -1105,7 +1106,7 @@ export function VideoStudio() {
                 if (e.target.closest('.hist-delete')) {
                     const at = generationHistory.indexOf(entry);
                     if (at !== -1) generationHistory.splice(at, 1);
-                    try { localStorage.setItem('video_history', JSON.stringify(generationHistory.slice(0, 30))); } catch (err) { /* ignore */ }
+                    saveGenerationHistory('video_history', generationHistory, 30);
                     renderHistory();
                     return;
                 }
