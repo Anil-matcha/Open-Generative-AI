@@ -1170,6 +1170,7 @@ export default function MotionControlStudio({
       label: copy.tabs?.motionControl || "Motion Control",
       active: true,
     },
+    { id: "vibe-motion", label: copy.tabs?.vibeMotion || "Vibe Motion" },
   ];
 
   return (

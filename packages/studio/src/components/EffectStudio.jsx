@@ -531,7 +531,7 @@ export default function EffectStudio({
     recordMedia,
     deleteMedia,
   } = useUploadedMediaLibrary(apiKey);
-  const copy = useMemo(() => resolveCopy(en, { zh }, locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
   const allEffects = useMemo(
     () => videoEffectGroups.flatMap((group) => group.effects.map((effect) => ({ ...effect, groupId: group.id, groupTitle: group.title }))),
     [],
@@ -898,6 +898,9 @@ export default function EffectStudio({
             </button>
             <button type="button" aria-pressed="false" onClick={() => onNavigateTab?.("motion-control")} className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900">
               {copy.motionControlTab || "Motion Control"}
+            </button>
+            <button type="button" aria-pressed="false" onClick={() => onNavigateTab?.("vibe-motion")} className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900">
+              {copy.vibeMotionTab || "Vibe Motion"}
             </button>
           </nav>
 

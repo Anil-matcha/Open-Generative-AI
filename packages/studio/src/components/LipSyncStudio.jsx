@@ -1350,6 +1350,14 @@ export default function LipSyncStudio({
           >
             {copy.model.motionControlTab || "Motion Control"}
           </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            onClick={() => onNavigateTab?.("vibe-motion")}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+          >
+            {copy.model.vibeMotionTab || "Vibe Motion"}
+          </button>
         </nav>
 
         <div className="min-h-0 min-w-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto custom-scrollbar p-4">

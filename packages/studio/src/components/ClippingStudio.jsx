@@ -824,6 +824,7 @@ export default function ClippingStudio({
       active: true,
     },
     { id: "motion-control", label: copy.tabs?.motionControl || "Motion Control" },
+    { id: "vibe-motion", label: copy.tabs?.vibeMotion || "Vibe Motion" },
   ];
 
   return (

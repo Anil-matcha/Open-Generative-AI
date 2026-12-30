@@ -5,7 +5,8 @@
     "effects": "Effects",
     "lipSync": "Lip Sync",
     "clipping": "AI Clipping",
-    "motionControl": "Motion Control"
+    "motionControl": "Motion Control",
+    "vibeMotion": "Vibe Motion"
   },
   "workspace": {
     "tabs": "Motion Control workspace",

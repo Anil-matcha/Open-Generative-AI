@@ -5,7 +5,8 @@
     "effects": "特效",
     "lipSync": "唇形同步",
     "clipping": "AI 剪辑",
-    "motionControl": "动作控制"
+    "motionControl": "动作控制",
+    "vibeMotion": "动感运镜"
   },
   "workspace": {
     "tabs": "动作控制工作区",

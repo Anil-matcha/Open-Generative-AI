@@ -1030,6 +1030,17 @@ export async function runMotionGraphics(apiKey, params) {
         aspect_ratio: params.aspect_ratio || "16:9",
         duration_seconds: params.duration_seconds || 6,
     };
+    if (params.category && params.category !== "auto") {
+        payload.category = params.category;
+    } else if (params.category === "auto") {
+        payload.category = "auto";
+    }
+    if (Array.isArray(params.images_list) && params.images_list.length > 0) {
+        payload.images_list = params.images_list.slice(0, 6);
+    }
+    if (Array.isArray(params.video_files) && params.video_files.length > 0) {
+        payload.video_files = params.video_files.slice(0, 2);
+    }
     return submitAndPoll("motion-graphics", payload, apiKey, params.onRequestId, 900);
 }
 
