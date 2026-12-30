@@ -1963,8 +1963,8 @@ export default function AudioStudio({
             </nav>
           </header>
 
-          {/* Active Player / Generating / Error Banner */}
-          {workspaceView === "history" && (isGenerating || generateError || (view === "result" && activeResultUrl)) && (
+          {/* Active Player / Error Banner */}
+          {workspaceView === "history" && (generateError || (view === "result" && activeResultUrl && !isGenerating)) && (
             <section className="mb-6 flex justify-center">
               {generateError && (
                 <div className="flex w-full max-w-md flex-col items-center gap-3 rounded-xl border border-red-500/25 bg-red-500/10 p-6 text-center">
@@ -1974,23 +1974,6 @@ export default function AudioStudio({
                   <p className="text-sm leading-relaxed text-white light:!text-zinc-900">
                     {generateError}
                   </p>
-                </div>
-              )}
-
-              {isGenerating && !generateError && (
-                <div className="flex w-full max-w-2xl flex-col items-center gap-4 rounded-xl border border-white/[0.08] bg-[#111112] py-10 text-center light:!border-zinc-200 light:!bg-white">
-                  <div className="relative flex h-16 w-16 items-center justify-center">
-                    <div className="absolute inset-0 animate-spin rounded-full border-2 border-white/10 border-t-[#edff52] light:!border-zinc-300 light:!border-t-[#718400]" />
-                    <FiMusic size={22} className="animate-pulse text-[#edff52] light:!text-[#718400]" aria-hidden="true" />
-                  </div>
-                  <div className="space-y-1">
-                    <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#edff52] light:!text-[#718400]">
-                      {copy.result.loadingHeading}
-                    </div>
-                    <div className="text-xs text-white/55 light:!text-zinc-600">
-                      {copy.result.loadingSubtext}
-                    </div>
-                  </div>
                 </div>
               )}
 
@@ -2296,9 +2279,9 @@ export default function AudioStudio({
           )}
 
           {/* History View */}
-          {workspaceView === "history" && (!showModelExamples || history.length > 0) && (
+          {workspaceView === "history" && (!showModelExamples || history.length > 0 || isGenerating) && (
             <>
-              {history.length > 0 && (
+              {(history.length > 0 || isGenerating) && (
                 <section className="mb-4" aria-labelledby="audio-history-title">
                   <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
                     <div>
@@ -2325,29 +2308,63 @@ export default function AudioStudio({
                     </div>
                   </div>
 
-                  <label className="relative block w-full sm:max-w-sm">
-                    <FiSearch
-                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/35 light:!text-zinc-400"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="search"
-                      value={historyQuery}
-                      onChange={(e) => setHistoryQuery(e.target.value)}
-                      placeholder={copy.workspace.searchAudio}
-                      aria-label={copy.workspace.searchAudio}
-                      className="h-9 w-full rounded-lg border border-white/10 bg-[#111112] pl-9 pr-3 text-xs text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-white light:!text-zinc-900 light:placeholder:!text-zinc-400"
-                    />
-                  </label>
+                  {history.length > 0 && (
+                    <label className="relative block w-full sm:max-w-sm">
+                      <FiSearch
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/35 light:!text-zinc-400"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="search"
+                        value={historyQuery}
+                        onChange={(e) => setHistoryQuery(e.target.value)}
+                        placeholder={copy.workspace.searchAudio}
+                        aria-label={copy.workspace.searchAudio}
+                        className="h-9 w-full rounded-lg border border-white/10 bg-[#111112] pl-9 pr-3 text-xs text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-white light:!text-zinc-900 light:placeholder:!text-zinc-400"
+                      />
+                    </label>
+                  )}
                 </section>
               )}
 
-              {visibleHistory.length > 0 ? (
+              {(visibleHistory.length > 0 || isGenerating) ? (
                 <div
                   className={`grid w-full grid-cols-1 gap-3 pb-6 ${
                     historyLayout === "grid" ? "md:grid-cols-2 2xl:grid-cols-3" : ""
                   }`}
                 >
+                  {isGenerating && !generateError && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="flex flex-col justify-between gap-3 rounded-xl border border-[#edff52]/35 bg-[#111112] p-4 light:!border-[#718400]/35 light:!bg-white"
+                    >
+                      <div className="flex items-start gap-3">
+                        <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#edff52]/10 text-[#edff52] light:!bg-[#718400]/10 light:!text-[#718400]">
+                          <FiLoader size={16} className="animate-spin" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="line-clamp-2 text-xs font-medium leading-snug text-white light:!text-zinc-900">
+                            {String(params.prompt || params.lyrics || params.text || "").trim() ||
+                              copy.result.loadingHeading}
+                          </p>
+                          <span className="mt-0.5 block text-[10px] text-white/50 light:!text-zinc-500">
+                            {copy.result.loadingSubtext}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 light:!border-zinc-100">
+                        <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-medium text-white/60 light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-600">
+                          {selectedModel?.name || selectedModelId || copy.history.fallbackModel}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#edff52] light:!text-[#718400]">
+                          <FiMusic size={11} className="animate-pulse" aria-hidden="true" />
+                          <span>{copy.generate.generating}</span>
+                        </span>
+                      </div>
+                    </div>
+                  )}
                   {visibleHistory.map((entry, idx) => {
                     const entryKey = String(entry.id || entry.url || idx);
                     const isActive = activeResultUrl === entry.url && view === "result";

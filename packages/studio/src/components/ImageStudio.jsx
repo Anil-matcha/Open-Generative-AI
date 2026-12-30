@@ -1248,6 +1248,8 @@ export default function ImageStudio({
 
     onGenerationStart?.();
     setGenerating(true);
+    setWorkspaceView("history");
+    setShowModelExamples(false);
 
     // Saved as soon as the job is accepted, before the first status check.
     const trackPending = async (generate, genParams) => {
@@ -1391,7 +1393,7 @@ export default function ImageStudio({
             </nav>
           </header>
 
-          {workspaceView === "history" && !showModelExamples && history.length > 0 && (
+          {workspaceView === "history" && (!showModelExamples || generating) && (history.length > 0 || generating) && (
             <section className="mb-4" aria-labelledby="image-history-title">
               <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
                 <div>
@@ -1588,7 +1590,7 @@ export default function ImageStudio({
             </section>
           )}
 
-          {workspaceView === "history" && showModelExamples ? (
+          {workspaceView === "history" && showModelExamples && !generating ? (
             <div className="flex flex-col gap-7 pb-6">
               {featuredExample && (
                 <section
@@ -1715,7 +1717,7 @@ export default function ImageStudio({
                 ))}
               </div>
             </section>
-          ) : workspaceView === "library" && visibleImages.length === 0 ? null : visibleImages.length > 0 ? (
+          ) : workspaceView === "library" && visibleImages.length === 0 ? null : (visibleImages.length > 0 || (workspaceView === "history" && generating && (historyStatusFilter === "all" || historyStatusFilter === "processing"))) ? (
             <>
               {workspaceView === "library" && (
                 <section
@@ -1745,6 +1747,67 @@ export default function ImageStudio({
                     : ""
                 }`}
               >
+                {workspaceView === "history" &&
+                  generating &&
+                  (historyStatusFilter === "all" || historyStatusFilter === "processing") &&
+                  Array.from({ length: Math.max(1, batchSize) }).map((_, slotIdx) => (
+                    <div
+                      key={`generating-${slotIdx}`}
+                      role="status"
+                      aria-live="polite"
+                      className={`flex flex-col overflow-hidden rounded-xl border border-[#edff52]/35 bg-[#101011] light:!border-[#718400]/35 light:!bg-white ${
+                        historyLayout === "list" ? "md:flex-row" : ""
+                      }`}
+                    >
+                      <div
+                        className={`flex aspect-square w-full flex-col items-center justify-center gap-3 bg-[#0c0c0e] px-4 text-center light:!bg-zinc-50 ${
+                          historyLayout === "list" ? "md:w-64 md:shrink-0" : ""
+                        }`}
+                      >
+                        <div className="relative flex h-12 w-12 items-center justify-center">
+                          <div className="absolute inset-0 animate-spin rounded-full border-2 border-white/10 border-t-[#edff52] light:!border-zinc-300 light:!border-t-[#718400]" />
+                          <FiImage
+                            size={18}
+                            className="animate-pulse text-[#edff52] light:!text-[#718400]"
+                            aria-hidden="true"
+                          />
+                        </div>
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#edff52] light:!text-[#718400]">
+                          {copy.promptBar.generating}
+                        </div>
+                      </div>
+                      <div
+                        className={`flex flex-1 flex-col justify-between gap-2 border-t border-white/5 bg-black/80 p-3 backdrop-blur-sm light:!border-zinc-100 light:!bg-white ${
+                          historyLayout === "list" ? "md:min-w-0 md:border-l md:border-t-0" : ""
+                        }`}
+                      >
+                        <p
+                          className="text-white/70 text-xs line-clamp-3 leading-relaxed light:!text-zinc-700"
+                          title={prompt}
+                        >
+                          {prompt.trim() || copy.gallery.noPrompt}
+                        </p>
+                        <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="whitespace-nowrap rounded-lg border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-medium capitalize text-primary">
+                              {selectedModelDisplayName ||
+                                selectedModelId?.replace("-", " ") ||
+                                copy.gallery.modelFallback}
+                            </span>
+                            {selectedAr && (
+                              <span className="text-[10px] text-white/40 light:!text-zinc-500">
+                                {selectedAr}
+                              </span>
+                            )}
+                          </div>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#edff52] light:!text-[#718400]">
+                            <FiLoader size={11} className="animate-spin" aria-hidden="true" />
+                            <span>{copy.workspace.processingStatus}</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 {visibleImages.map((entry, idx) => {
                   const isSaved = savedImageIds.has(String(entry.id || entry.url));
                   const listView = workspaceView === "history" && historyLayout === "list";
