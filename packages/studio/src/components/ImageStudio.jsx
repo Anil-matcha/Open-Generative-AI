@@ -8,6 +8,7 @@ import {
   FiCheck,
   FiChevronDown,
   FiClock,
+  FiDownload,
   FiFolder,
   FiGrid,
   FiImage,
@@ -15,6 +16,7 @@ import {
   FiList,
   FiLoader,
   FiSearch,
+  FiTrash2,
   FiUploadCloud,
   FiX,
 } from "react-icons/fi";
@@ -966,7 +968,9 @@ export default function ImageStudio({
         selection.selectedModelId,
       );
       if (!target) {
-        toast.error(copy.errors.noImageReferenceSupport.replace("{name}", family.name));
+        toast.error(copy.errors.noImageReferenceSupport.replace("{name}", family.name), {
+          toasterId: "image-studio",
+        });
         return;
       }
 
@@ -1008,11 +1012,12 @@ export default function ImageStudio({
       const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
       const tooLarge = selectedFiles.filter((f) => f.size > MAX_IMAGE_SIZE);
       if (tooLarge.length > 0) {
-        alert(
+        toast.error(
           copy.uploadButton.tooLargeAlert.replace(
             "{names}",
             tooLarge.map((f) => f.name).join(", "),
           ),
+          { toasterId: "image-studio" },
         );
         return;
       }
@@ -1024,13 +1029,17 @@ export default function ImageStudio({
         selection.selectedModelId,
       );
       if (!target) {
-        toast.error(copy.errors.noImageReferenceSupport.replace("{name}", family.name));
+        toast.error(copy.errors.noImageReferenceSupport.replace("{name}", family.name), {
+          toasterId: "image-studio",
+        });
         return;
       }
       const limit = getModelMediaCapabilities(target.model).image.maxItems;
       const room = remainingReferenceSlots(uploadedImageUrls, limit);
       if (room === 0) {
-        toast.error(copy.uploadButton.addUpToImages.replace("{max}", limit));
+        toast.error(copy.uploadButton.addUpToImages.replace("{max}", limit), {
+          toasterId: "image-studio",
+        });
         return;
       }
       const toUpload = selectedFiles.slice(0, room);
@@ -1056,7 +1065,9 @@ export default function ImageStudio({
         );
         handleUploadSelect({ urls: uploadedUrls, append: true });
       } catch (err) {
-        alert(copy.uploadButton.uploadFailedAlert.replace("{message}", err.message));
+        toast.error(copy.uploadButton.uploadFailedAlert.replace("{message}", err.message), {
+          toasterId: "image-studio",
+        });
       } finally {
         setImageUploading(false);
         setImageProgress(0);
@@ -1070,7 +1081,9 @@ export default function ImageStudio({
       const file = Array.from(files).find((f) => f.type.startsWith("image/"));
       if (!file) return;
       if (file.size > 10 * 1024 * 1024) {
-        alert(copy.uploadButton.tooLargeAlert.replace("{names}", file.name));
+        toast.error(copy.uploadButton.tooLargeAlert.replace("{names}", file.name), {
+          toasterId: "image-studio",
+        });
         return;
       }
       setSwapUploading(true);
@@ -1080,7 +1093,9 @@ export default function ImageStudio({
         recordMedia("images", url, file.name);
         setSwapImageUrl(url);
       } catch (err) {
-        alert(copy.uploadButton.uploadFailedAlert.replace("{message}", err.message));
+        toast.error(copy.uploadButton.uploadFailedAlert.replace("{message}", err.message), {
+          toasterId: "image-studio",
+        });
       } finally {
         setSwapUploading(false);
         setSwapProgress(0);
@@ -1095,7 +1110,7 @@ export default function ImageStudio({
       const imageFiles = droppedFiles.filter((f) => f.type.startsWith("image/"));
       if (imageFiles.length > 0) {
         if (mediaUploading) {
-          toast.error(copy.errors.waitForCurrentUpload);
+          toast.error(copy.errors.waitForCurrentUpload, { toasterId: "image-studio" });
         } else {
           void uploadReferenceFiles(imageFiles);
         }
@@ -1199,7 +1214,7 @@ export default function ImageStudio({
         console.error("[ImageStudio] Resumed generation failed:", error);
         const message = formatErrorMessage(error, copy.errors.generationFailed);
         if (onGenerationError) onGenerationError(message);
-        else toast.error(message);
+        else toast.error(message, { toasterId: "image-studio" });
       },
     });
     // Runs once per mount; the parent remounts the studio when the key changes.
@@ -1333,7 +1348,7 @@ export default function ImageStudio({
       console.error("[ImageStudio] Generation failed:", e);
       const errMsg = formatErrorMessage(e, copy.errors.generationFailed);
       if (onGenerationError) onGenerationError(errMsg);
-      else toast.error(errMsg);
+      else toast.error(errMsg, { toasterId: "image-studio" });
     } finally {
       setGenerating(false);
       onGenerationEnd?.();
@@ -1885,16 +1900,7 @@ export default function ImageStudio({
                           }}
                           className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10"
                         >
-                          <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                          >
-                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
-                          </svg>
+                          <FiDownload size={14} aria-hidden="true" />
                         </button>
                         {workspaceView !== "library" && (
                           <button
@@ -1910,19 +1916,7 @@ export default function ImageStudio({
                             }}
                             className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-black/60 text-red-300 transition hover:border-red-400/40 hover:bg-red-500 hover:text-white"
                           >
-                            <svg
-                              width="14"
-                              height="14"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2.5"
-                            >
-                              <polyline points="3 6 5 6 21 6" />
-                              <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
-                              <line x1="10" y1="11" x2="10" y2="17" />
-                              <line x1="14" y1="11" x2="14" y2="17" />
-                            </svg>
+                            <FiTrash2 size={14} aria-hidden="true" />
                           </button>
                         )}
                       </div>
@@ -2556,19 +2550,7 @@ export default function ImageStudio({
               setFullscreenUrl(null);
             }}
           >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <FiX size={24} aria-hidden="true" />
           </button>
           <img
             src={fullscreenUrl}

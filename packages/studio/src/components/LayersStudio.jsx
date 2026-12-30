@@ -33,6 +33,7 @@ import {
   FiX,
   FiZap,
 } from "react-icons/fi";
+import { LuEraser, LuLasso } from "react-icons/lu";
 import {
   decomposeLayers,
   uploadFile,
@@ -296,20 +297,11 @@ function FieldLabel({ label, description, compact = false, htmlFor }) {
 }
 
 function LassoIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M5 16c-1.5 0-2.5-1-2.5-2.5v-5C2.5 7 3.5 6 5 6h14c1.5 0 2.5 1 2.5 2.5v5c0 1.5-1 2.5-2.5 2.5" strokeDasharray="3 3" />
-      <circle cx="12" cy="11" r="2.5" />
-    </svg>
-  );
+  return <LuLasso size={14} aria-hidden="true" />;
 }
 
 function EraserIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13 3c.8-.8 2-.8 2.8 0L21 8.2c.8.8.8 2 0 2.8L12 20" />
-    </svg>
-  );
+  return <LuEraser size={14} aria-hidden="true" />;
 }
 
 export default function LayersStudio({
@@ -559,7 +551,7 @@ export default function LayersStudio({
   const handleUploadFile = useCallback(
     async (file) => {
       if (!apiKey) {
-        toast.error(copy.toasts.enterApiKeyUpload);
+        toast.error(copy.toasts.enterApiKeyUpload, { toasterId: "layers-studio" });
         return;
       }
       setUploading(true);
@@ -575,9 +567,9 @@ export default function LayersStudio({
         setCarouselIndex(0);
         setLassoPoints([]);
         setWorkspaceView("library");
-        toast.success(copy.toasts.imageUploaded);
+        toast.success(copy.toasts.imageUploaded, { toasterId: "layers-studio" });
       } catch (err) {
-        toast.error(copy.toasts.uploadFailed.replace("{error}", formatErrorMessage(err)));
+        toast.error(copy.toasts.uploadFailed.replace("{error}", formatErrorMessage(err)), { toasterId: "layers-studio" });
       } finally {
         setUploading(false);
       }
@@ -602,11 +594,11 @@ export default function LayersStudio({
     const file = fileList.find((f) => f.type.startsWith("image/")) || fileList[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      toast.error(copy.toasts.uploadImageFileOnly);
+      toast.error(copy.toasts.uploadImageFileOnly, { toasterId: "layers-studio" });
       return;
     }
     if (file.size > MAX_IMAGE_SIZE) {
-      toast.error(copy.toasts.fileTooLarge.replace("{name}", file.name));
+      toast.error(copy.toasts.fileTooLarge.replace("{name}", file.name), { toasterId: "layers-studio" });
       return;
     }
     handleUploadFile(file);
@@ -969,7 +961,7 @@ export default function LayersStudio({
   const resetView = () => {
     setZoomLevel(100);
     setPanOffset({ x: 0, y: 0 });
-    toast(copy.toasts.viewReset);
+    toast(copy.toasts.viewReset, { toasterId: "layers-studio" });
   };
 
   // ── History Recording Helper ─────────────────────────────────────────────
@@ -1018,11 +1010,11 @@ export default function LayersStudio({
 
   const handleRunRegionalEdit = async () => {
     if (!apiKey) {
-      toast.error(copy.toasts.enterApiKey);
+      toast.error(copy.toasts.enterApiKey, { toasterId: "layers-studio" });
       return;
     }
     if (!regionalPrompt) {
-      toast.error(copy.toasts.enterRegionPrompt);
+      toast.error(copy.toasts.enterRegionPrompt, { toasterId: "layers-studio" });
       return;
     }
     setIsProcessing(true);
@@ -1070,13 +1062,13 @@ export default function LayersStudio({
           tool: activeTool,
           prompt: regionalPrompt,
         });
-        toast.success(`Generated ${layerUrls.length} layer(s) with Seedream 5 Pro!`);
+        toast.success(`Generated ${layerUrls.length} layer(s) with Seedream 5 Pro!`, { toasterId: "layers-studio" });
         onGenerationComplete?.({ url: layerUrls[0], prompt: regionalPrompt, type: "layers" });
       }
     } catch (err) {
       const errorMsg = formatErrorMessage(err);
       setGenerateError(errorMsg);
-      toast.error(copy.toasts.editFailed.replace("{error}", errorMsg));
+      toast.error(copy.toasts.editFailed.replace("{error}", errorMsg), { toasterId: "layers-studio" });
       onGenerationError?.(errorMsg);
     } finally {
       setIsProcessing(false);
@@ -1154,13 +1146,13 @@ export default function LayersStudio({
         });
       }
 
-      toast.success(copy.toasts.decomposedInto.replace("{count}", layerUrls.length));
+      toast.success(copy.toasts.decomposedInto.replace("{count}", layerUrls.length), { toasterId: "layers-studio" });
       onGenerationComplete?.({ url: layerUrls[0], prompt: finalSeedreamPrompt, type: "layers" });
     } catch (err) {
       if (progressInterval) clearInterval(progressInterval);
       const errorMsg = formatErrorMessage(err);
       setGenerateError(errorMsg);
-      toast.error(copy.toasts.decompositionFailed.replace("{error}", errorMsg));
+      toast.error(copy.toasts.decompositionFailed.replace("{error}", errorMsg), { toasterId: "layers-studio" });
       onGenerationError?.(errorMsg);
     } finally {
       setIsProcessing(false);
@@ -1218,16 +1210,17 @@ export default function LayersStudio({
         });
         toast.success(
           copy.toasts.upscaleSuccess.replace("{model}", selectedModelObj?.name || "AI Upscaler"),
+          { toasterId: "layers-studio" },
         );
         onGenerationComplete?.({ url: outputUrl, model: upscaleModel, type: "layers" });
       } else {
-        toast.error(copy.toasts.upscaleNoOutput);
+        toast.error(copy.toasts.upscaleNoOutput, { toasterId: "layers-studio" });
       }
     } catch (err) {
       if (progressInterval) clearInterval(progressInterval);
       const errorMsg = formatErrorMessage(err);
       setGenerateError(errorMsg);
-      toast.error(copy.toasts.upscaleFailed.replace("{error}", errorMsg));
+      toast.error(copy.toasts.upscaleFailed.replace("{error}", errorMsg), { toasterId: "layers-studio" });
       onGenerationError?.(errorMsg);
     } finally {
       setIsProcessing(false);
@@ -1278,16 +1271,16 @@ export default function LayersStudio({
           tool: "remove-bg",
           prompt: copy.panels["remove-bg"],
         });
-        toast.success(copy.toasts.removeBgSuccess);
+        toast.success(copy.toasts.removeBgSuccess, { toasterId: "layers-studio" });
         onGenerationComplete?.({ url: outputUrl, model: "ai-background-remover", type: "layers" });
       } else {
-        toast.error(copy.toasts.removeBgNoOutput);
+        toast.error(copy.toasts.removeBgNoOutput, { toasterId: "layers-studio" });
       }
     } catch (err) {
       if (progressInterval) clearInterval(progressInterval);
       const errorMsg = formatErrorMessage(err);
       setGenerateError(errorMsg);
-      toast.error(copy.toasts.removeBgFailed.replace("{error}", errorMsg));
+      toast.error(copy.toasts.removeBgFailed.replace("{error}", errorMsg), { toasterId: "layers-studio" });
       onGenerationError?.(errorMsg);
     } finally {
       setIsProcessing(false);
@@ -1336,16 +1329,16 @@ export default function LayersStudio({
           tool: "expand-crop",
           prompt: copy.panels["expand-crop"],
         });
-        toast.success(copy.toasts.expandSuccess);
+        toast.success(copy.toasts.expandSuccess, { toasterId: "layers-studio" });
         onGenerationComplete?.({ url: outputUrl, model: "ai-image-extension", type: "layers" });
       } else {
-        toast.error(copy.toasts.expandNoOutput);
+        toast.error(copy.toasts.expandNoOutput, { toasterId: "layers-studio" });
       }
     } catch (err) {
       if (progressInterval) clearInterval(progressInterval);
       const errorMsg = formatErrorMessage(err);
       setGenerateError(errorMsg);
-      toast.error(copy.toasts.expandFailed.replace("{error}", errorMsg));
+      toast.error(copy.toasts.expandFailed.replace("{error}", errorMsg), { toasterId: "layers-studio" });
       onGenerationError?.(errorMsg);
     } finally {
       setIsProcessing(false);
@@ -1389,13 +1382,13 @@ export default function LayersStudio({
       if (result?.url) {
         setCurrentImageUrl(result.url);
         recordLayerHistory({ url: result.url, tool: toolId, prompt: toolPrompt });
-        toast.success(copy.toasts.toolCompleted.replace("{tool}", toolId));
+        toast.success(copy.toasts.toolCompleted.replace("{tool}", toolId), { toasterId: "layers-studio" });
         onGenerationComplete?.({ url: result.url, prompt: toolPrompt, type: "layers" });
       }
     } catch (err) {
       const errorMsg = formatErrorMessage(err);
       setGenerateError(errorMsg);
-      toast.error(copy.toasts.operationFailed.replace("{error}", errorMsg));
+      toast.error(copy.toasts.operationFailed.replace("{error}", errorMsg), { toasterId: "layers-studio" });
       onGenerationError?.(errorMsg);
     } finally {
       setIsProcessing(false);
@@ -1407,17 +1400,17 @@ export default function LayersStudio({
     setUpscaleModel("topaz-image-upscale");
     setTopazFactor(1);
     setSeedvrResolution("4k");
-    toast(copy.toasts.upscaleSettingsReset);
+    toast(copy.toasts.upscaleSettingsReset, { toasterId: "layers-studio" });
   };
 
   const resetCategory = (catKey) => {
     setColorGrading((prev) => ({ ...prev, [catKey]: { ...DEFAULT_COLOR_GRADING[catKey] } }));
-    toast(copy.toasts.resetCategory.replace("{category}", catKey));
+    toast(copy.toasts.resetCategory.replace("{category}", catKey), { toasterId: "layers-studio" });
   };
 
   const handleResetAllColorGrading = () => {
     setColorGrading(DEFAULT_COLOR_GRADING);
-    toast(copy.toasts.colorGradingReset);
+    toast(copy.toasts.colorGradingReset, { toasterId: "layers-studio" });
   };
 
   const handleDownloadGradedImage = async () => {
@@ -1485,7 +1478,7 @@ export default function LayersStudio({
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      toast.success(copy.toasts.downloadedGraded);
+      toast.success(copy.toasts.downloadedGraded, { toasterId: "layers-studio" });
     } catch {
       handleDownloadSingle(currentImageUrl, "color_graded_image.png");
     }
@@ -1520,7 +1513,7 @@ export default function LayersStudio({
     decomposedLayers.forEach((url, i) => {
       setTimeout(() => handleDownloadSingle(url, `layer_${i + 1}.${outputFormat}`), i * 300);
     });
-    toast.success(copy.toasts.downloadingAll);
+    toast.success(copy.toasts.downloadingAll, { toasterId: "layers-studio" });
   };
 
   // History actions
@@ -1557,7 +1550,7 @@ export default function LayersStudio({
       setCopiedPromptIndex(index);
       window.setTimeout(() => setCopiedPromptIndex((c) => (c === index ? null : c)), 1600);
     } catch {
-      toast.error("Could not copy the prompt.");
+      toast.error("Could not copy the prompt.", { toasterId: "layers-studio" });
     }
   }, []);
 
@@ -1577,7 +1570,7 @@ export default function LayersStudio({
       setCopiedImageIndex(index);
       window.setTimeout(() => setCopiedImageIndex((c) => (c === index ? null : c)), 1600);
     } catch {
-      toast.error("Could not copy the image. Requires HTTPS or localhost.");
+      toast.error("Could not copy the image. Requires HTTPS or localhost.", { toasterId: "layers-studio" });
     }
   }, []);
 

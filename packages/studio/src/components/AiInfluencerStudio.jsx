@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import toast, { Toaster } from "react-hot-toast";
 import {
   FiBookmark,
   FiCheck,
@@ -922,7 +923,8 @@ export default function AiInfluencerStudio({
     } catch (err) {
       const formatted = formatErrorMessage(err);
       setErrorMsg(formatted);
-      onGenerationError?.(err);
+      if (onGenerationError) onGenerationError(err);
+      else toast.error(formatted, { toasterId: "ai-influencer-studio" });
     } finally {
       setInternalGenerating(false);
       onGenerationEnd?.();
@@ -2011,6 +2013,18 @@ export default function AiInfluencerStudio({
           </div>
         </div>
       )}
+      <Toaster
+        toasterId="ai-influencer-studio"
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: "#101011",
+            color: "#fff",
+            border: "1px solid rgba(255,255,255,0.1)",
+            fontSize: "12px",
+          },
+        }}
+      />
     </div>
   );
 }

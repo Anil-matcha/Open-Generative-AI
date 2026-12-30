@@ -661,7 +661,7 @@ export default function ClippingStudio({
 
   const copyLinkToClipboard = (text) => {
     navigator.clipboard.writeText(text);
-    toast.success(copy.alerts.urlCopied);
+    toast.success(copy.alerts.urlCopied, { toasterId: CLIPPING_TOASTER_ID });
   };
 
   const persistSavedKeys = (nextKeys) => {

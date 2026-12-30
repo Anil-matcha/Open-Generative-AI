@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo, useId } from "react";
 import toast, { Toaster } from "react-hot-toast";
-import { FiArrowDown, FiBookmark, FiCheck, FiChevronDown, FiClock, FiFolder, FiGrid, FiImage, FiInfo, FiList, FiLoader, FiPause, FiPlay, FiSearch, FiUploadCloud, FiVideo, FiX } from "react-icons/fi";
+import { FiArrowDown, FiArrowRight, FiBookmark, FiCheck, FiChevronDown, FiClock, FiDownload, FiFolder, FiGrid, FiImage, FiInfo, FiList, FiLoader, FiPause, FiPlay, FiRotateCcw, FiSearch, FiTrash2, FiUploadCloud, FiVideo, FiX } from "react-icons/fi";
 import { generateVideo, generateI2V, processV2V, uploadFile } from "../muapi.js";
 import { GenerationCost } from "../costEstimate.js";
 import { formatErrorMessage } from "../utils/formatError.js";
@@ -410,37 +410,12 @@ function ReferenceUploadButton({
   );
 }
 
-// ── SVG icons (kept inline to avoid extra deps) ───────────────────────────────
-
 const VideoIconSvg = ({ className }) => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    className={className}
-  >
-    <polygon points="23 7 16 12 23 17 23 7" />
-    <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
-  </svg>
+  <FiVideo size={18} className={className} aria-hidden="true" />
 );
 
 const VideoReadySvg = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    className="text-primary"
-  >
-    <polygon points="23 7 16 12 23 17 23 7" />
-    <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
-    <polyline points="7 10 10 13 15 8" stroke="#22d3ee" strokeWidth="2.5" />
-  </svg>
+  <FiCheck size={18} className="text-[#edff52] light:!text-[#718400]" aria-hidden="true" />
 );
 
 // ── Dropdown components ───────────────────────────────────────────────────────
@@ -1544,13 +1519,13 @@ export default function VideoStudio({
       const validUrls = urls.filter(Boolean);
       if (validUrls.length === 0) return;
       if (selectionAtStart && !isSameSelection(selectionAtStart, selectionRef.current)) {
-        toast.error(copy.errors.modelChangedDuringUpload);
+        toast.error(copy.errors.modelChangedDuringUpload, { toasterId: "video-studio" });
         return;
       }
       const resolvedTarget = target || resolveMediaTarget(mediaType);
       if (!resolvedTarget) {
         const family = videoModelCatalog.familyById.get(selectionRef.current.selectedFamilyId);
-        toast.error(copy.errors.modelDoesNotSupportReference.replace('{family}', family.name).replace('{mediaType}', mediaType));
+        toast.error(copy.errors.modelDoesNotSupportReference.replace('{family}', family.name).replace('{mediaType}', mediaType), { toasterId: "video-studio" });
         return;
       }
 
@@ -1600,7 +1575,7 @@ export default function VideoStudio({
         );
       });
       if (!slot || !workflowMediaDraftKey || !entry?.url) {
-        toast.error(copy.errors.sourceDoesNotAcceptImages);
+        toast.error(copy.errors.sourceDoesNotAcceptImages, { toasterId: "video-studio" });
         return;
       }
       setWorkflowMediaDrafts((drafts) => {
@@ -1634,7 +1609,7 @@ export default function VideoStudio({
       const selectedFiles = Array.from(files);
       const tooLarge = selectedFiles.find((file) => file.size > maxBytes);
       if (tooLarge) {
-        alert(copy.errors.labelExceedsLimit.replace('{label}', label).replace('{limit}', Math.round(maxBytes / 1024 / 1024)));
+        toast.error(copy.errors.labelExceedsLimit.replace('{label}', label).replace('{limit}', Math.round(maxBytes / 1024 / 1024)), { toasterId: "video-studio" });
         return [];
       }
       setUploading(true);
@@ -1657,9 +1632,9 @@ export default function VideoStudio({
             : [],
         );
         if (failures.length > 0) {
-          alert(copy.errors.labelUploadFailed
+          toast.error(copy.errors.labelUploadFailed
             .replace('{label}', label)
-            .replace('{message}', failures.join('\n')));
+            .replace('{message}', failures.join('\n')), { toasterId: "video-studio" });
         }
         return results.flatMap((result, index) => {
           if (result.status !== "fulfilled" || !result.value) return [];
@@ -1674,7 +1649,7 @@ export default function VideoStudio({
         });
       } catch (err) {
         console.error(`[VideoStudio] ${label} upload failed:`, err);
-        alert(copy.errors.labelUploadFailed.replace('{label}', label).replace('{message}', err.message));
+        toast.error(copy.errors.labelUploadFailed.replace('{label}', label).replace('{message}', err.message), { toasterId: "video-studio" });
         return [];
       } finally {
         setUploading(false);
@@ -1792,7 +1767,7 @@ export default function VideoStudio({
       const target = resolveMediaTarget(mediaType);
       if (!target) {
         const family = videoModelCatalog.familyById.get(selectionRef.current.selectedFamilyId);
-        toast.error(`${family.name} does not support ${mediaType} references.`);
+        toast.error(`${family.name} does not support ${mediaType} references.`, { toasterId: "video-studio" });
         return;
       }
       const capability = getModelMediaCapabilities(target.variant.model)[mediaType];
@@ -1838,7 +1813,7 @@ export default function VideoStudio({
     if (droppedFiles && droppedFiles.length > 0) {
       if (selectedWorkflowId) {
         if (workflowUploadSlotRef.current) {
-          toast.error(copy.errors.waitForCurrentUpload);
+          toast.error(copy.errors.waitForCurrentUpload, { toasterId: "video-studio" });
           onFilesHandled?.();
           return;
         }
@@ -1923,7 +1898,7 @@ export default function VideoStudio({
     const file = e.target.files[0];
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
-      alert(copy.errors.imageExceeds10MB);
+      toast.error(copy.errors.imageExceeds10MB, { toasterId: "video-studio" });
       return;
     }
     setEndImageUploading(true);
@@ -1945,7 +1920,7 @@ export default function VideoStudio({
         setUploadedEndImageUrl(url);
       }
     } catch (err) {
-      alert(`End frame upload failed: ${err.message}`);
+      toast.error(`End frame upload failed: ${err.message}`, { toasterId: "video-studio" });
     } finally {
       setEndImageUploading(false);
       setEndImageProgress(0);
@@ -1992,7 +1967,7 @@ export default function VideoStudio({
 
   const handleGroupedSelection = useCallback((plan, family, workflowId) => {
     if (!plan) {
-      toast.error(groupCopy.incompatible);
+      toast.error(groupCopy.incompatible, { toasterId: "video-studio" });
       return;
     }
     const { selection, adjustments } = plan;
@@ -2003,7 +1978,7 @@ export default function VideoStudio({
     applyUserSelectedVariant(target, target.mode, family, workflowId);
     if (selection.resolution !== undefined) setSelectedResolution(selection.resolution);
     if (adjustments.length) {
-      toast(describeSelectionAdjustments(adjustments));
+      toast(describeSelectionAdjustments(adjustments), { toasterId: "video-studio" });
     }
   }, [applyUserSelectedVariant, describeSelectionAdjustments, groupCopy]);
 
@@ -2402,7 +2377,7 @@ export default function VideoStudio({
       console.error("[VideoStudio]", e);
       const errMsg = formatErrorMessage(e, copy.errors.videoGenerationFailed);
       if (onGenerationError) onGenerationError(errMsg);
-      else toast.error(errMsg);
+      else toast.error(errMsg, { toasterId: "video-studio" });
     } finally {
       setGenerating(false);
       onGenerationEnd?.();
@@ -3174,9 +3149,7 @@ export default function VideoStudio({
                       }}
                       className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10"
                     >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
-                      </svg>
+                      <FiDownload size={14} aria-hidden="true" />
                     </button>
                     {isSeedance2 && (
                       <button
@@ -3188,9 +3161,7 @@ export default function VideoStudio({
                         }}
                         className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10"
                       >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M5 12h14M12 5l7 7-7 7" />
-                        </svg>
+                        <FiArrowRight size={14} aria-hidden="true" />
                       </button>
                     )}
                     {workspaceView !== "library" && <button
@@ -3206,12 +3177,7 @@ export default function VideoStudio({
                       }}
                       className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-black/60 text-red-300 transition hover:border-red-400/40 hover:bg-red-500 hover:text-white"
                     >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <polyline points="3 6 5 6 21 6" />
-                        <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
-                        <line x1="10" y1="11" x2="10" y2="17" />
-                        <line x1="14" y1="11" x2="14" y2="17" />
-                      </svg>
+                      <FiTrash2 size={14} aria-hidden="true" />
                     </button>}
                   </div>
                   <MobileGenerationActions
@@ -3470,20 +3436,7 @@ export default function VideoStudio({
                               }}
                               className="flex min-h-9 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-[11px] font-medium text-white/40 transition-colors hover:bg-white/[0.04] hover:text-white/70 focus:outline-none focus-visible:bg-white/[0.04] focus-visible:text-white/70"
                             >
-                              <svg
-                                width="13"
-                                height="13"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                              >
-                                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                                <path d="M3 3v5h5" />
-                              </svg>
+                              <FiRotateCcw size={13} aria-hidden="true" />
                               <span>{copy.dropdowns.baseGeneration}</span>
                             </button>
                           </div>
@@ -3788,16 +3741,7 @@ export default function VideoStudio({
             </div>
           ) : isExtendMode && (
             <div className="flex items-center gap-2 px-3 py-1.5 mx-3 bg-primary/5 border border-primary/10 rounded-lg text-[10px] text-primary/80 font-medium tracking-tight">
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-              >
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
+              <FiArrowRight size={13} aria-hidden="true" />
               <span>{hasContinuationSource
                 ? copy.extend.continuingGeneration.replace('{family}', selectedFamily.name)
                 : copy.errors.noContinuationSource.replace("{family}", selectedFamily.name)}</span>
@@ -3901,10 +3845,7 @@ export default function VideoStudio({
               setFullscreenUrl(null);
             }}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <FiX size={24} aria-hidden="true" />
           </button>
           <video 
             src={fullscreenUrl} 

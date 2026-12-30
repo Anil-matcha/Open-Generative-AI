@@ -1,4 +1,17 @@
 import React, { useState, useEffect, useRef } from "react";
+import toast, { Toaster } from "react-hot-toast";
+import {
+  FiArrowUpRight,
+  FiEdit2,
+  FiImage,
+  FiRotateCcw,
+  FiRotateCw,
+  FiSliders,
+  FiSquare,
+  FiTrash2,
+  FiUpload,
+} from "react-icons/fi";
+import { LuEraser, LuMousePointer } from "react-icons/lu";
 import { uploadFile, generateI2I } from "../muapi.js";
 
 export default function DrawModal({
@@ -1043,11 +1056,11 @@ export default function DrawModal({
         }
       });
 
-      alert("Generations complete!");
+      toast.success("Generations complete!", { toasterId: "draw-modal" });
       onClose();
     } catch (e) {
       console.error("[DrawModal] Generation failed:", e);
-      alert(`Generation failed: ${e.message}`);
+      toast.error(`Generation failed: ${e.message}`, { toasterId: "draw-modal" });
     } finally {
       setGenerating(false);
     }
@@ -1164,16 +1177,7 @@ export default function DrawModal({
                   onClick={() => fileInputRef.current?.click()}
                   className="flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-2.5 text-sm font-bold text-black shadow-md transition-all hover:bg-white/90 active:scale-95 light:!bg-[#edff52] light:hover:!bg-[#e3f536]"
                 >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" />
-                  </svg>
+                  <FiUpload size={14} aria-hidden="true" />
                   Upload Media
                 </button>
                 <input
@@ -1191,16 +1195,7 @@ export default function DrawModal({
                   }}
                   className="flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#131316]/80 px-6 py-2.5 text-sm font-bold text-white shadow-inner transition-all hover:bg-[#1c1c22] active:scale-95 light:!border-zinc-200 light:!bg-white light:!text-zinc-800 light:hover:!bg-zinc-100"
                 >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                  </svg>
+                  <FiSquare size={14} aria-hidden="true" />
                   Create blank
                 </button>
               </div>
@@ -1394,17 +1389,7 @@ export default function DrawModal({
                       onClick={handleRemoveSelected}
                       className="absolute bottom-4 left-1/2 z-30 flex -translate-x-1/2 select-none items-center gap-1.5 rounded-lg border border-white/10 bg-black/90 px-4 py-2 text-xs font-bold text-white shadow-2xl transition-all hover:bg-black pointer-events-auto light:!text-white"
                     >
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <polyline points="3 6 5 6 21 6" />
-                        <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
-                      </svg>
+                      <FiTrash2 size={12} aria-hidden="true" />
                       Remove selected
                     </button>
                   )}
@@ -1427,16 +1412,7 @@ export default function DrawModal({
                       : "text-white/60 hover:text-white light:!text-zinc-300 light:hover:!text-white"
                   }`}
                 >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <polygon points="3 11 22 2 13 21 11 13 3 11" />
-                  </svg>
+                  <LuMousePointer size={16} aria-hidden="true" />
                 </button>
 
                 {/* Pencil tool */}
@@ -1452,16 +1428,7 @@ export default function DrawModal({
                       : "text-white/60 hover:text-white light:!text-zinc-300 light:hover:!text-white"
                   }`}
                 >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <path d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
-                  </svg>
+                  <FiEdit2 size={16} aria-hidden="true" />
                 </button>
 
                 {/* Eraser tool */}
@@ -1477,16 +1444,7 @@ export default function DrawModal({
                       : "text-white/60 hover:text-white light:!text-zinc-300 light:hover:!text-white"
                   }`}
                 >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <path d="M20 20H7L3 16c-1-1-1-2.5 0-3.5L13 2c1-1 2.5-1 3.5 0l4 4c1 1 1 2.5 0 3.5L11 19l9 1z" />
-                  </svg>
+                  <LuEraser size={16} aria-hidden="true" />
                 </button>
 
                 {/* Shape rect tool */}
@@ -1502,16 +1460,7 @@ export default function DrawModal({
                       : "text-white/60 hover:text-white light:!text-zinc-300 light:hover:!text-white"
                   }`}
                 >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                  </svg>
+                  <FiSquare size={16} aria-hidden="true" />
                 </button>
 
                 {/* Arrow tool */}
@@ -1527,17 +1476,7 @@ export default function DrawModal({
                       : "text-white/60 hover:text-white light:!text-zinc-300 light:hover:!text-white"
                   }`}
                 >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <line x1="5" y1="19" x2="19" y2="5" />
-                    <polyline points="12 5 19 5 19 12" />
-                  </svg>
+                  <FiArrowUpRight size={16} aria-hidden="true" />
                 </button>
 
                 {/* Text tool */}
@@ -1574,18 +1513,7 @@ export default function DrawModal({
                       : "text-white/60 hover:text-white light:!text-zinc-300 light:hover:!text-white"
                   }`}
                 >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                    <circle cx="8.5" cy="8.5" r="1.5" />
-                    <polyline points="21 15 16 10 5 21" />
-                  </svg>
+                  <FiImage size={16} aria-hidden="true" />
                 </button>
                 <input
                   type="file"
@@ -1622,16 +1550,7 @@ export default function DrawModal({
                   title="Undo"
                   className="rounded-lg p-1.5 text-white/60 transition-all hover:text-white disabled:opacity-25 light:!text-zinc-300 light:hover:!text-white"
                 >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <path d="M3 7v6h6M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13" />
-                  </svg>
+                  <FiRotateCcw size={16} aria-hidden="true" />
                 </button>
 
                 {/* Redo */}
@@ -1641,16 +1560,7 @@ export default function DrawModal({
                   title="Redo"
                   className="rounded-lg p-1.5 text-white/60 transition-all hover:text-white disabled:opacity-25 light:!text-zinc-300 light:hover:!text-white"
                 >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <path d="M21 7v6h-6M3 17a9 9 0 019-9 9 9 0 016 2.3l3 2.7" />
-                  </svg>
+                  <FiRotateCw size={16} aria-hidden="true" />
                 </button>
 
                 {/* Generate Action Button */}
@@ -1754,24 +1664,7 @@ export default function DrawModal({
                   className="flex h-[38px] w-[38px] items-center justify-center rounded-lg border border-white/5 bg-[#131316]/80 text-white/60 shadow-sm transition-all hover:bg-[#1c1c22] light:!border-zinc-200 light:!bg-white light:!text-zinc-600 light:hover:!bg-zinc-100"
                   title="Adjust Brush / Font Size"
                 >
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <line x1="4" y1="21" x2="4" y2="14" />
-                    <line x1="4" y1="10" x2="4" y2="3" />
-                    <line x1="12" y1="21" x2="12" y2="12" />
-                    <line x1="12" y1="8" x2="12" y2="3" />
-                    <line x1="20" y1="21" x2="20" y2="16" />
-                    <line x1="20" y1="12" x2="20" y2="3" />
-                    <line x1="1" y1="14" x2="7" y2="14" />
-                    <line x1="9" y1="8" x2="15" y2="8" />
-                    <line x1="17" y1="16" x2="23" y2="16" />
-                  </svg>
+                  <FiSliders size={15} aria-hidden="true" />
                 </button>
 
                 {showSettingsPopover && (
@@ -1816,17 +1709,7 @@ export default function DrawModal({
                   onClick={() => setIsArDropdownOpen(!isArDropdownOpen)}
                   className="flex h-[38px] items-center gap-2 whitespace-nowrap rounded-lg border border-white/5 bg-[#131316]/80 px-3 text-xs text-white/70 shadow-sm transition-colors hover:bg-[#1c1c22] light:!border-zinc-200 light:!bg-white light:!text-zinc-700 light:hover:!bg-zinc-100"
                 >
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    className="opacity-50"
-                  >
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                  </svg>
+                  <FiSquare size={12} className="opacity-50" aria-hidden="true" />
                   {aspectRatio}
                   <span className="opacity-45 text-[8px] ml-0.5">▼</span>
                 </button>
@@ -1861,23 +1744,14 @@ export default function DrawModal({
                 title="Clear drawings"
                 className="flex h-[38px] w-[38px] items-center justify-center rounded-lg border border-white/5 bg-[#131316]/80 text-white/60 shadow-sm transition-all hover:bg-[#1c1c22] light:!border-zinc-200 light:!bg-white light:!text-zinc-600 light:hover:!bg-zinc-100"
               >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                >
-                  <polyline points="3 6 5 6 21 6" />
-                  <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
-                </svg>
+                <FiTrash2 size={15} aria-hidden="true" />
               </button>
 
               <button
                 onClick={() =>
-                  alert(
+                  toast(
                     "Draw to Edit: paint directly over an image, insert overlay image/text objects, drag/resize elements, or select and delete specific components.",
+                    { toasterId: "draw-modal" },
                   )
                 }
                 title="Info"
@@ -1889,6 +1763,18 @@ export default function DrawModal({
           </div>
         )}
       </div>
+      <Toaster
+        toasterId="draw-modal"
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: "#101011",
+            color: "#fff",
+            border: "1px solid rgba(255,255,255,0.1)",
+            fontSize: "12px",
+          },
+        }}
+      />
     </div>
   );
 }

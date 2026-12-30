@@ -241,7 +241,7 @@ function AudioFileUploader({
     if (!file) return;
 
     if (file.size > maxBytes) {
-      toast.error(sizeLimitMessage);
+      toast.error(sizeLimitMessage, { toasterId: "audio-studio" });
       return;
     }
 
@@ -258,7 +258,7 @@ function AudioFileUploader({
       onChange(url);
     } catch (err) {
       setUploadState(UPLOAD_STATE.IDLE);
-      toast.error(copy.uploader.uploadFailedError.replace("{message}", err.message));
+      toast.error(copy.uploader.uploadFailedError.replace("{message}", err.message), { toasterId: "audio-studio" });
     } finally {
       setProgress(0);
     }
@@ -1433,7 +1433,7 @@ export default function AudioStudio({
             });
           })
           .catch((err) =>
-            toast.error(copy.generate.droppedFileUploadError.replace("{message}", err.message)),
+            toast.error(copy.generate.droppedFileUploadError.replace("{message}", err.message), { toasterId: "audio-studio" }),
           );
       };
 
@@ -1563,7 +1563,7 @@ export default function AudioStudio({
       const errMsg = formatErrorMessage(e, copy.generate.genericError);
       setGenerateError(errMsg);
       if (onGenerationError) onGenerationError(errMsg);
-      else toast.error(errMsg);
+      else toast.error(errMsg, { toasterId: "audio-studio" });
     } finally {
       setIsGenerating(false);
       onGenerationEnd?.();

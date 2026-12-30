@@ -714,15 +714,15 @@ export default function EffectStudio({
     if (!file) return;
     setErrorMessage("");
     if (!file.type.startsWith("image/")) {
-      toast.error(copy.errors.imageType);
+      toast.error(copy.errors.imageType, { toasterId: "effect-studio" });
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error(copy.errors.imageSize);
+      toast.error(copy.errors.imageSize, { toasterId: "effect-studio" });
       return;
     }
     if (!apiKey) {
-      toast.error(copy.errors.apiKey);
+      toast.error(copy.errors.apiKey, { toasterId: "effect-studio" });
       return;
     }
 
@@ -734,12 +734,14 @@ export default function EffectStudio({
       const url = await uploadFile(apiKey, file, setUploadProgress);
       setUploadedImage({ name: file.name, previewUrl, url });
       recordMedia("images", url, file.name);
-      toast.success(copy.messages.imageUploaded);
+      toast.success(copy.messages.imageUploaded, { toasterId: "effect-studio" });
     } catch (error) {
       URL.revokeObjectURL(previewUrl);
       setUploadedImage(null);
-      setErrorMessage(error.message || copy.errors.imageUpload);
-      onGenerationError?.(error.message || copy.errors.imageUpload);
+      const msg = error.message || copy.errors.imageUpload;
+      setErrorMessage(msg);
+      toast.error(msg, { toasterId: "effect-studio" });
+      onGenerationError?.(msg);
     } finally {
       setUploading(false);
       setUploadProgress(0);
@@ -770,9 +772,9 @@ export default function EffectStudio({
   const copyHistoryPrompt = async (value) => {
     try {
       await navigator.clipboard.writeText(value);
-      toast.success(copy.promptCopied);
+      toast.success(copy.promptCopied, { toasterId: "effect-studio" });
     } catch {
-      toast.error(copy.promptCopyFailed);
+      toast.error(copy.promptCopyFailed, { toasterId: "effect-studio" });
     }
   };
 
@@ -867,7 +869,7 @@ export default function EffectStudio({
       };
       setResults((previous) => previous.map((item) => String(item.id) === historyId ? output : item));
       setMainView("history");
-      toast.success(copy.messages.generationComplete);
+      toast.success(copy.messages.generationComplete, { toasterId: "effect-studio" });
       onGenerationComplete?.({
         url: result.url,
         model: selectedEffect.groupId,
@@ -879,7 +881,7 @@ export default function EffectStudio({
       const message = error.message || copy.errors.generationFailed;
       setResults((previous) => previous.map((item) => String(item.id) === historyId ? { ...item, status: "failed", error: message, requestId: error.requestId || item.requestId } : item));
       setErrorMessage(message);
-      toast.error(message);
+      toast.error(message, { toasterId: "effect-studio" });
       onGenerationError?.(message);
     } finally {
       onGenerationEnd?.();

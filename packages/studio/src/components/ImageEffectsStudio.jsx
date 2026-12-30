@@ -1053,15 +1053,15 @@ export default function ImageEffectsStudio({
     if (!file) return;
     setErrorMessage("");
     if (!file.type.startsWith("image/")) {
-      toast.error(copy.errors.imageType);
+      toast.error(copy.errors.imageType, { toasterId: "image-effects-studio" });
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error(copy.errors.imageSize);
+      toast.error(copy.errors.imageSize, { toasterId: "image-effects-studio" });
       return;
     }
     if (!apiKey) {
-      toast.error(copy.errors.apiKey);
+      toast.error(copy.errors.apiKey, { toasterId: "image-effects-studio" });
       return;
     }
 
@@ -1073,12 +1073,14 @@ export default function ImageEffectsStudio({
       const url = await uploadFile(apiKey, file, setUploadProgress);
       setUploadedImage({ name: file.name, previewUrl, url });
       recordMedia("images", url, file.name);
-      toast.success(copy.messages.imageUploaded);
+      toast.success(copy.messages.imageUploaded, { toasterId: "image-effects-studio" });
     } catch (error) {
       URL.revokeObjectURL(previewUrl);
       setUploadedImage(null);
-      setErrorMessage(error.message || copy.errors.imageUpload);
-      onGenerationError?.(error.message || copy.errors.imageUpload);
+      const msg = error.message || copy.errors.imageUpload;
+      setErrorMessage(msg);
+      toast.error(msg, { toasterId: "image-effects-studio" });
+      onGenerationError?.(msg);
     } finally {
       setUploading(false);
       setUploadProgress(0);
@@ -1111,9 +1113,9 @@ export default function ImageEffectsStudio({
   const copyHistoryPrompt = async (value) => {
     try {
       await navigator.clipboard.writeText(value);
-      toast.success(copy.promptCopied);
+      toast.success(copy.promptCopied, { toasterId: "image-effects-studio" });
     } catch {
-      toast.error(copy.promptCopyFailed);
+      toast.error(copy.promptCopyFailed, { toasterId: "image-effects-studio" });
     }
   };
 
@@ -1223,7 +1225,7 @@ export default function ImageEffectsStudio({
         previous.map((item) => (String(item.id) === historyId ? output : item)),
       );
       setMainView("history");
-      toast.success(copy.messages.generationComplete);
+      toast.success(copy.messages.generationComplete, { toasterId: "image-effects-studio" });
       onGenerationComplete?.({
         url: result.url,
         model: selectedEffect.groupId,
@@ -1241,7 +1243,7 @@ export default function ImageEffectsStudio({
         ),
       );
       setErrorMessage(message);
-      toast.error(message);
+      toast.error(message, { toasterId: "image-effects-studio" });
       onGenerationError?.(message);
     } finally {
       onGenerationEnd?.();

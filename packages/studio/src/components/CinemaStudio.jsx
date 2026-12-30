@@ -868,7 +868,7 @@ export default function CinemaStudio({
       const file = Array.isArray(files) ? files[0] : files;
       if (!file) return;
       if (file.size > 10 * 1024 * 1024) {
-        toast.error(copy.referenceImage.tooLarge);
+        toast.error(copy.referenceImage.tooLarge, { toasterId: "cinema-studio" });
         return;
       }
       setUploadState(UPLOAD_STATE.UPLOADING);
@@ -886,7 +886,7 @@ export default function CinemaStudio({
         }
       } catch (err) {
         setUploadState(UPLOAD_STATE.IDLE);
-        toast.error(copy.referenceImage.uploadFailed.replace("{message}", err.message));
+        toast.error(copy.referenceImage.uploadFailed.replace("{message}", err.message), { toasterId: "cinema-studio" });
       } finally {
         setImageUploadProgress(0);
       }
@@ -979,7 +979,7 @@ export default function CinemaStudio({
       const errMsg = formatErrorMessage(e, copy.errors.generationFailed);
       setGenerateError(errMsg);
       if (onGenerationError) onGenerationError(errMsg);
-      else toast.error(errMsg);
+      else toast.error(errMsg, { toasterId: "cinema-studio" });
     } finally {
       setIsGenerating(false);
       onGenerationEnd?.();
@@ -1037,7 +1037,7 @@ export default function CinemaStudio({
         }, 1600);
       } catch (error) {
         console.error("Failed to copy the prompt:", error);
-        toast.error("Could not copy the prompt to the clipboard.");
+        toast.error("Could not copy the prompt to the clipboard.", { toasterId: "cinema-studio" });
       }
     },
     [],
@@ -1065,7 +1065,7 @@ export default function CinemaStudio({
         }, 1600);
       } catch (error) {
         console.error("Failed to copy the image:", error);
-        toast.error("Could not copy the image. Image copy requires HTTPS or localhost.");
+        toast.error("Could not copy the image. Image copy requires HTTPS or localhost.", { toasterId: "cinema-studio" });
       }
     },
     [],

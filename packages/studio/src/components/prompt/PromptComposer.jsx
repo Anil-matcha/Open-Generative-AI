@@ -8,6 +8,8 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
+import { FiCheck, FiChevronDown, FiClock } from "react-icons/fi";
+import { LuGem, LuRectangleHorizontal } from "react-icons/lu";
 
 const DEFAULT_POSITION_CLASS =
   "relative shrink-0 w-full z-30 px-2 pb-2 md:absolute md:bottom-4 md:px-0 md:pb-0 md:max-w-[95%] lg:max-w-4xl animate-fade-in-up";
@@ -82,82 +84,44 @@ export const PROMPT_CONTROL_LABEL_CLASS =
 
 export function PromptChevronIcon({ className = "" }) {
   return (
-    <svg
-      width="10"
-      height="10"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <FiChevronDown
+      size={10}
       className={joinClasses(
         "text-current opacity-[0.45] group-hover:opacity-100 flex-shrink-0 transition-opacity",
         className,
       )}
       aria-hidden="true"
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
+    />
   );
 }
 
 export function PromptAspectRatioIcon({ className = "" }) {
   return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
+    <LuRectangleHorizontal
+      size={16}
       className={joinClasses("text-current opacity-[0.45] flex-shrink-0", className)}
       aria-hidden="true"
-    >
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-    </svg>
+    />
   );
 }
 
 export function PromptDurationIcon({ className = "" }) {
   return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <FiClock
+      size={16}
       className={joinClasses("text-current opacity-[0.45] flex-shrink-0", className)}
       aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </svg>
+    />
   );
 }
 
 export function PromptQualityIcon({ className = "" }) {
   return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <LuGem
+      size={18}
       className={joinClasses("text-current opacity-70 flex-shrink-0", className)}
       aria-hidden="true"
-    >
-      <path d="M6.5 3.5h11L22 9 12 21 2 9l4.5-5.5Z" />
-      <path d="M2 9h20" />
-      <path d="m6.5 3.5 3 5.5L12 21" />
-      <path d="m17.5 3.5-3 5.5L12 21" />
-    </svg>
+    />
   );
 }
 
@@ -295,18 +259,11 @@ export function PromptMenuItem({
         )}
       </span>
       {selected && (
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#22d3ee"
-          strokeWidth="4.5"
-          className="flex-shrink-0"
+        <FiCheck
+          size={12}
+          className="text-[#22d3ee] flex-shrink-0"
           aria-hidden="true"
-        >
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
+        />
       )}
     </button>
   );

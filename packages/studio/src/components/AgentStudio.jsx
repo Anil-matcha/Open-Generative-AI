@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
+import toast, { Toaster } from "react-hot-toast";
+import { FiAlertCircle, FiArrowLeft, FiEdit2, FiLayers, FiMessageSquare } from "react-icons/fi";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -47,9 +49,7 @@ function AgentCard({ agent, onClick, onEdit, copy }) {
           />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 to-fuchsia-500/10 flex items-center justify-center">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1" className="opacity-20">
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-            </svg>
+            <FiLayers size={40} className="text-white opacity-20" aria-hidden="true" />
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
@@ -69,17 +69,14 @@ function AgentCard({ agent, onClick, onEdit, copy }) {
       </div>
       
       {onEdit && (
-        <button
+          <button
           onClick={(e) => {
             e.stopPropagation();
             onEdit(agent);
           }}
           className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 border border-white/10 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-all hover:bg-[#22d3ee] hover:text-black hover:scale-110 z-10 light:!text-white"
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-          </svg>
+          <FiEdit2 size={14} aria-hidden="true" />
         </button>
       )}
     </div>
@@ -101,9 +98,7 @@ function ConversationCard({ conv, onClick, copy }) {
             <img src={conv.agent_icon_url} alt={conv.agent_name || "Agent"} className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-white/20">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-              </svg>
+              <FiLayers size={16} aria-hidden="true" />
             </div>
           )}
         </div>
@@ -259,7 +254,11 @@ export default function AgentStudio({ apiKey, locale = "en" }) {
         }
         setView("chat");
       } catch (err) {
-        if (!cancelled) setChatError(err.message || copy.errors.loadAgentFailed);
+        if (!cancelled) {
+          const msg = err.message || copy.errors.loadAgentFailed;
+          setChatError(msg);
+          toast.error(msg, { toasterId: "agent-studio" });
+        }
       } finally {
         if (!cancelled) setChatLoading(false);
       }
@@ -297,7 +296,9 @@ export default function AgentStudio({ apiKey, locale = "en" }) {
         router.replace(`/agents/${agentSlug}/${result.conversation_id}`, { scroll: false });
       }
     } catch (err) {
-      setChatError(err.message || copy.errors.sendFailed);
+      const msg = err.message || copy.errors.sendFailed;
+      setChatError(msg);
+      toast.error(msg, { toasterId: "agent-studio" });
     } finally {
       setSending(false);
     }
@@ -319,7 +320,9 @@ export default function AgentStudio({ apiKey, locale = "en" }) {
         });
         router.push(`/agents/${created.agent_id}`);
       } catch (err) {
-        setCreateError(err.message || copy.errors.createFailed);
+        const msg = err.message || copy.errors.createFailed;
+        setCreateError(msg);
+        toast.error(msg, { toasterId: "agent-studio" });
       } finally {
         setCreating(false);
       }
@@ -349,7 +352,11 @@ export default function AgentStudio({ apiKey, locale = "en" }) {
         }
       } catch (err) {
         console.error("AgentStudio load error:", err);
-        if (!cancelled) setError(err.message || copy.errors.loadFailed);
+        if (!cancelled) {
+          const msg = err.message || copy.errors.loadFailed;
+          setError(msg);
+          toast.error(msg, { toasterId: "agent-studio" });
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -369,9 +376,7 @@ export default function AgentStudio({ apiKey, locale = "en" }) {
             className="flex items-center gap-2 text-xs font-bold text-white/50 hover:text-white transition-colors"
             type="button"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
+            <FiArrowLeft size={14} aria-hidden="true" />
             {copy.buttons.back}
           </button>
           <h2 className="text-sm font-black uppercase tracking-[0.2em] text-[#22d3ee]">{copy.headings.createAgent}</h2>
@@ -456,9 +461,7 @@ export default function AgentStudio({ apiKey, locale = "en" }) {
             className="flex items-center gap-2 text-xs font-bold text-white/50 hover:text-white transition-colors"
             type="button"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
+            <FiArrowLeft size={14} aria-hidden="true" />
             {copy.buttons.back}
           </button>
           <div className="h-4 w-[1px] bg-white/10" />
@@ -575,11 +578,7 @@ export default function AgentStudio({ apiKey, locale = "en" }) {
           </div>
         ) : error ? (
           <div className="h-full flex flex-col items-center justify-center text-white/20 gap-4">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
+            <FiAlertCircle size={40} strokeWidth={1} aria-hidden="true" />
             <p className="text-xs font-bold uppercase tracking-widest">{error}</p>
             <button
               onClick={() => setActiveMainTab(activeMainTab)} // retrigger effect
@@ -592,9 +591,7 @@ export default function AgentStudio({ apiKey, locale = "en" }) {
           // ── My Chats view ─────────────────────────────────────────────────
           conversations.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-white/10 gap-4">
-              <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.5">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              </svg>
+              <FiMessageSquare size={60} strokeWidth={0.75} aria-hidden="true" />
               <p className="text-[10px] font-black uppercase tracking-[0.3em]">{copy.empty.noChats}</p>
               <button
                 onClick={() => setActiveMainTab("templates")}
@@ -619,9 +616,7 @@ export default function AgentStudio({ apiKey, locale = "en" }) {
           // ── Agents grid (templates / my-agents) ───────────────────────────
           agents.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-white/10 gap-4">
-              <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.5">
-                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-              </svg>
+              <FiLayers size={60} strokeWidth={0.75} aria-hidden="true" />
               <p className="text-[10px] font-black uppercase tracking-[0.3em]">{copy.empty.noAgents}</p>
             </div>
           ) : (
@@ -638,6 +633,7 @@ export default function AgentStudio({ apiKey, locale = "en" }) {
           )
         )}
       </div>
+      <Toaster toasterId="agent-studio" position="top-right" toastOptions={{ style: { background: "#101011", color: "#fff", border: "1px solid rgba(255,255,255,0.1)", fontSize: "12px" } }} />
     </div>
   );
 }

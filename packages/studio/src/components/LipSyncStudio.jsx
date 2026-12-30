@@ -970,7 +970,7 @@ export default function LipSyncStudio({
       const file = Array.isArray(files) ? files[0] : files;
       if (!file) return;
       if (file.size > 10 * 1024 * 1024) {
-        toast.error(copy.errors.imageTooLarge);
+        toast.error(copy.errors.imageTooLarge, { toasterId: "lipsync-studio" });
         return;
       }
       setImageState(UPLOAD_STATE.UPLOADING);
@@ -983,7 +983,7 @@ export default function LipSyncStudio({
         recordMedia("images", url, file.name);
       } catch (err) {
         setImageState(UPLOAD_STATE.IDLE);
-        toast.error(copy.errors.imageUploadFailed.replace("{message}", err.message));
+        toast.error(copy.errors.imageUploadFailed.replace("{message}", err.message), { toasterId: "lipsync-studio" });
       } finally {
         setImageProgress(0);
       }
@@ -996,7 +996,7 @@ export default function LipSyncStudio({
       const file = Array.isArray(files) ? files[0] : files;
       if (!file) return;
       if (file.size > 50 * 1024 * 1024) {
-        toast.error(copy.errors.videoTooLarge);
+        toast.error(copy.errors.videoTooLarge, { toasterId: "lipsync-studio" });
         return;
       }
       setVideoState(UPLOAD_STATE.UPLOADING);
@@ -1009,7 +1009,7 @@ export default function LipSyncStudio({
         recordMedia("videos", url, file.name);
       } catch (err) {
         setVideoState(UPLOAD_STATE.IDLE);
-        toast.error(copy.errors.videoUploadFailed.replace("{message}", err.message));
+        toast.error(copy.errors.videoUploadFailed.replace("{message}", err.message), { toasterId: "lipsync-studio" });
       } finally {
         setVideoProgress(0);
       }
@@ -1022,7 +1022,7 @@ export default function LipSyncStudio({
       const file = Array.isArray(files) ? files[0] : files;
       if (!file) return;
       if (file.size > 10 * 1024 * 1024) {
-        toast.error(copy.errors.audioTooLarge);
+        toast.error(copy.errors.audioTooLarge, { toasterId: "lipsync-studio" });
         return;
       }
       setAudioState(UPLOAD_STATE.UPLOADING);
@@ -1035,7 +1035,7 @@ export default function LipSyncStudio({
         recordMedia("audio", url, file.name);
       } catch (err) {
         setAudioState(UPLOAD_STATE.IDLE);
-        toast.error(copy.errors.audioUploadFailed.replace("{message}", err.message));
+        toast.error(copy.errors.audioUploadFailed.replace("{message}", err.message), { toasterId: "lipsync-studio" });
       } finally {
         setAudioProgress(0);
       }
@@ -1188,7 +1188,7 @@ export default function LipSyncStudio({
       const errMsg = formatErrorMessage(e, copy.errors.generationFailed);
       setGenerateError(errMsg);
       if (onGenerationError) onGenerationError(errMsg);
-      else toast.error(errMsg);
+      else toast.error(errMsg, { toasterId: "lipsync-studio" });
     } finally {
       setIsGenerating(false);
       onGenerationEnd?.();

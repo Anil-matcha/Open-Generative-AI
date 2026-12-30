@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
+import { FiKey, FiX } from 'react-icons/fi';
 import { getCommonCopy, getLocaleConfig } from '@/lib/locales';
 import { validateApiKey } from './apiKeyValidation.mjs';
 
@@ -36,16 +37,12 @@ export default function ApiKeyModal({ onSave, onClose, overlay = false, title, s
             aria-label={copy.close}
             className="absolute top-3 right-3 w-8 h-8 rounded-md text-white/40 hover:text-white hover:bg-white/10 transition-colors flex items-center justify-center"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
+            <FiX size={16} aria-hidden="true" />
           </button>
         )}
         <div className="flex flex-col items-center text-center mb-10">
           <div className="w-14 h-14 bg-[#22d3ee]/5 rounded-2xl flex items-center justify-center border border-[#22d3ee]/10 mb-6 group hover:border-[#22d3ee]/30 transition-colors">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" strokeWidth="1.5" className="group-hover:scale-110 transition-transform">
-              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L12 17.25l-4.5-4.5L15.5 7.5z" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <FiKey size={24} className="text-[#22d3ee] group-hover:scale-110 transition-transform" aria-hidden="true" />
           </div>
           <h1 className="text-xl font-bold text-white tracking-tight mb-2">
             {title || copy.title}
