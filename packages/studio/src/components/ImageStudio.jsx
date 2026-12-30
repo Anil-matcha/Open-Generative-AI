@@ -561,6 +561,7 @@ export default function ImageStudio({
   // ── UI / workspace state ────────────────────────────────────────────────
   const [dropdownOpen, setDropdownOpen] = useState(null); // 'model' | 'mode' | 'ar' | 'quality' | 'effect' | 'recent' | null
   const [generating, setGenerating] = useState(false);
+  const [validationError, setValidationError] = useState(null);
   const [fullscreenUrl, setFullscreenUrl] = useState(null);
   const [isDrawModalOpen, setIsDrawModalOpen] = useState(false);
   const [batchSize, setBatchSize] = useState(1);
@@ -589,6 +590,12 @@ export default function ImageStudio({
   const promptControlId = useId();
 
   const mediaUploading = imageUploading || swapUploading;
+
+  useEffect(() => {
+    if (validationError) setValidationError(null);
+    // Clear previous validation warning once user updates required inputs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prompt, uploadedImageUrls, swapImageUrl, selectedModelId, imageMode]);
   const history = historyItems ?? localHistory;
 
   const savedImageIds = useMemo(
@@ -1220,32 +1227,42 @@ export default function ImageStudio({
   const handleGenerate = async () => {
     if (generating) return;
     if (mediaUploading) {
-      toast.error(copy.errors.waitForCurrentUpload);
+      toast.error(copy.errors.waitForCurrentUpload, {
+        id: "image-validation",
+        toasterId: "image-studio",
+      });
       return;
     }
 
+    const failValidation = (msg, focusPrompt = false) => {
+      setValidationError(msg);
+      toast.error(msg, { id: "image-validation", toasterId: "image-studio" });
+      if (focusPrompt) textareaRef.current?.focus();
+    };
+
     if (imageMode) {
       if (uploadedImageUrls.length === 0) {
-        alert(copy.errors.uploadReferenceFirst);
+        failValidation(copy.errors.uploadReferenceFirst);
         return;
       }
       const modelInfo = getI2IModelById(selectedModelId);
       if (modelInfo?.swapField && !swapImageUrl) {
-        alert(copy.errors.uploadSwapFaceFirst);
+        failValidation(copy.errors.uploadSwapFaceFirst);
         return;
       }
     } else {
       const imageCapability = getModelMediaCapabilities(selectedVariant?.model).image;
       if (uploadedImageUrls.length > 0 && imageCapability.maxItems === 0) {
-        alert(copy.errors.noImageReferenceSupport.replace("{name}", selectedModelDisplayName));
+        failValidation(copy.errors.noImageReferenceSupport.replace("{name}", selectedModelDisplayName));
         return;
       }
       if (!prompt.trim()) {
-        alert(copy.errors.enterPromptFirst);
+        failValidation(copy.errors.enterPromptFirst, true);
         return;
       }
     }
 
+    setValidationError(null);
     onGenerationStart?.();
     setGenerating(true);
     setWorkspaceView("history");
@@ -2160,7 +2177,11 @@ export default function ImageStudio({
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder={placeholderText}
                 rows={4}
-                className="!min-h-[112px] !max-h-56 !resize-y !rounded-lg !border !border-solid !border-white/10 !bg-[#0d0d0e] !px-3 !py-2.5 !text-xs !leading-5 placeholder:!text-white/35 focus:!border-[#edff52]/60 light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-900 light:placeholder:!text-zinc-400"
+                className={`!min-h-[112px] !max-h-56 !resize-y !rounded-lg !border !border-solid !px-3 !py-2.5 !text-xs !leading-5 placeholder:!text-white/35 focus:!border-[#edff52]/60 light:!text-zinc-900 light:placeholder:!text-zinc-400 ${
+                  validationError && !imageMode && !prompt.trim()
+                    ? "!border-red-400/70 !bg-red-500/[0.06] light:!border-red-500 light:!bg-red-50"
+                    : "!border-white/10 !bg-[#0d0d0e] light:!border-zinc-200 light:!bg-zinc-50"
+                }`}
               />
             </div>
 
@@ -2456,6 +2477,23 @@ export default function ImageStudio({
 
         {/* Sticky Generate Footer */}
         <div className="shrink-0 border-t border-white/[0.08] bg-[#101011] p-4 light:!border-zinc-200 light:!bg-white">
+          {validationError && (
+            <div
+              role="alert"
+              className="mb-3 flex items-start justify-between gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300 light:!text-red-700"
+            >
+              <span className="min-w-0 flex-1 break-words">{validationError}</span>
+              <button
+                type="button"
+                onClick={() => setValidationError(null)}
+                aria-label="Close"
+                className="shrink-0 opacity-70 hover:opacity-100"
+              >
+                <FiX size={14} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
           <PromptAction
             className="!h-11 !w-full !transform-none !rounded-lg !border-0 !bg-[#edff52] !px-4 !text-sm !font-medium !text-black !shadow-none hover:!brightness-95 hover:!scale-100 active:!scale-100"
             onClick={handleGenerate}
@@ -2526,6 +2564,7 @@ export default function ImageStudio({
         onAddHistoryItem={addToHistory}
       />
       <Toaster
+        toasterId="image-studio"
         position="top-right"
         containerStyle={{ zIndex: 99999 }}
         toastOptions={{

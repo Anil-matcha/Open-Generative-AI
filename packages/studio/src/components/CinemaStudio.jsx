@@ -767,6 +767,7 @@ export default function CinemaStudio({
 
   // ── Generation State ─────────────────────────────────────────────────────
   const [isGenerating, setIsGenerating] = useState(false);
+  const [validationError, setValidationError] = useState(null);
   const [generateError, setGenerateError] = useState(null);
   const [internalHistory, setInternalHistory] = useState([]);
   const [copiedPromptIndex, setCopiedPromptIndex] = useState(null);
@@ -911,13 +912,19 @@ export default function CinemaStudio({
   const handleGenerate = async () => {
     const basePrompt = settings.prompt.trim();
     if (!basePrompt) {
-      toast.error(copy.errors.missingPrompt);
+      setValidationError(copy.errors.missingPrompt);
+      toast.error(copy.errors.missingPrompt, {
+        id: "cinema-validation",
+        toasterId: "cinema-studio",
+      });
+      textareaRef.current?.focus();
       return;
     }
     if (isGenerating) return;
 
     onGenerationStart?.();
     setIsGenerating(true);
+    setValidationError(null);
     setGenerateError(null);
     setWorkspaceView("history");
     setShowExamples(false);
@@ -1187,12 +1194,18 @@ export default function CinemaStudio({
               id="cinema-studio-prompt"
               ref={textareaRef}
               value={settings.prompt}
-              onChange={(e) =>
-                setSettings((prev) => ({ ...prev, prompt: e.target.value }))
-              }
+              onChange={(e) => {
+                const next = e.target.value;
+                setSettings((prev) => ({ ...prev, prompt: next }));
+                if (next.trim() && validationError) setValidationError(null);
+              }}
               rows={4}
               placeholder={copy.prompt.placeholder}
-              className="min-h-[112px] max-h-56 w-full resize-y rounded-lg border border-white/10 bg-[#0d0d0e] px-3 py-2.5 text-xs leading-5 text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-900 light:placeholder:!text-zinc-400"
+              className={`min-h-[112px] max-h-56 w-full resize-y rounded-lg border px-3 py-2.5 text-xs leading-5 text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!text-zinc-900 light:placeholder:!text-zinc-400 ${
+                validationError && !settings.prompt.trim()
+                  ? "border-red-400/70 bg-red-500/[0.06] light:!border-red-500 light:!bg-red-50"
+                  : "border-white/10 bg-[#0d0d0e] light:!border-zinc-200 light:!bg-zinc-50"
+              }`}
             />
           </div>
 
@@ -1275,10 +1288,27 @@ export default function CinemaStudio({
 
         {/* Sticky Generate Footer */}
         <div className="shrink-0 border-t border-white/[0.08] bg-[#101011] p-4 light:!border-zinc-200 light:!bg-white">
+          {validationError && (
+            <div
+              role="alert"
+              className="mb-3 flex items-start justify-between gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300 light:!text-red-700"
+            >
+              <span className="min-w-0 flex-1 break-words">{validationError}</span>
+              <button
+                type="button"
+                onClick={() => setValidationError(null)}
+                aria-label={copy.cameraOverlay?.close || "Close"}
+                className="shrink-0 opacity-70 hover:opacity-100"
+              >
+                <FiX size={14} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
           <button
             type="button"
             onClick={handleGenerate}
-            disabled={isGenerating || uploadState === UPLOAD_STATE.UPLOADING || !settings.prompt.trim()}
+            disabled={isGenerating || uploadState === UPLOAD_STATE.UPLOADING}
             className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#edff52] px-4 text-sm font-medium text-black transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isGenerating ? (
@@ -1933,6 +1963,7 @@ export default function CinemaStudio({
       />
 
       <Toaster
+        toasterId="cinema-studio"
         position="top-right"
         containerStyle={{ zIndex: 99999 }}
         toastOptions={{

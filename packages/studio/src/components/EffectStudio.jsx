@@ -784,19 +784,20 @@ export default function EffectStudio({
 
   const handleGenerate = async (event) => {
     event.preventDefault();
+    const failValidation = (msg) => {
+      setErrorMessage(msg);
+      toast.error(msg, { id: "effect-validation", toasterId: "effect-studio" });
+    };
     if (!apiKey) {
-      setErrorMessage(copy.errors.apiKey);
-      toast.error(copy.errors.apiKey);
+      failValidation(copy.errors.apiKey);
       return;
     }
     if (!uploadedImage?.url) {
-      setErrorMessage(copy.errors.uploadFirst);
-      toast.error(copy.errors.uploadFirst);
+      failValidation(copy.errors.uploadFirst);
       return;
     }
     if (promptRequired && !prompt.trim()) {
-      setErrorMessage(copy.errors.promptRequired);
-      toast.error(copy.errors.promptRequired);
+      failValidation(copy.errors.promptRequired);
       return;
     }
     if (uploading || generating) return;
@@ -872,7 +873,7 @@ export default function EffectStudio({
     <main className="effects-page-scroll h-full w-full overflow-hidden bg-[#09090a] text-white">
       <div className="flex h-full min-h-0 flex-col xl:flex-row">
         <aside className="flex max-h-[54vh] w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:h-full xl:max-h-none xl:w-[350px] xl:border-b-0 xl:border-r">
-          <nav className="flex h-12 min-w-0 shrink-0 items-stretch gap-3 border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200" aria-label={copy.studioNavigation}>
+          <nav className="scrollbar-none flex h-12 min-w-0 shrink-0 items-stretch gap-3 overflow-x-auto border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200" aria-label={copy.studioNavigation}>
             <button type="button" aria-pressed="false" onClick={() => onNavigateTab?.("video")} className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900">
               {copy.aiModelsTab}
             </button>
@@ -882,6 +883,9 @@ export default function EffectStudio({
             </button>
             <button type="button" aria-pressed="false" onClick={() => onNavigateTab?.("lipsync")} className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900">
               {copy.lipSyncTab || "Lip Sync"}
+            </button>
+            <button type="button" aria-pressed="false" onClick={() => onNavigateTab?.("clipping")} className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900">
+              {copy.clippingTab || "AI Clipping"}
             </button>
           </nav>
 
@@ -915,7 +919,13 @@ export default function EffectStudio({
                     onDragOver={(event) => event.preventDefault()}
                     onDragLeave={(event) => { event.preventDefault(); setIsDragging(false); }}
                     onDrop={(event) => { event.preventDefault(); setIsDragging(false); handleImage(event.dataTransfer.files?.[0]); }}
-                    className={`flex min-h-[148px] w-full flex-col items-center justify-center rounded-xl border border-dashed px-4 py-3.5 text-center transition ${isDragging ? "border-[#edff52] bg-[#edff52]/[0.06] light:!border-[#718400] light:!bg-[#718400]/[0.06]" : "border-white/15 bg-black/25 hover:border-white/30 hover:bg-black/40 light:!border-zinc-300 light:!bg-zinc-50 light:hover:!border-zinc-400 light:hover:!bg-white"}`}
+                    className={`flex min-h-[148px] w-full flex-col items-center justify-center rounded-xl border border-dashed px-4 py-3.5 text-center transition ${
+                      isDragging
+                        ? "border-[#edff52] bg-[#edff52]/[0.06] light:!border-[#718400] light:!bg-[#718400]/[0.06]"
+                        : errorMessage && !uploadedImage?.url
+                          ? "border-red-400/70 bg-red-500/[0.06] light:!border-red-500 light:!bg-red-50"
+                          : "border-white/15 bg-black/25 hover:border-white/30 hover:bg-black/40 light:!border-zinc-300 light:!bg-zinc-50 light:hover:!border-zinc-400 light:hover:!bg-white"
+                    }`}
                   >
                     <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.06] text-[#edff52] light:!bg-zinc-100 light:!text-[#718400]"><FiUploadCloud aria-hidden="true" size={21} /></span>
                     <span className="text-sm font-bold">{copy.uploadTitle}</span>
@@ -936,13 +946,17 @@ export default function EffectStudio({
                   <span className="text-sm font-semibold text-white/65">{copy.promptLabel}{promptRequired ? <span className="ml-1 text-[#edff52]">*</span> : null}</span>
                   <textarea
                     value={prompt}
-                    onChange={(event) => setPrompt(event.target.value)}
+                    onChange={(event) => {
+                      const next = event.target.value;
+                      setPrompt(next);
+                      if (next.trim() && errorMessage === copy.errors.promptRequired) setErrorMessage("");
+                    }}
                     rows={3}
                     maxLength={2000}
                     required={promptRequired}
                     aria-required={promptRequired}
                     placeholder={copy.promptPlaceholder}
-                    className="min-h-24 w-full resize-y rounded-lg border border-white/10 bg-black/35 px-3.5 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-white/30 focus:border-[#edff52]/70"
+                    className={`min-h-24 w-full resize-y rounded-lg border px-3.5 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-white/30 focus:border-[#edff52]/70 ${errorMessage && promptRequired && !prompt.trim() ? "border-red-400/70 bg-red-500/[0.06] light:!border-red-500 light:!bg-red-50" : "border-white/10 bg-black/35 light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-900"}`}
                   />
                   <span className="text-xs text-white/40">{promptRequired ? copy.promptRequiredHint : copy.promptHint}</span>
                 </label>
@@ -957,14 +971,28 @@ export default function EffectStudio({
                 </div>
               )}
 
-              {!apiKey && <p className="text-xs text-[#edff52]">{copy.errors.apiKey}</p>}
-              {errorMessage && <p role="alert" className="rounded-lg border border-red-400/20 bg-red-400/[0.06] px-3 py-2 text-xs text-red-200">{errorMessage}</p>}
             </div>
 
-            <div className="shrink-0 border-t border-white/[0.08] bg-[#101011] p-4">
+            <div className="shrink-0 border-t border-white/[0.08] bg-[#101011] p-4 light:!border-zinc-200 light:!bg-white">
+              {errorMessage && (
+                <div
+                  role="alert"
+                  className="mb-3 flex items-start justify-between gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300 light:!text-red-700"
+                >
+                  <span className="min-w-0 flex-1 break-words">{errorMessage}</span>
+                  <button
+                    type="button"
+                    onClick={() => setErrorMessage("")}
+                    aria-label="Close"
+                    className="shrink-0 opacity-70 hover:opacity-100"
+                  >
+                    <FiX size={14} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
               <button
                 type="submit"
-                disabled={generating || uploading || !uploadedImage?.url || !apiKey}
+                disabled={generating || uploading}
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#edff52] px-5 text-sm font-medium text-black transition hover:brightness-95 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/35 light:disabled:!bg-zinc-100 light:disabled:!text-zinc-400"
               >
                 {generating ? <><FiLoader aria-hidden="true" className="animate-spin" />{copy.generating}</> : <><FiZap aria-hidden="true" />{copy.generate}</>}
@@ -1178,7 +1206,7 @@ export default function EffectStudio({
         </section>
       </div>
       {selectedHistoryResult && <EffectHistoryDialog key={selectedHistoryResult.id} result={selectedHistoryResult} results={results} locale={locale} copy={copy} isSaved={libraryIds.has(String(selectedHistoryResult.id))} compare={startHistoryCompare} onClose={() => { setSelectedHistoryId(null); setStartHistoryCompare(false); }} onToggleSave={toggleLibraryResult} onDelete={deleteHistoryResult} onLoad={loadHistoryResult} onCopyPrompt={copyHistoryPrompt} />}
-      <Toaster position="top-right" toastOptions={{ style: { background: "#18181b", color: "#fff", border: "1px solid rgba(255,255,255,.14)" } }} />
+      <Toaster toasterId="effect-studio" position="top-right" toastOptions={{ style: { background: "#18181b", color: "#fff", border: "1px solid rgba(255,255,255,.14)" } }} />
     </main>
   );
 }

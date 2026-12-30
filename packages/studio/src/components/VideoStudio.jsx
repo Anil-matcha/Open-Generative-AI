@@ -766,8 +766,15 @@ export default function VideoStudio({
   const uploadedImageUrl = uploadedImageUrls[0] || null;
   const uploadedVideoUrl = uploadedVideoUrls[0] || null;
 
+  useEffect(() => {
+    if (validationError) setValidationError(null);
+    // Clear previous validation warning once user updates required inputs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prompt, uploadedImageUrls, uploadedVideoUrls, uploadedAudioUrls, workflowMediaDrafts, selectedModel, imageMode, v2vMode, selectedWorkflowId]);
+
   // ── generation / canvas ──
   const [generating, setGenerating] = useState(false);
+  const [validationError, setValidationError] = useState(null);
   const [generateError, setGenerateError] = useState(null);
   const [fullscreenUrl, setFullscreenUrl] = useState(null);
   const [canvasUrl, setCanvasUrl] = useState(null);
@@ -2212,7 +2219,10 @@ export default function VideoStudio({
 
   const handleGenerate = useCallback(async () => {
     if (mediaUploading || workflowUploadSlotRef.current) {
-      toast.error(copy.errors.waitForCurrentUpload);
+      toast.error(copy.errors.waitForCurrentUpload, {
+        id: "video-validation",
+        toasterId: "video-studio",
+      });
       return;
     }
     const {
@@ -2220,20 +2230,26 @@ export default function VideoStudio({
       capabilities, requestSource, trimmedPrompt, workflowMedia, aspectRatios,
     } = buildVideoRequest();
 
+    const failValidation = (msg, focusPrompt = false) => {
+      setValidationError(msg);
+      toast.error(msg, { id: "video-validation", toasterId: "video-studio" });
+      if (focusPrompt) textareaRef.current?.focus();
+    };
+
     if (!selectedWorkflowId && uploadedVideoUrls.length > 0 && capabilities.video.maxItems === 0) {
-      alert(`${selectedFamily.name} does not support video references.`);
+      failValidation(`${selectedFamily.name} does not support video references.`);
       return;
     }
     if (!selectedWorkflowId && uploadedImageUrls.length > 0 && capabilities.image.maxItems === 0) {
-      alert(`${selectedFamily.name} does not support image references.`);
+      failValidation(`${selectedFamily.name} does not support image references.`);
       return;
     }
     if (!selectedWorkflowId && uploadedAudioUrls.length > 0 && capabilities.audio.maxItems === 0) {
-      alert(`${selectedFamily.name} does not support audio references.`);
+      failValidation(`${selectedFamily.name} does not support audio references.`);
       return;
     }
     if ((currentModel?.promptRequired || veoContinuation?.promptRequired) && !trimmedPrompt) {
-      alert(copy.errors.noPromptForModel);
+      failValidation(copy.errors.noPromptForModel, true);
       return;
     }
 
@@ -2244,37 +2260,38 @@ export default function VideoStudio({
         currentModel,
       );
       if (!validation.valid) {
-        alert(validation.message);
+        failValidation(validation.message);
         return;
       }
     } else if (v2vMode) {
       if (!uploadedVideoUrl) {
-        alert(copy.errors.uploadVideoFirst);
+        failValidation(copy.errors.uploadVideoFirst);
         return;
       }
       if (currentModel?.imageField && !currentModel?.imageOptional && !uploadedImageUrl) {
-        alert(copy.errors.uploadReferenceImageForMotion);
+        failValidation(copy.errors.uploadReferenceImageForMotion);
         return;
       }
     } else if (isExtendMode) {
       if (!requestSource?.requestId || (selectedFamily.id === "seedance-2" && !isContinuationSourceModel(currentModel, requestSource.modelId))) {
-        alert(copy.errors.noContinuationSource.replace("{family}", selectedFamily.name));
+        failValidation(copy.errors.noContinuationSource.replace("{family}", selectedFamily.name));
         return;
       }
     } else if (imageMode) {
       const requiresImage =
         currentModel?.imageField && !currentModel?.imageOptional;
       if (requiresImage && uploadedImageUrls.length === 0) {
-        alert(copy.errors.uploadAtLeastOneReferenceImage);
+        failValidation(copy.errors.uploadAtLeastOneReferenceImage);
         return;
       }
     } else {
       if (!trimmedPrompt) {
-        alert(copy.errors.enterPromptToGenerate);
+        failValidation(copy.errors.enterPromptToGenerate, true);
         return;
       }
     }
 
+    setValidationError(null);
     onGenerationStart?.();
     setGenerating(true);
     setGenerateError(null);
@@ -3162,11 +3179,12 @@ export default function VideoStudio({
 
       {/* ── BOTTOM PROMPT BAR ── */}
       <aside className={`${history.length > 0 ? "order-2 h-auto" : "order-1 h-full"} relative flex min-h-0 max-h-none w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:order-1 xl:h-full xl:w-[clamp(350px,22vw,425px)] xl:border-b-0 xl:border-r light:!border-zinc-200 light:!bg-white`}>
-          <nav className="flex h-12 min-w-0 shrink-0 items-stretch gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200" aria-label={copy.workspace.creatorModes}>
+          <nav className="scrollbar-none flex h-12 min-w-0 shrink-0 items-stretch gap-3 overflow-x-auto border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200" aria-label={copy.workspace.creatorModes}>
             {[
               ["create", copy.workspace.aiModels],
               ["effects", copy.workspace.effects],
               ["lipsync", copy.workspace.lipSync || "Lip Sync"],
+              ["clipping", copy.workspace.clipping || "AI Clipping"],
             ].map(([mode, label]) => (
               <button
                 key={mode}
@@ -3177,7 +3195,9 @@ export default function VideoStudio({
                     ? onNavigateTab?.("effects")
                     : mode === "lipsync"
                       ? onNavigateTab?.("lipsync")
-                      : handleCreatorModeChange("create")
+                      : mode === "clipping"
+                        ? onNavigateTab?.("clipping")
+                        : handleCreatorModeChange("create")
                 }
                 className={`relative shrink-0 whitespace-nowrap text-xs font-medium transition-colors ${(mode === "create" && creatorModeTab === "create") ? "text-[#edff52] light:!text-[#718400]" : "text-white/55 hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"}`}
               >
@@ -3373,7 +3393,11 @@ export default function VideoStudio({
                     placeholder={promptPlaceholder}
                     disabled={promptDisabled}
                     rows={4}
-                    className="!min-h-[112px] !max-h-56 !resize-y !rounded-lg !border !border-solid !border-white/10 !bg-[#0d0d0e] !px-3 !py-2.5 !text-xs !leading-5 placeholder:!text-white/35 focus:!border-[#edff52]/60 light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-900 light:placeholder:!text-zinc-400"
+                    className={`!min-h-[112px] !max-h-56 !resize-y !rounded-lg !border !border-solid !px-3 !py-2.5 !text-xs !leading-5 placeholder:!text-white/35 focus:!border-[#edff52]/60 light:!text-zinc-900 light:placeholder:!text-zinc-400 ${
+                      validationError && !prompt.trim() && (currentModelObj?.promptRequired || (!imageMode && !v2vMode && !selectedWorkflowId))
+                        ? "!border-red-400/70 !bg-red-500/[0.06] light:!border-red-500 light:!bg-red-50"
+                        : "!border-white/10 !bg-[#0d0d0e] light:!border-zinc-200 light:!bg-zinc-50"
+                    }`}
                   />
                 </>
               )}
@@ -3666,6 +3690,22 @@ export default function VideoStudio({
 
             {/* Generate button */}
           <div className="shrink-0 border-t border-white/[0.08] bg-[#101011] p-4 light:!border-zinc-200 light:!bg-white">
+          {validationError && (
+            <div
+              role="alert"
+              className="mb-3 flex items-start justify-between gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300 light:!text-red-700"
+            >
+              <span className="min-w-0 flex-1 break-words">{validationError}</span>
+              <button
+                type="button"
+                onClick={() => setValidationError(null)}
+                aria-label="Close"
+                className="shrink-0 opacity-70 hover:opacity-100"
+              >
+                <FiX size={14} aria-hidden="true" />
+              </button>
+            </div>
+          )}
           <PromptAction
               className="!h-11 !w-full !transform-none !rounded-lg !border-0 !bg-[#edff52] !px-4 !text-sm !font-medium !text-black !shadow-none hover:!brightness-95 hover:!scale-100 active:!scale-100"
               onClick={handleGenerate}
@@ -3725,7 +3765,7 @@ export default function VideoStudio({
         batchSize={1}
         onAddHistoryItem={handleDrawReference}
       />
-      <Toaster position="top-right" containerStyle={{ zIndex: 99999 }} toastOptions={{ duration: 5000, style: { background: '#18181b', color: '#ffffff', border: '1px solid rgba(255,255,255,0.15)', fontSize: '13px', borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.6)', maxWidth: '440px', wordBreak: 'break-word', whiteSpace: 'pre-wrap', padding: '12px 16px' } }} />
+      <Toaster toasterId="video-studio" position="top-right" containerStyle={{ zIndex: 99999 }} toastOptions={{ duration: 5000, style: { background: '#18181b', color: '#ffffff', border: '1px solid rgba(255,255,255,0.15)', fontSize: '13px', borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.6)', maxWidth: '440px', wordBreak: 'break-word', whiteSpace: 'pre-wrap', padding: '12px 16px' } }} />
     </div>
   );
 }

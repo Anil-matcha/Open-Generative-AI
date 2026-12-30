@@ -203,6 +203,7 @@ function MediaDropzone({
   fileName,
   previewUrl,
   required = false,
+  invalid = false,
   description,
   onUpload,
   onClear,
@@ -316,7 +317,9 @@ function MediaDropzone({
             ? "border-[#edff52] bg-[#edff52]/10"
             : uploadState === UPLOAD_STATE.READY
               ? "border-[#edff52]/40 bg-[#edff52]/[0.06] light:!border-[#718400]/40 light:!bg-[#718400]/[0.06]"
-              : "border-dashed border-white/15 bg-white/[0.02] hover:border-[#edff52]/45 hover:bg-white/[0.04] light:!border-zinc-300 light:!bg-zinc-50 light:hover:!border-[#718400]/50 light:hover:!bg-zinc-100"
+              : invalid
+                ? "border-dashed border-red-400/70 bg-red-500/[0.06] light:!border-red-500 light:!bg-red-50"
+                : "border-dashed border-white/15 bg-white/[0.02] hover:border-[#edff52]/45 hover:bg-white/[0.04] light:!border-zinc-300 light:!bg-zinc-50 light:hover:!border-[#718400]/50 light:hover:!bg-zinc-100"
         }`}
       >
         <input
@@ -803,6 +806,7 @@ export default function LipSyncStudio({
 
   // Generation state
   const [isGenerating, setIsGenerating] = useState(false);
+  const [validationError, setValidationError] = useState(null);
   const [generateError, setGenerateError] = useState(null);
   const [activeResultUrl, setActiveResultUrl] = useState(null);
   const [view, setView] = useState("input"); // 'input' | 'result'
@@ -817,6 +821,16 @@ export default function LipSyncStudio({
     () => new Set(getLipSyncRequiredFields(selectedModel)),
     [selectedModel],
   );
+
+  useEffect(() => {
+    if (!validationError) return;
+    const remaining = validateLipSyncParams(
+      selectedModel,
+      { audioUrl, imageUrl, videoUrl, params },
+      copy.errors,
+    );
+    if (!remaining) setValidationError(null);
+  }, [validationError, selectedModel, audioUrl, imageUrl, videoUrl, params, copy.errors]);
 
   // Load saved library
   useEffect(() => {
@@ -1103,12 +1117,17 @@ export default function LipSyncStudio({
       copy.errors,
     );
     if (err) {
-      toast.error(err);
+      setValidationError(err);
+      toast.error(err, {
+        id: "lipsync-validation",
+        toasterId: "lipsync-studio",
+      });
       return;
     }
 
     onGenerationStart?.();
     setIsGenerating(true);
+    setValidationError(null);
     setGenerateError(null);
     setWorkspaceView("history");
     setShowModelExamples(false);
@@ -1270,7 +1289,7 @@ export default function LipSyncStudio({
       {/* ─── LEFT SIDEBAR CONTROLS (matches Image, Video & Audio Studios) ─── */}
       <aside className={`${history.length > 0 ? "order-2 h-auto" : "order-1 h-full"} relative flex min-h-0 max-h-none w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:order-1 xl:h-full xl:w-[clamp(350px,22vw,425px)] xl:border-b-0 xl:border-r light:!border-zinc-200 light:!bg-white`}>
         <nav
-          className="flex h-12 min-w-0 shrink-0 items-stretch gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200"
+          className="scrollbar-none flex h-12 min-w-0 shrink-0 items-stretch gap-3 overflow-x-auto border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200"
           aria-label={copy.model.studioNavigation}
         >
           <button
@@ -1301,6 +1320,14 @@ export default function LipSyncStudio({
           >
             {copy.model.lipSyncTab}
             <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#edff52] light:!bg-[#718400]" />
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            onClick={() => onNavigateTab?.("clipping")}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+          >
+            {copy.model.clippingTab || "AI Clipping"}
           </button>
         </nav>
 
@@ -1401,6 +1428,11 @@ export default function LipSyncStudio({
                 fileName={imageName}
                 previewUrl={imageUrl}
                 required={requiredFields.has("image_url")}
+                invalid={Boolean(
+                  validationError &&
+                    requiredFields.has("image_url") &&
+                    !imageUrl,
+                )}
                 description={selectedModel?.inputs?.image_url?.description}
                 onUpload={handleImageUpload}
                 onClear={() => {
@@ -1422,6 +1454,11 @@ export default function LipSyncStudio({
                 fileName={videoName}
                 previewUrl={videoUrl}
                 required={requiredFields.has("video_url")}
+                invalid={Boolean(
+                  validationError &&
+                    requiredFields.has("video_url") &&
+                    !videoUrl,
+                )}
                 description={selectedModel?.inputs?.video_url?.description}
                 onUpload={handleVideoUpload}
                 onClear={() => {
@@ -1444,6 +1481,11 @@ export default function LipSyncStudio({
               fileName={audioName}
               previewUrl={audioUrl}
               required={requiredFields.has("audio_url")}
+              invalid={Boolean(
+                validationError &&
+                  requiredFields.has("audio_url") &&
+                  !audioUrl,
+              )}
               description={selectedModel?.inputs?.audio_url?.description}
               onUpload={handleAudioUpload}
               onClear={() => {
@@ -1472,7 +1514,13 @@ export default function LipSyncStudio({
                 placeholder={
                   selectedModel?.inputs?.prompt?.examples?.[0] || copy.prompt.placeholder
                 }
-                className="min-h-[112px] max-h-56 w-full resize-y rounded-lg border border-white/10 bg-[#0d0d0e] px-3 py-2.5 text-xs leading-5 text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-900 light:placeholder:!text-zinc-400"
+                className={`min-h-[112px] max-h-56 w-full resize-y rounded-lg border px-3 py-2.5 text-xs leading-5 text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!text-zinc-900 light:placeholder:!text-zinc-400 ${
+                  validationError &&
+                  requiredFields.has("prompt") &&
+                  !String(params.prompt || "").trim()
+                    ? "border-red-400/70 bg-red-500/[0.06] light:!border-red-500 light:!bg-red-50"
+                    : "border-white/10 bg-[#0d0d0e] light:!border-zinc-200 light:!bg-zinc-50"
+                }`}
               />
             </div>
           )}
@@ -1626,6 +1674,23 @@ export default function LipSyncStudio({
 
         {/* Sticky Generate Footer */}
         <div className="shrink-0 border-t border-white/[0.08] bg-[#101011] p-4 light:!border-zinc-200 light:!bg-white">
+          {validationError && (
+            <div
+              role="alert"
+              className="mb-3 flex items-start justify-between gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300 light:!text-red-700"
+            >
+              <span className="min-w-0 flex-1 break-words">{validationError}</span>
+              <button
+                type="button"
+                onClick={() => setValidationError(null)}
+                aria-label={copy.actions?.close || "Close"}
+                className="shrink-0 opacity-70 hover:opacity-100"
+              >
+                <FiX size={14} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
           <button
             type="button"
             onClick={handleGenerate}
@@ -2309,6 +2374,7 @@ export default function LipSyncStudio({
       )}
 
       <Toaster
+        toasterId="lipsync-studio"
         position="top-right"
         containerStyle={{ zIndex: 99999 }}
         toastOptions={{

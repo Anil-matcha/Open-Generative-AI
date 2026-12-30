@@ -349,6 +349,7 @@ export default function LayersStudio({
   const [prompt, setPrompt] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [validationError, setValidationError] = useState(null);
   const [generateError, setGenerateError] = useState(null);
 
   // Active tool mode inside sidebar
@@ -1073,18 +1074,30 @@ export default function LayersStudio({
     }
   };
 
+  useEffect(() => {
+    if (validationError) setValidationError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiKey, currentImageUrl, regionalPrompt, activeSideTab]);
+
+  const failValidation = (msg) => {
+    setValidationError(msg);
+    toast.error(msg, { id: "layers-validation", toasterId: "layers-studio" });
+  };
+
   const handleDecompose = async (overridePrompt) => {
     const rawPrompt = overridePrompt !== undefined ? overridePrompt : prompt;
     const finalSeedreamPrompt = buildSeedreamLayerPrompt(rawPrompt);
 
     if (!apiKey) {
-      toast.error(copy.toasts.apiKeyMissingSet);
+      failValidation(copy.toasts.apiKeyMissingSet);
       return;
     }
     if (!currentImageUrl) {
-      toast.error(copy.toasts.uploadOrSelectDecompose);
+      failValidation(copy.toasts.uploadOrSelectDecompose);
       return;
     }
+
+    setValidationError(null);
 
     setIsProcessing(true);
     setGenerateError(null);
@@ -1147,13 +1160,15 @@ export default function LayersStudio({
 
   const handleRunUpscale = async () => {
     if (!apiKey) {
-      toast.error(copy.toasts.enterApiKey);
+      failValidation(copy.toasts.enterApiKey);
       return;
     }
     if (!currentImageUrl) {
-      toast.error(copy.toasts.uploadOrSelectUpscale);
+      failValidation(copy.toasts.uploadOrSelectUpscale);
       return;
     }
+
+    setValidationError(null);
 
     setIsProcessing(true);
     setGenerateError(null);
@@ -1212,13 +1227,15 @@ export default function LayersStudio({
 
   const handleRunRemoveBg = async () => {
     if (!apiKey) {
-      toast.error(copy.toasts.enterApiKey);
+      failValidation(copy.toasts.enterApiKey);
       return;
     }
     if (!currentImageUrl) {
-      toast.error(copy.toasts.uploadOrSelectRemoveBg);
+      failValidation(copy.toasts.uploadOrSelectRemoveBg);
       return;
     }
+
+    setValidationError(null);
 
     setIsProcessing(true);
     setGenerateError(null);
@@ -1270,13 +1287,15 @@ export default function LayersStudio({
 
   const handleRunExpand = async () => {
     if (!apiKey) {
-      toast.error(copy.toasts.enterApiKey);
+      failValidation(copy.toasts.enterApiKey);
       return;
     }
     if (!currentImageUrl) {
-      toast.error(copy.toasts.uploadOrSelectExpand);
+      failValidation(copy.toasts.uploadOrSelectExpand);
       return;
     }
+
+    setValidationError(null);
 
     setIsProcessing(true);
     setGenerateError(null);
@@ -1326,13 +1345,14 @@ export default function LayersStudio({
 
   const handleExecuteSideTool = async (toolId) => {
     if (!apiKey) {
-      toast.error(copy.toasts.apiKeyMissing);
+      failValidation(copy.toasts.apiKeyMissing);
       return;
     }
     if (!currentImageUrl) {
-      toast.error(copy.toasts.uploadImageFirst);
+      failValidation(copy.toasts.uploadImageFirst);
       return;
     }
+    setValidationError(null);
     if (toolId === "remove-bg") return handleRunRemoveBg();
     if (toolId === "expand-crop") return handleRunExpand();
 
@@ -1607,6 +1627,7 @@ export default function LayersStudio({
   return (
     <div className="video-studio-workspace relative flex h-full min-h-0 w-full flex-col overflow-x-hidden overflow-y-auto custom-scrollbar bg-[#09090a] text-white xl:flex-row xl:overflow-hidden light:!bg-slate-50 light:!text-zinc-900">
       <Toaster
+        toasterId="layers-studio"
         position="top-right"
         containerStyle={{ zIndex: 99999 }}
         toastOptions={{
@@ -2415,6 +2436,22 @@ export default function LayersStudio({
 
         {/* Sticky Sidebar Action Footer */}
         <div className="shrink-0 border-t border-white/[0.08] bg-[#101011] p-4 light:!border-zinc-200 light:!bg-white">
+          {validationError && (
+            <div
+              role="alert"
+              className="mb-3 flex items-start justify-between gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300 light:!text-red-700"
+            >
+              <span className="min-w-0 flex-1 break-words">{validationError}</span>
+              <button
+                type="button"
+                onClick={() => setValidationError(null)}
+                aria-label="Close"
+                className="shrink-0 opacity-70 hover:opacity-100"
+              >
+                <FiX size={14} aria-hidden="true" />
+              </button>
+            </div>
+          )}
           {activeSideTab === "color-grading" ? (
             <div className="flex items-center gap-2">
               <button

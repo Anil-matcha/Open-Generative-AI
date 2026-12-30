@@ -1133,19 +1133,20 @@ export default function ImageEffectsStudio({
 
   const handleGenerate = async (event) => {
     event.preventDefault();
+    const failValidation = (msg) => {
+      setErrorMessage(msg);
+      toast.error(msg, { id: "image-effects-validation", toasterId: "image-effects-studio" });
+    };
     if (!apiKey) {
-      setErrorMessage(copy.errors.apiKey);
-      toast.error(copy.errors.apiKey);
+      failValidation(copy.errors.apiKey);
       return;
     }
     if (!uploadedImage?.url) {
-      setErrorMessage(copy.errors.uploadFirst);
-      toast.error(copy.errors.uploadFirst);
+      failValidation(copy.errors.uploadFirst);
       return;
     }
     if (promptRequired && !prompt.trim()) {
-      setErrorMessage(copy.errors.promptRequired);
-      toast.error(copy.errors.promptRequired);
+      failValidation(copy.errors.promptRequired);
       return;
     }
     if (uploading || generating) return;
@@ -1359,7 +1360,9 @@ export default function ImageEffectsStudio({
                     className={`flex min-h-[148px] w-full flex-col items-center justify-center rounded-xl border border-dashed px-4 py-3.5 text-center transition ${
                       isDragging
                         ? "border-[#edff52] bg-[#edff52]/[0.06] light:!border-[#718400] light:!bg-[#718400]/[0.06]"
-                        : "border-white/15 bg-black/25 hover:border-white/30 hover:bg-black/40 light:!border-zinc-300 light:!bg-zinc-50 light:hover:!border-zinc-400 light:hover:!bg-white"
+                        : errorMessage && !uploadedImage?.url
+                          ? "border-red-400/70 bg-red-500/[0.06] light:!border-red-500 light:!bg-red-50"
+                          : "border-white/15 bg-black/25 hover:border-white/30 hover:bg-black/40 light:!border-zinc-300 light:!bg-zinc-50 light:hover:!border-zinc-400 light:hover:!bg-white"
                     }`}
                   >
                     <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.06] text-[#edff52] light:!bg-zinc-100 light:!text-[#718400]">
@@ -1402,13 +1405,21 @@ export default function ImageEffectsStudio({
                   </span>
                   <textarea
                     value={prompt}
-                    onChange={(event) => setPrompt(event.target.value)}
+                    onChange={(event) => {
+                      const next = event.target.value;
+                      setPrompt(next);
+                      if (next.trim() && errorMessage === copy.errors.promptRequired) setErrorMessage("");
+                    }}
                     rows={3}
                     maxLength={2000}
                     required={promptRequired}
                     aria-required={promptRequired}
                     placeholder={selectedEffect.placeholder || copy.promptPlaceholder}
-                    className="min-h-24 w-full resize-y rounded-lg border border-white/10 bg-[#0d0d0e] px-3 py-2.5 text-xs leading-5 text-white outline-none transition placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-900"
+                    className={`min-h-24 w-full resize-y rounded-lg border px-3 py-2.5 text-xs leading-5 text-white outline-none transition placeholder:text-white/35 focus:border-[#edff52]/60 light:!text-zinc-900 ${
+                      errorMessage && promptRequired && !prompt.trim()
+                        ? "border-red-400/70 bg-red-500/[0.06] light:!border-red-500 light:!bg-red-50"
+                        : "border-white/10 bg-[#0d0d0e] light:!border-zinc-200 light:!bg-zinc-50"
+                    }`}
                   />
                   <span className="text-[11px] text-white/40 light:!text-zinc-500">
                     {promptRequired ? copy.promptRequiredHint : copy.promptHint}
@@ -1433,21 +1444,28 @@ export default function ImageEffectsStudio({
                 </div>
               )}
 
-              {!apiKey && <p className="text-xs text-[#edff52] light:!text-[#718400]">{copy.errors.apiKey}</p>}
-              {errorMessage && (
-                <p
-                  role="alert"
-                  className="rounded-lg border border-red-400/20 bg-red-400/[0.06] px-3 py-2 text-xs text-red-200 light:!text-red-600"
-                >
-                  {errorMessage}
-                </p>
-              )}
             </div>
 
             <div className="shrink-0 border-t border-white/[0.08] bg-[#101011] p-4 light:!border-zinc-200 light:!bg-white">
+              {errorMessage && (
+                <div
+                  role="alert"
+                  className="mb-3 flex items-start justify-between gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300 light:!text-red-700"
+                >
+                  <span className="min-w-0 flex-1 break-words">{errorMessage}</span>
+                  <button
+                    type="button"
+                    onClick={() => setErrorMessage("")}
+                    aria-label="Close"
+                    className="shrink-0 opacity-70 hover:opacity-100"
+                  >
+                    <FiX size={14} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
               <button
                 type="submit"
-                disabled={generating || uploading || !uploadedImage?.url || !apiKey}
+                disabled={generating || uploading}
                 className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#edff52] px-5 text-sm font-medium text-black transition hover:brightness-95 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/35 light:disabled:!bg-zinc-100 light:disabled:!text-zinc-400"
               >
                 {generating ? (
@@ -2048,6 +2066,7 @@ export default function ImageEffectsStudio({
         />
       )}
       <Toaster
+        toasterId="image-effects-studio"
         position="top-right"
         toastOptions={{
           style: {
