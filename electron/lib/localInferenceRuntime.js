@@ -28,6 +28,13 @@ function resolveGuidanceScale(params, model) {
     return 7.5;
 }
 
+// 0 is a valid seed. Blank, invalid and negative values (the UI uses -1) mean "random".
+function resolveSeed(params) {
+    const requested = coerceFiniteNumber(params?.seed);
+    if (requested !== null && requested >= 0) return Math.round(requested);
+    return Math.floor(Math.random() * 2147483647);
+}
+
 function formatStartupProgressMessage(elapsedMs) {
     const seconds = Math.max(0, Math.floor((Number(elapsedMs) || 0) / 1000));
     if (seconds < 10) return 'Starting local model...';
@@ -100,5 +107,6 @@ module.exports = {
     parseGenerationProgressChunk,
     resolveGenerationSteps,
     resolveGuidanceScale,
+    resolveSeed,
     stripAnsiSequences,
 };

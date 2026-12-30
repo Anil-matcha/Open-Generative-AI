@@ -6,6 +6,7 @@ const {
     parseGenerationProgressChunk,
     resolveGenerationSteps,
     resolveGuidanceScale,
+    resolveSeed,
     stripAnsiSequences,
 } = require('../electron/lib/localInferenceRuntime');
 
@@ -17,6 +18,18 @@ test('resolveGenerationSteps prefers explicit request over model defaults', () =
 test('resolveGuidanceScale prefers explicit request over model defaults', () => {
     const guidance = resolveGuidanceScale({ guidance_scale: 5.25 }, { defaultGuidance: 7.5 });
     assert.equal(guidance, 5.25);
+});
+
+test('resolveSeed keeps an explicit seed, including 0', () => {
+    assert.equal(resolveSeed({ seed: 0 }), 0);
+    assert.equal(resolveSeed({ seed: 42 }), 42);
+});
+
+test('resolveSeed picks a random seed for blank, invalid and negative values', (t) => {
+    t.mock.method(Math, 'random', () => 0.5);
+    for (const seed of [undefined, null, '', 'abc', -1]) {
+        assert.equal(resolveSeed({ seed }), 1073741823);
+    }
 });
 
 test('stripAnsiSequences removes terminal control codes', () => {

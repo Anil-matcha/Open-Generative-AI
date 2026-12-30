@@ -16,6 +16,7 @@ const {
     parseGenerationProgressChunk,
     resolveGenerationSteps,
     resolveGuidanceScale,
+    resolveSeed,
 } = require('./localInferenceRuntime');
 const {
     LOCAL_AI_DIR_ENV,
@@ -510,7 +511,7 @@ async function generate(params, mainWindow) {
     }
 
     const [width, height] = arToDimensions(params.aspect_ratio || '1:1', model.type);
-    const seed = params.seed && params.seed !== -1 ? params.seed : Math.floor(Math.random() * 2147483647);
+    const seed = resolveSeed(params);
     const outPath = path.join(TMP_DIR, `gen-${Date.now()}.png`);
 
     const steps = resolveGenerationSteps(params, model);

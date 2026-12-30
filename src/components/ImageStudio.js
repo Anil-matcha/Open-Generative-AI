@@ -650,7 +650,10 @@ export function ImageStudio() {
     
     // Seed input
     const seedInput = advancedPanel.querySelector('#seed-input');
-    if (seedInput) seedInput.oninput = (e) => { seed = parseInt(e.target.value) || -1; };
+    if (seedInput) seedInput.oninput = (e) => {
+        const value = parseInt(e.target.value, 10);
+        seed = Number.isNaN(value) ? -1 : value; // 0 is a valid seed
+    };
     
     // Randomize seed button
     const randSeedBtn = advancedPanel.querySelector('#randomize-seed-btn');
