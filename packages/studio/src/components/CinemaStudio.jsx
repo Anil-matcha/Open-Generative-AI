@@ -1079,7 +1079,7 @@ export default function CinemaStudio({
         className={`${history.length > 0 ? "order-2 h-auto" : "order-1 h-full"} relative flex min-h-0 max-h-none w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:order-1 xl:h-full xl:w-[clamp(350px,22vw,425px)] xl:border-b-0 xl:border-r light:!border-zinc-200 light:!bg-white`}
       >
         <nav
-          className="flex h-12 min-w-0 shrink-0 items-stretch gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200"
+          className="scrollbar-none flex h-12 min-w-0 shrink-0 items-stretch gap-3 overflow-x-auto border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200"
           aria-label={copy.tabs.studioNavigation}
         >
           <button
@@ -1117,6 +1117,14 @@ export default function CinemaStudio({
           >
             {copy.tabs.cinema}
             <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#edff52] light:!bg-[#718400]" />
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            onClick={() => onNavigateTab?.("ai-influencer")}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+          >
+            {copy.tabs.aiInfluencer || "AI Influencer"}
           </button>
         </nav>
 

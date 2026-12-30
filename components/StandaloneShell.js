@@ -1065,6 +1065,7 @@ export default function StandaloneShell({ locale = 'en' }) {
           <AiInfluencerStudio
             apiKey={apiKey}
             locale={locale}
+            onNavigateTab={handleTabChange}
             onGenerationStart={makeGenerationStartCallback('ai-influencer')}
             onGenerationEnd={makeGenerationEndCallback('ai-influencer')}
             onGenerationComplete={makeSuccessCallback('ai-influencer')}

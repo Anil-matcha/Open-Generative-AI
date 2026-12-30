@@ -1240,7 +1240,7 @@ export default function ImageEffectsStudio({
       <div className="flex h-full min-h-0 flex-col xl:flex-row">
         <aside className="flex max-h-[54vh] w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:h-full xl:max-h-none xl:w-[350px] xl:border-b-0 xl:border-r light:!border-zinc-200 light:!bg-white">
           <nav
-            className="flex h-12 min-w-0 shrink-0 items-stretch gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200"
+            className="scrollbar-none flex h-12 min-w-0 shrink-0 items-stretch gap-3 overflow-x-auto border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200"
             aria-label={copy.studioNavigation}
           >
             <button
@@ -1276,6 +1276,14 @@ export default function ImageEffectsStudio({
                   className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
                 >
                   {copy.cinemaTab || "Cinema Studio"}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed="false"
+                  onClick={() => onNavigateTab("ai-influencer")}
+                  className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+                >
+                  {copy.aiInfluencerTab || "AI Influencer"}
                 </button>
               </>
             )}

@@ -18,7 +18,8 @@
     "aiModels": "AI Models",
     "effects": "Effects",
     "layers": "Layers Studio",
-    "cinema": "Cinema Studio"
+    "cinema": "Cinema Studio",
+    "aiInfluencer": "AI Influencer"
   },
   "rig": {
     "label": "Camera rig",

@@ -18,7 +18,8 @@
     "aiModels": "AI 模型",
     "effects": "特效",
     "layers": "图层工作室",
-    "cinema": "影院工作室"
+    "cinema": "影院工作室",
+    "aiInfluencer": "AI 网红"
   },
   "rig": {
     "label": "电影摄影机组",
