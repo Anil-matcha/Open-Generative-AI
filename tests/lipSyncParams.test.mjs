@@ -7,6 +7,7 @@ import {
 } from '../packages/studio/src/models.js';
 import {
   buildLipSyncPayload,
+  getLipSyncPreviewMedia,
   groupLipSyncModelsByProvider,
   sanitizeLipSyncParams,
   validateLipSyncParams,
@@ -97,4 +98,17 @@ test('buildLipSyncPayload forwards rich parameters for volcengine, omnihuman-1-5
   assert.equal(ltxPayload.fps, 48);
   assert.equal(ltxPayload.duration, 8);
   assert.equal(ltxPayload.seed, 42);
+});
+
+test('getLipSyncPreviewMedia prefers video example_url and falls back to image_url', () => {
+  const videoModel = getLipSyncModelById('kling-v2-avatar-pro');
+  const videoPreview = getLipSyncPreviewMedia(videoModel);
+  assert.equal(videoPreview.isVideo, true);
+  assert.match(videoPreview.url, /\.mp4$/);
+  assert.match(videoPreview.posterUrl, /\.avif$/);
+
+  const imageOnlyModel = getLipSyncModelById('omnihuman-2-0');
+  const imagePreview = getLipSyncPreviewMedia(imageOnlyModel);
+  assert.equal(imagePreview.isVideo, false);
+  assert.match(imagePreview.url, /\.avif$/);
 });

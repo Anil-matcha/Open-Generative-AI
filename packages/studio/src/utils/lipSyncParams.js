@@ -1,4 +1,25 @@
 const NUMERIC_TYPES = new Set(["int", "integer", "float", "number"]);
+const VIDEO_URL_RE = /\.(mp4|webm|mov|m4v)(?:$|[?#])/i;
+
+export function getLipSyncPreviewMedia(model) {
+  const videoCandidate = [model?.example_url, model?.exampleUrl, model?.image_url]
+    .find((url) => VIDEO_URL_RE.test(url || ""));
+  const imageCandidate = [model?.image_url, model?.imageUrl, model?.example_url, model?.exampleUrl]
+    .find((url) => url && !VIDEO_URL_RE.test(url));
+
+  if (videoCandidate) {
+    return {
+      url: videoCandidate,
+      isVideo: true,
+      posterUrl: imageCandidate || "",
+    };
+  }
+  return {
+    url: imageCandidate || "",
+    isVideo: false,
+    posterUrl: imageCandidate || "",
+  };
+}
 
 export const LIPSYNC_PROVIDERS = {
   bytedance: {

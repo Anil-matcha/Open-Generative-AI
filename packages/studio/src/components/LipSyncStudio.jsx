@@ -31,6 +31,7 @@ import {
   buildLipSyncPayload,
   getLipSyncEnumOptions,
   getLipSyncNumericSpec,
+  getLipSyncPreviewMedia,
   getLipSyncRequiredFields,
   groupLipSyncModelsByProvider,
   resolveLipSyncProvider,
@@ -1169,7 +1170,7 @@ export default function LipSyncStudio({
   };
 
   const previewModels = useMemo(() => {
-    const withPreview = lipsyncModels.filter((m) => m.image_url);
+    const withPreview = lipsyncModels.filter((m) => getLipSyncPreviewMedia(m).url);
     return [
       ...withPreview.filter((m) => m.category === inputMode),
       ...withPreview.filter((m) => m.category !== inputMode),
@@ -1186,8 +1187,7 @@ export default function LipSyncStudio({
     );
   }, [history, historyQuery]);
 
-  const selectedModelImage = selectedModel?.image_url;
-  const markImageFailed = useCallback((url) => {
+  const markMediaFailed = useCallback((url) => {
     if (!url) return;
     setFailedImages((prev) => {
       if (prev.has(url)) return prev;
@@ -1196,6 +1196,61 @@ export default function LipSyncStudio({
       return next;
     });
   }, []);
+
+  const playPreviewVideo = (container) => {
+    const video = container?.querySelector("video");
+    if (!video) return;
+    const promise = video.play();
+    if (promise && typeof promise.catch === "function") promise.catch(() => {});
+  };
+
+  const pausePreviewVideo = (container) => {
+    const video = container?.querySelector("video");
+    if (!video) return;
+    video.pause();
+    try {
+      video.currentTime = 0;
+    } catch {
+      // Ignore seek errors before metadata finishes loading
+    }
+  };
+
+  const renderModelPreview = (
+    model,
+    { featured = false, className = "absolute inset-0 h-full w-full object-cover object-center" } = {},
+  ) => {
+    const preview = getLipSyncPreviewMedia(model);
+    if (preview.isVideo && preview.url && !failedImages.has(preview.url)) {
+      return (
+        <video
+          src={preview.url}
+          poster={preview.posterUrl || undefined}
+          aria-label={featured ? model?.name : undefined}
+          autoPlay={featured}
+          controls={featured}
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          onError={() => markMediaFailed(preview.url)}
+          className={className}
+        />
+      );
+    }
+    const imageUrlFallback = preview.posterUrl || (!preview.isVideo ? preview.url : "");
+    if (imageUrlFallback && !failedImages.has(imageUrlFallback)) {
+      return (
+        <img
+          src={imageUrlFallback}
+          alt={featured ? (model?.name || "") : ""}
+          loading={featured ? "eager" : "lazy"}
+          onError={() => markMediaFailed(imageUrlFallback)}
+          className={className}
+        />
+      );
+    }
+    return null;
+  };
 
   const dynamicParamEntries = useMemo(
     () =>
@@ -1266,6 +1321,10 @@ export default function LipSyncStudio({
               <button
                 type="button"
                 onClick={() => setModelPickerOpen((prev) => !prev)}
+                onMouseEnter={(e) => playPreviewVideo(e.currentTarget)}
+                onMouseLeave={(e) => pausePreviewVideo(e.currentTarget)}
+                onFocus={(e) => playPreviewVideo(e.currentTarget)}
+                onBlur={(e) => pausePreviewVideo(e.currentTarget)}
                 aria-haspopup="dialog"
                 aria-expanded={modelPickerOpen}
                 className={`group/model relative block h-[136px] w-full overflow-hidden rounded-lg border text-left transition-colors ${
@@ -1274,14 +1333,7 @@ export default function LipSyncStudio({
                     : "border-white/10 hover:border-white/25 light:!border-zinc-200 light:hover:!border-zinc-300"
                 }`}
               >
-                {selectedModelImage && !failedImages.has(selectedModelImage) ? (
-                  <img
-                    src={selectedModelImage}
-                    alt=""
-                    onError={() => markImageFailed(selectedModelImage)}
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                ) : (
+                {renderModelPreview(selectedModel) || (
                   <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#edff52]/10 via-[#151516] to-[#050505] text-[#edff52] light:from-[#edff52]/25 light:via-zinc-100 light:to-white light:text-[#718400]">
                     <FiVideo size={28} aria-hidden="true" />
                   </span>
@@ -1775,14 +1827,7 @@ export default function LipSyncStudio({
                     </div>
                   </div>
                   <div className="relative min-h-[220px] overflow-hidden bg-black/20 sm:min-h-[300px] light:!bg-zinc-100">
-                    {selectedModelImage && !failedImages.has(selectedModelImage) ? (
-                      <img
-                        src={selectedModelImage}
-                        alt={selectedModel.name}
-                        onError={() => markImageFailed(selectedModelImage)}
-                        className="absolute inset-0 h-full w-full object-cover"
-                      />
-                    ) : (
+                    {renderModelPreview(selectedModel, { featured: true }) || (
                       <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#edff52]/10 via-[#151516] to-[#08080a] light:from-[#edff52]/20 light:via-zinc-100 light:to-white">
                         <FiVideo size={32} className="text-[#edff52] light:text-[#718400]" aria-hidden="true" />
                       </div>
@@ -1812,44 +1857,33 @@ export default function LipSyncStudio({
                   </span>
                 </div>
 
-                <div className="columns-2 gap-2.5 md:columns-3 xl:columns-4">
-                  {previewModels.map((model, index) => {
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+                  {previewModels.map((model) => {
                     const isSelected = model.id === selectedModelId;
-                    const thumb = model.image_url;
-                    const hasValidThumb = thumb && !failedImages.has(thumb);
+                    const mediaNode = renderModelPreview(model, {
+                      className: "absolute inset-0 h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]",
+                    });
                     return (
                       <button
                         key={model.id}
                         type="button"
                         aria-pressed={isSelected}
+                        onMouseEnter={(e) => playPreviewVideo(e.currentTarget)}
+                        onMouseLeave={(e) => pausePreviewVideo(e.currentTarget)}
+                        onFocus={(e) => playPreviewVideo(e.currentTarget)}
+                        onBlur={(e) => pausePreviewVideo(e.currentTarget)}
                         onClick={() => {
                           applyModelSelection(model);
                           setModelPickerOpen(false);
                         }}
-                        className={`group relative isolate mb-2.5 inline-block w-full break-inside-avoid overflow-hidden rounded-xl border bg-[#111112] text-left transition [contain:paint] light:!bg-white ${
+                        className={`group relative isolate block w-full overflow-hidden rounded-xl border bg-[#111112] text-left transition [contain:paint] light:!bg-white ${
                           isSelected
                             ? "border-[#edff52] ring-1 ring-[#edff52]/40 light:!border-[#718400] light:!ring-[#718400]/30"
                             : "border-white/[0.08] hover:border-white/20 light:!border-zinc-200 light:hover:!border-zinc-300"
                         }`}
                       >
-                        <span
-                          className={`relative isolate block overflow-hidden bg-black/30 [contain:paint] light:!bg-zinc-100 ${
-                            index % 5 === 0
-                              ? "aspect-[4/5]"
-                              : index % 5 === 1
-                                ? "aspect-[5/4]"
-                                : "aspect-video"
-                          }`}
-                        >
-                          {hasValidThumb ? (
-                            <img
-                              src={thumb}
-                              alt=""
-                              loading="lazy"
-                              onError={() => markImageFailed(thumb)}
-                              className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                            />
-                          ) : (
+                        <span className="relative isolate block aspect-[4/3] overflow-hidden bg-black/30 [contain:paint] light:!bg-zinc-100">
+                          {mediaNode || (
                             <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#edff52]/10 via-[#151516] to-[#050505] text-[#edff52] light:from-[#edff52]/25 light:via-zinc-100 light:to-white light:text-[#718400]">
                               <FiVideo size={28} aria-hidden="true" />
                             </span>
