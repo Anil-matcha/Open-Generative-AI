@@ -1,3 +1,15 @@
+// Reads the HTTP status from an error, or from the "<what> failed: 402 ..." messages
+// built in muapi.js. A bare search for "402" would also match request IDs, sizes, etc.
+function getHttpStatus(err, message) {
+  if (Number.isInteger(err?.status)) return err.status;
+  // The text after these comes from the model provider, not from an HTTP response.
+  if (/^(Generation|Workflow) failed:/i.test(message)) return null;
+  const match =
+    /^[^:]*\bfailed\b[^:]*:\s*(\d{3})(?!\d)/i.exec(message) ||
+    /\b(?:HTTP|status(?: code)?)[\s:]+(\d{3})(?!\d)/i.exec(message);
+  return match ? Number(match[1]) : null;
+}
+
 /**
  * Format API and studio error messages into clean, user-friendly strings.
  */
@@ -26,13 +38,14 @@ export function formatErrorMessage(err, fallback = "Generation failed") {
   }
 
   // Handle common HTTP error codes
-  if (message.includes('402') || message.includes('INSUFFICIENT_CREDITS') || message.toLowerCase().includes('insufficient credits')) {
+  const status = getHttpStatus(err, message);
+  if (status === 402 || message.includes('INSUFFICIENT_CREDITS') || message.toLowerCase().includes('insufficient credits')) {
     return "Insufficient credits. Please top up your wallet.";
   }
-  if (message.includes('401') || message.includes('403')) {
+  if (status === 401 || status === 403) {
     return "Authentication failed. Please check your account session or API key.";
   }
-  if (message.includes('429')) {
+  if (status === 429) {
     return "Too many requests. Please wait a moment and try again.";
   }
 
