@@ -879,6 +879,7 @@ export default function VibeMotionStudio({
       active: true,
     },
     { id: "marketing", label: copy.tabs?.marketing || "Marketing" },
+    { id: "body-swap", label: copy.tabs?.bodySwap || "Body Swap" },
   ];
 
   const activePreviewUrl = isEditMode

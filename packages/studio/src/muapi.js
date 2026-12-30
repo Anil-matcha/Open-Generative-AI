@@ -308,11 +308,24 @@ export async function processRecast(apiKey, params) {
     if (modelInfo?.hasPrompt && params.prompt) {
         payload.prompt = params.prompt;
     }
-    if (params.aspect_ratio) {
+    if (modelInfo?.inputs?.aspect_ratio && params.aspect_ratio) {
+        payload.aspect_ratio = params.aspect_ratio;
+    } else if (!modelInfo && params.aspect_ratio) {
         payload.aspect_ratio = params.aspect_ratio;
     }
-    if (params.character_orientation) {
+    if (modelInfo?.inputs?.character_orientation && params.character_orientation) {
         payload.character_orientation = params.character_orientation;
+    } else if (!modelInfo && params.character_orientation) {
+        payload.character_orientation = params.character_orientation;
+    }
+    if (modelInfo?.inputs?.keep_original_sound && typeof params.keep_original_sound === 'boolean') {
+        payload.keep_original_sound = params.keep_original_sound;
+    }
+    if (modelInfo?.inputs?.mode && params.mode) {
+        payload.mode = params.mode;
+    }
+    if (modelInfo?.inputs?.resolution && params.resolution) {
+        payload.resolution = params.resolution;
     }
     return submitAndPoll(endpoint, payload, apiKey, params.onRequestId, 900);
 }

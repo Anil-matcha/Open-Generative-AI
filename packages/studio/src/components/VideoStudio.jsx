@@ -3308,25 +3308,16 @@ export default function VideoStudio({
               ["motion-control", copy.workspace.motionControl || "Motion Control"],
               ["vibe-motion", copy.workspace.vibeMotion || "Vibe Motion"],
               ["marketing", copy.workspace.marketing || "Marketing"],
+              ["body-swap", copy.workspace.bodySwap || "Body Swap"],
             ].map(([mode, label]) => (
               <button
                 key={mode}
                 type="button"
                 aria-pressed={mode === "create" ? creatorModeTab === "create" : false}
                 onClick={() =>
-                  mode === "effects"
-                    ? onNavigateTab?.("effects")
-                    : mode === "lipsync"
-                      ? onNavigateTab?.("lipsync")
-                      : mode === "clipping"
-                        ? onNavigateTab?.("clipping")
-                        : mode === "motion-control"
-                          ? onNavigateTab?.("motion-control")
-                          : mode === "vibe-motion"
-                            ? onNavigateTab?.("vibe-motion")
-                            : mode === "marketing"
-                              ? onNavigateTab?.("marketing")
-                              : handleCreatorModeChange("create")
+                  mode === "create"
+                    ? handleCreatorModeChange("create")
+                    : onNavigateTab?.(mode)
                 }
                 className={`relative shrink-0 whitespace-nowrap text-xs font-medium transition-colors ${(mode === "create" && creatorModeTab === "create") ? "text-[#edff52] light:!text-[#718400]" : "text-white/55 hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"}`}
               >

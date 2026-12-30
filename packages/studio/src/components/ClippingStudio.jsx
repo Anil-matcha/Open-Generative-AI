@@ -826,6 +826,7 @@ export default function ClippingStudio({
     { id: "motion-control", label: copy.tabs?.motionControl || "Motion Control" },
     { id: "vibe-motion", label: copy.tabs?.vibeMotion || "Vibe Motion" },
     { id: "marketing", label: copy.tabs?.marketing || "Marketing" },
+    { id: "body-swap", label: copy.tabs?.bodySwap || "Body Swap" },
   ];
 
   return (

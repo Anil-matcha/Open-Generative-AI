@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import {
+  FiArrowDown,
   FiBookmark,
   FiCheck,
   FiChevronDown,
@@ -344,7 +345,6 @@ export default function MarketingStudio({
   const avatarInputRef = useRef(null);
   const refsInputRef = useRef(null);
   const textareaRef = useRef(null);
-  const formatPickerRef = useRef(null);
   const avatarPickerRef = useRef(null);
 
   const {
@@ -509,13 +509,6 @@ export default function MarketingStudio({
   useEffect(() => {
     if (!formatPickerOpen && !avatarPickerOpen) return undefined;
     const handleOutside = (e) => {
-      if (
-        formatPickerOpen &&
-        formatPickerRef.current &&
-        !formatPickerRef.current.contains(e.target)
-      ) {
-        setFormatPickerOpen(false);
-      }
       if (
         avatarPickerOpen &&
         avatarPickerRef.current &&
@@ -946,6 +939,7 @@ export default function MarketingStudio({
       label: copy.tabs?.marketing || "Marketing",
       active: true,
     },
+    { id: "body-swap", label: copy.tabs?.bodySwap || "Body Swap" },
   ];
 
   const renderInlineProgressCard = (isList) => (
@@ -1028,36 +1022,28 @@ export default function MarketingStudio({
         {/* Scrollable Sidebar Controls */}
         <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto p-4">
           {/* Ad Format Selector Card */}
-          <section
-            ref={formatPickerRef}
-            className="relative space-y-2"
-            aria-label={copy.labels.format}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <h3 className="text-xs font-medium text-white/55 light:!text-zinc-600">
-                  {copy.labels.format}
-                </h3>
-                <InfoTooltip
-                  text={copy.tooltips.format}
-                  label={copy.labels.format}
-                />
-              </div>
-              <span className="text-[11px] text-white/40 light:!text-zinc-500">
-                {copy.labels.formatsCount.replace(
-                  "{count}",
-                  String(MARKETING_FORMATS.length),
-                )}
-              </span>
+          <section className="space-y-2" aria-label={copy.labels.format}>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-xs font-medium text-white/55 light:!text-zinc-600">
+                {copy.labels.format}
+              </h3>
+              <InfoTooltip
+                text={copy.tooltips.format}
+                label={copy.labels.format}
+              />
             </div>
 
             <div className="rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-2 light:!border-zinc-200 light:!bg-zinc-50">
               <button
                 type="button"
-                aria-haspopup="listbox"
+                aria-haspopup="dialog"
                 aria-expanded={formatPickerOpen}
                 onClick={() => setFormatPickerOpen((prev) => !prev)}
-                className="group relative block h-[136px] w-full overflow-hidden rounded-lg border border-white/10 text-left light:!border-zinc-200"
+                className={`group/model relative block h-[136px] w-full overflow-hidden rounded-lg border text-left transition-colors ${
+                  formatPickerOpen
+                    ? "border-[#edff52]/50 light:!border-[#718400]/45"
+                    : "border-white/10 hover:border-white/25 light:!border-zinc-200 light:hover:!border-zinc-300"
+                }`}
               >
                 <video
                   src={activeFormat.url}
@@ -1070,86 +1056,21 @@ export default function MarketingStudio({
                     e.currentTarget.pause();
                     e.currentTarget.currentTime = 0;
                   }}
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover/model:scale-[1.03]"
                 />
-                <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/15" />
-                <span className="video-model-card-overlay absolute left-3 top-3 rounded border border-white/15 bg-black/45 px-2 py-1 text-[10px] text-white/85 backdrop-blur-sm">
+                <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10" />
+                <span className="video-model-card-overlay absolute left-3 top-3 rounded border border-white/15 bg-black/45 px-2 py-1 text-[10px] text-white/80 backdrop-blur-sm">
                   {copy.labels.providerName}
                 </span>
-                <span className="video-model-card-overlay absolute right-3 top-3 inline-flex items-center gap-1 rounded-lg bg-black/60 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur-sm">
-                  <span>{copy.labels.change}</span>
-                  <FiChevronDown
-                    size={12}
-                    className={`transition-transform ${
-                      formatPickerOpen ? "rotate-180" : ""
-                    }`}
-                    aria-hidden="true"
-                  />
+                <span className="video-model-card-overlay absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                  {copy.labels.change}
+                  <FiArrowDown className="-rotate-90" aria-hidden="true" />
                 </span>
-                <span className="video-model-card-overlay absolute inset-x-3 bottom-3 truncate text-sm font-medium text-white">
+                <span className="video-model-card-overlay absolute inset-x-3 bottom-3 truncate text-left text-sm font-medium text-white">
                   {activeFormat.name}
                 </span>
               </button>
             </div>
-
-            {formatPickerOpen && (
-              <div
-                role="listbox"
-                aria-label={copy.labels.format}
-                className="custom-scrollbar absolute left-0 right-0 top-full z-50 mt-1.5 max-h-80 overflow-y-auto rounded-xl border border-white/10 bg-[#141417] p-2 shadow-2xl light:!border-zinc-200 light:!bg-white"
-              >
-                <div className="grid grid-cols-3 gap-2">
-                  {MARKETING_FORMATS.map((fmt) => {
-                    const isSelected = fmt.name === activeFormat.name;
-                    return (
-                      <button
-                        key={fmt.id}
-                        type="button"
-                        role="option"
-                        aria-selected={isSelected}
-                        onClick={() => {
-                          setSelectedFormatName(fmt.name);
-                          setSelectedFormatUrl(fmt.url);
-                          setFormatPickerOpen(false);
-                        }}
-                        className={`group relative overflow-hidden rounded-lg border text-left transition ${
-                          isSelected
-                            ? "border-[#edff52] ring-1 ring-[#edff52]/40 light:!border-[#718400] light:!ring-[#718400]/30"
-                            : "border-white/10 hover:border-white/25 light:!border-zinc-200 light:hover:!border-zinc-300"
-                        }`}
-                      >
-                        <div className="relative aspect-[3/4] bg-black">
-                          <video
-                            src={fmt.url}
-                            muted
-                            loop
-                            playsInline
-                            preload="metadata"
-                            onMouseOver={(e) =>
-                              e.currentTarget.play()?.catch(() => {})
-                            }
-                            onMouseOut={(e) => {
-                              e.currentTarget.pause();
-                              e.currentTarget.currentTime = 0;
-                            }}
-                            className="h-full w-full object-cover"
-                          />
-                          <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-                          <span className="video-model-preview-caption absolute inset-x-2 bottom-1.5 truncate text-[11px] font-medium text-white light:[&.video-model-preview-caption]:!text-white">
-                            {fmt.name}
-                          </span>
-                          {isSelected && (
-                            <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#edff52] text-black">
-                              <FiCheck size={11} aria-hidden="true" />
-                            </span>
-                          )}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
           </section>
 
           {/* Ad Script Prompt (Required) */}
@@ -1841,6 +1762,81 @@ export default function MarketingStudio({
             />
           </div>
         </div>
+
+        {formatPickerOpen && (
+          <div
+            role="dialog"
+            aria-label={copy.labels.selectFormat || copy.labels.format}
+            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-x-0 top-[112px] bottom-[77px] z-[80] flex min-h-0 flex-col overflow-hidden bg-[#0c0c0f] p-4 xl:absolute xl:inset-x-0 xl:top-12 xl:bottom-[77px] xl:z-50 light:!bg-white"
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-white/65 light:!text-zinc-600">
+                {copy.labels.selectFormat || copy.labels.format}
+              </span>
+              <button
+                type="button"
+                aria-label={copy.actions.close}
+                onClick={() => setFormatPickerOpen(false)}
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white/55 transition hover:bg-white/5 hover:text-white light:!text-zinc-500 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"
+              >
+                <FiX size={15} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto pr-0.5">
+              <div className="grid grid-cols-2 gap-2.5">
+                {MARKETING_FORMATS.map((fmt) => {
+                  const isSelected = fmt.name === activeFormat.name;
+                  return (
+                    <button
+                      key={fmt.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => {
+                        setSelectedFormatName(fmt.name);
+                        setSelectedFormatUrl(fmt.url);
+                        setFormatPickerOpen(false);
+                      }}
+                      className={`group relative overflow-hidden rounded-lg border text-left transition ${
+                        isSelected
+                          ? "border-[#edff52] ring-1 ring-[#edff52]/40 light:!border-[#718400] light:!ring-[#718400]/30"
+                          : "border-white/10 hover:border-white/25 light:!border-zinc-200 light:hover:!border-zinc-300"
+                      }`}
+                    >
+                      <div className="relative aspect-[3/4] bg-black">
+                        <video
+                          src={fmt.url}
+                          muted
+                          loop
+                          playsInline
+                          preload="metadata"
+                          onMouseOver={(e) =>
+                            e.currentTarget.play()?.catch(() => {})
+                          }
+                          onMouseOut={(e) => {
+                            e.currentTarget.pause();
+                            e.currentTarget.currentTime = 0;
+                          }}
+                          className="h-full w-full object-cover"
+                        />
+                        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                        <span className="video-model-preview-caption absolute inset-x-2 bottom-2 truncate text-xs font-medium text-white light:[&.video-model-preview-caption]:!text-white">
+                          {fmt.name}
+                        </span>
+                        {isSelected && (
+                          <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#edff52] text-black">
+                            <FiCheck size={11} aria-hidden="true" />
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Sticky Generate Footer */}
         <div className="shrink-0 border-t border-white/[0.08] bg-[#101011] p-4 light:!border-zinc-200 light:!bg-white">

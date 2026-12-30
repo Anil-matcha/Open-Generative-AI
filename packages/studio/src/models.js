@@ -40362,9 +40362,14 @@ export const recastModels = [
     "name": "Kling 3.0 Pro Motion Control",
     "endpoint": "kling-v3.0-pro-motion-control",
     "family": "kling",
+    "provider": "kling",
+    "provider_name": "Kling AI",
     "videoField": "video_url",
     "imageField": "image_url",
     "hasPrompt": true,
+    "inputs": KLING_3_MOTION_INPUTS,
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-v3.0-pro-motion-control.mp4",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-v3.0-pro-motion-control.avif",
     "description": "Transfer the motion from your video onto a character image with maximum fidelity."
   },
   {
@@ -40372,6 +40377,8 @@ export const recastModels = [
     "name": "Runway Act Two",
     "endpoint": "runway-act-two-i2v",
     "family": "runway",
+    "provider": "runway",
+    "provider_name": "Runway",
     "videoField": "video_url",
     "imageField": "image_url",
     "hasPrompt": false,
@@ -40384,17 +40391,38 @@ export const recastModels = [
         "default": "16:9"
       }
     },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/runway-act-two-i2v.avif",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/runway-act-two-i2v.avif",
     "description": "Recast any character — drive a character image with the motion and performance from your video."
-  }
-,
+  },
   {
     "id": "wan2.2-animate-recast",
     "name": "Wan2.2 Animate",
     "endpoint": "wan2.2-animate",
     "family": "wan2.2",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
     "videoField": "video_url",
     "imageField": "image_url",
     "hasPrompt": true,
+    "inputs": {
+      "mode": {
+        "type": "string",
+        "title": "Mode",
+        "name": "mode",
+        "enum": ["animate", "replace"],
+        "default": "animate"
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "enum": ["480p", "720p"],
+        "default": "480p"
+      }
+    },
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/wan2.2-animate-out.mp4",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/wan2.2-animate-image.avif",
     "description": "Wan2.2 Animate is a video-to-video model for animating a character or replacing a character in existing video clips."
   }
 ];

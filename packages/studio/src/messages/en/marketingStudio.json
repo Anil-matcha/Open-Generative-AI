@@ -7,7 +7,8 @@
     "clipping": "AI Clipping",
     "motionControl": "Motion Control",
     "vibeMotion": "Vibe Motion",
-    "marketing": "Marketing"
+    "marketing": "Marketing",
+    "bodySwap": "Body Swap"
   },
   "workspace": {
     "tabs": "Marketing Studio workspace",
@@ -60,6 +61,7 @@
   },
   "labels": {
     "format": "Ad Format",
+    "selectFormat": "Select ad format",
     "providerName": "Seedance 2",
     "change": "Change",
     "formatsCount": "{count} presets",
