@@ -5441,7 +5441,9 @@ export const t2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "ByteDance"
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/62927cef-9122-4d34-8007-502a06543221.avif",
+    "example_url": "https://cdn.muapi.ai/assets/62927cef-9122-4d34-8007-502a06543221.avif"
   },
   {
     "id": "happywan-spicy-text-to-video",
@@ -5505,7 +5507,9 @@ export const t2vModels = [
       }
     },
     "provider": "muapi",
-    "provider_name": "MuAPI"
+    "provider_name": "MuAPI",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/wan2.6-text-to-video.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/wan2.6-text-to-video.mp4"
   },
   {
     "id": "seedance-pro-t2v",
@@ -6574,6 +6578,7 @@ export const t2vModels = [
     },
     "provider": "alibaba",
     "provider_name": "Alibaba",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/wan2.5-text-to-video.avif",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/wan2.5-text-to-video-fast.mp4"
   },
   {
@@ -7335,7 +7340,9 @@ export const t2vModels = [
       }
     },
     "provider": "lightricks",
-    "provider_name": "Lightricks"
+    "provider_name": "Lightricks",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/ltx-2-pro-t2v.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/ltx-2-pro-t2v.mp4"
   }
 ,
   {
@@ -8953,6 +8960,7 @@ export const t2vModels = [
     },
     "provider": "kling",
     "provider_name": "Kling AI",
+    "image_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-standard-text-to-video.avif",
     "example_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-pro-text-to-video.mp4"
   },
   {
@@ -9007,7 +9015,8 @@ export const t2vModels = [
     },
     "provider": "kling",
     "provider_name": "Kling AI",
-    "image_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-pro-text-to-video.mp4"
+    "image_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-standard-text-to-video.avif",
+    "example_url": "https://cdn.muapi.ai/assets/kling-v3.0-omni-pro-text-to-video.mp4"
   },
   {
     "id": "gemini-omni-text-to-video",
@@ -10105,7 +10114,9 @@ export const t2vModels = [
       }
     },
     "provider": "alibaba",
-    "provider_name": "Alibaba"
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/a53c9e85-385d-4b3f-b890-7fcd18e94c35.avif",
+    "example_url": "https://cdn.muapi.ai/assets/a53c9e85-385d-4b3f-b890-7fcd18e94c35.avif"
   },
   {
     "id": "seedance-2.5-text-to-video-1080p",
@@ -12705,7 +12716,9 @@ export const t2vModels = [
       }
     },
     "provider": "vidu",
-    "provider_name": "Vidu"
+    "provider_name": "Vidu",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-pro-text-to-video.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-pro-text-to-video.mp4"
   },
   {
     "id": "vidu-q3-turbo-spicy-text-to-video",
@@ -12767,7 +12780,9 @@ export const t2vModels = [
       }
     },
     "provider": "vidu",
-    "provider_name": "Vidu"
+    "provider_name": "Vidu",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-turbo-text-to-video.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-turbo-text-to-video.mp4"
   }
 ];
 
@@ -18542,7 +18557,9 @@ export const i2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "ByteDance"
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/b9ab0ae9-fe57-4792-968d-6987f5975d75.avif",
+    "example_url": "https://cdn.muapi.ai/assets/b9ab0ae9-fe57-4792-968d-6987f5975d75.avif"
   },
   {
     "id": "happywan-spicy-image-to-video",
@@ -18624,7 +18641,9 @@ export const i2vModels = [
       }
     },
     "provider": "muapi",
-    "provider_name": "MuAPI"
+    "provider_name": "MuAPI",
+    "image_url": "https://cdn.muapi.ai/assets/aecebab9-1721-4790-99a2-42ecb99830f1.avif",
+    "example_url": "https://cdn.muapi.ai/assets/aecebab9-1721-4790-99a2-42ecb99830f1.avif"
   },
   {
     "id": "motion-controls",
@@ -20767,6 +20786,7 @@ export const i2vModels = [
     },
     "provider": "vidu",
     "provider_name": "Vidu",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q2-turbo.avif",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q2-pro.mp4"
   },
   {
@@ -21302,6 +21322,7 @@ export const i2vModels = [
     },
     "provider": "kling",
     "provider_name": "Kling AI",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-o1-image-to-video.avif",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-o1-standard-image-to-video.mp4"
   },
   {
@@ -21554,7 +21575,9 @@ export const i2vModels = [
       }
     },
     "provider": "lightricks",
-    "provider_name": "Lightricks"
+    "provider_name": "Lightricks",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/ltx-2-pro-i2v.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/ltx-2-pro-i2v.mp4"
   },
   {
     "id": "kling-v3.0-omni-standard-image-to-video",
@@ -21788,6 +21811,7 @@ export const i2vModels = [
     },
     "provider": "kling",
     "provider_name": "Kling AI",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-v3.0-standard-image-to-video.avif",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-v3.0-pro-image-to-video.mp4"
   },
   {
@@ -21882,7 +21906,9 @@ export const i2vModels = [
       }
     },
     "provider": "bytedance",
-    "provider_name": "ByteDance"
+    "provider_name": "ByteDance",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v2.0-i2v.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v2.0-i2v.mp4"
   }
 ,
   {
@@ -24207,6 +24233,7 @@ export const i2vModels = [
     },
     "provider": "kling",
     "provider_name": "Kling AI",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-v3.0-standard-image-to-video.avif",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/kling-v3.0-pro-image-to-video.mp4"
   },
   {
@@ -26705,7 +26732,9 @@ export const i2vModels = [
       "seed": MINIMAX_H3_OPEN_SEED_INPUT
     },
     "provider": "minimax",
-    "provider_name": "Minimax"
+    "provider_name": "Minimax",
+    "image_url": "https://cdn.muapi.ai/assets/image_download_27.avif",
+    "example_url": "https://cdn.muapi.ai/assets/image_download_27.avif"
   },
   {
     "id": "minimax-h3-open-reference-to-video",
@@ -26848,7 +26877,9 @@ export const i2vModels = [
       }
     },
     "provider": "blackforest",
-    "provider_name": "Black Forest Labs"
+    "provider_name": "Black Forest Labs",
+    "image_url": "https://cdn.muapi.ai/assets/8e67b3c6-c60a-4750-8491-ad168a7561d0.avif",
+    "example_url": "https://cdn.muapi.ai/assets/8e67b3c6-c60a-4750-8491-ad168a7561d0.avif"
   },
   {
     "id": "wan3.0-image-to-video",
@@ -27042,7 +27073,9 @@ export const i2vModels = [
       }
     },
     "provider": "alibaba",
-    "provider_name": "Alibaba"
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/12fb349e-c538-4ce8-8e6a-8d1c98e0fad0.avif",
+    "example_url": "https://cdn.muapi.ai/assets/12fb349e-c538-4ce8-8e6a-8d1c98e0fad0.avif"
   },
   {
     "id": "seedance-2.5-image-to-video-1080p",
@@ -30272,7 +30305,9 @@ export const i2vModels = [
       }
     },
     "provider": "alibaba",
-    "provider_name": "Alibaba"
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/26329c25-ada8-4718-ac29-28b48049350d.avif",
+    "example_url": "https://cdn.muapi.ai/assets/26329c25-ada8-4718-ac29-28b48049350d.avif"
   },
   {
     "id": "flux-3-start-end-to-video",
@@ -34066,7 +34101,9 @@ export const i2vModels = [
       }
     },
     "provider": "vidu",
-    "provider_name": "Vidu"
+    "provider_name": "Vidu",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-pro-image-to-video.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-pro-image-to-video.mp4"
   },
   {
     "id": "vidu-q3-pro-spicy-first-last-frames",
@@ -34152,7 +34189,9 @@ export const i2vModels = [
       }
     },
     "provider": "vidu",
-    "provider_name": "Vidu"
+    "provider_name": "Vidu",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-pro-first-last-frames-1.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-pro-first-last-frames.mp4"
   },
   {
     "id": "vidu-q3-turbo-spicy-image-to-video",
@@ -34228,7 +34267,9 @@ export const i2vModels = [
       }
     },
     "provider": "vidu",
-    "provider_name": "Vidu"
+    "provider_name": "Vidu",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-turbo-image-to-video.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-turbo-image-to-video.mp4"
   },
   {
     "id": "vidu-q3-turbo-spicy-first-last-frames",
@@ -34315,7 +34356,9 @@ export const i2vModels = [
       }
     },
     "provider": "vidu",
-    "provider_name": "Vidu"
+    "provider_name": "Vidu",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-turbo-first-last-frames-1.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-turbo-first-last-frames.mp4"
   },
   {
     "id": "vidu-q4-spicy-image-to-video",
@@ -34378,7 +34421,9 @@ export const i2vModels = [
       }
     },
     "provider": "vidu",
-    "provider_name": "Vidu"
+    "provider_name": "Vidu",
+    "image_url": "https://cdn.muapi.ai/assets/3e7f23e7-27b7-4bd2-9ea2-4e0e662f2be4.avif",
+    "example_url": "https://cdn.muapi.ai/assets/3e7f23e7-27b7-4bd2-9ea2-4e0e662f2be4.avif"
   },
   {
     "id": "vidu-q4-spicy-reference-to-video",
@@ -34458,7 +34503,9 @@ export const i2vModels = [
       }
     },
     "provider": "vidu",
-    "provider_name": "Vidu"
+    "provider_name": "Vidu",
+    "image_url": "https://cdn.muapi.ai/assets/3cdf0a3b-de34-4bbe-8df1-c32b0f374a09.avif",
+    "example_url": "https://cdn.muapi.ai/assets/3cdf0a3b-de34-4bbe-8df1-c32b0f374a09.avif"
   }
 ];
 
@@ -34921,7 +34968,9 @@ export const v2vModels = [
     "hasPrompt": false,
     "description": "Add AI-generated animated captions to any video using Vadoo's caption engine.",
     "provider": "muapi",
-    "provider_name": "Muapi"
+    "provider_name": "Muapi",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/ai-video-effects.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v2.0-i2v.mp4"
   },
   {
     "id": "ltx-2.3-video-extend",
@@ -35063,6 +35112,7 @@ export const v2vModels = [
     "description": "Happy Horse 1.0 Video Edit (1080p) - modify an input video at 1080p using a natural-language instruction with optional reference images.",
     "provider": "happy-horse",
     "provider_name": "Happy Horse",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/happy-horse-1-video-edit-720p.avif",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/happy-horse-1-video-edit-1080p.mp4"
   },
   {
@@ -35098,6 +35148,7 @@ export const v2vModels = [
     "description": "Happy Horse 1.1 Video Edit (1080p) — modify an input video using natural-language instructions with optional reference images.",
     "provider": "happy-horse",
     "provider_name": "Happy Horse",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/happy-horse-1-video-edit-720p.avif",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/happy-horse-1-video-edit-1080p.mp4"
   },
   {
@@ -35115,6 +35166,7 @@ export const v2vModels = [
     "description": "Happy Horse 1.1 Video Edit (720p) — modify an input video using natural-language instructions with optional reference images.",
     "provider": "happy-horse",
     "provider_name": "Happy Horse",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/happy-horse-1-video-edit-720p.avif",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/happy-horse-1-video-edit-1080p.mp4"
   },
   {
@@ -35130,7 +35182,8 @@ export const v2vModels = [
     "description": "Gemini Omni Video Edit — natively multimodal video-to-video editing.",
     "provider": "google",
     "provider_name": "Google",
-    "image_url": "https://cdn.muapi.ai/assets/gemini-omni-video-edit.avif"
+    "image_url": "https://cdn.muapi.ai/assets/gemini-omni-video-edit.avif",
+    "example_url": "https://cdn.muapi.ai/assets/gemini-omni-video-edit.avif"
   },
   {
     "id": "video-background-remover",
@@ -37825,7 +37878,9 @@ export const v2vModels = [
     },
     "description": "FLUX 3 Video Upscaler raises FLUX 3 (or any) video output beyond its native resolution, preserving motion coherence and native audio sync while sharpening detail \u2014 useful since FLUX 3 Video launches capped at 720p ahead of a planned 1080p+ rollout.",
     "provider": "blackforest",
-    "provider_name": "Black Forest Labs"
+    "provider_name": "Black Forest Labs",
+    "image_url": "https://cdn.muapi.ai/assets/8e67b3c6-c60a-4750-8491-ad168a7561d0.avif",
+    "example_url": "https://cdn.muapi.ai/assets/8e67b3c6-c60a-4750-8491-ad168a7561d0.avif"
   },
   {
     "id": "flux-3-video-extend-draft",
@@ -38006,7 +38061,9 @@ export const v2vModels = [
     },
     "description": "Gemini Omni 1.2 Flash \u2014 edit an existing video with a simple text instruction, optionally guided by reference images. Output length follows the source video (max 15s).",
     "provider": "google",
-    "provider_name": "Google"
+    "provider_name": "Google",
+    "image_url": "https://cdn.muapi.ai/assets/fa61fdf7-ec54-44c5-91ab-6d05d7ac7417.avif",
+    "example_url": "https://cdn.muapi.ai/assets/fa61fdf7-ec54-44c5-91ab-6d05d7ac7417.avif"
   },
   {
     "id": "depth-anything",
@@ -38758,7 +38815,8 @@ export const v2vModels = [
   "videoField": "video_url",
   "provider": "muapi",
   "provider_name": "Muapi",
-  "image_url": "https://muapi.ai/blog/clipping.jpg"
+  "image_url": "https://muapi.ai/blog/clipping.jpg",
+  "example_url": "https://muapi.ai/blog/clipping.jpg"
 },
 {
   "id": "video-combiner",
@@ -38877,7 +38935,8 @@ export const v2vModels = [
   "videoField": "video_url",
   "provider": "muapi",
   "provider_name": "Muapi",
-  "image_url": "https://muapi.ai/blog/clipping.jpg"
+  "image_url": "https://muapi.ai/blog/clipping.jpg",
+  "example_url": "https://muapi.ai/blog/clipping.jpg"
 }
 ,
   {
@@ -38910,7 +38969,9 @@ export const v2vModels = [
       }
     },
     "provider": "unknown",
-    "provider_name": "Muapi"
+    "provider_name": "Muapi",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/ai-video-effects.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v2.0-i2v.mp4"
   },
   {
     "id": "motion-graphics-edit",
@@ -40450,7 +40511,9 @@ export const motionControlModels = [
     supportsBitrate: true,
     supportsSeed: true,
     aspectRatios: ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "9:21"],
-    defaultAspectRatio: "16:9"
+    defaultAspectRatio: "16:9",
+    image_url: "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v1.5-pro-t2v.avif",
+    example_url: "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v1.5-pro-t2v.mp4"
   },
   {
     id: "seedance-2-motion-control",
@@ -40466,7 +40529,9 @@ export const motionControlModels = [
     supportsQuality: true,
     supportsSeed: true,
     aspectRatios: ["16:9", "9:16", "4:3", "1:1", "3:4", "21:9"],
-    defaultAspectRatio: "16:9"
+    defaultAspectRatio: "16:9",
+    image_url: "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v2.0-t2v.avif",
+    example_url: "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v2.0-t2v.mp4"
   },
   {
     "id": "seedance-2.5-intl-motion-control",
@@ -40492,7 +40557,9 @@ export const motionControlModels = [
       "21:9",
       "9:21"
     ],
-    "defaultAspectRatio": "16:9"
+    "defaultAspectRatio": "16:9",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/seedance-pro-t2v.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v1.5-pro-t2v.mp4"
   },
   {
     "id": "seedance-2.5-spicy-motion-control",
@@ -40518,7 +40585,9 @@ export const motionControlModels = [
       "21:9",
       "9:21"
     ],
-    "defaultAspectRatio": "16:9"
+    "defaultAspectRatio": "16:9",
+    "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/muapi/homepage/seedance-lite-t2v.avif",
+    "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/seedance-v2.0-t2v.mp4"
   }
 ];
 

@@ -148,6 +148,58 @@
 .ff-home-settings-actions button { min-height: 34px; flex: 1; padding: 0 10px; border: 1px solid #2e2e33; border-radius: 9px; background: #19191c; color: #e5e5e8; font-size: 12px; cursor: pointer; }
 .ff-home-settings-actions button:hover { background: #232327; }
 .ff-home-mobile-menu { display: none; }
+.ff-home-mm { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 65; margin: 0 auto; width: min(1240px, calc(100vw - 24px)); max-height: calc(100vh - var(--opengen-header-height) - 22px); overflow: auto; overscroll-behavior: contain; border: 1px solid #26262b; border-radius: 16px; background: #121214; color: #f4f4f2; box-shadow: 0 30px 80px rgba(0, 0, 0, .65); animation: ff-mm-rise .14s cubic-bezier(.2, .7, .2, 1); }
+.ff-home-mm[data-studio='audio'] { width: min(780px, calc(100vw - 24px)); }
+@keyframes ff-mm-rise { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.ff-home-mm-inner { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 12px 22px; padding: 18px 18px 14px; }
+.ff-home-mm-audio { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ff-home-mm h4 { display: flex; align-items: baseline; gap: 8px; margin: 0 8px 10px; font-size: 12.5px; font-weight: 500; color: #9b9ba3; }
+.ff-home-mm h4 .n { color: #66666e; font-size: 12px; }
+.ff-home-mm h5 { margin: 6px 8px 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #66666e; }
+.ff-home-mm-cols { columns: 3 230px; column-gap: 14px; }
+.ff-home-mm-cols.one { columns: 1; }
+.ff-home-mm-group { break-inside: avoid; padding-bottom: 12px; }
+.ff-home-mm-models { position: sticky; top: 0; align-self: start; padding-inline-start: 18px; border-inline-start: 1px solid #222226; }
+.ff-home-mm-item { display: flex; min-width: 0; align-items: center; gap: 11px; padding: 6px 8px; border-radius: 10px; color: inherit; text-decoration: none; transition: background .12s; }
+.ff-home-mm-item:hover,
+.ff-home-mm-item:focus-visible { background: #1d1d21; outline: none; }
+.ff-home-mm-item[aria-current='page'] .nm { color: #e8ff5a; }
+.ff-home-mm-thumb { display: grid; width: 38px; height: 38px; flex: none; place-items: center; overflow: hidden; border-radius: 9px; background: #1a1a1d; box-shadow: inset 0 0 0 1px #27272c; color: #9b9ba3; font-size: 17px; }
+.ff-home-mm-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.ff-home-mm-thumb.logo { background: #141418; }
+.ff-home-mm-thumb.logo img { padding: 6px; object-fit: contain; object-position: center; background: transparent; }
+.ff-home-mm-thumb.logo img.ff-home-mm-invert { filter: invert(1); }
+.ff-home-mm-txt { display: grid; min-width: 0; gap: 1px; }
+.ff-home-mm-item.model .ff-home-mm-txt { flex: 1; }
+.ff-home-mm-txt b { display: flex; min-width: 0; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; }
+.ff-home-mm-txt .nm,
+.ff-home-mm-txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ff-home-mm-txt small { font-size: 12px; font-weight: 400; color: #9b9ba3; }
+.ff-home-mm-txt b .n { margin-inline-start: auto; padding-inline-start: 6px; flex: none; font-size: 11px; font-weight: 500; color: #66666e; }
+.ff-home-mm .ff-home-tag { height: 16px; flex: none; padding: 0 5px; font-size: 9.5px; }
+.ff-home-mm .ff-home-tag.violet { background: rgba(180, 156, 255, .18); color: #d5c6ff; }
+[data-theme='light'] .ff-home-mm { border-color: #d9dce1; background: #fff; color: #17181b; box-shadow: 0 24px 60px rgba(0, 0, 0, .14); }
+[data-theme='light'] .ff-home-mm h4 { color: #60656e; }
+[data-theme='light'] .ff-home-mm h4 .n,
+[data-theme='light'] .ff-home-mm h5,
+[data-theme='light'] .ff-home-mm-txt b .n { color: #7a8089; }
+[data-theme='light'] .ff-home-mm-models { border-inline-start-color: #e3e5e9; }
+[data-theme='light'] .ff-home-mm-item:hover,
+[data-theme='light'] .ff-home-mm-item:focus-visible { background: #f1f3f5; }
+[data-theme='light'] .ff-home-mm-item[aria-current='page'] .nm { color: #718400; }
+[data-theme='light'] .ff-home-mm-thumb { background: #f1f3f5; box-shadow: inset 0 0 0 1px #d9dce1; color: #60656e; }
+[data-theme='light'] .ff-home-mm-thumb.logo { background: #fff; }
+[data-theme='light'] .ff-home-mm-thumb.logo img { background: transparent; }
+[data-theme='light'] .ff-home-mm-thumb.logo img.ff-home-mm-invert { filter: none; }
+[data-theme='light'] .ff-home-mm-txt small { color: #60656e; }
+[data-theme='light'] .ff-home-mm .ff-home-tag.violet { background: rgba(118, 91, 176, .12); color: #5b4394; }
+@media (max-width: 1000px) {
+  .ff-home-mm-inner,
+  .ff-home-mm-audio { grid-template-columns: minmax(0, 1fr); }
+  .ff-home-mm-models { position: static; padding: 14px 0 0; border-inline-start: 0; border-top: 1px solid #222226; }
+  [data-theme='light'] .ff-home-mm-models { border-top-color: #e3e5e9; }
+}
+@media (max-width: 760px) { .ff-home-mm { display: none; } }
 .opengen-studio-shell { height: calc(100vh - var(--opengen-header-height)); height: calc(100dvh - var(--opengen-header-height)); min-height: 0; }
 
 /* Match the dark studio chrome and keep nested Effects panes visually quiet. */

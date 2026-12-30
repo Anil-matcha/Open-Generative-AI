@@ -543,20 +543,29 @@ export default function EffectStudio({
   const [activeFilter, setActiveFilter] = useState(defaultLibraryEffect.groupId);
 
   useEffect(() => {
-    const searchParams = new URLSearchParams(window.location.search);
-    const effectId = searchParams.get("effectId");
-    const groupId = searchParams.get("effectGroup") || searchParams.get("group");
-    const effectName = searchParams.get("effect") || searchParams.get("effectName");
-    const requestedEffect = allEffects.find((effect) => (
-      (effectId && `${effect.groupId}:${effect.apiName}` === effectId) ||
-      (groupId && effectName && effect.groupId === groupId && effect.apiName === effectName) ||
-      (!groupId && effectName && (effect.apiName === effectName || effect.name === effectName))
-    )) || null;
-    if (!requestedEffect) return;
-    const requestedEffectId = `${requestedEffect.groupId}:${requestedEffect.apiName}`;
-    setSelectedEffectId(requestedEffectId);
-    setLibraryEffectId(requestedEffectId);
-    setActiveFilter(requestedEffect.groupId);
+    const applyQueryEffect = () => {
+      const searchParams = new URLSearchParams(window.location.search);
+      const effectId = searchParams.get("effectId");
+      const groupId = searchParams.get("effectGroup") || searchParams.get("group");
+      const effectName = searchParams.get("effect") || searchParams.get("effectName");
+      const requestedEffect = allEffects.find((effect) => (
+        (effectId && `${effect.groupId}:${effect.apiName}` === effectId) ||
+        (groupId && effectName && effect.groupId === groupId && effect.apiName === effectName) ||
+        (!groupId && effectName && (effect.apiName === effectName || effect.name === effectName))
+      )) || null;
+      if (!requestedEffect) return;
+      const requestedEffectId = `${requestedEffect.groupId}:${requestedEffect.apiName}`;
+      setSelectedEffectId(requestedEffectId);
+      setLibraryEffectId(requestedEffectId);
+      setActiveFilter(requestedEffect.groupId);
+    };
+    applyQueryEffect();
+    window.addEventListener("popstate", applyQueryEffect);
+    window.addEventListener("opengen:locationchange", applyQueryEffect);
+    return () => {
+      window.removeEventListener("popstate", applyQueryEffect);
+      window.removeEventListener("opengen:locationchange", applyQueryEffect);
+    };
   }, [allEffects]);
   const [librarySection, setLibrarySection] = useState("effects");
   const [uploadedImage, setUploadedImage] = useState(null);

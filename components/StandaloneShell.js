@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef, useId } from 'react';
 import { createPortal } from 'react-dom';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { ImageStudio, ImageEffectsStudio, VideoStudio, EffectStudio, ClippingStudio, MotionControlStudio, VibeMotionStudio, LipSyncStudio, RecastStudio, CinemaStudio, AudioStudio, MarketingStudio, WorkflowStudio, AgentStudio, AppsStudio, AiInfluencerStudio, LayersStudio, getUserBalance } from 'studio';
 import { FiChevronLeft, FiMenu, FiSettings, FiZap } from 'react-icons/fi';
@@ -315,6 +315,7 @@ const persistNotifications = (notifications) => {
 
 export default function StandaloneShell({ locale = 'en' }) {
   const params = useParams();
+  const pathname = usePathname() || '';
   const router = useRouter();
   const slug = params?.slug || [];
   const idFromParams = params?.id;
@@ -527,9 +528,9 @@ export default function StandaloneShell({ locale = 'en' }) {
       count: generationCounts[tab.id],
     }));
 
-  // Popstate event listener to sync tab state with URL on back/forward navigation
+  // Sync tab state with URL on back/forward navigation or external header links
   useEffect(() => {
-    const handlePopState = () => {
+    const syncTabFromLocation = () => {
       const path = window.location.pathname;
       // Strip the locale root prefix (if any) before reading the
       // /studio/<tab> segment, so this works for both /studio/<tab> and
@@ -542,9 +543,14 @@ export default function StandaloneShell({ locale = 'en' }) {
         setActiveTab(tabId);
       }
     };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, [locale]);
+    syncTabFromLocation();
+    window.addEventListener('popstate', syncTabFromLocation);
+    window.addEventListener('opengen:locationchange', syncTabFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncTabFromLocation);
+      window.removeEventListener('opengen:locationchange', syncTabFromLocation);
+    };
+  }, [locale, pathname]);
 
   const handleTabChange = useCallback((tabId) => {
     window.history.pushState(null, '', studioPath(tabId));
