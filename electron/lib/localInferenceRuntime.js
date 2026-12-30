@@ -42,11 +42,14 @@ function stripAnsiSequences(text) {
     return text.replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, '');
 }
 
-function extractProgressEvents(text, consumedLength = 0) {
+// sd-cli switches from "s/it" to "it/s" once a step takes less than a second.
+// Some builds also print "it/s" while loading tensors ("1130/1130 - 850.00it/s"),
+// so those lines only count when their total is the number of sampling steps.
+function extractProgressEvents(text, consumedLength = 0, expectedSteps = null) {
     const events = [];
     const patterns = [
         /step\s+(\d+)\s*\/\s*(\d+)/ig,
-        /(\d+)\s*\/\s*(\d+)\s*-\s*[\d.]+s\/it/ig,
+        /(\d+)\s*\/\s*(\d+)\s*-\s*[\d.]+(s\/it|it\/s)/ig,
     ];
 
     for (const pattern of patterns) {
@@ -54,7 +57,8 @@ function extractProgressEvents(text, consumedLength = 0) {
         while (match) {
             const step = Number.parseInt(match[1], 10);
             const totalSteps = Number.parseInt(match[2], 10);
-            if (pattern.lastIndex > consumedLength && Number.isFinite(step) && Number.isFinite(totalSteps) && totalSteps > 0) {
+            const isOtherStage = match[3]?.toLowerCase() === 'it/s' && totalSteps !== expectedSteps;
+            if (!isOtherStage && pattern.lastIndex > consumedLength && Number.isFinite(step) && Number.isFinite(totalSteps) && totalSteps > 0) {
                 events.push({
                     step,
                     totalSteps,
@@ -75,7 +79,7 @@ function extractProgressEvents(text, consumedLength = 0) {
 function parseGenerationProgressChunk(chunk, state = { tail: '', lastStep: 0, lastTotalSteps: 0 }) {
     const normalizedChunk = stripAnsiSequences(String(chunk)).replace(/\r/g, '\n');
     const combined = `${state.tail}${normalizedChunk}`;
-    const events = extractProgressEvents(combined, state.tail.length);
+    const events = extractProgressEvents(combined, state.tail.length, state.expectedSteps);
     const freshEvents = [];
 
     for (const event of events) {

@@ -582,7 +582,7 @@ async function generate(params, mainWindow) {
         // DYLD_LIBRARY_PATH lets macOS find libstable-diffusion.dylib next to sd-cli
         const spawnEnv = { ...process.env, DYLD_LIBRARY_PATH: BIN_DIR, LD_LIBRARY_PATH: BIN_DIR };
         activeProcess = spawn(BINARY_PATH, args, { env: spawnEnv });
-        const progressState = { tail: '', lastStep: 0, lastTotalSteps: 0 };
+        const progressState = { tail: '', lastStep: 0, lastTotalSteps: 0, expectedSteps: steps };
         const outputLines = [];
 
         const handleOutput = (data) => {
