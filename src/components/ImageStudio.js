@@ -69,7 +69,9 @@ export function ImageStudio() {
     let showToolsPanel = false;
 
     const getCurrentModels = () => imageMode ? i2iModels : t2iModels;
-    const getCurrentAspectRatios = (id) => imageMode ? getAspectRatiosForI2IModel(id) : getAspectRatiosForModel(id);
+    const getCurrentAspectRatios = (id) => useLocalModel
+        ? getLocalModelById(selectedLocalModel)?.aspectRatios || ['1:1']
+        : imageMode ? getAspectRatiosForI2IModel(id) : getAspectRatiosForModel(id);
     const getCurrentResolutions = (id) => imageMode ? getResolutionsForI2IModel(id) : getResolutionsForModel(id);
     const getCurrentQualityField = (id) => imageMode ? getQualityFieldForI2IModel(id) : getQualityFieldForModel(id);
 
@@ -230,6 +232,12 @@ export function ImageStudio() {
                 applyLocalModelDefaults(lm);
             } else {
                 document.getElementById('model-btn-label').textContent = selectedModelName;
+            }
+            // Local and API models support different ratios
+            const availableArs = getCurrentAspectRatios(selectedModel);
+            if (availableArs.length > 0 && !availableArs.includes(selectedAr)) {
+                selectedAr = availableArs[0];
+                document.getElementById('ar-btn-label').textContent = selectedAr;
             }
         };
         controlsLeft.appendChild(localToggleBtn);
