@@ -9,15 +9,16 @@ import {
   getCommonCopy,
   getLocaleConfig,
   getLocaleFromPathname,
+  localizeHomePath,
   localizePathname,
   localizeStudioPath,
-} from '@/lib/locales';
+} from '../lib/locales';
 import {
   HEADER_MENU_KEYS,
   HEADER_MENU_TIMINGS,
   getHeaderMenuData,
   towardPanel,
-} from '@/lib/header-menus';
+} from '../lib/header-menus';
 import NavbarHomeActions from './NavbarHomeActions';
 
 const LOCALES = [
@@ -36,9 +37,9 @@ function BrandMark() {
   );
 }
 
-export default function AppNavbar({ locale = 'en' }) {
+export default function AppNavbar({ locale = 'en', basePath = '', localeOverride = null, onLocaleChange = null }) {
   const pathname = usePathname() || '/';
-  const activeLocale = pathname ? getLocaleFromPathname(pathname) : locale;
+  const activeLocale = localeOverride || (basePath ? locale : (pathname ? getLocaleFromPathname(pathname) : locale));
   const headerRef = useRef(null);
   const panelRef = useRef(null);
   const triggerRefs = useRef({});
@@ -55,28 +56,34 @@ export default function AppNavbar({ locale = 'en' }) {
   const localeConfig = getLocaleConfig(activeLocale);
   const copy = getCommonCopy(activeLocale);
   const home = copy.home;
-  const localeBase = localeConfig.rootPath || '/';
+  const localeBase = localizeHomePath(activeLocale, basePath);
+  const studioHref = useCallback(
+    (tabId) => localizeStudioPath(activeLocale, tabId, basePath),
+    [activeLocale, basePath],
+  );
 
   const navItems = [
     { id: 'explore', label: home.navExplore, href: localeBase },
-    { id: 'image', label: home.navImage, href: localizeStudioPath(activeLocale, 'image') },
-    { id: 'video', label: home.navVideo, href: localizeStudioPath(activeLocale, 'video') },
-    { id: 'audio', label: home.navAudio, href: localizeStudioPath(activeLocale, 'audio') },
-    { id: 'cinema', label: copy.tabs.cinema, href: localizeStudioPath(activeLocale, 'cinema') },
-    { id: 'vibe-motion', label: copy.tabs['vibe-motion'], href: localizeStudioPath(activeLocale, 'vibe-motion') },
-    { id: 'motion-control', label: copy.tabs['motion-control'], href: localizeStudioPath(activeLocale, 'motion-control'), optional: true },
-    { id: 'workflows', label: copy.tabs.workflows, href: localizeStudioPath(activeLocale, 'workflows'), optional: true },
+    { id: 'image', label: home.navImage, href: studioHref('image') },
+    { id: 'video', label: home.navVideo, href: studioHref('video') },
+    { id: 'audio', label: home.navAudio, href: studioHref('audio') },
+    { id: 'cinema', label: copy.tabs.cinema, href: studioHref('cinema') },
+    { id: 'vibe-motion', label: copy.tabs['vibe-motion'], href: studioHref('vibe-motion') },
+    { id: 'motion-control', label: copy.tabs['motion-control'], href: studioHref('motion-control'), optional: true },
+    { id: 'workflows', label: copy.tabs.workflows, href: studioHref('workflows'), optional: true },
   ];
-  const isStudioRoute = pathname.includes('/studio/') || pathname.includes('/workflow/') || pathname.startsWith('/workflow/');
+  const isStudioRoute = basePath
+    ? pathname.startsWith(`${basePath}/`) && pathname !== `${basePath}/`
+    : (pathname.includes('/studio/') || pathname.includes('/workflow/') || pathname.startsWith('/workflow/'));
 
   const menuDataMap = useMemo(() => {
-    const buildStudioHref = (tabId) => localizeStudioPath(activeLocale, tabId);
+    const buildStudioHref = (tabId) => studioHref(tabId);
     return {
       image: getHeaderMenuData('image', { copy, buildStudioHref }),
       video: getHeaderMenuData('video', { copy, buildStudioHref }),
       audio: getHeaderMenuData('audio', { copy, buildStudioHref }),
     };
-  }, [activeLocale, copy]);
+  }, [copy, studioHref]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return undefined;
@@ -181,13 +188,13 @@ export default function AppNavbar({ locale = 'en' }) {
     if (id === 'workflows') return pathname.includes('/workflow');
     if (id === 'image') {
       return ['image', 'styles', 'image-effects', 'layers', 'ai-influencer', 'design-agent'].some((tab) => {
-        const href = localizeStudioPath(activeLocale, tab);
+        const href = studioHref(tab);
         return pathname === href || pathname.startsWith(`${href}/`);
       });
     }
     if (id === 'video') {
       return ['video', 'effects', 'mixed-media', 'clipping', 'lipsync', 'body-swap', 'marketing'].some((tab) => {
-        const href = localizeStudioPath(activeLocale, tab);
+        const href = studioHref(tab);
         return pathname === href || pathname.startsWith(`${href}/`);
       });
     }
@@ -269,7 +276,7 @@ export default function AppNavbar({ locale = 'en' }) {
           ))}
           <Link
             className="ff-home-mobile-create"
-            href={localizeStudioPath(activeLocale, 'image')}
+            href={studioHref('image')}
             onClick={() => { if (mobileMenuRef.current) mobileMenuRef.current.open = false; }}
           >
             <LuSparkles size={15} aria-hidden="true" />{home.headerCreate}
@@ -312,18 +319,32 @@ export default function AppNavbar({ locale = 'en' }) {
           </summary>
           <nav className="ff-home-language-options" aria-label="Language">
             {LOCALES.map(({ code, label }) => (
-              <Link
-                href={localizePathname(pathname, code)}
-                aria-current={activeLocale === code ? 'page' : undefined}
-                onClick={() => { if (languageMenuRef.current) languageMenuRef.current.open = false; }}
-                key={code}
-              >
-                {label}
-              </Link>
+              onLocaleChange ? (
+                <button
+                  type="button"
+                  aria-current={activeLocale === code ? 'page' : undefined}
+                  onClick={() => {
+                    onLocaleChange(code);
+                    if (languageMenuRef.current) languageMenuRef.current.open = false;
+                  }}
+                  key={code}
+                >
+                  {label}
+                </button>
+              ) : (
+                <Link
+                  href={localizePathname(pathname, code)}
+                  aria-current={activeLocale === code ? 'page' : undefined}
+                  onClick={() => { if (languageMenuRef.current) languageMenuRef.current.open = false; }}
+                  key={code}
+                >
+                  {label}
+                </Link>
+              )
             ))}
           </nav>
         </details>
-        <Link className="ff-home-btn ff-home-btn-lime ff-home-btn-small ff-home-cta" href={localizeStudioPath(activeLocale, 'image')}>
+        <Link className="ff-home-btn ff-home-btn-lime ff-home-btn-small ff-home-cta" href={studioHref('image')}>
           <LuSparkles size={15} strokeWidth={1.8} aria-hidden="true" focusable="false" />{home.headerCreate}<LuArrowRight size={14} aria-hidden="true" focusable="false" />
         </Link>
       </div>

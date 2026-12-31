@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from 'react';
 import { FiKey, FiX } from 'react-icons/fi';
-import { getCommonCopy, getLocaleConfig } from '@/lib/locales';
+import { getCommonCopy, getLocaleConfig } from '../lib/locales';
 import { validateApiKey } from './apiKeyValidation.mjs';
 
 export default function ApiKeyModal({ onSave, onClose, overlay = false, title, subtitle, locale = 'en' }) {

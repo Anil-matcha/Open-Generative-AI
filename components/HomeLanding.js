@@ -11,8 +11,8 @@ import {
   LuVideo,
   LuWorkflow,
 } from 'react-icons/lu';
-import { getCommonCopy, localizeStudioPath } from '@/lib/locales';
-import { HOME_THUMBNAILS } from '@/lib/home-thumbnails';
+import { getCommonCopy, localizeStudioPath } from '../lib/locales';
+import { HOME_THUMBNAILS } from '../lib/home-thumbnails';
 import { imageEffectDisplayGroups } from '../packages/studio/src/imageEffectCatalog.js';
 import { videoEffectGroups } from '../packages/studio/src/videoEffectCatalog.js';
 import HomeFeaturedCarousel from './HomeHeroRow';
@@ -74,15 +74,16 @@ function InfluencerArtwork({ character, label }) {
   return <Image className="ff-home-influencer-image" src={`/assets/home/influencer-characters/${character}.webp`} alt={label} fill sizes="(max-width: 520px) 50vw, (max-width: 900px) 25vw, 13vw" />;
 }
 
-export default function HomeLanding({ locale = 'en' }) {
+export default function HomeLanding({ locale = 'en', basePath = '' }) {
   const copy = getCommonCopy(locale);
   const home = copy.home;
+  const studioHref = (tabId) => localizeStudioPath(locale, tabId, basePath);
 
   const tiles = QUICK_LINKS.map((item) => {
     const description = item.description === 'cinema' || item.description === 'clipping'
       ? home.spotlights[item.description].description
       : home.categoryDescriptions[item.description];
-    return { ...item, label: copy.tabs[item.id], description, href: localizeStudioPath(locale, item.id) };
+    return { ...item, label: copy.tabs[item.id], description, href: studioHref(item.id) };
   });
 
   const heroCategories = {
@@ -119,15 +120,15 @@ export default function HomeLanding({ locale = 'en' }) {
       title: featureCopy?.title || copy.tabs[item.id],
       description: featureCopy?.description || home.categoryDescriptions[category],
       alt: featureCopy?.alt || copy.tabs[item.id],
-      href: localizeStudioPath(locale, item.id),
+      href: studioHref(item.id),
     };
   });
 
-  const galleryItems = GALLERY_ITEMS.map((item) => ({ ...item, label: copy.tabs[item.id], href: localizeStudioPath(locale, item.id) }));
+  const galleryItems = GALLERY_ITEMS.map((item) => ({ ...item, label: copy.tabs[item.id], href: studioHref(item.id) }));
   const influencerItems = INFLUENCER_EXAMPLES.map((character) => ({
     character,
     label: home.influencerCharacters[character],
-    href: localizeStudioPath(locale, 'ai-influencer'),
+    href: studioHref('ai-influencer'),
   }));
   const imageEffects = imageEffectDisplayGroups.map((group) => ({
     ...group,
@@ -154,8 +155,8 @@ export default function HomeLanding({ locale = 'en' }) {
             <h1 className="ff-home-display">{home.headlineStart} <em>{home.headlineEmphasis}</em></h1>
             <p>{home.intro}</p>
             <div className="ff-home-promo-actions">
-              <Link className="ff-home-btn ff-home-btn-lime" href={localizeStudioPath(locale, 'image')}><Glyph name="spark" size={16} />{home.startCreating}</Link>
-              <Link className="ff-home-btn ff-home-btn-ghost" href={localizeStudioPath(locale, 'apps')}>{home.browseTools}</Link>
+              <Link className="ff-home-btn ff-home-btn-lime" href={studioHref('image')}><Glyph name="spark" size={16} />{home.startCreating}</Link>
+              <Link className="ff-home-btn ff-home-btn-ghost" href={studioHref('apps')}>{home.browseTools}</Link>
             </div>
           </div>
           <div className="ff-home-tiles6">
@@ -175,7 +176,7 @@ export default function HomeLanding({ locale = 'en' }) {
               <h2 className="ff-home-display" id="ff-home-influencer-title">{home.influencerTitle}</h2>
               <p>{home.influencerSubtitle}</p>
             </div>
-            <Link className="ff-home-pill-link" href={localizeStudioPath(locale, 'ai-influencer')}>
+            <Link className="ff-home-pill-link" href={studioHref('ai-influencer')}>
               {home.tryIt}<Glyph name="arrow" size={15} />
             </Link>
           </div>
@@ -200,7 +201,7 @@ export default function HomeLanding({ locale = 'en' }) {
           groupCountLabel={home.imageEffectGroupCount}
           showMoreLabel={home.effectsShowMore}
           showLessLabel={home.effectsShowLess}
-          href={localizeStudioPath(locale, 'image-effects')}
+          href={studioHref('image-effects')}
           idPrefix="ff-home-image-effects"
         />
 
@@ -213,14 +214,14 @@ export default function HomeLanding({ locale = 'en' }) {
           groupCountLabel={home.effectGroupCount}
           showMoreLabel={home.effectsShowMore}
           showLessLabel={home.effectsShowLess}
-          href={localizeStudioPath(locale, 'effects')}
+          href={studioHref('effects')}
         />
 
         <HomeMixedMediaGallery
           title={home.mixedMediaTitle}
           subtitle={home.mixedMediaSubtitle}
           countTemplate={home.mixedMediaCount}
-          href={localizeStudioPath(locale, 'mixed-media')}
+          href={studioHref('mixed-media')}
           tryIt={home.tryIt}
         />
 
@@ -230,7 +231,7 @@ export default function HomeLanding({ locale = 'en' }) {
               <h2 className="ff-home-display" id="ff-home-gallery-title">{home.madeInOpenGen}</h2>
               <p>{home.gallerySubtitle}</p>
             </div>
-            <Link className="ff-home-pill-link" href={localizeStudioPath(locale, 'apps')}>
+            <Link className="ff-home-pill-link" href={studioHref('apps')}>
               {home.browseTools}<Glyph name="arrow" size={15} />
             </Link>
           </div>

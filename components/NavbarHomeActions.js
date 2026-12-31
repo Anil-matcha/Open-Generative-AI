@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FiSettings } from 'react-icons/fi';
 import { getUserBalance } from 'studio';
-import { getCommonCopy } from '@/lib/locales';
+import { getCommonCopy } from '../lib/locales';
 import ApiKeyModal from './ApiKeyModal';
 import ThemeToggle from './ThemeToggle';
 

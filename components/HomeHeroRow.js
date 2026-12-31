@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { HOME_THUMBNAILS } from '@/lib/home-thumbnails';
+import { HOME_THUMBNAILS } from '../lib/home-thumbnails';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { useEffect, useRef, useState } from 'react';
 

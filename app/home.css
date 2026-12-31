@@ -134,9 +134,12 @@
 .ff-home-language-menu summary:hover,
 .ff-home-language-menu[open] summary { background: #1b1b1e; color: #f4f4f2; }
 .ff-home-language-options { position: absolute; top: calc(100% + 7px); inset-inline-end: 0; z-index: 90; display: grid; min-width: 112px; gap: 2px; padding: 5px; border: 1px solid #2e2e33; border-radius: 10px; background: #111113; box-shadow: 0 10px 28px rgba(0, 0, 0, .35); }
-.ff-home-language-options a { padding: 7px 9px; border-radius: 7px; color: #b9b9c0; font-size: 12px; }
+.ff-home-language-options a,
+.ff-home-language-options button { padding: 7px 9px; border: 0; border-radius: 7px; background: transparent; color: #b9b9c0; font: inherit; font-size: 12px; text-align: start; cursor: pointer; }
 .ff-home-language-options a:hover,
-.ff-home-language-options a[aria-current='page'] { background: #202024; color: #e8ff5a; }
+.ff-home-language-options button:hover,
+.ff-home-language-options a[aria-current='page'],
+.ff-home-language-options button[aria-current='page'] { background: #202024; color: #e8ff5a; }
 .ff-home-settings-backdrop { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .66); backdrop-filter: blur(4px); }
 .ff-home-settings-dialog { width: min(100%, 380px); padding: 22px; border: 1px solid #2e2e33; border-radius: 12px; background: #101012; color: #f4f4f2; }
 .ff-home-settings-dialog h2 { margin: 0 0 5px; font-size: 16px; font-weight: 600; }
@@ -435,8 +438,12 @@
 [data-theme='light'] .ff-home-language-menu summary:hover,
 [data-theme='light'] .ff-home-language-menu[open] summary { background: #f1f3f5; color: #17181b; }
 [data-theme='light'] .ff-home-language-options { border-color: #d2d5da; background: #fff; box-shadow: 0 10px 28px rgba(0, 0, 0, .12); }
-[data-theme='light'] .ff-home-language-options a { color: #4d525b; }
-[data-theme='light'] .ff-home-language-options a[aria-current='page'] { background: #f1f3f5 !important; color: #718400 !important; }
+[data-theme='light'] .ff-home-language-options a,
+[data-theme='light'] .ff-home-language-options button { color: #4d525b; }
+[data-theme='light'] .ff-home-language-options a:hover,
+[data-theme='light'] .ff-home-language-options button:hover { background: #f1f3f5; color: #17181b; }
+[data-theme='light'] .ff-home-language-options a[aria-current='page'],
+[data-theme='light'] .ff-home-language-options button[aria-current='page'] { background: #f1f3f5 !important; color: #718400 !important; }
 [data-theme='light'] .ff-home-settings-dialog { border-color: #d9dce1; background: #fff; color: #17181b; box-shadow: 0 16px 48px rgba(0, 0, 0, .14); }
 [data-theme='light'] .ff-home-settings-dialog > p,
 [data-theme='light'] .ff-home-settings-key span { color: #666c75; }

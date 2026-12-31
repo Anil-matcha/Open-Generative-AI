@@ -40,7 +40,7 @@ const DesignAgentStudio = dynamic(() => import('studio').then(mod => mod.DesignA
 import axios from 'axios';
 import ApiKeyModal from './ApiKeyModal';
 import ThemeToggle from './ThemeToggle';
-import { getCommonCopy, getLocaleConfig, localizeStudioPath } from '@/lib/locales';
+import { getCommonCopy, getLocaleConfig, localizeStudioPath } from '../lib/locales';
 
 // Tab/category ids, icons, and English `label` fallbacks are stable
 // identifiers, not locale copy — the actual rendered label is resolved
@@ -217,11 +217,17 @@ const persistNotifications = (notifications) => {
   }
 };
 
-export default function StandaloneShell({ locale = 'en' }) {
+export default function StandaloneShell({
+  locale = 'en',
+  basePath = '',
+  requireApiKey = true,
+  showPromoBanner = true,
+  className = '',
+}) {
   const params = useParams();
   const pathname = usePathname() || '';
   const router = useRouter();
-  const slug = params?.slug || [];
+  const slug = params?.slug || params?.tab || [];
   const idFromParams = params?.id;
   const tabFromParams = params?.tab;
 
@@ -234,7 +240,7 @@ export default function StandaloneShell({ locale = 'en' }) {
     (categoryId) => copy.categories?.[categoryId] || NAVIGATION_CATEGORIES.find((c) => c.id === categoryId)?.label || categoryId,
     [copy],
   );
-  const studioPath = useCallback((tabId) => localizeStudioPath(locale, tabId), [locale]);
+  const studioPath = useCallback((tabId) => localizeStudioPath(locale, tabId, basePath), [locale, basePath]);
 
   // Helper to extract workflow details precisely from either route structure
   const getWorkflowInfo = useCallback(() => {
@@ -267,6 +273,7 @@ export default function StandaloneShell({ locale = 'en' }) {
 
   const [balance, setBalance] = useState(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [showKeyModal, setShowKeyModal] = useState(false);
   const settingsButtonRef = useRef(null);
   const settingsDialogRef = useRef(null);
   const settingsTitleId = useId();
@@ -436,13 +443,20 @@ export default function StandaloneShell({ locale = 'en' }) {
   useEffect(() => {
     const syncTabFromLocation = () => {
       const path = window.location.pathname;
-      // Strip the locale root prefix (if any) before reading the
-      // /studio/<tab> segment, so this works for both /studio/<tab> and
-      // /<locale>/studio/<tab>.
-      const { rootPath } = getLocaleConfig(locale);
-      const localeAwarePath = rootPath && path.startsWith(rootPath) ? path.slice(rootPath.length) : path;
-      const segments = localeAwarePath.split('/').filter(Boolean);
-      const tabId = segments[1] || 'image';
+      let tabId;
+      if (basePath) {
+        const stripped = path.startsWith(basePath) ? path.slice(basePath.length) : path;
+        const segments = stripped.split('/').filter(Boolean);
+        tabId = segments[0] || 'image';
+      } else {
+        // Strip the locale root prefix (if any) before reading the
+        // /studio/<tab> segment, so this works for both /studio/<tab> and
+        // /<locale>/studio/<tab>.
+        const { rootPath } = getLocaleConfig(locale);
+        const localeAwarePath = rootPath && path.startsWith(rootPath) ? path.slice(rootPath.length) : path;
+        const segments = localeAwarePath.split('/').filter(Boolean);
+        tabId = segments[1] || 'image';
+      }
       if (TABS.find(t => t.id === tabId)) {
         setActiveTab(tabId);
       }
@@ -454,7 +468,7 @@ export default function StandaloneShell({ locale = 'en' }) {
       window.removeEventListener('popstate', syncTabFromLocation);
       window.removeEventListener('opengen:locationchange', syncTabFromLocation);
     };
-  }, [locale, pathname]);
+  }, [locale, pathname, basePath]);
 
   const handleTabChange = useCallback((tabId) => {
     window.history.pushState(null, '', studioPath(tabId));
@@ -508,18 +522,27 @@ export default function StandaloneShell({ locale = 'en' }) {
   useEffect(() => {
     setHasMounted(true);
     setHeaderActionsTarget(document.getElementById('opengen-studio-header-actions'));
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = localStorage.getItem(STORAGE_KEY) || (!requireApiKey ? localStorage.getItem('ohf_api_key') : null);
     if (stored) {
+      if (!localStorage.getItem(STORAGE_KEY)) localStorage.setItem(STORAGE_KEY, stored);
       setApiKey(stored);
       fetchBalance(stored);
       // Sync cookie immediately on mount to establish identity for background requests
       document.cookie = `muapi_key=${stored}; path=/; max-age=31536000; SameSite=Lax`;
     }
-  }, [fetchBalance]);
+  }, [fetchBalance, requireApiKey]);
+
+  useEffect(() => {
+    if (requireApiKey) return undefined;
+    const onAuthRequired = () => setShowKeyModal(true);
+    window.addEventListener('muapi:auth-required', onAuthRequired);
+    return () => window.removeEventListener('muapi:auth-required', onAuthRequired);
+  }, [requireApiKey]);
 
   const handleKeySave = useCallback((key) => {
     localStorage.setItem(STORAGE_KEY, key);
     setApiKey(key);
+    setShowKeyModal(false);
     fetchBalance(key);
     document.cookie = `muapi_key=${key}; path=/; max-age=31536000; SameSite=Lax`;
   }, [fetchBalance]);
@@ -649,13 +672,13 @@ export default function StandaloneShell({ locale = 'en' }) {
     </div>
   );
 
-  if (!apiKey) {
+  if (requireApiKey && !apiKey) {
     return <ApiKeyModal onSave={handleKeySave} locale={locale} />;
   }
 
   return (
     <div 
-      className="opengen-studio-shell bg-[#030303] flex flex-col overflow-hidden text-white relative"
+      className={`opengen-studio-shell bg-[#030303] flex flex-col overflow-hidden text-white relative${className ? ` ${className}` : ''}`}
       onDragOver={handleDragOver}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
@@ -707,20 +730,23 @@ export default function StandaloneShell({ locale = 'en' }) {
           <button
             ref={settingsButtonRef}
             type="button"
-            onClick={() => setShowSettings(true)}
+            onClick={() => {
+              if (!apiKey) setShowKeyModal(true);
+              else setShowSettings(true);
+            }}
             className="ff-home-shell-control ff-home-shell-settings"
             aria-label={copy.shell.settings}
             title={copy.shell.settings}
           >
             <FiSettings size={16} aria-hidden="true" />
-            <span>{copy.shell.settings}</span>
+            <span>{apiKey ? copy.shell.settings : copy.apiKeyModal.submit}</span>
           </button>
         </div>,
         headerActionsTarget,
       )}
 
       {/* Vadoo promo banner */}
-      {showVadooBanner && activeTab !== 'effects' && activeTab !== 'image-effects' && activeTab !== 'video' && activeTab !== 'image' && (
+      {showPromoBanner && showVadooBanner && activeTab !== 'effects' && activeTab !== 'image-effects' && activeTab !== 'video' && activeTab !== 'image' && (
         <div className="flex-shrink-0 w-full bg-indigo-600 flex items-center justify-center px-4 py-2 gap-3 relative z-50">
           <a
             href="https://vadoo.tv"
@@ -1094,7 +1120,7 @@ export default function StandaloneShell({ locale = 'en' }) {
       `}</style>
 
       {/* Settings Modal */}
-      {showSettings && (
+      {showSettings && apiKey && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in-up">
           <div
             ref={settingsDialogRef}
@@ -1137,6 +1163,15 @@ export default function StandaloneShell({ locale = 'en' }) {
             </div>
           </div>
         </div>
+      )}
+      {/* API Key Modal (when requireApiKey is false) */}
+      {showKeyModal && (
+        <ApiKeyModal
+          locale={locale}
+          overlay
+          onClose={() => setShowKeyModal(false)}
+          onSave={handleKeySave}
+        />
       )}
     </div>
   );
