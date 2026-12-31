@@ -13,6 +13,7 @@
     "./ImageStudio": "./src/components/ImageStudio.jsx",
     "./ImageEffectsStudio": "./src/components/ImageEffectsStudio.jsx",
     "./VideoStudio": "./src/components/VideoStudio.jsx",
+    "./MixedMediaStudio": "./src/components/MixedMediaStudio.jsx",
     "./AudioStudio": "./src/components/AudioStudio.jsx",
     "./ClippingStudio": "./src/components/ClippingStudio.jsx",
     "./VibeMotionStudio": "./src/components/VibeMotionStudio.jsx",

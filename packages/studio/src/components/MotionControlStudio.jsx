@@ -1163,6 +1163,7 @@ export default function MotionControlStudio({
   const navTabs = [
     { id: "video", label: copy.tabs?.aiModels || "AI Models" },
     { id: "effects", label: copy.tabs?.effects || "Effects" },
+    { id: "mixed-media", label: copy.tabs?.mixedMedia || "Mixed Media" },
     { id: "lipsync", label: copy.tabs?.lipSync || "Lip Sync" },
     { id: "clipping", label: copy.tabs?.clipping || "AI Clipping" },
     {

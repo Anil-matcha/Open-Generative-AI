@@ -17,6 +17,7 @@ import { imageEffectDisplayGroups } from '../packages/studio/src/imageEffectCata
 import { videoEffectGroups } from '../packages/studio/src/videoEffectCatalog.js';
 import HomeFeaturedCarousel from './HomeHeroRow';
 import HomeEffectsGrid from './HomeEffectsGrid';
+import HomeMixedMediaGallery from './HomeMixedMediaGallery';
 
 const QUICK_LINKS = [
   { id: 'image', icon: 'image', description: 'images' },
@@ -213,6 +214,14 @@ export default function HomeLanding({ locale = 'en' }) {
           showMoreLabel={home.effectsShowMore}
           showLessLabel={home.effectsShowLess}
           href={localizeStudioPath(locale, 'effects')}
+        />
+
+        <HomeMixedMediaGallery
+          title={home.mixedMediaTitle}
+          subtitle={home.mixedMediaSubtitle}
+          countTemplate={home.mixedMediaCount}
+          href={localizeStudioPath(locale, 'mixed-media')}
+          tryIt={home.tryIt}
         />
 
         <section className="ff-home-gallery" aria-labelledby="ff-home-gallery-title">

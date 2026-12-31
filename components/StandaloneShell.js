@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { ImageStudio, ImageEffectsStudio, VideoStudio, EffectStudio, ClippingStudio, MotionControlStudio, VibeMotionStudio, LipSyncStudio, RecastStudio, CinemaStudio, AudioStudio, MarketingStudio, WorkflowStudio, AgentStudio, AppsStudio, AiInfluencerStudio, LayersStudio, getUserBalance } from 'studio';
+import { ImageStudio, ImageEffectsStudio, VideoStudio, EffectStudio, MixedMediaStudio, ClippingStudio, MotionControlStudio, VibeMotionStudio, LipSyncStudio, RecastStudio, CinemaStudio, AudioStudio, MarketingStudio, WorkflowStudio, AgentStudio, AppsStudio, AiInfluencerStudio, LayersStudio, getUserBalance } from 'studio';
 import {
   FiAlertCircle,
   FiCheck,
@@ -71,6 +71,11 @@ const TABS = [
     id: 'effects',
     label: 'AI Effects',
     icon: <FiZap aria-hidden="true" size={18} />
+  },
+  {
+    id: 'mixed-media',
+    label: 'Mixed Media',
+    icon: <FiLayers aria-hidden="true" size={18} />
   },
   {
     id: 'audio',
@@ -149,7 +154,7 @@ const NAVIGATION_CATEGORIES = [
   {
     id: 'video',
     label: 'Video',
-    tabIds: ['video', 'effects', 'clipping', 'motion-control', 'vibe-motion', 'lipsync', 'body-swap', 'marketing'],
+    tabIds: ['video', 'effects', 'mixed-media', 'clipping', 'motion-control', 'vibe-motion', 'lipsync', 'body-swap', 'marketing'],
     icon: <FiVideo aria-hidden="true" size={19} />
   },
   {
@@ -894,6 +899,9 @@ export default function StandaloneShell({ locale = 'en' }) {
         </div>
         <div className={activeTab === 'effects' ? "h-full w-full" : "hidden"}>
           <EffectStudio apiKey={apiKey} locale={locale} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('effects')} onGenerationEnd={makeGenerationEndCallback('effects')} onGenerationComplete={makeSuccessCallback('effects')} onGenerationError={makeErrorCallback('effects')} />
+        </div>
+        <div className={activeTab === 'mixed-media' ? "h-full w-full" : "hidden"}>
+          <MixedMediaStudio apiKey={apiKey} locale={locale} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('mixed-media')} onGenerationEnd={makeGenerationEndCallback('mixed-media')} onGenerationComplete={makeSuccessCallback('mixed-media')} onGenerationError={makeErrorCallback('mixed-media')} />
         </div>
         <div className={activeTab === 'clipping' ? "h-full w-full" : "hidden"}>
           <ClippingStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('clipping')} onGenerationEnd={makeGenerationEndCallback('clipping')} onGenerationComplete={makeSuccessCallback('clipping')} onGenerationError={makeErrorCallback('clipping')} />

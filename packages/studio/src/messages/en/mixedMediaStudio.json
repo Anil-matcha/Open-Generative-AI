@@ -1,0 +1,130 @@
+{
+  "studioNavigation": "Video studio sections",
+  "tabs": {
+    "aiModels": "AI Models",
+    "effects": "Effects",
+    "mixedMedia": "Mixed Media",
+    "lipSync": "Lip Sync",
+    "clipping": "AI Clipping",
+    "motionControl": "Motion Control",
+    "vibeMotion": "Vibe Motion",
+    "marketing": "Marketing",
+    "bodySwap": "Body Swap"
+  },
+  "workspace": {
+    "tabs": "Workspace views",
+    "historyTab": "History",
+    "libraryTab": "Library",
+    "howItWorksTab": "How it works",
+    "historyTitle": "Mixed media renders",
+    "historySubtitle": "Restyled clips generated from your source videos and 16 visual looks.",
+    "resultCount": "{count} results",
+    "searchPlaceholder": "Search looks, prompts, or models...",
+    "allFilter": "All",
+    "savedFilter": "Saved",
+    "showGrid": "Grid view",
+    "showList": "List view",
+    "emptyHistoryTitle": "No mixed media videos yet",
+    "emptyHistoryBody": "Upload a clip, pick one of the 16 looks, and generate to transform the whole video.",
+    "createFirst": "Start restyling",
+    "noMatches": "No matching renders",
+    "noMatchesDescription": "Try clearing your search or filter.",
+    "featuredLook": "Featured look",
+    "useLook": "Use look",
+    "moreLikeThis": "More like this",
+    "exploreLooksSubtitle": "Pick one of the 16 visual looks to load it into the sidebar.",
+    "savedVideosTitle": "Saved videos",
+    "savedVideosSubtitle": "Clips you bookmarked from History for quick playback and download.",
+    "noSavedVideos": "No saved videos yet",
+    "noSavedVideosHint": "Bookmark generated clips from History to keep your favorites here.",
+    "frameAnchorPreview": "Frame-0 anchor",
+    "generatingCardTitle": "Rendering mixed media video",
+    "generatingHint": "Running {stage} ({elapsed}s elapsed). Keep browsing while it finishes.",
+    "reuse": "Reuse"
+  },
+  "controls": {
+    "modelLabel": "V2V Model",
+    "selectModel": "Select V2V Model",
+    "allModels": "All",
+    "modelsSuffix": "models",
+    "noModelsFound": "No models match your search.",
+    "searchModels": "Search models...",
+    "change": "Change",
+    "sourceClipLabel": "Source Video",
+    "sourceClipHint": "Upload MP4, WebM, or MOV (max 100 MB).",
+    "dropVideoTitle": "Click or drop a video clip",
+    "dropVideoSub": "MP4, WebM, MOV (max 100 MB)",
+    "uploadedVideos": "Uploaded videos",
+    "uploadedVideoDefault": "Uploaded video",
+    "removeVideo": "Clear",
+    "ready": "Ready",
+    "uploading": "Uploading clip...",
+    "lookLabel": "Visual Look",
+    "selectLook": "Choose Look",
+    "lookBadge": "16 Looks",
+    "lookCount": "{count} looks",
+    "firstFrameLockLabel": "Frame-0 Look Lock",
+    "firstFrameLockHelp": "Captures frame 0 of your video, restyles it with FLUX.2 Klein / Seedream, and uses it as a style anchor so the look does not drift back to photoreal footage.",
+    "requiredByModel": "Required",
+    "anchorModelLabel": "Frame-0 Anchor Model",
+    "detailsLabel": "What is in the shot (optional)",
+    "detailsPlaceholder": "Optional — describe the subject, action, or setting to keep details crisp...",
+    "negativeLabel": "Must not appear (optional)",
+    "negativePlaceholder": "photorealistic, blurry, distorted, flicker",
+    "resolutionLabel": "Resolution",
+    "aspectRatioLabel": "Aspect Ratio",
+    "generateAudioLabel": "Generate Audio",
+    "keepOriginalSoundLabel": "Keep Original Sound",
+    "highBitrateLabel": "High Bitrate",
+    "generateButton": "Generate Mixed Media",
+    "enlargePreview": "Enlarge preview"
+  },
+  "stages": {
+    "uploading_frame": "Uploading frame 0...",
+    "styling_frame": "Styling frame 0...",
+    "rendering_video": "Restyling video..."
+  },
+  "howItWorks": {
+    "title": "How Mixed Media works",
+    "subtitle": "Two-stage look anchoring powered natively by Muapi image-edit and V2V models.",
+    "steps": [
+      {
+        "title": "1. Capture frame 0",
+        "description": "When you pick a local video clip, frame 0 is extracted cleanly in the browser before upload."
+      },
+      {
+        "title": "2. Restyle the anchor still",
+        "description": "FLUX.2 Klein 9B Turbo Edit (or Seedream 5.0 Edit) redraws frame 0 in your selected look while keeping your subject and framing."
+      },
+      {
+        "title": "3. Transfer across the video",
+        "description": "Seedance 2.5 Flash Edit, Gemini Omni 1.2 Flash, Kling O1 Edit, or Runway Aleph applies that style across every frame while keeping your original motion."
+      }
+    ],
+    "modelsHeading": "Supported Muapi Models"
+  },
+  "actions": {
+    "download": "Download",
+    "save": "Save",
+    "saved": "Saved",
+    "delete": "Delete",
+    "confirmDelete": "Confirm",
+    "close": "Close"
+  },
+  "errors": {
+    "apiKey": "Please add your Muapi API key in Settings first.",
+    "videoType": "Please choose a valid video file (MP4, WebM, MOV).",
+    "videoSize": "Video file must be 100 MB or smaller.",
+    "uploadFailed": "Failed to upload video.",
+    "missingVideo": "Please upload or select a source video first.",
+    "requiresAnchorFrame": "Kling O1 requires a frame-0 anchor. Re-upload your local clip or switch to Seedance 2.5 / Gemini Omni.",
+    "generationFailed": "Mixed media generation failed."
+  },
+  "messages": {
+    "videoUploaded": "Video uploaded and frame 0 ready.",
+    "videoUploadedNoFrame": "Video uploaded (using prompt-only restyle).",
+    "generationComplete": "Mixed media video ready!",
+    "deleted": "Removed from history.",
+    "loadedLook": "Loaded look into studio."
+  }
+}

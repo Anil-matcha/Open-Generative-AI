@@ -1323,6 +1323,14 @@ export default function LipSyncStudio({
           </button>
           <button
             type="button"
+            aria-pressed="false"
+            onClick={() => onNavigateTab?.("mixed-media")}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+          >
+            {copy.model.mixedMediaTab || "Mixed Media"}
+          </button>
+          <button
+            type="button"
             aria-pressed="true"
             onClick={() => {
               setModelPickerOpen(false);

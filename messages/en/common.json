@@ -17,7 +17,8 @@
     "design-agent": "Design Agent",
     "apps": "Explore Apps",
     "ai-influencer": "AI Influencer Studio",
-    "effects": "AI Effects"
+    "effects": "AI Effects",
+    "mixed-media": "Mixed Media"
   },
   "categories": {
     "images": "Images",
@@ -82,6 +83,9 @@
     "effectGroupCount": "{count} effects",
     "effectsShowMore": "Show more",
     "effectsShowLess": "Show less",
+    "mixedMediaTitle": "MIXED MEDIA",
+    "mixedMediaSubtitle": "One scene, reimagined across 16 visual styles.",
+    "mixedMediaCount": "{count} looks",
     "effectGroupTitles": {
       "ai-video-effects": "AI VIDEO EFFECTS",
       "motion-controls": "MOTION CONTROLS",
@@ -184,6 +188,7 @@
         "effect-polaroid": { "title": "Felt 3D Polaroid", "description": "Tactile wool-felt miniature keepsake frames" },
         "video": { "title": "Video Studio", "description": "Text, image, and video-to-video generation" },
         "effects": { "title": "AI Effects", "description": "160+ motion presets, VFX, and camera moves" },
+        "mixed-media": { "title": "Mixed Media", "description": "Restyle any video clip across 16 visual looks" },
         "lipsync": { "title": "Lip Sync", "description": "Talking avatars and voice-to-video sync" },
         "clipping": { "title": "AI Clipping", "description": "Extract viral short highlights from long clips" },
         "motion-control": { "title": "Motion Control", "description": "Drive characters with reference choreography" },

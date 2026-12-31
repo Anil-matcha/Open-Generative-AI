@@ -901,6 +901,9 @@ export default function EffectStudio({
               {copy.effectsTab}
               <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#edff52] light:!bg-[#718400]" />
             </button>
+            <button type="button" aria-pressed="false" onClick={() => onNavigateTab?.("mixed-media")} className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900">
+              {copy.mixedMediaTab || "Mixed Media"}
+            </button>
             <button type="button" aria-pressed="false" onClick={() => onNavigateTab?.("lipsync")} className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900">
               {copy.lipSyncTab || "Lip Sync"}
             </button>

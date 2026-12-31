@@ -3269,6 +3269,7 @@ export default function VideoStudio({
             {[
               ["create", copy.workspace.aiModels],
               ["effects", copy.workspace.effects],
+              ["mixed-media", copy.workspace.mixedMedia || "Mixed Media"],
               ["lipsync", copy.workspace.lipSync || "Lip Sync"],
               ["clipping", copy.workspace.clipping || "AI Clipping"],
               ["motion-control", copy.workspace.motionControl || "Motion Control"],

@@ -17,7 +17,8 @@
     "design-agent": "وكيل التصميم",
     "apps": "استكشف التطبيقات",
     "ai-influencer": "استوديو المؤثرين بالذكاء الاصطناعي",
-    "effects": "تأثيرات الذكاء الاصطناعي"
+    "effects": "تأثيرات الذكاء الاصطناعي",
+    "mixed-media": "وسائط متعددة"
   },
   "categories": {
     "images": "الصور",
@@ -82,6 +83,9 @@
     "effectGroupCount": "{count} تأثيراً",
     "effectsShowMore": "عرض المزيد",
     "effectsShowLess": "عرض أقل",
+    "mixedMediaTitle": "وسائط متعددة",
+    "mixedMediaSubtitle": "مشهد واحد بصيغ بصرية مختلفة.",
+    "mixedMediaCount": "{count} نمطاً",
     "effectGroupTitles": {
       "ai-video-effects": "تأثيرات الفيديو بالذكاء الاصطناعي",
       "motion-controls": "حركات الكاميرا",
@@ -184,6 +188,7 @@
         "effect-polaroid": { "title": "بولارويد ثلاثي الأبعاد", "description": "إطار صوفي مجسم لطيف ومميز" },
         "video": { "title": "استوديو الفيديو", "description": "توليد من النص أو الصورة أو الفيديو" },
         "effects": { "title": "تأثيرات الذكاء الاصطناعي", "description": "أكثر من 160 تأثير حركة ومؤثرات بصرية" },
+        "mixed-media": { "title": "وسائط متعددة", "description": "أعد تصميم أي مقطع فيديو عبر 16 نمطاً بصرياً" },
         "lipsync": { "title": "مزامنة الشفاه", "description": "مزامنة الصوت مع الشخصيات المتحدثة" },
         "clipping": { "title": "القص بالذكاء الاصطناعي", "description": "استخراج أفضل اللقطات القصيرة تلقائياً" },
         "motion-control": { "title": "التحكم في الحركة", "description": "تحريك الشخصيات وفق فيديو مرجعي" },

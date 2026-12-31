@@ -817,6 +817,7 @@ export default function ClippingStudio({
   const navTabs = [
     { id: "video", label: copy.tabs?.aiModels || "AI Models" },
     { id: "effects", label: copy.tabs?.effects || "Effects" },
+    { id: "mixed-media", label: copy.tabs?.mixedMedia || "Mixed Media" },
     { id: "lipsync", label: copy.tabs?.lipSync || "Lip Sync" },
     {
       id: "clipping",

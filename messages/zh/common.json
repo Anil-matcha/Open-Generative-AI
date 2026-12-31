@@ -17,7 +17,8 @@
     "design-agent": "设计智能体",
     "apps": "探索应用",
     "ai-influencer": "AI 网红工作室",
-    "effects": "AI 特效"
+    "effects": "AI 特效",
+    "mixed-media": "混合媒介"
   },
   "categories": {
     "images": "图像",
@@ -82,6 +83,9 @@
     "effectGroupCount": "{count} 个特效",
     "effectsShowMore": "展开更多",
     "effectsShowLess": "收起",
+    "mixedMediaTitle": "混合媒介",
+    "mixedMediaSubtitle": "同一场景，呈现为 16 种视觉风格。",
+    "mixedMediaCount": "{count} 种风格",
     "effectGroupTitles": {
       "ai-video-effects": "AI 视频特效",
       "motion-controls": "镜头运动",
@@ -184,6 +188,7 @@
         "effect-polaroid": { "title": "毛毡 3D 拍立得", "description": "温暖立体羊毛毡微缩相框" },
         "video": { "title": "视频工作室", "description": "文生视频、图生视频与视频重绘" },
         "effects": { "title": "AI 特效", "description": "160+ 动态预设、运镜与视觉特效" },
+        "mixed-media": { "title": "混合媒介", "description": "将任意视频片段重绘为 16 种视觉风格" },
         "lipsync": { "title": "唇形同步", "description": "数字人口型同步与语音驱动视频" },
         "clipping": { "title": "AI 剪辑", "description": "从长视频自动提取高光短视频" },
         "motion-control": { "title": "动作控制", "description": "用参考舞蹈与动作驱动人物形象" },
