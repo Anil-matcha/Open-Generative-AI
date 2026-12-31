@@ -62,10 +62,10 @@ export default function AppNavbar({ locale = 'en' }) {
     { id: 'image', label: home.navImage, href: localizeStudioPath(activeLocale, 'image') },
     { id: 'video', label: home.navVideo, href: localizeStudioPath(activeLocale, 'video') },
     { id: 'audio', label: home.navAudio, href: localizeStudioPath(activeLocale, 'audio') },
-    { id: 'apps', label: home.navApps, href: localizeStudioPath(activeLocale, 'apps') },
-    { id: 'workflows', label: copy.tabs.workflows, href: localizeStudioPath(activeLocale, 'workflows') },
-    { id: 'agents', label: copy.tabs.agents, href: localizeStudioPath(activeLocale, 'agents') },
-    { id: 'design-agent', label: copy.tabs['design-agent'], href: localizeStudioPath(activeLocale, 'design-agent') },
+    { id: 'cinema', label: copy.tabs.cinema, href: localizeStudioPath(activeLocale, 'cinema') },
+    { id: 'vibe-motion', label: copy.tabs['vibe-motion'], href: localizeStudioPath(activeLocale, 'vibe-motion') },
+    { id: 'motion-control', label: copy.tabs['motion-control'], href: localizeStudioPath(activeLocale, 'motion-control'), optional: true },
+    { id: 'workflows', label: copy.tabs.workflows, href: localizeStudioPath(activeLocale, 'workflows'), optional: true },
   ];
   const isStudioRoute = pathname.includes('/studio/') || pathname.includes('/workflow/') || pathname.startsWith('/workflow/');
 
@@ -179,23 +179,14 @@ export default function AppNavbar({ locale = 'en' }) {
   const isActive = (id) => {
     if (id === 'explore') return pathname === localeBase || pathname === `${localeBase}/`;
     if (id === 'workflows') return pathname.includes('/workflow');
-    if (id === 'agents') {
-      const agentsHref = localizeStudioPath(activeLocale, 'agents');
-      return (
-        pathname === '/agents' ||
-        pathname.startsWith('/agents/') ||
-        pathname === agentsHref ||
-        pathname.startsWith(`${agentsHref}/`)
-      );
-    }
     if (id === 'image') {
-      return ['image', 'image-effects', 'layers', 'cinema', 'ai-influencer'].some((tab) => {
+      return ['image', 'styles', 'image-effects', 'layers', 'ai-influencer', 'design-agent'].some((tab) => {
         const href = localizeStudioPath(activeLocale, tab);
         return pathname === href || pathname.startsWith(`${href}/`);
       });
     }
     if (id === 'video') {
-      return ['video', 'effects', 'clipping', 'motion-control', 'vibe-motion', 'lipsync', 'body-swap', 'marketing'].some((tab) => {
+      return ['video', 'effects', 'mixed-media', 'clipping', 'lipsync', 'body-swap', 'marketing'].some((tab) => {
         const href = localizeStudioPath(activeLocale, tab);
         return pathname === href || pathname.startsWith(`${href}/`);
       });
@@ -299,7 +290,7 @@ export default function AppNavbar({ locale = 'en' }) {
               aria-current={isActive(item.id) ? 'page' : undefined}
               aria-haspopup={hasMegaMenu && canHover ? 'true' : undefined}
               aria-expanded={hasMegaMenu && canHover ? String(openMenu === item.id) : undefined}
-              className={item.id === 'workflows' ? 'ff-home-nav-optional' : undefined}
+              className={item.optional ? 'ff-home-nav-optional' : undefined}
               onPointerEnter={(event) => handleNavEnter(item.id, event)}
               onPointerLeave={(event) => handleNavLeave(item.id, event)}
               onKeyDown={(event) => handleNavKeyDown(item.id, event)}

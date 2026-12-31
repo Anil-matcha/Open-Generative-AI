@@ -699,7 +699,12 @@ export default function ImageStudio({
         if (data.uploadedImageUrls) setUploadedImageUrls(data.uploadedImageUrls);
         if (data.uploadHistory) setUploadHistory(data.uploadHistory);
         if (data.batchSize) setBatchSize(data.batchSize);
-        if (data.localHistory) setLocalHistory(data.localHistory);
+        if (data.localHistory) {
+          setLocalHistory(data.localHistory);
+          if (Array.isArray(data.localHistory) && data.localHistory.length > 0) {
+            setShowModelExamples(false);
+          }
+        }
       }
     } catch (err) {
       console.warn("Failed to load ImageStudio persistence:", err);
@@ -1150,7 +1155,7 @@ export default function ImageStudio({
     if (samplePrompt) setPrompt(String(samplePrompt));
     setDropdownOpen(null);
     setWorkspaceView("history");
-    setShowModelExamples(true);
+    setShowModelExamples(history.length === 0);
     requestAnimationFrame(() => textareaRef.current?.focus());
   };
 
@@ -1450,7 +1455,7 @@ export default function ImageStudio({
             </nav>
           </header>
 
-          {workspaceView === "history" && (!showModelExamples || generating) && (history.length > 0 || generating) && (
+          {workspaceView === "history" && (!showModelExamples || history.length > 0 || generating) && (history.length > 0 || generating) && (
             <section className="mb-4" aria-labelledby="image-history-title">
               <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
                 <div>
@@ -1647,7 +1652,7 @@ export default function ImageStudio({
             </section>
           )}
 
-          {workspaceView === "history" && showModelExamples && !generating ? (
+          {workspaceView === "history" && showModelExamples && history.length === 0 && !generating ? (
             <div className="flex flex-col gap-7 pb-6">
               {featuredExample && (
                 <section
@@ -2064,7 +2069,7 @@ export default function ImageStudio({
             aria-pressed="true"
             onClick={() => {
               setDropdownOpen(null);
-              setShowModelExamples(true);
+              setShowModelExamples(history.length === 0);
               setWorkspaceView("history");
             }}
             className="relative shrink-0 whitespace-nowrap text-xs font-medium text-[#edff52] transition-colors light:!text-[#718400]"
@@ -2074,6 +2079,14 @@ export default function ImageStudio({
           </button>
           {onNavigateTab && (
             <>
+              <button
+                type="button"
+                aria-pressed="false"
+                onClick={() => onNavigateTab("styles")}
+                className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+              >
+                {copy.workspace.styles || (locale === "zh" ? "风格" : "Styles")}
+              </button>
               <button
                 type="button"
                 aria-pressed="false"

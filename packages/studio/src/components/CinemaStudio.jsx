@@ -1110,6 +1110,14 @@ export default function CinemaStudio({
           <button
             type="button"
             aria-pressed="false"
+            onClick={() => onNavigateTab?.("styles")}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+          >
+            {copy.tabs.styles || (locale === "zh" ? "风格" : "Styles")}
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
             onClick={() => onNavigateTab?.("image-effects")}
             className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
           >

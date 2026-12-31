@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { ImageStudio, ImageEffectsStudio, VideoStudio, EffectStudio, MixedMediaStudio, ClippingStudio, MotionControlStudio, VibeMotionStudio, LipSyncStudio, RecastStudio, CinemaStudio, AudioStudio, MarketingStudio, WorkflowStudio, AgentStudio, AppsStudio, AiInfluencerStudio, LayersStudio, getUserBalance } from 'studio';
+import { ImageStudio, ImageEffectsStudio, StylesStudio, VideoStudio, EffectStudio, MixedMediaStudio, ClippingStudio, MotionControlStudio, VibeMotionStudio, LipSyncStudio, RecastStudio, CinemaStudio, AudioStudio, MarketingStudio, WorkflowStudio, AgentStudio, AppsStudio, AiInfluencerStudio, LayersStudio, getUserBalance } from 'studio';
 import {
   FiAlertCircle,
   FiCheck,
@@ -24,6 +24,7 @@ import {
   FiPenTool,
   FiScissors,
   FiSettings,
+  FiSliders,
   FiStar,
   FiUpload,
   FiUserCheck,
@@ -51,6 +52,11 @@ const TABS = [
     id: 'image',
     label: 'Image Studio',
     icon: <FiImage aria-hidden="true" size={18} />
+  },
+  {
+    id: 'styles',
+    label: 'Styles',
+    icon: <FiSliders aria-hidden="true" size={18} />
   },
   {
     id: 'image-effects',
@@ -148,7 +154,7 @@ const NAVIGATION_CATEGORIES = [
   {
     id: 'images',
     label: 'Images',
-    tabIds: ['image', 'image-effects', 'layers', 'cinema', 'design-agent', 'ai-influencer'],
+    tabIds: ['image', 'styles', 'image-effects', 'layers', 'cinema', 'design-agent', 'ai-influencer'],
     icon: <FiImage aria-hidden="true" size={19} />
   },
   {
@@ -890,6 +896,9 @@ export default function StandaloneShell({ locale = 'en' }) {
         </div>
         <div className={activeTab === 'image-effects' ? "h-full w-full" : "hidden"}>
           <ImageEffectsStudio apiKey={apiKey} locale={locale} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('image-effects')} onGenerationEnd={makeGenerationEndCallback('image-effects')} onGenerationComplete={makeSuccessCallback('image-effects')} onGenerationError={makeErrorCallback('image-effects')} />
+        </div>
+        <div className={activeTab === 'styles' ? "h-full w-full" : "hidden"}>
+          <StylesStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('styles')} onGenerationEnd={makeGenerationEndCallback('styles')} onGenerationComplete={makeSuccessCallback('styles')} onGenerationError={makeErrorCallback('styles')} />
         </div>
         <div className={activeTab === 'layers' ? "h-full w-full" : "hidden"}>
           <LayersStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('layers')} onGenerationEnd={makeGenerationEndCallback('layers')} onGenerationComplete={makeSuccessCallback('layers')} onGenerationError={makeErrorCallback('layers')} />

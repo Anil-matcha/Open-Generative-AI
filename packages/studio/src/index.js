@@ -2,6 +2,7 @@
 
 export { default as ImageStudio } from './components/ImageStudio';
 export { default as ImageEffectsStudio } from './components/ImageEffectsStudio';
+export { default as StylesStudio } from './components/StylesStudio';
 export { default as VideoStudio } from './components/VideoStudio';
 export { default as EffectStudio } from './components/EffectStudio';
 export { default as MixedMediaStudio } from './components/MixedMediaStudio';

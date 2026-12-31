@@ -1,6 +1,7 @@
 {
   "tabs": {
     "image": "Image Studio",
+    "styles": "Styles",
     "image-effects": "Image Effects",
     "layers": "Layers Studio",
     "video": "Video Studio",
@@ -172,6 +173,7 @@
       },
       "items": {
         "image": { "title": "Image Studio", "description": "Text to image, references, and styles" },
+        "styles": { "title": "Styles", "description": "Nine Krea 2 LoRA art styles and image restyling" },
         "layers": { "title": "Layers Studio", "description": "Decompose, edit, and re-compose layers" },
         "cinema": { "title": "Cinema Studio", "description": "Camera bodies, lenses, and film lighting" },
         "ai-influencer": { "title": "AI Influencer", "description": "Design consistent AI personas and poses" },

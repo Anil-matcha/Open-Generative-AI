@@ -2,7 +2,7 @@
 
 ## Goal
 
-Bring the Open-Generative-AI Effects page closer to Freefield's restrained layout while keeping OpenGen's branding, MuAPI workflow, effect catalog, generation history, and saved library.
+Bring the Open-Generative-AI Effects page toward a cleaner, restrained layout while keeping OpenGen's branding, MuAPI workflow, effect catalog, generation history, and saved library.
 
 ## Style preferences
 
@@ -26,7 +26,7 @@ Bring the Open-Generative-AI Effects page closer to Freefield's restrained layou
 
 ## Work sequence
 
-1. Compare OpenGen and Freefield at the same viewport size.
+1. Inspect the OpenGen Effects layout at desktop and mobile viewport sizes.
 2. Audit all Effects page sections for oversized type, heavy weights, inconsistent radii, excess padding, and strong borders.
 3. Apply the style preferences above consistently, starting with shared controls and then each section.
 4. Recheck desktop and narrow layouts, including the creator panel, featured preview, and effect grid.

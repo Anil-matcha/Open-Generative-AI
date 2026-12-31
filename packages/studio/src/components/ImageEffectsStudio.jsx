@@ -1274,6 +1274,14 @@ export default function ImageEffectsStudio({
             </button>
             <button
               type="button"
+              aria-pressed="false"
+              onClick={() => onNavigateTab?.("styles")}
+              className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+            >
+              {copy.stylesTab || (locale === "zh" ? "风格" : "Styles")}
+            </button>
+            <button
+              type="button"
               aria-pressed="true"
               className="relative shrink-0 whitespace-nowrap text-xs font-medium text-[#edff52] transition-colors light:!text-[#718400]"
             >

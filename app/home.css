@@ -108,7 +108,7 @@
   --ff-violet: #765bb0;
 }
 
-/* Freefield Explore top bar, with OpenGen's route names and brand. */
+/* Explore top bar, with OpenGen's route names and brand. */
 .ff-home-topbar { position: sticky; top: 0; z-index: 40; display: flex; height: var(--opengen-header-height); align-items: center; gap: 18px; padding: 0 18px; border-bottom: 1px solid #161618; background: rgba(9, 9, 10, .9); backdrop-filter: blur(14px); }
 .ff-home-logo { display: flex; flex: none; align-items: center; gap: 9px; color: #e8ff5a; font-size: 16px; font-weight: 730; letter-spacing: -.035em; }
 .ff-home-mark { display: grid; width: 26px; height: 26px; flex: none; place-items: center; border-radius: 8px; background: #e8ff5a; color: #11140a; }
@@ -223,7 +223,7 @@
 .ff-home-btn-ghost:hover { background: #141416; }
 .ff-home-btn-small { height: 30px; padding: 0 11px; border-radius: 9px; font-size: 12px; }
 
-/* Freefield's compact Explore page gutters and horizontal featured row. */
+/* Compact Explore page gutters and horizontal featured row. */
 .ff-home-page { width: min(100%, 1480px); margin: 0 auto; padding: 26px 22px 80px; }
 .ff-home-hero-wrap { position: relative; margin: 0 -22px; }
 .ff-home-hero-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(300px, 31%); gap: 12px; overflow-x: auto; padding: 0 22px; scroll-padding: 0 22px; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -265,7 +265,7 @@
 .ff-home-hero-node-three b:nth-child(2) { height: 70%; background: linear-gradient(#c2acff, #4d426e); }
 .ff-home-hero-connector { width: 5%; height: 1px; background: var(--ff-accent); opacity: .72; }
 
-/* Promo lead + six app destinations follows Freefield's Explore layout. */
+/* Promo lead + six app destinations layout. */
 .ff-home-promo { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr); gap: 14px; margin-top: 14px; }
 .ff-home-promo-lead { display: flex; min-height: 280px; flex-direction: column; justify-content: space-between; gap: 18px; padding: 26px; border: 1px solid #1e1f1a; border-radius: var(--ff-radius-xl); background: radial-gradient(140% 100% at 0% 0%, #1f2a06 0%, #121314 55%); }
 .ff-home-promo-lead h1 { margin: 0; font-size: clamp(28px, 3vw, 42px); }

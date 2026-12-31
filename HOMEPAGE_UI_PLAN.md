@@ -2,9 +2,9 @@
 
 ## Goal
 
-Adapt Freefield's Explore-page layout for OpenGen while keeping OpenGen's brand, supported studios, routes, and localization. The page uses the same visual hierarchy: compact top bar, horizontal featured cards, a lead panel beside six launch tiles, a masonry studio gallery, and a three-card how-it-works section.
+Design a modular Explore-page layout for OpenGen while keeping OpenGen's brand, supported studios, routes, and localization. The page uses a clean visual hierarchy: compact top bar, horizontal featured cards, a lead panel beside six launch tiles, a masonry studio gallery, and a three-card how-it-works section.
 
-The page presents OpenGen capabilities only. It does not add Freefield's ComfyUI runtime, model packs, GPU picker, or VRAM map.
+The page presents OpenGen capabilities only.
 
 ## Page structure
 
@@ -19,7 +19,7 @@ The page presents OpenGen capabilities only. It does not add Freefield's ComfyUI
 
 3. **Lead panel and six quick-launch tiles**
    - Pair the product headline and create/browse actions with launch tiles for Image, Video, Audio, Cinema, AI Clipping, and Workflows.
-   - Keep the Freefield Explore split-grid treatment on desktop; stack the lead panel above a 2-column tile grid on mobile.
+   - Keep a split-grid treatment on desktop; stack the lead panel above a 2-column tile grid on mobile.
 
 4. **AI Influencer character showcase**
    - Place the AI Influencer heading, short description, Try it action, and responsive character row below the featured rail and lead panel with its launch tiles.
@@ -35,7 +35,7 @@ The page presents OpenGen capabilities only. It does not add Freefield's ComfyUI
 
 ## Visual direction
 
-- Follow Freefield's Explore-page proportions, spacing, card radii, navigation density, featured rail, split launch grid, and masonry treatment.
+- Use balanced Explore-page proportions, spacing, card radii, navigation density, featured rail, split launch grid, and masonry treatment.
 - Use a near-black canvas, charcoal panels, Archivo display text, Inter body text, and the lime accent `#e8ff5a` used by the reference layout.
 - Keep OpenGen's logo, studio names, descriptions, preview assets, icons, and feature destinations.
 - Keep the top navigation labels short (Image, Video, Audio); the feature cards can use their full OpenGen names.

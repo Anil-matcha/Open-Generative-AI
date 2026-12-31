@@ -17,6 +17,11 @@ import {
     buildMixedMediaVideoPayload,
     getMixedMediaVideoModel,
 } from './utils/mixedMediaConfig.js';
+import {
+    buildStyleGenerationPayload,
+    getStyleModelById,
+    validateStyleInputs,
+} from './utils/stylesConfig.js';
 
 // In an http(s) browser we route through the host app's proxy (Next.js routes
 // under /api/* re-issue the call server-side) so api.muapi.ai CORS is bypassed.
@@ -1158,4 +1163,21 @@ export async function expandImage(apiKey, { image_url, onRequestId }) {
     const endpoint = "ai-image-extension";
     const payload = { image_url };
     return submitAndPoll(endpoint, payload, apiKey, onRequestId, 90);
+}
+
+export async function generateImageStyle(apiKey, params = {}) {
+    const validation = validateStyleInputs({ prompt: params.prompt });
+    if (!validation.valid) {
+        throw new Error('Prompt is required.');
+    }
+    const { model: resolvedModelId, endpoint: resolvedEndpoint, ...payload } =
+        buildStyleGenerationPayload(params);
+    const modelInfo = getModelById(resolvedModelId) || getStyleModelById(resolvedModelId);
+    const endpoint = resolvedEndpoint || modelInfo?.endpoint || resolvedModelId;
+    const result = await submitAndPoll(endpoint, payload, apiKey, params.onRequestId, 90);
+    return {
+        ...result,
+        styledPrompt: payload.prompt,
+        modelId: resolvedModelId,
+    };
 }

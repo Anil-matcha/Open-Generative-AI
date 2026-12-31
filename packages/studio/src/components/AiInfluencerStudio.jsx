@@ -933,6 +933,7 @@ export default function AiInfluencerStudio({
 
   const studioNavTabs = [
     { id: "image", label: copy.tabs?.aiModels || "AI Models" },
+    { id: "styles", label: copy.tabs?.styles || (locale === "zh" ? "风格" : "Styles") },
     { id: "image-effects", label: copy.tabs?.effects || "Effects" },
     { id: "layers", label: copy.tabs?.layers || "Layers Studio" },
     { id: "cinema", label: copy.tabs?.cinema || "Cinema Studio" },

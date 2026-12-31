@@ -1,6 +1,7 @@
 {
   "tabs": {
     "image": "图像工作室",
+    "styles": "风格",
     "image-effects": "图像特效",
     "layers": "图层工作室",
     "video": "视频工作室",
@@ -172,6 +173,7 @@
       },
       "items": {
         "image": { "title": "图像工作室", "description": "文生图、参考图生图与风格控制" },
+        "styles": { "title": "风格", "description": "9 款 Krea 2 LoRA 艺术风格与图像重绘" },
         "layers": { "title": "图层工作室", "description": "图像分层拆解、重绘与合成" },
         "cinema": { "title": "影院工作室", "description": "专业机身、镜头焦段与电影级布光" },
         "ai-influencer": { "title": "AI 网红工作室", "description": "打造风格统一的数字人物与造型" },
