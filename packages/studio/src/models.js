@@ -81,9 +81,13 @@ const GROK_IMAGE_INPUT = Object.freeze({
   type: "array", title: "Image URLs", name: "images_list",
   items: Object.freeze({ type: "string" }), minItems: 1, maxItems: 7,
 });
+// A host sets this global before the studio loads to leave Spicy (relaxed-moderation)
+// models and modes out of every picker.
+const HIDE_SPICY = globalThis.__STUDIO_HIDE_SPICY__ === true;
+
 const GROK_STYLE_INPUT = Object.freeze({
   type: "string", title: "Style", name: "mode", configurable: true,
-  enum: Object.freeze(["normal", "fun", "spicy"]), default: "normal",
+  enum: Object.freeze(HIDE_SPICY ? ["normal", "fun"] : ["normal", "fun", "spicy"]), default: "normal",
 });
 const MINIMAX_H3_OPEN_SEED_INPUT = Object.freeze({
   type: "integer",
@@ -52001,3 +52005,13 @@ export const audioModels = [
 ];
 
 export const getAudioModelById = (id) => audioModels.find(m => m.id === id);
+
+// Runs before any importer builds its pickers from these lists.
+if (HIDE_SPICY) {
+  for (const list of [
+    t2iModels, i2iModels, t2vModels, i2vModels, v2vModels, audioModels, recastModels,
+    motionControlModels, lipsyncModels, imageLipSyncModels, videoLipSyncModels,
+  ]) {
+    list.splice(0, list.length, ...list.filter((model) => !/spicy/i.test(model.id)));
+  }
+}
