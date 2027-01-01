@@ -13542,6 +13542,111 @@ export const t2vModels = [
     "image_url": "https://cdn.muapi.ai/assets/becbf4f9-be57-4174-8847-8a003fccb3e4.avif",
     "example_url": "https://cdn.muapi.ai/assets/becbf4f9-be57-4174-8847-8a003fccb3e4.avif"
   }
+,
+  {
+    "id": "muse-video-2-text-to-video",
+    "name": "Muse Video 2 Text to Video",
+    "endpoint": "muse-video-2-text-to-video",
+    "family": "muse-video-2",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and sound. Put spoken dialogue in double quotes.",
+        "examples": [
+          "A street musician plays violin in a rainy neon-lit alley at night, camera slowly pushing in, soft rain and a warm melody."
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the generated video.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in whole seconds (4-30). Price is $0.09 per second.",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      }
+    },
+    "description": "Meta Muse Video 2 Text-to-Video turns a text prompt into a 720p video with synchronized dialogue, sound effects and music, in 4-30 second clips.",
+    "provider": "meta",
+    "provider_name": "Meta",
+    "image_url": "https://cdn.muapi.ai/assets/5da5a06e-e31f-4d44-96c1-ada71e926eab.avif",
+    "example_url": "https://cdn.muapi.ai/assets/5da5a06e-e31f-4d44-96c1-ada71e926eab.avif"
+  },
+  {
+    "id": "muse-video-2-text-to-video-cheap",
+    "name": "Muse Video 2 Text to Video Cheap",
+    "endpoint": "muse-video-2-text-to-video-cheap",
+    "family": "muse-video-2",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and sound. Put spoken dialogue in double quotes.",
+        "examples": [
+          "A street musician plays violin in a rainy neon-lit alley at night, camera slowly pushing in, soft rain and a warm melody."
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the generated video.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in whole seconds (4-30). Price is $0.045 per second.",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      }
+    },
+    "description": "Meta Muse Video 2 Text-to-Video turns a text prompt into a 720p video with synchronized dialogue, sound effects and music, in 4-30 second clips Half-price tier at $0.045 per second.",
+    "provider": "meta",
+    "provider_name": "Meta",
+    "image_url": "https://cdn.muapi.ai/assets/8beb7709-59f7-4264-b104-7fc2f5f60f28.avif",
+    "example_url": "https://cdn.muapi.ai/assets/8beb7709-59f7-4264-b104-7fc2f5f60f28.avif"
+  }
 ];
 
 export const getVideoModelById = (id) => t2vModels.find(m => m.id === id);
@@ -37973,6 +38078,221 @@ export const i2vModels = [
     "image_url": "https://cdn.muapi.ai/assets/c6512f20-d20d-4f58-a541-3dfcc86d1e1f.avif",
     "example_url": "https://cdn.muapi.ai/assets/c6512f20-d20d-4f58-a541-3dfcc86d1e1f.avif"
   }
+,
+  {
+    "id": "muse-video-2-image-to-video",
+    "name": "Muse Video 2 Image to Video",
+    "endpoint": "muse-video-2-image-to-video",
+    "family": "muse-video-2",
+    "imageField": "image_url",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "image_url",
+      "prompt"
+    ],
+    "inputs": {
+      "image_url": {
+        "title": "Image URL",
+        "name": "image_url",
+        "type": "string",
+        "description": "First-frame image. The video starts from this image.",
+        "field": "image"
+      },
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and sound. Put spoken dialogue in double quotes.",
+        "examples": [
+          "The woman turns to the camera and says \"We made it.\" City traffic hums below, wind in her coat."
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Leave empty to match the closest ratio to your image.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "allowEmpty": true,
+        "default": ""
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in whole seconds (4-30). Price is $0.09 per second.",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      }
+    },
+    "description": "Meta Muse Video 2 Image-to-Video animates a still image into a 720p video with synchronized dialogue, sound effects and music, in 4-30 second clips.",
+    "provider": "meta",
+    "provider_name": "Meta",
+    "image_url": "https://cdn.muapi.ai/assets/3b4feafa-2603-4625-be10-53229bc3b464.avif",
+    "example_url": "https://cdn.muapi.ai/assets/3b4feafa-2603-4625-be10-53229bc3b464.avif"
+  },
+  {
+    "id": "muse-video-2-reference-to-video",
+    "name": "Muse Video 2 Reference to Video",
+    "endpoint": "muse-video-2-reference-to-video",
+    "family": "muse-video-2",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and sound. Put spoken dialogue in double quotes.",
+        "examples": [
+          "@Image1 and @Image2 walk through a lantern-lit market, talking quietly, with the voice from @Audio1."
+        ]
+      },
+      "images_list": {
+        "title": "Reference Images",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs (up to 20). Refer to them in the prompt as @Image1, @Image2, ...",
+        "field": "images_list",
+        "maxItems": 20,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Reference Audio",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 5, first 30 s of each is used). Refer to them as @Audio1, @Audio2, ...",
+        "field": "audios_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the generated video.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in whole seconds (4-30). Price is $0.09 per second.",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      }
+    },
+    "description": "Meta Muse Video 2 Reference-to-Video generates video from a prompt plus up to 20 reference images and 5 reference audio clips, keeping characters, products and voices consistent.",
+    "provider": "meta",
+    "provider_name": "Meta",
+    "image_url": "https://cdn.muapi.ai/assets/794224ee-a8aa-4862-bbc5-a2af81d62fb2.avif",
+    "example_url": "https://cdn.muapi.ai/assets/794224ee-a8aa-4862-bbc5-a2af81d62fb2.avif"
+  },
+  {
+    "id": "muse-video-2-reference-to-video-cheap",
+    "name": "Muse Video 2 Reference to Video Cheap",
+    "endpoint": "muse-video-2-reference-to-video-cheap",
+    "family": "muse-video-2",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and sound. Put spoken dialogue in double quotes.",
+        "examples": [
+          "@Image1 and @Image2 walk through a lantern-lit market, talking quietly, with the voice from @Audio1."
+        ]
+      },
+      "images_list": {
+        "title": "Reference Images",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs (up to 20). Refer to them in the prompt as @Image1, @Image2, ...",
+        "field": "images_list",
+        "maxItems": 20,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Reference Audio",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 5, first 30 s of each is used). Refer to them as @Audio1, @Audio2, ...",
+        "field": "audios_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the generated video.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in whole seconds (4-30). Price is $0.045 per second.",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      }
+    },
+    "description": "Meta Muse Video 2 Reference-to-Video generates video from a prompt plus up to 20 reference images and 5 reference audio clips, keeping characters, products and voices consistent Half-price tier at $0.045 per second.",
+    "provider": "meta",
+    "provider_name": "Meta",
+    "image_url": "https://cdn.muapi.ai/assets/a2b18776-16dc-4793-9253-4205e81812ab.avif",
+    "example_url": "https://cdn.muapi.ai/assets/a2b18776-16dc-4793-9253-4205e81812ab.avif"
+  }
 ];
 
 export const getI2IModelById = (id) => i2iModels.find(m => m.id === id);
@@ -45145,6 +45465,171 @@ export const v2vModels = [
     "provider_name": "Alibaba",
     "image_url": "https://cdn.muapi.ai/assets/e3e89444-4eb7-4e9d-a1b5-c24d84dfecdb.avif",
     "example_url": "https://cdn.muapi.ai/assets/e3e89444-4eb7-4e9d-a1b5-c24d84dfecdb.avif"
+  }
+,
+  {
+    "id": "muse-video-2-video-edit",
+    "name": "Muse Video 2 Video Edit",
+    "endpoint": "muse-video-2-video-edit",
+    "family": "muse-video-2",
+    "videoField": "video_url",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "edit",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the edit. Refer to the source video as @Video1, references as @Image1 / @Audio1.",
+        "examples": [
+          "Change the jacket to red leather and make it nightfall, keep the motion identical."
+        ]
+      },
+      "video_url": {
+        "title": "Source Video",
+        "name": "video_url",
+        "type": "string",
+        "description": "Source video URL (4-30 seconds). Output length matches the source. Price is $0.09 per second of input video plus output video.",
+        "field": "video"
+      },
+      "images_list": {
+        "title": "Reference Images",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs (up to 20). Refer to them in the prompt as @Image1, @Image2, ...",
+        "field": "images_list",
+        "maxItems": 20,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Reference Audio",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 5, first 30 s of each is used). Refer to them as @Audio1, @Audio2, ...",
+        "field": "audios_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Leave empty to match your source video.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "allowEmpty": true,
+        "default": ""
+      }
+    },
+    "description": "Meta Muse Video 2 Video Edit transforms existing footage with text prompts and optional image and audio references, keeping the original motion.",
+    "provider": "meta",
+    "provider_name": "Meta",
+    "image_url": "https://cdn.muapi.ai/assets/612059fd-ec47-4e2d-a6bd-53de791ccd66.avif",
+    "example_url": "https://cdn.muapi.ai/assets/612059fd-ec47-4e2d-a6bd-53de791ccd66.avif"
+  },
+  {
+    "id": "muse-video-2-video-extend",
+    "name": "Muse Video 2 Video Extend",
+    "endpoint": "muse-video-2-video-extend",
+    "family": "muse-video-2",
+    "videoField": "video_url",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "extend",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe how the video continues.",
+        "examples": [
+          "Continue the scene: the camera pans right to reveal the harbor at sunrise as the characters keep talking."
+        ]
+      },
+      "video_url": {
+        "title": "Source Video",
+        "name": "video_url",
+        "type": "string",
+        "description": "Video to continue (at least 4 seconds; the final 30 seconds is used as context). Price is $0.09 per second of input video plus new video.",
+        "field": "video"
+      },
+      "images_list": {
+        "title": "Reference Images",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs (up to 20). Refer to them in the prompt as @Image1, @Image2, ...",
+        "field": "images_list",
+        "maxItems": 20,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Reference Audio",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 5, first 30 s of each is used). Refer to them as @Audio1, @Audio2, ...",
+        "field": "audios_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Leave empty to match your source video.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "allowEmpty": true,
+        "default": ""
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Length of the NEW segment in whole seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      }
+    },
+    "description": "Meta Muse Video 2 Video Extend continues an existing video with synchronized audio, generating a new 4-30 second segment that follows on from the source.",
+    "provider": "meta",
+    "provider_name": "Meta",
+    "image_url": "https://cdn.muapi.ai/assets/9443ee46-a0ff-4bfc-bad1-38ceb918edaa.avif",
+    "example_url": "https://cdn.muapi.ai/assets/9443ee46-a0ff-4bfc-bad1-38ceb918edaa.avif"
   }
 ];
 

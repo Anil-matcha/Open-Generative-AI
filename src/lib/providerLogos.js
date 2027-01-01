@@ -24,6 +24,8 @@ const PROVIDER_LOGOS = Object.freeze({
     pixverse: 'https://cdn.muapi.ai/models/pixverse.png',
     reve: 'https://cdn.muapi.ai/models/reve.png',
     stability: 'https://cdn.muapi.ai/models/stability.png',
+    meta: 'https://cdn.muapi.ai/models/meta_.png',
+    magi: 'https://cdn.muapi.ai/models/magi.png',
 });
 
 const INVERTED_PROVIDER_LOGOS = new Set([

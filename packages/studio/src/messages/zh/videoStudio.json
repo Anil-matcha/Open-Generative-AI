@@ -181,6 +181,7 @@
     },
     "settings": "设置",
     "quality": "质量",
+    "matchSourceRatio": "匹配源比例",
     "extensionDuration": "续接片段时长",
     "defaultResolution": "服务默认值",
     "incompatible": "此模型版本不支持该选择。",

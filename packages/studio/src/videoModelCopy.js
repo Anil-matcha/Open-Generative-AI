@@ -5,6 +5,7 @@ export function getVideoDurationLabel(value, copy) {
 }
 
 export function getVideoAspectRatioLabel(value, copy) {
+  if (value === "") return copy?.matchSourceRatio || "Match source";
   return copy.aspectRatioLabels?.[value] || value;
 }
 

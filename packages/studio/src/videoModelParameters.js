@@ -9,7 +9,7 @@ const EMPTY_OPTIONS = Object.fromEntries(COMMON_FIELDS.map(([, , key]) => [key, 
 
 function schemaOptions(schema) {
   if (!schema) return [];
-  if (Array.isArray(schema.enum)) return [...schema.enum];
+  if (Array.isArray(schema.enum)) return schema.allowEmpty ? ["", ...schema.enum] : [...schema.enum];
   const minimum = schema.minValue ?? schema.minimum;
   const maximum = schema.maxValue ?? schema.maximum;
   const step = schema.step ?? (["int", "integer"].includes(schema.type) ? 1 : undefined);
@@ -28,7 +28,8 @@ function schemaOptions(schema) {
 }
 
 export function matchingVideoParameterValue(options, value) {
-  if (value === undefined || value === null || value === "") return undefined;
+  if (value === undefined || value === null) return undefined;
+  if (value === "") return options.includes("") ? "" : undefined;
   return options.find((option) => option === value || String(option) === String(value));
 }
 
@@ -109,7 +110,7 @@ export function buildVideoCommonPayload(model, values = {}) {
   const resolved = resolveValues(model, options, values);
   return Object.fromEntries(COMMON_FIELDS.flatMap(([key, field, optionsKey]) => {
     const value = matchingVideoParameterValue(options[optionsKey], resolved[key]);
-    return value === undefined || !model.inputs?.[field] ? [] : [[field, value]];
+    return value === undefined || value === "" || !model.inputs?.[field] ? [] : [[field, value]];
   }));
 }
 

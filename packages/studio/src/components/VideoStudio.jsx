@@ -450,7 +450,9 @@ const PROVIDER_LOGOS = {
   lightricks: "https://cdn.muapi.ai/models/lightricks.png",
   pixverse: "https://cdn.muapi.ai/models/pixverse.png",
   reve: "https://cdn.muapi.ai/models/reve.png",
-  stability: "https://cdn.muapi.ai/models/stability.png"
+  stability: "https://cdn.muapi.ai/models/stability.png",
+  meta: "https://cdn.muapi.ai/models/meta_.png",
+  magi: "https://cdn.muapi.ai/models/magi.png"
 };
 
 const invertLogos = ['openai', 'blackforest', 'runway', 'ideogram', 'lightricks', 'grok'];
@@ -519,6 +521,10 @@ function ModelDropdown({ selectedModel, onSelect, onClose, copy = en }) {
         return { text: "LE", bg: "bg-violet-500/10 text-violet-400 border-violet-500/25" };
       case "stability":
         return { text: "SD", bg: "bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/25" };
+      case "meta":
+        return { text: "MT", bg: "bg-blue-500/10 text-blue-400 border-blue-500/25" };
+      case "magi":
+        return { text: "MG", bg: "bg-violet-500/10 text-violet-400 border-violet-500/25" };
       default: {
         const name = provider ? provider.toUpperCase() : "AI";
         return { text: name.substring(0, 2), bg: "bg-primary/10 text-primary border-primary/25" };
@@ -1257,6 +1263,12 @@ export default function VideoStudio({
       const nextImageMode = mode === "i2v";
 
       const previous = selectionRef.current;
+      const previousModel = previous?.selectedModel
+        ? videoModelCatalog.variantById.get(previous.selectedModel)?.model
+        : null;
+      if (model.inputs?.aspect_ratio?.allowEmpty && !previousModel?.inputs?.aspect_ratio?.allowEmpty) {
+        commonParameterValuesRef.current = { ...commonParameterValuesRef.current, aspectRatio: "" };
+      }
       if (previous?.selectedFamilyId && previous?.selectedModel) {
         workflowVariantPreferencesRef.current.set(
           workflowContextKey(previous.selectedFamilyId, previous.selectedWorkflowId),
@@ -2283,7 +2295,7 @@ export default function VideoStudio({
       generate = generateI2V;
       if (trimmedPrompt) params.prompt = trimmedPrompt;
       aspectRatios = getAspectRatiosForI2VModel(selectedModel);
-      if (!grouped && aspectRatios.length > 0) params.aspect_ratio = selectedAr;
+      if (!grouped && aspectRatios.length > 0 && selectedAr) params.aspect_ratio = selectedAr;
       const durations = getDurationsForI2VModel(selectedModel);
       if (!grouped && durations.length > 0) params.duration = selectedDuration;
       const resolutions = getResolutionsForI2VModel(selectedModel);
@@ -2295,7 +2307,7 @@ export default function VideoStudio({
       if (trimmedPrompt) params.prompt = trimmedPrompt;
       if (isExtendMode) {
         params.request_id = requestSource?.requestId;
-      } else if (!grouped) {
+      } else if (!grouped && selectedAr) {
         params.aspect_ratio = selectedAr;
       }
       const durations = getDurationsForModel(selectedModel);

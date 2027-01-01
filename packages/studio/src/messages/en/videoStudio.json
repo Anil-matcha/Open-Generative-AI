@@ -181,6 +181,7 @@
     },
     "settings": "Settings",
     "quality": "Quality",
+    "matchSourceRatio": "Match source",
     "extensionDuration": "Extension duration",
     "defaultResolution": "Service default",
     "incompatible": "This choice is unavailable for this model version.",

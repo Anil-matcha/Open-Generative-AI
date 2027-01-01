@@ -202,6 +202,7 @@ const HAPPY_WAN_EDIT_TOOL_IDS = Object.freeze([
 const REQUIRED_EDIT_TOOL_IDS = Object.freeze([
   ...KLING_EDIT_TOOL_IDS,
   "gemini-omni-video-edit",
+  "muse-video-2-video-edit",
   "runway-aleph-v2v",
   "wan2.2-edit-video",
   "wan2.7-video-edit",
@@ -215,6 +216,7 @@ const REQUIRED_EXTEND_TOOL_IDS = Object.freeze([
   "wan2.2-spicy-video-extend",
   "wan2.7-video-extend",
   "pixverse-v6-extend",
+  "muse-video-2-video-extend",
 ]);
 
 const OPTIONAL_EXTEND_TOOL_IDS = Object.freeze([

@@ -140,6 +140,7 @@ const VIDEO_FAMILY_NAMES = {
   "ai-video-upscaler": "AI Video Upscaler",
   hunyuan: "Hunyuan",
   "minimax-h3-max": "MiniMax H3 Max",
+  "muse-video-2": "Muse Video 2",
   "topaz-upscale-video": "Topaz Video Upscale",
 };
 
@@ -287,6 +288,7 @@ function videoFamilyId(model) {
   if (id.startsWith("grok-imagine")) return "grok-imagine-video";
   if (id.startsWith("gemini-omni")) return "gemini-omni";
   if (id.startsWith("happywan")) return "happywan";
+  if (id.startsWith("muse-video-2")) return "muse-video-2";
 
   return id
     .replace(/-(text-to-video|image-to-video|reference-to-video)(?=-|$)/g, "")
