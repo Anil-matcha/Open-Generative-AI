@@ -8,8 +8,8 @@
 **Community:** Join [Discord](https://discord.com/invite/zpnuBRXhKg) for discussions and support
 
 
-<p align="center"><a href="https://youtu.be/-uquXXy_zug"><img src="https://i.ytimg.com/vi/-uquXXy_zug/maxresdefault.jpg" width="720"></a></p>
-<p align="center"><a href="https://youtu.be/-uquXXy_zug"><b>▶ Watch: Magi 2.5 vs Seedance 2.6 API: Cheapest Price, Limits and Which to Use </b></a></p>
+<p align="center"><a href="https://youtu.be/kVqv9pU-5MY"><img src="https://i.ytimg.com/vi/kVqv9pU-5MY/maxresdefault.jpg" width="720"></a></p>
+<p align="center"><a href="https://youtu.be/kVqv9pU-5MY"><b>▶ Watch: How to access Grok 5 API Tutorial: Beta Access, 576K Context & Setup Guide </b></a></p>
 
 <p align="center">
   <a href="https://github.com/Anil-matcha/awesome-generative-ai-apps">
