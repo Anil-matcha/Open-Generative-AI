@@ -18,6 +18,11 @@ import UploadedMediaDropdown, {
 } from "./UploadedMediaDropdown.jsx";
 import {
   t2vModels,
+  getDurationsForModel,
+  getResolutionsForVideoModel,
+  getAspectRatiosForI2VModel,
+  getDurationsForI2VModel,
+  getResolutionsForI2VModel,
   getEffectsForI2VModel,
   getDefaultEffectForI2VModel,
 } from "../models.js";
@@ -932,11 +937,13 @@ export default function VideoStudio({
   const selectedFamily =
     videoModelCatalog.familyById.get(selectedFamilyId) || defaultFamily;
   const currentFamilyMode = v2vMode ? "v2v" : imageMode ? "i2v" : "t2v";
-  const workflowFamily = getVideoWorkflowFamily(selectedFamilyId);
+  const selectedPickerEntry = videoModelPickerEntryByVariantId.get(selectedModel);
+  const isGroupedPickerEntry = Boolean(selectedPickerEntry?.groupedVideo);
+  const workflowFamily = isGroupedPickerEntry ? getVideoWorkflowFamily(selectedFamilyId) : null;
   const selectedWorkflow = selectedWorkflowId
     ? workflowFamily?.workflowById.get(selectedWorkflowId) || null
     : null;
-  const groupedConfiguration = getGroupedVideoConfiguration(selectedModel);
+  const groupedConfiguration = isGroupedPickerEntry ? getGroupedVideoConfiguration(selectedModel) : null;
   const groupCopyKey = getGroupedVideoCopyKey(selectedFamilyId);
   const providerCopy = copy[groupCopyKey] || copy.seedance;
   const groupCopy = useMemo(() => ({
@@ -970,7 +977,6 @@ export default function VideoStudio({
       workflowMediaDrafts,
     ],
   );
-  const selectedPickerEntry = videoModelPickerEntryByVariantId.get(selectedModel);
   const selectedTool = getSeedanceToolConfiguration(selectedModel);
   const selectedVeoTool = getVeoToolConfiguration(selectedModel);
   const veoContinuation = selectedVeoTool ? getContinuationConfig(selectedModel) : null;
@@ -1226,11 +1232,23 @@ export default function VideoStudio({
   );
   const handleModelParameterChange = useCallback((key, value) => {
     setModelParameterValues((values) => ({ ...values, [key]: value }));
+    if (key === "dynamic_range" && value === "hdr") {
+      const target4k = commonOptions.resolutions.find(
+        (res) => String(res).toLowerCase() === "4k",
+      );
+      if (target4k && String(selectedResolution || "").toLowerCase() !== "4k") {
+        setSelectedResolution(target4k);
+        commonParameterValuesRef.current = {
+          ...commonParameterValuesRef.current,
+          resolution: target4k,
+        };
+      }
+    }
     if (selectedVariant?.model.commonParameterRules || Object.values(selectedVariant?.model.inputs || {}).some((schema) => schema.enum_dependencies)) {
       commonParameterValuesRef.current = { ...commonParameterValuesRef.current, [key]: value };
       applyControlsForModel(selectedModel, imageMode, v2vMode);
     }
-  }, [selectedVariant, selectedModel, imageMode, v2vMode, applyControlsForModel]);
+  }, [selectedVariant, selectedModel, imageMode, v2vMode, applyControlsForModel, commonOptions.resolutions, selectedResolution]);
 
   const applySelectedVariant = useCallback(
     (variant, mode, family, workflowId = null) => {
@@ -1329,27 +1347,30 @@ export default function VideoStudio({
         let restoredFamilyId = defaultFamily.id;
         let restoredResolution = data.selectedResolution;
         if (data.selectedModel) {
+          const legacyRes = typeof data.selectedModel === "string"
+            ? data.selectedModel.match(/-(480p|720p|1080p|4k)$/i)?.[1]
+            : undefined;
           const restored = resolvePersistedVideoWorkflowSelection(
-            migrateSeedanceResolutionSelection(data.selectedModel, data.selectedResolution),
-            data.selectedWorkflowId || null,
-            { hasEndFrame: Boolean(data.uploadedEndImageUrl || data.uploadedImageUrls?.[1]) },
+            data.selectedModel,
+            null,
           );
           if (restored.family && restored.variant) {
             restoredModelId = restored.variant.model.id;
             restoredMode = restored.variant.mode;
-            restoredWorkflowId = restored.workflowId;
+            restoredWorkflowId = null;
             restoredModel = restored.variant.model;
             restoredFamilyId = restored.family.id;
-            const resolutionField = getGroupedVideoResolutionOptions(
-              restoredFamilyId, restoredWorkflowId, restoredModelId, restoredResolution,
-            );
-            // Restore the exact endpoint while respecting the workflow's allowed resolutions.
-            restoredResolution = resolutionField.options.find((option) =>
-              option.modelId === restoredModelId && option.value === resolutionField.value,
-            )?.resolution ?? restoredResolution;
+            const candidateRes = legacyRes || restoredResolution;
+            const resOptions = restoredModel.inputs?.resolution?.enum || [];
+            if (candidateRes && resOptions.length > 0) {
+              const matchedRes = resOptions.find(
+                (opt) => String(opt).toLowerCase() === String(candidateRes).toLowerCase(),
+              );
+              if (matchedRes) restoredResolution = matchedRes;
+            }
             setSelectedModel(restoredModelId);
             setSelectedFamilyId(restored.family.id);
-            setSelectedWorkflowId(restored.workflowId);
+            setSelectedWorkflowId(null);
             setModelParameterValues(
               mergeModelParameterValues(
                 restoredModel,
@@ -1503,45 +1524,14 @@ export default function VideoStudio({
       };
     }
 
-    // Families with explicit workflows only auto-switch from base T2V into
-    // animate_image when an image is selected; other modes stay explicit.
-    const workflowFamilyConfig = getVideoWorkflowFamily(family?.id);
-    if (workflowFamilyConfig) {
-      if (
-        mediaType === "image" &&
-        !selection.selectedWorkflowId &&
-        workflowFamilyConfig.hasBase &&
-        workflowFamilyConfig.workflowById.has("animate_image")
-      ) {
-        const targetVariant = resolveVideoWorkflowVariant(
-          family.id,
-          "animate_image",
-          selection.selectedModel,
-          workflowVariantPreferencesRef.current.get(
-            workflowContextKey(family.id, "animate_image"),
-          ),
-        );
-        if (targetVariant) {
-          return {
-            family,
-            mode: targetVariant.mode || "i2v",
-            workflowId: "animate_image",
-            variant: targetVariant,
-          };
-        }
-      }
-      return null;
-    }
-
+    const entry = videoModelPickerEntryByVariantId.get(selection.selectedModel);
     const targetMode = mediaType === "image" ? "i2v" : mediaType === "video" ? "v2v" : null;
-    if (!targetMode || !family?.supports[targetMode]) return null;
-    const variant = getFamilyVariant(
-      videoModelCatalog,
-      family,
-      targetMode,
-      selection.selectedModel,
-    );
-    return variant ? { family, mode: targetMode, variant } : null;
+    if (!targetMode || (mediaType === "image" && selection.v2vMode)) return null;
+    const pairedVariant = entry?.variantsByMode?.[targetMode];
+    if (pairedVariant && mediaType === "image") {
+      return { family, mode: targetMode, variant: pairedVariant };
+    }
+    return null;
   }, []);
 
   const applyReferenceUrls = useCallback(
@@ -1984,9 +1974,11 @@ export default function VideoStudio({
       if (workflowFamily) return;
       if (isMotionControlSelection(selectedModel, v2vMode)) return;
       if (currentFamilyMode === "t2v" && currentModelCapabilities.image.maxItems > 0) return;
-      const family = videoModelCatalog.familyById.get(selectedFamilyId);
-      const target = getFamilyVariant(videoModelCatalog, family, "t2v", selectedModel);
-      if (target) applyUserSelectedVariant(target, "t2v", family);
+      const t2vTarget = videoModelPickerEntryByVariantId.get(selectedModel)?.variantsByMode?.t2v;
+      if (t2vTarget && currentFamilyMode === "i2v") {
+        const family = videoModelCatalog.familyById.get(selectedFamilyId);
+        applyUserSelectedVariant(t2vTarget, "t2v", family);
+      }
     }
   };
 
@@ -2116,7 +2108,7 @@ export default function VideoStudio({
         : variantsByMode[currentFamilyMode] || defaultVariant;
       if (!target) return;
 
-      const targetWorkflowFamily = getVideoWorkflowFamily(family.id);
+      const targetWorkflowFamily = pickerEntry.groupedVideo ? getVideoWorkflowFamily(family.id) : null;
       if (targetWorkflowFamily) {
         const workflowId = targetWorkflowFamily.base.variantIds.has(target.model.id) ||
           targetWorkflowFamily.unmanagedVariantIds.has(target.model.id)
@@ -2202,6 +2194,16 @@ export default function VideoStudio({
 
   const handleGroupedResolutionChange = useCallback((option) => {
     if (option.disabled) return;
+    const nextRes = String(option.resolution || option.value || "").toLowerCase();
+    if (nextRes !== "4k" && modelParameterValues.dynamic_range === "hdr") {
+      setModelParameterValues((values) =>
+        values.dynamic_range === "hdr" ? { ...values, dynamic_range: "sdr" } : values,
+      );
+      commonParameterValuesRef.current = {
+        ...commonParameterValuesRef.current,
+        dynamic_range: "sdr",
+      };
+    }
     const adjustments = getGroupedVideoSelectionAdjustments({
       currentModelId: selectedModel,
       currentWorkflowId: selectedWorkflowId,
@@ -2213,7 +2215,7 @@ export default function VideoStudio({
     });
     handleGroupedSelection({ selection: option, adjustments }, selectedFamily, selectedWorkflowId);
     setOpenDropdown(null);
-  }, [handleGroupedSelection, selectedFamily, selectedWorkflowId, selectedModel, selectedResolution, activeWorkflowMediaDraft]);
+  }, [handleGroupedSelection, selectedFamily, selectedWorkflowId, selectedModel, selectedResolution, activeWorkflowMediaDraft, modelParameterValues.dynamic_range]);
 
   // ── add to local history ──────────────────────────────────────────────────
   const addToLocalHistory = useCallback((entry) => {
@@ -2380,6 +2382,14 @@ export default function VideoStudio({
         failValidation(copy.errors.enterPromptToGenerate, true);
         return;
       }
+    }
+
+    if (
+      params.dynamic_range === "hdr" &&
+      String(params.resolution || "").toLowerCase() !== "4k"
+    ) {
+      failValidation("HDR is only available at 4K resolution.");
+      return;
     }
 
     if (
@@ -2582,27 +2592,17 @@ export default function VideoStudio({
   const workflowMediaConfig = selectedWorkflowId
     ? getVideoWorkflowMediaConfig(currentModelObj, selectedWorkflowId)
     : null;
-  const canAutoAnimateFromBase = Boolean(
-    !selectedWorkflowId &&
-      workflowFamily?.hasBase &&
-      workflowFamily.workflowById.has("animate_image"),
-  );
+  const pairedI2VVariant = !v2vMode ? selectedPickerEntry?.variantsByMode?.i2v : null;
   const canUploadImageReference = workflowMediaConfig
     ? workflowMediaConfig.imageLimit > 0
-    : canAutoAnimateFromBase
-      ? true
-      : workflowFamily
-        ? currentModelCapabilities.image.maxItems > 0
-        : currentModelCapabilities.image.maxItems > 0 ||
-          (!v2vMode && selectedFamily.supports.i2v);
+    : workflowFamily
+      ? currentModelCapabilities.image.maxItems > 0
+      : currentModelCapabilities.image.maxItems > 0 || Boolean(pairedI2VVariant);
   const imageTargetVariant = workflowFamily
-    ? canAutoAnimateFromBase
-      ? resolveVideoWorkflowVariant(selectedFamilyId, "animate_image", selectedModel) ||
-        selectedVariant
-      : selectedVariant
+    ? selectedVariant
     : currentModelCapabilities.image.maxItems > 0
       ? selectedVariant
-      : getFamilyVariant(videoModelCatalog, selectedFamily, "i2v", selectedModel);
+      : pairedI2VVariant || null;
   const imageUploadCapability = getModelMediaCapabilities(imageTargetVariant?.model).image;
   const imageUploadLimit = workflowMediaConfig
     ? workflowMediaConfig.imageLimit
@@ -3496,7 +3496,12 @@ export default function VideoStudio({
                         ? groupCopy.modes[selectedWorkflowId || "text"]
                         : getVideoWorkflowControlLabel(selectedWorkflow)}
                     </span>
-                    {workflowControlState.kind === "menu" && <FiChevronDown aria-hidden="true" className="shrink-0 text-current/50" />}
+                    {workflowControlState.kind === "menu" && (
+                      <FiChevronDown
+                        aria-hidden="true"
+                        className={`shrink-0 text-current/50 transition-transform ${openDropdown === "workflow" ? "rotate-180" : ""}`}
+                      />
+                    )}
                   </button>
                   {workflowControlState.kind === "menu" && openDropdown === "workflow" && (
                     <PromptPopover
@@ -3504,45 +3509,50 @@ export default function VideoStudio({
                       className="w-full !rounded-lg !p-1.5"
                       fitViewport
                       solid
-                      style={{ maxHeight: groupedConfiguration ? "65vh" : "55vh" }}
+                      style={{ maxHeight: "min(60vh, 360px)" }}
                       onClick={(event) => event.stopPropagation()}
                     >
-                      <PromptPopoverHeader>{copy.dropdowns.source}</PromptPopoverHeader>
                       <div
                         ref={workflowMenuRef}
                         id={workflowMenuId}
                         role="menu"
                         aria-labelledby={workflowControlId}
                         onKeyDown={handleWorkflowMenuKeyDown}
-                        className="flex flex-col gap-1"
+                        className="flex max-h-[min(58vh,340px)] flex-col gap-1 overflow-y-auto custom-scrollbar"
                       >
-                        {(groupedConfiguration ? groupedModes : workflowFamily.workflows).map((workflow) => (
-                          <PromptMenuItem
-                            key={workflow.id || "text"}
-                            selected={selectedWorkflowId === workflow.id}
-                            disabled={workflow.disabled}
-                            wrapDescription={Boolean(groupedConfiguration)}
-                            description={groupedConfiguration && (
-                              <>
-                                {workflow.description}
-                                {workflow.adjustmentDescription && (
-                                  <span className="mt-1 block text-amber-200/85">{workflow.adjustmentDescription}</span>
+                        {(groupedConfiguration ? groupedModes : workflowFamily.workflows).map((workflow) => {
+                          const isSelected = selectedWorkflowId === workflow.id;
+                          return (
+                            <button
+                              key={workflow.id || "text"}
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={isSelected}
+                              disabled={workflow.disabled}
+                              className={`flex min-h-9 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs transition disabled:cursor-not-allowed disabled:opacity-40 ${isSelected ? "bg-[#edff52]/10 text-[#edff52] light:!bg-[#718400]/[0.08] light:!text-[#718400]" : "text-white/75 hover:bg-white/[0.06] hover:text-white light:!text-zinc-700 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"}`}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                if (workflow.id === null) clearWorkflow();
+                                else handleWorkflowSelect(workflow.id);
+                                closeWorkflowMenu(true);
+                              }}
+                            >
+                              <span className="min-w-0">
+                                <span className="block truncate">{workflow.label}</span>
+                                {groupedConfiguration && (workflow.description || workflow.adjustmentDescription) && (
+                                  <span className="mt-0.5 block whitespace-normal text-[10px] leading-relaxed text-white/45 light:!text-zinc-500">
+                                    {workflow.description}
+                                    {workflow.adjustmentDescription && (
+                                      <span className="block text-[#edff52]/75 light:!text-[#718400]">{workflow.adjustmentDescription}</span>
+                                    )}
+                                  </span>
                                 )}
-                              </>
-                            )}
-                            className="disabled:opacity-40 disabled:cursor-not-allowed"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              if (workflow.id === null) clearWorkflow();
-                              else handleWorkflowSelect(workflow.id);
-                              closeWorkflowMenu(true);
-                            }}
-                          >
-                            {workflow.label}
-                          </PromptMenuItem>
-                        ))}
+                              </span>
+                            </button>
+                          );
+                        })}
                         {!groupedConfiguration && selectedWorkflow && workflowFamily?.hasBase && (
-                          <div className="mt-2 border-t border-white/[0.05] pt-2">
+                          <div className="mt-1 border-t border-white/[0.06] pt-1 light:!border-zinc-200">
                             <button
                               type="button"
                               role="menuitemradio"
@@ -3552,7 +3562,7 @@ export default function VideoStudio({
                                 clearWorkflow();
                                 closeWorkflowMenu(true);
                               }}
-                              className="flex min-h-9 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-[11px] font-medium text-white/40 transition-colors hover:bg-white/[0.04] hover:text-white/70 focus:outline-none focus-visible:bg-white/[0.04] focus-visible:text-white/70"
+                              className="flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-white/55 transition hover:bg-white/[0.06] hover:text-white focus:outline-none focus-visible:bg-white/[0.06] focus-visible:text-white light:!text-zinc-600 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"
                             >
                               <FiRotateCcw size={13} aria-hidden="true" />
                               <span>{copy.dropdowns.baseGeneration}</span>

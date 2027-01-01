@@ -372,40 +372,22 @@ export function inferVideoWorkflowId(
   return ids[0] || null;
 }
 
+const LEGACY_RESOLUTION_SUFFIX_RE = /^((?:happy-horse-(?:1(?:\.1)?)-(?:text-to-video|image-to-video|reference-to-video|video-edit))|(?:seedance-2\.5(?:-(?:intl|spicy))?-(?:text-to-video|image-to-video|first-last-frame|omni-reference|video-edit|video-extend))|(?:seedance-2-vip-(?:text-to-video|image-to-video|first-last-frame|omni-reference)(?:-fast)?)|(?:seedance-2-vip-extend)|(?:seedance-2-(?:t2v|i2v|omni-reference)))-(?:480p|720p|1080p|4k)$/i;
+
+export function normalizeLegacyVideoVariantId(variantId) {
+  if (typeof variantId !== "string") return variantId;
+  const match = variantId.match(LEGACY_RESOLUTION_SUFFIX_RE);
+  return match ? match[1] : variantId;
+}
+
 export function resolvePersistedVideoWorkflowSelection(
   variantId,
-  storedWorkflowId = null,
-  { hasEndFrame = false } = {},
+  _storedWorkflowId = null,
 ) {
-  const family = videoModelCatalog.familyByVariantId.get(variantId) || null;
-  const variant = videoModelCatalog.variantById.get(variantId) || null;
-  const workflowFamily = family ? getVideoWorkflowFamily(family.id) : null;
-  if (!family || !variant || !workflowFamily || variant.model.requiresRequestId) {
-    return { family, variant, workflowId: null };
-  }
-
-  const storedWorkflow = workflowFamily.workflowById.get(storedWorkflowId);
-  const workflowId = storedWorkflow?.variantIds.has(variantId)
-    ? storedWorkflowId
-    : inferVideoWorkflowId(family.id, variantId, { hasEndFrame });
-  if (!workflowId) {
-    if (workflowFamily.unmanagedVariantIds.has(variantId)) {
-      return { family, variant, workflowId: null };
-    }
-    const baseVariant = resolveVideoBaseVariant(family.id, variantId);
-    return {
-      family,
-      variant: baseVariant || variant,
-      workflowId: null,
-    };
-  }
-
-  const resolved = resolveVideoWorkflowVariant(family.id, workflowId, variantId);
-  return {
-    family,
-    variant: resolved || variant,
-    workflowId: resolved ? workflowId : null,
-  };
+  const normalizedVariantId = normalizeLegacyVideoVariantId(variantId);
+  const family = videoModelCatalog.familyByVariantId.get(normalizedVariantId) || null;
+  const variant = videoModelCatalog.variantById.get(normalizedVariantId) || null;
+  return { family, variant, workflowId: null };
 }
 
 export function getVideoWorkflowMediaConfig(model, workflowId) {

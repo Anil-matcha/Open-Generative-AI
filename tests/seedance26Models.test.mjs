@@ -5,77 +5,60 @@ import {
   audioModels,
   getAudioModelById,
   getV2VModelById,
+  getVideoModelById,
 } from "../packages/studio/src/models.js";
-import { videoModelMenuEntries } from "../packages/studio/src/modelFamilies.js";
 import {
-  getGroupedVideoResolutionOptions,
-  planGroupedVideoSelection,
-} from "../packages/studio/src/groupedVideoParameters.js";
-import {
-  getVideoWorkflowMediaSlots,
-  resolveVideoBaseVariant,
-  resolveVideoWorkflowVariant,
-} from "../packages/studio/src/videoWorkflows.js";
+  videoModelMenuEntries,
+  videoModelMenuEntryByVariantId,
+} from "../packages/studio/src/modelFamilies.js";
 import {
   getVideoToolOptionDefinitions,
   getVideoToolPresentation,
 } from "../packages/studio/src/videoToolCapabilities.js";
 
-test("Seedance 2.6 groups all 36 endpoints under a single menu entry", () => {
+test("Seedance 2.6 displays per-tier entries pairing T2V + I2V and keeps FLF/Ref/Edit/Extend separate", () => {
   const seedance26Entries = videoModelMenuEntries.filter(
     (entry) => entry.family?.id === "seedance-2.6",
   );
-  assert.equal(seedance26Entries.length, 1);
-  assert.equal(seedance26Entries[0].name, "Seedance 2.6");
-  assert.equal(seedance26Entries[0].variantIds.size, 36);
-});
+  // 6 paired T2V+I2V tiers + 6 FLF + 6 Ref + 6 Edit + 6 Extend = 30 entries
+  assert.equal(seedance26Entries.length, 30);
+  assert.equal(seedance26Entries.every((entry) => !entry.groupedVideo), true);
 
-test("Seedance 2.6 resolves T2V <-> I2V while preserving profile and speed", () => {
   const pairs = [
-    ["seedance-2.6-text-to-video", "seedance-2.6-image-to-video"],
-    ["seedance-2.6-intl-text-to-video", "seedance-2.6-intl-image-to-video"],
-    ["seedance-2.6-spicy-text-to-video", "seedance-2.6-spicy-image-to-video"],
-    ["seedance-2.6-flash-text-to-video", "seedance-2.6-flash-image-to-video"],
-    ["seedance-2.6-flash-intl-text-to-video", "seedance-2.6-flash-intl-image-to-video"],
-    ["seedance-2.6-flash-spicy-text-to-video", "seedance-2.6-flash-spicy-image-to-video"],
+    ["seedance-2.6-text-to-video", "seedance-2.6-image-to-video", "Seedance 2.6"],
+    ["seedance-2.6-intl-text-to-video", "seedance-2.6-intl-image-to-video", "Seedance 2.6 Intl"],
+    ["seedance-2.6-spicy-text-to-video", "seedance-2.6-spicy-image-to-video", "Seedance 2.6 Spicy"],
+    ["seedance-2.6-flash-text-to-video", "seedance-2.6-flash-image-to-video", "Seedance 2.6 Flash"],
+    ["seedance-2.6-flash-intl-text-to-video", "seedance-2.6-flash-intl-image-to-video", "Seedance 2.6 Flash Intl"],
+    ["seedance-2.6-flash-spicy-text-to-video", "seedance-2.6-flash-spicy-image-to-video", "Seedance 2.6 Flash Spicy"],
   ];
 
-  for (const [t2vId, i2vId] of pairs) {
-    const animateVariant = resolveVideoWorkflowVariant("seedance-2.6", "animate_image", t2vId);
-    assert.equal(animateVariant?.model.id, i2vId);
-    const baseVariant = resolveVideoBaseVariant("seedance-2.6", i2vId);
-    assert.equal(baseVariant?.model.id, t2vId);
+  for (const [t2vId, i2vId, expectedName] of pairs) {
+    const entry = videoModelMenuEntryByVariantId.get(t2vId);
+    assert.ok(entry);
+    assert.equal(entry.name, expectedName);
+    assert.equal(videoModelMenuEntryByVariantId.get(i2vId), entry);
+    assert.equal(entry.variantsByMode.t2v?.model.id, t2vId);
+    assert.equal(entry.variantsByMode.i2v?.model.id, i2vId);
   }
 });
 
-test("Seedance 2.6 supports native resolution options per speed and optional end frame on extend", () => {
-  const stdRes = getGroupedVideoResolutionOptions(
-    "seedance-2.6",
-    null,
-    "seedance-2.6-text-to-video",
-    "720p",
+test("Legacy Seedance resolution-suffixed variants are hidden while bare endpoints expose native resolution", () => {
+  const legacyInMenu = videoModelMenuEntries.filter((entry) =>
+    /^(?:seedance-2\.5|seedance-2-vip|seedance-2-).*-(?:480p|1080p|4k)$/.test(
+      entry.defaultVariant?.model.id || "",
+    ),
   );
-  assert.deepEqual(stdRes.options.map((option) => option.value), ["720p", "1080p", "4k"]);
+  assert.equal(legacyInMenu.length, 0);
 
-  const flashRes = getGroupedVideoResolutionOptions(
-    "seedance-2.6",
-    null,
-    "seedance-2.6-flash-text-to-video",
-    "720p",
+  assert.deepEqual(
+    getVideoModelById("seedance-2.5-text-to-video")?.inputs?.resolution?.enum,
+    ["480p", "720p", "1080p", "4k"],
   );
-  assert.deepEqual(flashRes.options.map((option) => option.value), ["480p", "720p", "1080p"]);
-
-  const planFlash = planGroupedVideoSelection({
-    familyId: "seedance-2.6",
-    workflowId: "animate_image",
-    currentModelId: "seedance-2.6-spicy-image-to-video",
-    changes: { speed: "fast" },
-  });
-  assert.equal(planFlash?.selection.modelId, "seedance-2.6-flash-spicy-image-to-video");
-
-  const extendModel = getV2VModelById("seedance-2.6-video-extend");
-  const extendSlots = getVideoWorkflowMediaSlots(extendModel, "extend_uploaded_video");
-  assert.equal(extendSlots.some((slot) => slot.id === "endFrame" && slot.field === "last_image"), true);
+  assert.deepEqual(
+    getVideoModelById("seedance-2-vip-text-to-video")?.inputs?.resolution?.enum,
+    ["720p", "1080p", "4k"],
+  );
 });
 
 test("Seed Audio 1.5 video translation and dubbing expose expected inputs", () => {

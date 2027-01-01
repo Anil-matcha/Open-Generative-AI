@@ -405,12 +405,24 @@
       "spicy": {
         "label": "Spicy",
         "description": ""
+      },
+      "prime_spicy": {
+        "label": "Prime Spicy",
+        "description": ""
       }
     },
     "durationLabels": {
       "0": "原视频时长（最多 10 秒）"
     },
     "fields": {
+      "dynamic_range": {
+        "title": "动态范围",
+        "description": "SDR（默认）或 HDR。HDR 仅支持 4K 分辨率并输出 10-bit H.265 MP4。",
+        "optionLabels": {
+          "sdr": "SDR",
+          "hdr": "HDR"
+        }
+      },
       "enable_audio": {
         "title": "生成音频",
         "description": ""

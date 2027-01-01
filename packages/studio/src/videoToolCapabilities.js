@@ -192,6 +192,13 @@ const HAPPY_HORSE_EDIT_TOOL_IDS = Object.freeze([
   "happy-horse-1.1-video-edit-720p",
 ]);
 
+const HAPPY_WAN_EDIT_TOOL_IDS = Object.freeze([
+  "happywan-video-edit",
+  "happywan-prime-video-edit",
+  "happywan-spicy-video-edit",
+  "happywan-prime-spicy-video-edit",
+]);
+
 const REQUIRED_EDIT_TOOL_IDS = Object.freeze([
   ...KLING_EDIT_TOOL_IDS,
   "gemini-omni-video-edit",
@@ -199,6 +206,7 @@ const REQUIRED_EDIT_TOOL_IDS = Object.freeze([
   "wan2.2-edit-video",
   "wan2.7-video-edit",
   ...HAPPY_HORSE_EDIT_TOOL_IDS,
+  ...HAPPY_WAN_EDIT_TOOL_IDS,
 ]);
 
 const REQUIRED_EXTEND_TOOL_IDS = Object.freeze([
@@ -207,6 +215,13 @@ const REQUIRED_EXTEND_TOOL_IDS = Object.freeze([
   "wan2.2-spicy-video-extend",
   "wan2.7-video-extend",
   "pixverse-v6-extend",
+]);
+
+const OPTIONAL_EXTEND_TOOL_IDS = Object.freeze([
+  "happywan-extend",
+  "happywan-prime-extend",
+  "happywan-spicy-extend",
+  "happywan-prime-spicy-extend",
 ]);
 
 const KLING_ASPECT_RATIO_TOOL_IDS = new Set([
@@ -241,6 +256,14 @@ for (const id of REQUIRED_EXTEND_TOOL_IDS) {
   VIDEO_TOOL_OVERRIDES[id] = {
     hasPrompt: true,
     promptRequired: true,
+    operation: "extend",
+  };
+}
+
+for (const id of OPTIONAL_EXTEND_TOOL_IDS) {
+  VIDEO_TOOL_OVERRIDES[id] = {
+    hasPrompt: true,
+    promptRequired: false,
     operation: "extend",
   };
 }

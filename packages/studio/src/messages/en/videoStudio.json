@@ -405,12 +405,24 @@
       "spicy": {
         "label": "Spicy",
         "description": ""
+      },
+      "prime_spicy": {
+        "label": "Prime Spicy",
+        "description": ""
       }
     },
     "durationLabels": {
       "0": "Source length (up to 10s)"
     },
     "fields": {
+      "dynamic_range": {
+        "title": "Dynamic range",
+        "description": "SDR (default) or HDR. HDR is only available at 4K and outputs 10-bit H.265 MP4.",
+        "optionLabels": {
+          "sdr": "SDR",
+          "hdr": "HDR"
+        }
+      },
       "enable_audio": {
         "title": "Generate audio",
         "description": ""

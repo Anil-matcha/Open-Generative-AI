@@ -5449,7 +5449,12 @@ export const t2vModels = [
     "id": "happywan-spicy-text-to-video",
     "name": "HappyWan Spicy",
     "endpoint": "happywan-spicy-text-to-video",
-    "family": "happywan-spicy",
+    "family": "happywan",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
     "inputs": {
       "prompt": {
         "type": "string",
@@ -5506,8 +5511,8 @@ export const t2vModels = [
         "default": true
       }
     },
-    "provider": "muapi",
-    "provider_name": "MuAPI",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
     "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/wan2.6-text-to-video.avif",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/wan2.6-text-to-video.mp4"
   },
@@ -7442,6 +7447,17 @@ export const t2vModels = [
         "title": "Quality",
         "type": "string",
         "default": "basic"
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheaper than 720p.",
+        "enum": [
+          "480p",
+          "720p"
+        ],
+        "default": "720p"
       }
     },
     "provider": "bytedance",
@@ -8042,6 +8058,18 @@ export const t2vModels = [
         "name": "high_bitrate",
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 720p is cheapest, 4K is most expensive.",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
       }
     },
     "provider": "bytedance",
@@ -8094,6 +8122,18 @@ export const t2vModels = [
         "name": "high_bitrate",
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 720p is cheapest, 4K is most expensive.",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
       }
     },
     "provider": "bytedance",
@@ -8729,6 +8769,17 @@ export const t2vModels = [
         "type": "string",
         "name": "quality",
         "default": "basic"
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 720p is cheapest, 1080p is most expensive.",
+        "enum": [
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
       }
     },
     "provider": "bytedance",
@@ -9232,6 +9283,19 @@ export const t2vModels = [
         "name": "high_bitrate",
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
       }
     },
     "provider": "bytedance",
@@ -10258,6 +10322,19 @@ export const t2vModels = [
         "name": "high_bitrate",
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
       }
     },
     "provider": "bytedance",
@@ -13219,6 +13296,251 @@ export const t2vModels = [
     "provider_name": "ByteDance",
     "image_url": "https://cdn.muapi.ai/assets/e1f8d4d1-d287-4737-81e6-1ed7f8ac46ed.avif",
     "example_url": "https://cdn.muapi.ai/assets/e1f8d4d1-d287-4737-81e6-1ed7f8ac46ed.avif"
+  }
+,
+  {
+    "id": "happywan-text-to-video",
+    "name": "HappyWan",
+    "endpoint": "happywan-text-to-video",
+    "family": "happywan",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and sound.",
+        "examples": [
+          "A red vintage tram climbs a steep street in Lisbon at golden hour, passengers waving from the windows. Cinematic, smooth tracking shot."
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio. `adaptive` picks the ratio from the inputs and prompt.",
+        "enum": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ],
+        "default": "16:9"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.05/s at 480p, $0.10/s at 720p, $0.20/s at 1080p.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Length in seconds: a whole number from 2 to 45, or -1 to let the model choose (billed on the chosen length). The slider covers 2-45; the API also accepts -1.",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan text to video: cinematic clips up to 45 seconds with native audio, 480p to 1080p.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/f918c574-6206-4d32-8a62-de211e15ac77.avif",
+    "example_url": "https://cdn.muapi.ai/assets/f918c574-6206-4d32-8a62-de211e15ac77.avif"
+  },
+  {
+    "id": "happywan-prime-text-to-video",
+    "name": "HappyWan Prime",
+    "endpoint": "happywan-prime-text-to-video",
+    "family": "happywan",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and sound.",
+        "examples": [
+          "A red vintage tram climbs a steep street in Lisbon at golden hour, passengers waving from the windows. Cinematic, smooth tracking shot."
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio. `adaptive` picks the ratio from the inputs and prompt.",
+        "enum": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16",
+          "UHD",
+          "DCI"
+        ],
+        "default": "16:9"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.075/s at 480p, $0.15/s at 720p, $0.30/s at 1080p, $0.55/s at 4K (SDR) and $0.633/s at 4K HDR.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4K"
+        ],
+        "default": "720p"
+      },
+      "dynamic_range": {
+        "title": "Dynamic Range",
+        "name": "dynamic_range",
+        "type": "string",
+        "description": "`sdr` (default) or `hdr`. HDR is only available at 4K and outputs 10-bit H.265 MP4.",
+        "enum": [
+          "sdr",
+          "hdr"
+        ],
+        "default": "sdr"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Length in seconds: a whole number from 2 to 45, or -1 to let the model choose (billed on the chosen length). The slider covers 2-45; the API also accepts -1.",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan Prime text to video: cinematic clips up to 45 seconds with native audio, 480p to 4K (SDR and HDR).",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/e4ef37d6-93d4-4518-89b2-e920a35a8d51.avif",
+    "example_url": "https://cdn.muapi.ai/assets/e4ef37d6-93d4-4518-89b2-e920a35a8d51.avif"
+  },
+  {
+    "id": "happywan-prime-spicy-text-to-video",
+    "name": "HappyWan Prime Spicy",
+    "endpoint": "happywan-prime-spicy-text-to-video",
+    "family": "happywan",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and sound.",
+        "examples": [
+          "A red vintage tram climbs a steep street in Lisbon at golden hour, passengers waving from the windows. Cinematic, smooth tracking shot."
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio. `adaptive` picks the ratio from the inputs and prompt.",
+        "enum": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16",
+          "UHD",
+          "DCI"
+        ],
+        "default": "16:9"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.08625/s at 480p, $0.1725/s at 720p, $0.345/s at 1080p, $0.6325/s at 4K (SDR) and $0.728/s at 4K HDR.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4K"
+        ],
+        "default": "720p"
+      },
+      "dynamic_range": {
+        "title": "Dynamic Range",
+        "name": "dynamic_range",
+        "type": "string",
+        "description": "`sdr` (default) or `hdr`. HDR is only available at 4K and outputs 10-bit H.265 MP4.",
+        "enum": [
+          "sdr",
+          "hdr"
+        ],
+        "default": "sdr"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Length in seconds: a whole number from 2 to 45, or -1 to let the model choose (billed on the chosen length). The slider covers 2-45; the API also accepts -1.",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan Prime Spicy text to video: cinematic clips up to 45 seconds with native audio, 480p to 4K (SDR and HDR).",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/becbf4f9-be57-4174-8847-8a003fccb3e4.avif",
+    "example_url": "https://cdn.muapi.ai/assets/becbf4f9-be57-4174-8847-8a003fccb3e4.avif"
   }
 ];
 
@@ -19001,7 +19323,7 @@ export const i2vModels = [
     "id": "happywan-spicy-image-to-video",
     "name": "HappyWan Spicy",
     "endpoint": "happywan-spicy-image-to-video",
-    "family": "happywan-spicy",
+    "family": "happywan",
     "imageField": "image_url",
     "lastImageField": "last_image",
     "hasPrompt": true,
@@ -19076,8 +19398,8 @@ export const i2vModels = [
         "default": true
       }
     },
-    "provider": "muapi",
-    "provider_name": "MuAPI",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
     "image_url": "https://cdn.muapi.ai/assets/aecebab9-1721-4790-99a2-42ecb99830f1.avif",
     "example_url": "https://cdn.muapi.ai/assets/aecebab9-1721-4790-99a2-42ecb99830f1.avif"
   },
@@ -22407,6 +22729,17 @@ export const i2vModels = [
         "title": "Quality",
         "type": "string",
         "default": "basic"
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheaper than 720p.",
+        "enum": [
+          "480p",
+          "720p"
+        ],
+        "default": "720p"
       }
     },
     "provider": "bytedance",
@@ -22642,6 +22975,19 @@ export const i2vModels = [
         "minValue": 4,
         "maxValue": 15,
         "step": 1
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Choose 480p, 720p, 1080p, or 4k; price scales with the resolution chosen.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
       }
     },
     "provider": "bytedance",
@@ -23663,6 +24009,18 @@ export const i2vModels = [
         "name": "high_bitrate",
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 720p is cheapest, 4K is most expensive.",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
       }
     },
     "provider": "bytedance",
@@ -23733,6 +24091,18 @@ export const i2vModels = [
         "name": "high_bitrate",
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 720p is cheapest, 4K is most expensive.",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
       }
     },
     "provider": "bytedance",
@@ -23806,6 +24176,18 @@ export const i2vModels = [
         "name": "high_bitrate",
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 720p is cheapest, 4K is most expensive.",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
       }
     },
     "provider": "bytedance",
@@ -23967,7 +24349,19 @@ export const i2vModels = [
         "maxValue": 15,
         "step": 1
       },
-      "high_bitrate": SEEDANCE_HIGH_BITRATE_INPUT
+      "high_bitrate": SEEDANCE_HIGH_BITRATE_INPUT,
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 720p is cheapest, 4K is most expensive.",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
     },
     "provider": "bytedance",
     "provider_name": "ByteDance",
@@ -24055,7 +24449,19 @@ export const i2vModels = [
         "maxValue": 15,
         "step": 1
       },
-      "high_bitrate": SEEDANCE_HIGH_BITRATE_INPUT
+      "high_bitrate": SEEDANCE_HIGH_BITRATE_INPUT,
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 720p is cheapest, 4K is most expensive.",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
     },
     "provider": "bytedance",
     "provider_name": "ByteDance",
@@ -25752,7 +26158,20 @@ export const i2vModels = [
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
       },
-      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT
+      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT,
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
     },
     "provider": "bytedance",
     "provider_name": "ByteDance",
@@ -26499,7 +26918,20 @@ export const i2vModels = [
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
       },
-      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT
+      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT,
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
     },
     "provider": "bytedance",
     "provider_name": "ByteDance",
@@ -26670,6 +27102,19 @@ export const i2vModels = [
         "name": "high_bitrate",
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
       }
     },
     "provider": "bytedance",
@@ -28037,7 +28482,20 @@ export const i2vModels = [
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
       },
-      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT
+      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT,
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
     },
     "provider": "bytedance",
     "provider_name": "ByteDance",
@@ -28483,7 +28941,20 @@ export const i2vModels = [
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
       },
-      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT
+      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT,
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
     },
     "provider": "bytedance",
     "provider_name": "ByteDance",
@@ -28551,7 +29022,20 @@ export const i2vModels = [
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
       },
-      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT
+      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT,
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
     },
     "provider": "bytedance",
     "provider_name": "ByteDance",
@@ -29062,6 +29546,19 @@ export const i2vModels = [
         "name": "high_bitrate",
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
       }
     },
     "provider": "bytedance",
@@ -29165,6 +29662,19 @@ export const i2vModels = [
         "name": "high_bitrate",
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
       }
     },
     "provider": "bytedance",
@@ -36718,6 +37228,751 @@ export const i2vModels = [
     "image_url": "https://cdn.muapi.ai/assets/c5e97932-bd5a-46e3-b75d-720451e59b5f.avif",
     "example_url": "https://cdn.muapi.ai/assets/c5e97932-bd5a-46e3-b75d-720451e59b5f.avif"
   }
+,
+  {
+    "id": "happywan-image-to-video",
+    "name": "HappyWan",
+    "endpoint": "happywan-image-to-video",
+    "family": "happywan",
+    "imageField": "image_url",
+    "lastImageField": "last_image",
+    "hasPrompt": true,
+    "promptRequired": false,
+    "required": [
+      "image_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and sound.",
+        "examples": [
+          "The girl slowly turns toward the camera and smiles as the light shifts from cool to warm."
+        ]
+      },
+      "image_url": {
+        "title": "First Frame",
+        "name": "image_url",
+        "type": "string",
+        "description": "URL of the first-frame image (JPG, PNG, WEBP or BMP).",
+        "field": "image"
+      },
+      "last_image": {
+        "title": "Last Frame",
+        "name": "last_image",
+        "type": "string",
+        "description": "Optional URL of the last-frame image (JPG, PNG, WEBP or BMP).",
+        "field": "image"
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio. `adaptive` picks the ratio from the inputs and prompt.",
+        "enum": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ],
+        "default": "adaptive"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.05/s at 480p, $0.10/s at 720p, $0.20/s at 1080p.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Length in seconds: a whole number from 2 to 45, or -1 to let the model choose (billed on the chosen length). The slider covers 2-45; the API also accepts -1.",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan image to video: animate a first frame, optionally ending on a last frame, with native audio.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/fa59a244-9114-4c10-b234-15ecb63fa3d7.avif",
+    "example_url": "https://cdn.muapi.ai/assets/fa59a244-9114-4c10-b234-15ecb63fa3d7.avif"
+  },
+  {
+    "id": "happywan-reference-to-video",
+    "name": "HappyWan",
+    "endpoint": "happywan-reference-to-video",
+    "family": "happywan",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the video. Refer to references in array order as Image1, Image2, Video1, Audio1 and so on.",
+        "examples": [
+          "The woman in Image1 walks into the cafe in Image2 and sings along to Audio1, the camera slowly circling her."
+        ]
+      },
+      "images_list": {
+        "title": "Reference Images",
+        "name": "images_list",
+        "type": "array",
+        "description": "Up to 10 reference images (JPG, PNG, WEBP or BMP).",
+        "field": "images_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "videos_list": {
+        "title": "Reference Videos",
+        "name": "videos_list",
+        "type": "array",
+        "description": "Up to 5 reference videos (MP4 or MOV). Input video seconds are billed.",
+        "field": "videos_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Reference Audio",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Up to 5 reference audio files (MP3 or WAV).",
+        "field": "audios_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio. `adaptive` picks the ratio from the inputs and prompt.",
+        "enum": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ],
+        "default": "adaptive"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.05/s at 480p, $0.10/s at 720p, $0.20/s at 1080p.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Length in seconds: a whole number from 2 to 45, or -1 to let the model choose (billed on the chosen length). The slider covers 2-45; the API also accepts -1.",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan reference to video: guide a clip with up to 10 images, 5 videos and 5 audio files, referred to in the prompt as Image1, Video1, Audio1.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/fac35a2c-c43e-49a6-b5aa-a44333649719.avif",
+    "example_url": "https://cdn.muapi.ai/assets/fac35a2c-c43e-49a6-b5aa-a44333649719.avif"
+  },
+  {
+    "id": "happywan-prime-image-to-video",
+    "name": "HappyWan Prime",
+    "endpoint": "happywan-prime-image-to-video",
+    "family": "happywan",
+    "imageField": "image_url",
+    "lastImageField": "last_image",
+    "hasPrompt": true,
+    "promptRequired": false,
+    "required": [
+      "image_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and sound.",
+        "examples": [
+          "The girl slowly turns toward the camera and smiles as the light shifts from cool to warm."
+        ]
+      },
+      "image_url": {
+        "title": "First Frame",
+        "name": "image_url",
+        "type": "string",
+        "description": "URL of the first-frame image (JPG, PNG, WEBP or BMP).",
+        "field": "image"
+      },
+      "last_image": {
+        "title": "Last Frame",
+        "name": "last_image",
+        "type": "string",
+        "description": "Optional URL of the last-frame image (JPG, PNG, WEBP or BMP).",
+        "field": "image"
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio. `adaptive` picks the ratio from the inputs and prompt.",
+        "enum": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ],
+        "default": "adaptive"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.075/s at 480p, $0.15/s at 720p, $0.30/s at 1080p, $0.55/s at 4K (SDR) and $0.633/s at 4K HDR.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4K"
+        ],
+        "default": "720p"
+      },
+      "dynamic_range": {
+        "title": "Dynamic Range",
+        "name": "dynamic_range",
+        "type": "string",
+        "description": "`sdr` (default) or `hdr`. HDR is only available at 4K and outputs 10-bit H.265 MP4.",
+        "enum": [
+          "sdr",
+          "hdr"
+        ],
+        "default": "sdr"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Length in seconds: a whole number from 2 to 45, or -1 to let the model choose (billed on the chosen length). The slider covers 2-45; the API also accepts -1.",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan Prime image to video: animate a first frame, optionally ending on a last frame, with native audio.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/e7ee8ae1-eded-4285-8454-a18f8a95a360.avif",
+    "example_url": "https://cdn.muapi.ai/assets/e7ee8ae1-eded-4285-8454-a18f8a95a360.avif"
+  },
+  {
+    "id": "happywan-prime-reference-to-video",
+    "name": "HappyWan Prime",
+    "endpoint": "happywan-prime-reference-to-video",
+    "family": "happywan",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the video. Refer to references in array order as Image1, Image2, Video1, Audio1 and so on.",
+        "examples": [
+          "The woman in Image1 walks into the cafe in Image2 and sings along to Audio1, the camera slowly circling her."
+        ]
+      },
+      "images_list": {
+        "title": "Reference Images",
+        "name": "images_list",
+        "type": "array",
+        "description": "Up to 10 reference images (JPG, PNG, WEBP or BMP).",
+        "field": "images_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "videos_list": {
+        "title": "Reference Videos",
+        "name": "videos_list",
+        "type": "array",
+        "description": "Up to 5 reference videos (MP4 or MOV). Input video seconds are billed.",
+        "field": "videos_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Reference Audio",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Up to 5 reference audio files (MP3 or WAV).",
+        "field": "audios_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio. `adaptive` picks the ratio from the inputs and prompt.",
+        "enum": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16",
+          "UHD",
+          "DCI"
+        ],
+        "default": "adaptive"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.075/s at 480p, $0.15/s at 720p, $0.30/s at 1080p, $0.55/s at 4K (SDR) and $0.633/s at 4K HDR.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4K"
+        ],
+        "default": "720p"
+      },
+      "dynamic_range": {
+        "title": "Dynamic Range",
+        "name": "dynamic_range",
+        "type": "string",
+        "description": "`sdr` (default) or `hdr`. HDR is only available at 4K and outputs 10-bit H.265 MP4.",
+        "enum": [
+          "sdr",
+          "hdr"
+        ],
+        "default": "sdr"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Length in seconds: a whole number from 2 to 45, or -1 to let the model choose (billed on the chosen length). The slider covers 2-45; the API also accepts -1.",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan Prime reference to video: guide a clip with up to 10 images, 5 videos and 5 audio files, referred to in the prompt as Image1, Video1, Audio1.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/e72e9ee4-412e-4681-87c2-91b6b441a77c.avif",
+    "example_url": "https://cdn.muapi.ai/assets/e72e9ee4-412e-4681-87c2-91b6b441a77c.avif"
+  },
+  {
+    "id": "happywan-spicy-reference-to-video",
+    "name": "HappyWan Spicy",
+    "endpoint": "happywan-spicy-reference-to-video",
+    "family": "happywan",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the video. Refer to references in array order as Image1, Image2, Video1, Audio1 and so on.",
+        "examples": [
+          "The woman in Image1 walks into the cafe in Image2 and sings along to Audio1, the camera slowly circling her."
+        ]
+      },
+      "images_list": {
+        "title": "Reference Images",
+        "name": "images_list",
+        "type": "array",
+        "description": "Up to 10 reference images (JPG, PNG, WEBP or BMP).",
+        "field": "images_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "videos_list": {
+        "title": "Reference Videos",
+        "name": "videos_list",
+        "type": "array",
+        "description": "Up to 5 reference videos (MP4 or MOV). Input video seconds are billed.",
+        "field": "videos_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Reference Audio",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Up to 5 reference audio files (MP3 or WAV).",
+        "field": "audios_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio. `adaptive` picks the ratio from the inputs and prompt.",
+        "enum": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ],
+        "default": "adaptive"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.0575/s at 480p, $0.115/s at 720p, $0.23/s at 1080p.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Length in seconds: a whole number from 2 to 45, or -1 to let the model choose (billed on the chosen length). The slider covers 2-45; the API also accepts -1.",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan Spicy reference to video: guide a clip with up to 10 images, 5 videos and 5 audio files, referred to in the prompt as Image1, Video1, Audio1.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/b72a5cb2-b672-4622-9c9f-a80f1b5ea1de.avif",
+    "example_url": "https://cdn.muapi.ai/assets/b72a5cb2-b672-4622-9c9f-a80f1b5ea1de.avif"
+  },
+  {
+    "id": "happywan-prime-spicy-image-to-video",
+    "name": "HappyWan Prime Spicy",
+    "endpoint": "happywan-prime-spicy-image-to-video",
+    "family": "happywan",
+    "imageField": "image_url",
+    "lastImageField": "last_image",
+    "hasPrompt": true,
+    "promptRequired": false,
+    "required": [
+      "image_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and sound.",
+        "examples": [
+          "The girl slowly turns toward the camera and smiles as the light shifts from cool to warm."
+        ]
+      },
+      "image_url": {
+        "title": "First Frame",
+        "name": "image_url",
+        "type": "string",
+        "description": "URL of the first-frame image (JPG, PNG, WEBP or BMP).",
+        "field": "image"
+      },
+      "last_image": {
+        "title": "Last Frame",
+        "name": "last_image",
+        "type": "string",
+        "description": "Optional URL of the last-frame image (JPG, PNG, WEBP or BMP).",
+        "field": "image"
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio. `adaptive` picks the ratio from the inputs and prompt.",
+        "enum": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16"
+        ],
+        "default": "adaptive"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.08625/s at 480p, $0.1725/s at 720p, $0.345/s at 1080p, $0.6325/s at 4K (SDR) and $0.728/s at 4K HDR.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4K"
+        ],
+        "default": "720p"
+      },
+      "dynamic_range": {
+        "title": "Dynamic Range",
+        "name": "dynamic_range",
+        "type": "string",
+        "description": "`sdr` (default) or `hdr`. HDR is only available at 4K and outputs 10-bit H.265 MP4.",
+        "enum": [
+          "sdr",
+          "hdr"
+        ],
+        "default": "sdr"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Length in seconds: a whole number from 2 to 45, or -1 to let the model choose (billed on the chosen length). The slider covers 2-45; the API also accepts -1.",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan Prime Spicy image to video: animate a first frame, optionally ending on a last frame, with native audio.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/c06500e1-88fe-47b6-a966-37985218351a.avif",
+    "example_url": "https://cdn.muapi.ai/assets/c06500e1-88fe-47b6-a966-37985218351a.avif"
+  },
+  {
+    "id": "happywan-prime-spicy-reference-to-video",
+    "name": "HappyWan Prime Spicy",
+    "endpoint": "happywan-prime-spicy-reference-to-video",
+    "family": "happywan",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the video. Refer to references in array order as Image1, Image2, Video1, Audio1 and so on.",
+        "examples": [
+          "The woman in Image1 walks into the cafe in Image2 and sings along to Audio1, the camera slowly circling her."
+        ]
+      },
+      "images_list": {
+        "title": "Reference Images",
+        "name": "images_list",
+        "type": "array",
+        "description": "Up to 10 reference images (JPG, PNG, WEBP or BMP).",
+        "field": "images_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "videos_list": {
+        "title": "Reference Videos",
+        "name": "videos_list",
+        "type": "array",
+        "description": "Up to 5 reference videos (MP4 or MOV). Input video seconds are billed.",
+        "field": "videos_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Reference Audio",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Up to 5 reference audio files (MP3 or WAV).",
+        "field": "audios_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio. `adaptive` picks the ratio from the inputs and prompt.",
+        "enum": [
+          "adaptive",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16",
+          "UHD",
+          "DCI"
+        ],
+        "default": "adaptive"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.08625/s at 480p, $0.1725/s at 720p, $0.345/s at 1080p, $0.6325/s at 4K (SDR) and $0.728/s at 4K HDR.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4K"
+        ],
+        "default": "720p"
+      },
+      "dynamic_range": {
+        "title": "Dynamic Range",
+        "name": "dynamic_range",
+        "type": "string",
+        "description": "`sdr` (default) or `hdr`. HDR is only available at 4K and outputs 10-bit H.265 MP4.",
+        "enum": [
+          "sdr",
+          "hdr"
+        ],
+        "default": "sdr"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Length in seconds: a whole number from 2 to 45, or -1 to let the model choose (billed on the chosen length). The slider covers 2-45; the API also accepts -1.",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan Prime Spicy reference to video: guide a clip with up to 10 images, 5 videos and 5 audio files, referred to in the prompt as Image1, Video1, Audio1.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/c6512f20-d20d-4f58-a541-3dfcc86d1e1f.avif",
+    "example_url": "https://cdn.muapi.ai/assets/c6512f20-d20d-4f58-a541-3dfcc86d1e1f.avif"
+  }
 ];
 
 export const getI2IModelById = (id) => i2iModels.find(m => m.id === id);
@@ -37744,7 +38999,20 @@ export const v2vModels = [
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
       },
-      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT
+      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT,
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
     },
     "description": "Seedance 2.5 Video Edit edits an input video from a natural-language prompt. The reference video drives subject identity, composition, and motion while the model rewrites lighting, style, weather, environment, or specific elements as instructed.",
     "provider": "bytedance",
@@ -38146,7 +39414,20 @@ export const v2vModels = [
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
       },
-      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT
+      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT,
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
     },
     "description": "Seedance 2.5 Video Extend extends an input video with a new cinematic continuation generated from its last frame and a natural-language prompt.",
     "provider": "bytedance",
@@ -38512,7 +39793,20 @@ export const v2vModels = [
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
       },
-      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT
+      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT,
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
     },
     "description": "Seedance 2.5 Video Edit edits an input video from a natural-language prompt. The reference video drives subject identity, composition, and motion while the model rewrites lighting, style, weather, environment, or specific elements as instructed. This international-region endpoint is served via a Dreamina-hosted deployment of the same Seedance 2.5 model, for traffic outside mainland China.",
     "provider": "bytedance",
@@ -38617,7 +39911,20 @@ export const v2vModels = [
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
       },
-      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT
+      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT,
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
     },
     "description": "Seedance 2.5 Video Edit edits an input video from a natural-language prompt. The reference video drives subject identity, composition, and motion while the model rewrites lighting, style, weather, environment, or specific elements as instructed. This Spicy endpoint is the relaxed-moderation sibling of the standard tier, with lighter content-safety filtering and bolder, higher-contrast output.",
     "provider": "bytedance",
@@ -39334,7 +40641,20 @@ export const v2vModels = [
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
       },
-      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT
+      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT,
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
     },
     "description": "Seedance 2.5 Video Extend extends an input video with a new cinematic continuation generated from its last frame and a natural-language prompt. This international-region endpoint is served via a Dreamina-hosted deployment of the same Seedance 2.5 model, for traffic outside mainland China.",
     "provider": "bytedance",
@@ -39421,7 +40741,20 @@ export const v2vModels = [
         "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
         "default": false
       },
-      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT
+      "aspect_ratio": SEEDANCE_25_ASPECT_RATIO_INPUT,
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Price scales with resolution: 480p is cheapest, 4K is most expensive.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
     },
     "description": "Seedance 2.5 Video Extend extends an input video with a new cinematic continuation generated from its last frame and a natural-language prompt. This Spicy endpoint is the relaxed-moderation sibling of the standard tier, with lighter content-safety filtering and bolder, higher-contrast output.",
     "provider": "bytedance",
@@ -43279,6 +44612,539 @@ export const v2vModels = [
     "provider_name": "ByteDance",
     "image_url": "https://cdn.muapi.ai/assets/b0c53048-baf2-4568-bbc5-6f7d145d518c.avif",
     "example_url": "https://cdn.muapi.ai/assets/b0c53048-baf2-4568-bbc5-6f7d145d518c.avif"
+  }
+,
+  {
+    "id": "happywan-video-edit",
+    "name": "HappyWan",
+    "endpoint": "happywan-video-edit",
+    "family": "happywan",
+    "videoField": "video_url",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "edit",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the edit. Refer to the source as Video1.",
+        "examples": [
+          "Change the season in the video to winter: snow on the ground and falling snowflakes, keep the people and camera movement the same."
+        ]
+      },
+      "video_url": {
+        "title": "Source Video",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to edit (MP4 or MOV).",
+        "field": "video"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.05/s at 480p, $0.10/s at 720p, $0.20/s at 1080p.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan video edit: change the style, season or objects of an existing video with a text instruction. Output keeps the source length.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/fe4c97d1-ef2f-40c4-9915-dabc479d4c6e.avif",
+    "example_url": "https://cdn.muapi.ai/assets/fe4c97d1-ef2f-40c4-9915-dabc479d4c6e.avif"
+  },
+  {
+    "id": "happywan-extend",
+    "name": "HappyWan",
+    "endpoint": "happywan-extend",
+    "family": "happywan",
+    "videoField": "video_url",
+    "hasPrompt": true,
+    "promptRequired": false,
+    "operation": "extend",
+    "required": [
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe how the video continues. Refer to the source as Video1.",
+        "examples": [
+          "Continue the video: the drone keeps flying over the coastline and rises to reveal the whole bay at sunset."
+        ]
+      },
+      "video_url": {
+        "title": "Source Video",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to extend (MP4 or MOV).",
+        "field": "video"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.05/s at 480p, $0.10/s at 720p, $0.20/s at 1080p.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Length of the extension in seconds (2 to 45), or -1 to let the model choose. Source video seconds are billed too. The slider covers 2-45; the API also accepts -1.",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan video extend: continue an existing video with new seconds that match its scene and motion.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/c2c48fb5-4559-4d49-9962-6e5a3f95dfe8.avif",
+    "example_url": "https://cdn.muapi.ai/assets/c2c48fb5-4559-4d49-9962-6e5a3f95dfe8.avif"
+  },
+  {
+    "id": "happywan-prime-video-edit",
+    "name": "HappyWan Prime",
+    "endpoint": "happywan-prime-video-edit",
+    "family": "happywan",
+    "videoField": "video_url",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "edit",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the edit. Refer to the source as Video1.",
+        "examples": [
+          "Change the season in the video to winter: snow on the ground and falling snowflakes, keep the people and camera movement the same."
+        ]
+      },
+      "video_url": {
+        "title": "Source Video",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to edit (MP4 or MOV).",
+        "field": "video"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.075/s at 480p, $0.15/s at 720p, $0.30/s at 1080p, $0.55/s at 4K (SDR) and $0.633/s at 4K HDR.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4K"
+        ],
+        "default": "720p"
+      },
+      "dynamic_range": {
+        "title": "Dynamic Range",
+        "name": "dynamic_range",
+        "type": "string",
+        "description": "`sdr` (default) or `hdr`. HDR is only available at 4K and outputs 10-bit H.265 MP4.",
+        "enum": [
+          "sdr",
+          "hdr"
+        ],
+        "default": "sdr"
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan Prime video edit: change the style, season or objects of an existing video with a text instruction. Output keeps the source length.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/e849e445-a490-435e-b70d-9a86462df1e7.avif",
+    "example_url": "https://cdn.muapi.ai/assets/e849e445-a490-435e-b70d-9a86462df1e7.avif"
+  },
+  {
+    "id": "happywan-prime-extend",
+    "name": "HappyWan Prime",
+    "endpoint": "happywan-prime-extend",
+    "family": "happywan",
+    "videoField": "video_url",
+    "hasPrompt": true,
+    "promptRequired": false,
+    "operation": "extend",
+    "required": [
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe how the video continues. Refer to the source as Video1.",
+        "examples": [
+          "Continue the video: the drone keeps flying over the coastline and rises to reveal the whole bay at sunset."
+        ]
+      },
+      "video_url": {
+        "title": "Source Video",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to extend (MP4 or MOV).",
+        "field": "video"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.075/s at 480p, $0.15/s at 720p, $0.30/s at 1080p, $0.55/s at 4K (SDR) and $0.633/s at 4K HDR.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4K"
+        ],
+        "default": "720p"
+      },
+      "dynamic_range": {
+        "title": "Dynamic Range",
+        "name": "dynamic_range",
+        "type": "string",
+        "description": "`sdr` (default) or `hdr`. HDR is only available at 4K and outputs 10-bit H.265 MP4.",
+        "enum": [
+          "sdr",
+          "hdr"
+        ],
+        "default": "sdr"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Length of the extension in seconds (2 to 45), or -1 to let the model choose. Source video seconds are billed too. The slider covers 2-45; the API also accepts -1.",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan Prime video extend: continue an existing video with new seconds that match its scene and motion.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/f0c44204-ca9b-44c2-b37b-9f4ec72dec81.avif",
+    "example_url": "https://cdn.muapi.ai/assets/f0c44204-ca9b-44c2-b37b-9f4ec72dec81.avif"
+  },
+  {
+    "id": "happywan-spicy-video-edit",
+    "name": "HappyWan Spicy",
+    "endpoint": "happywan-spicy-video-edit",
+    "family": "happywan",
+    "videoField": "video_url",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "edit",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the edit. Refer to the source as Video1.",
+        "examples": [
+          "Change the season in the video to winter: snow on the ground and falling snowflakes, keep the people and camera movement the same."
+        ]
+      },
+      "video_url": {
+        "title": "Source Video",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to edit (MP4 or MOV).",
+        "field": "video"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.0575/s at 480p, $0.115/s at 720p, $0.23/s at 1080p.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan Spicy video edit: change the style, season or objects of an existing video with a text instruction. Output keeps the source length.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/b991caa2-8338-4b89-ad7b-8024e34eaf0f.avif",
+    "example_url": "https://cdn.muapi.ai/assets/b991caa2-8338-4b89-ad7b-8024e34eaf0f.avif"
+  },
+  {
+    "id": "happywan-spicy-extend",
+    "name": "HappyWan Spicy",
+    "endpoint": "happywan-spicy-extend",
+    "family": "happywan",
+    "videoField": "video_url",
+    "hasPrompt": true,
+    "promptRequired": false,
+    "operation": "extend",
+    "required": [
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe how the video continues. Refer to the source as Video1.",
+        "examples": [
+          "Continue the video: the drone keeps flying over the coastline and rises to reveal the whole bay at sunset."
+        ]
+      },
+      "video_url": {
+        "title": "Source Video",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to extend (MP4 or MOV).",
+        "field": "video"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.0575/s at 480p, $0.115/s at 720p, $0.23/s at 1080p.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Length of the extension in seconds (2 to 45), or -1 to let the model choose. Source video seconds are billed too. The slider covers 2-45; the API also accepts -1.",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan Spicy video extend: continue an existing video with new seconds that match its scene and motion.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/bb011182-7b53-4388-9781-e99fb9e530ee.avif",
+    "example_url": "https://cdn.muapi.ai/assets/bb011182-7b53-4388-9781-e99fb9e530ee.avif"
+  },
+  {
+    "id": "happywan-prime-spicy-video-edit",
+    "name": "HappyWan Prime Spicy",
+    "endpoint": "happywan-prime-spicy-video-edit",
+    "family": "happywan",
+    "videoField": "video_url",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "edit",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the edit. Refer to the source as Video1.",
+        "examples": [
+          "Change the season in the video to winter: snow on the ground and falling snowflakes, keep the people and camera movement the same."
+        ]
+      },
+      "video_url": {
+        "title": "Source Video",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to edit (MP4 or MOV).",
+        "field": "video"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.08625/s at 480p, $0.1725/s at 720p, $0.345/s at 1080p, $0.6325/s at 4K (SDR) and $0.728/s at 4K HDR.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4K"
+        ],
+        "default": "720p"
+      },
+      "dynamic_range": {
+        "title": "Dynamic Range",
+        "name": "dynamic_range",
+        "type": "string",
+        "description": "`sdr` (default) or `hdr`. HDR is only available at 4K and outputs 10-bit H.265 MP4.",
+        "enum": [
+          "sdr",
+          "hdr"
+        ],
+        "default": "sdr"
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan Prime Spicy video edit: change the style, season or objects of an existing video with a text instruction. Output keeps the source length.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/d87c591f-a30d-43cc-8bd3-b10f3328e722.avif",
+    "example_url": "https://cdn.muapi.ai/assets/d87c591f-a30d-43cc-8bd3-b10f3328e722.avif"
+  },
+  {
+    "id": "happywan-prime-spicy-extend",
+    "name": "HappyWan Prime Spicy",
+    "endpoint": "happywan-prime-spicy-extend",
+    "family": "happywan",
+    "videoField": "video_url",
+    "hasPrompt": true,
+    "promptRequired": false,
+    "operation": "extend",
+    "required": [
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe how the video continues. Refer to the source as Video1.",
+        "examples": [
+          "Continue the video: the drone keeps flying over the coastline and rises to reveal the whole bay at sunset."
+        ]
+      },
+      "video_url": {
+        "title": "Source Video",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to extend (MP4 or MOV).",
+        "field": "video"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. Billed per second of video: $0.08625/s at 480p, $0.1725/s at 720p, $0.345/s at 1080p, $0.6325/s at 4K (SDR) and $0.728/s at 4K HDR.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4K"
+        ],
+        "default": "720p"
+      },
+      "dynamic_range": {
+        "title": "Dynamic Range",
+        "name": "dynamic_range",
+        "type": "string",
+        "description": "`sdr` (default) or `hdr`. HDR is only available at 4K and outputs 10-bit H.265 MP4.",
+        "enum": [
+          "sdr",
+          "hdr"
+        ],
+        "default": "sdr"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Length of the extension in seconds (2 to 45), or -1 to let the model choose. Source video seconds are billed too. The slider covers 2-45; the API also accepts -1.",
+        "default": 5,
+        "minValue": 2,
+        "maxValue": 45,
+        "step": 1
+      },
+      "audio": {
+        "title": "Audio",
+        "name": "audio",
+        "type": "boolean",
+        "description": "Generate a video with sound. Set false for a silent video.",
+        "default": true
+      }
+    },
+    "description": "HappyWan Prime Spicy video extend: continue an existing video with new seconds that match its scene and motion.",
+    "provider": "alibaba",
+    "provider_name": "Alibaba",
+    "image_url": "https://cdn.muapi.ai/assets/e3e89444-4eb7-4e9d-a1b5-c24d84dfecdb.avif",
+    "example_url": "https://cdn.muapi.ai/assets/e3e89444-4eb7-4e9d-a1b5-c24d84dfecdb.avif"
   }
 ];
 
