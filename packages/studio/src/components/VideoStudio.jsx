@@ -451,7 +451,7 @@ const PROVIDER_LOGOS = {
   pixverse: "https://cdn.muapi.ai/models/pixverse.png",
   reve: "https://cdn.muapi.ai/models/reve.png",
   stability: "https://cdn.muapi.ai/models/stability.png",
-  meta: "https://cdn.muapi.ai/models/meta_.png",
+  meta: "https://cdn.muapi.ai/models/meta-logo.png",
   magi: "https://cdn.muapi.ai/models/magi.png"
 };
 
@@ -985,10 +985,10 @@ export default function VideoStudio({
   );
   const selectedTool = getSeedanceToolConfiguration(selectedModel);
   const selectedVeoTool = getVeoToolConfiguration(selectedModel);
-  const veoContinuation = selectedVeoTool ? getContinuationConfig(selectedModel) : null;
-  const veoSources = useMemo(() => selectedVeoTool
+  const continuationConfig = getContinuationConfig(selectedModel);
+  const veoSources = useMemo(() => continuationConfig
     ? getCompatibleContinuationSources(selectedModel, history) : [],
-  [selectedModel, selectedVeoTool, history]);
+  [selectedModel, continuationConfig, history]);
   const selectedVeoSource = veoSources.find((entry) => entry.requestId === selectedVeoSourceId) || veoSources[0];
   const selectedPickerLabel = selectedTool
     ? seedanceToolLabel(selectedTool, copy, true)
@@ -1199,10 +1199,12 @@ export default function VideoStudio({
         };
       })
     : [], [groupedConfiguration, workflowFamily, getSelectionPlan, describeSelectionAdjustments, groupCopy]);
-  const promptDisabled = Boolean(selectedVeoTool && !selectedVariant?.model.inputs?.prompt) || shouldDisableVideoPrompt(
-    selectedVariant?.model,
-    currentFamilyMode,
-  );
+  const promptDisabled = Boolean(selectedVariant?.model && selectedVariant.model.hasPrompt === false) ||
+    Boolean(selectedVeoTool && !selectedVariant?.model.inputs?.prompt) ||
+    shouldDisableVideoPrompt(
+      selectedVariant?.model,
+      currentFamilyMode,
+    );
   const workflowMediaSlots = useMemo(
     () => selectedWorkflowId
       ? getVideoWorkflowMediaSlots(selectedVariant?.model, selectedWorkflowId)
@@ -2266,7 +2268,7 @@ export default function VideoStudio({
     } : {};
     const isExtendMode = currentModel?.requiresRequestId;
     const capabilities = getModelMediaCapabilities(currentModel);
-    const requestSource = selectedVeoTool ? selectedVeoSource : generationSources[selectedFamily.id];
+    const requestSource = continuationConfig ? selectedVeoSource : generationSources[selectedFamily.id];
     const trimmedPrompt = promptDisabled ? "" : prompt.trim();
     const workflowMedia = selectedWorkflowId
       ? activeWorkflowMediaDraft || {}
@@ -2353,7 +2355,7 @@ export default function VideoStudio({
       failValidation(`${selectedFamily.name} does not support audio references.`);
       return;
     }
-    if ((currentModel?.promptRequired || veoContinuation?.promptRequired) && !trimmedPrompt) {
+    if ((currentModel?.promptRequired || continuationConfig?.promptRequired) && !trimmedPrompt) {
       failValidation(copy.errors.noPromptForModel, true);
       return;
     }
@@ -2378,8 +2380,11 @@ export default function VideoStudio({
         return;
       }
     } else if (isExtendMode) {
-      if (!requestSource?.requestId || (selectedFamily.id === "seedance-2" && !isContinuationSourceModel(currentModel, requestSource.modelId))) {
-        failValidation(copy.errors.noContinuationSource.replace("{family}", selectedFamily.name));
+      if (!requestSource?.requestId || (continuationConfig && !isContinuationSourceModel(currentModel, requestSource.modelId))) {
+        failValidation(
+          continuationConfig?.emptySourceMessage ||
+          copy.errors.noContinuationSource.replace("{family}", selectedFamily.name),
+        );
         return;
       }
     } else if (imageMode) {
@@ -2401,6 +2406,18 @@ export default function VideoStudio({
       String(params.resolution || "").toLowerCase() !== "4k"
     ) {
       failValidation("HDR is only available at 4K resolution.");
+      return;
+    }
+
+    if (
+      params.last_image &&
+      currentModel?.lastImageRequiresResolution &&
+      String(params.resolution || "").toLowerCase() !==
+        String(currentModel.lastImageRequiresResolution).toLowerCase()
+    ) {
+      failValidation(
+        `Last frame image is only supported at ${currentModel.lastImageRequiresResolution} resolution.`,
+      );
       return;
     }
 
@@ -2536,7 +2553,7 @@ export default function VideoStudio({
     generationSources,
     selectedVeoTool,
     selectedVeoSource,
-    veoContinuation,
+    continuationConfig,
     mediaUploading,
     getCurrentModel,
     addToLocalHistory,
@@ -2654,7 +2671,7 @@ export default function VideoStudio({
               ? copy.placeholders.motionOrEffect
               : copy.placeholders.motionOrEffectOptional
             : isExtendMode
-              ? veoContinuation?.promptRequired
+              ? continuationConfig?.promptRequired
                 ? copy.placeholders.continueVideo
                 : copy.placeholders.optionalContinueVideo
               : copy.placeholders.describeVideo;
@@ -3593,7 +3610,7 @@ export default function VideoStudio({
           <div className="flex flex-col gap-3">
             {/* Prompt textarea */}
             <div className="flex flex-col gap-1.5">
-              {!(selectedVeoTool && promptDisabled) && (
+              {!promptDisabled && (
                 <>
                   <label htmlFor="video-studio-prompt" className="text-xs font-medium text-white/65">
                     {copy.workspace.promptLabel}{currentModelObj?.promptRequired ? <span className="ml-1 text-[#edff52]">*</span> : null}
@@ -3866,23 +3883,29 @@ export default function VideoStudio({
           </div>
 
           {/* Extend banner */}
-          {selectedVeoTool ? (
+          {continuationConfig ? (
             <div className="mx-3 rounded-lg border border-primary/10 bg-primary/5 px-3 py-2">
               {selectedVeoSource ? (
                 <div className="flex min-w-0 flex-col gap-1.5 text-xs text-white/70">
-                  <span className="font-medium">{copy.veo.sourceVideo}</span>
+                  <span className="font-medium">
+                    {selectedVeoTool ? copy.veo.sourceVideo : continuationConfig.sourceLabel}
+                  </span>
                   <div className="relative">
                     <button type="button" aria-haspopup="menu" aria-expanded={openDropdown === "veo-source"} onClick={toggleDropdown("veo-source")} className={`${promptControlClassName({ active: openDropdown === "veo-source", className: "w-full justify-between rounded-lg" })}`}>
-                      <span className="min-w-0 truncate text-left">{selectedVeoSource.prompt || copy.veo.tools}</span>
+                      <span className="min-w-0 truncate text-left">
+                        {selectedVeoSource.prompt || (selectedVeoTool ? copy.veo.tools : selectedVeoSource.model)}
+                      </span>
                       <PromptChevronIcon />
                     </button>
                     {openDropdown === "veo-source" && (
                       <PromptPopover fitViewport solid className="w-[min(360px,calc(100vw-2rem))] max-h-56" onClick={(event) => event.stopPropagation()}>
-                        <PromptPopoverHeader>{copy.veo.sourceVideo}</PromptPopoverHeader>
+                        <PromptPopoverHeader>
+                          {selectedVeoTool ? copy.veo.sourceVideo : continuationConfig.sourceLabel}
+                        </PromptPopoverHeader>
                         <PromptMenuList>
                           {veoSources.map((entry, index) => (
-                            <PromptMenuItem key={entry.requestId} selected={entry.requestId === selectedVeoSource.requestId} wrapDescription description={entry.prompt || copy.veo.tools} onClick={() => { setSelectedVeoSourceId(entry.requestId); setOpenDropdown(null); }}>
-                              {`${index + 1}. ${entry.prompt || "Veo 3.1"}`}
+                            <PromptMenuItem key={entry.requestId} selected={entry.requestId === selectedVeoSource.requestId} wrapDescription description={entry.prompt || entry.model} onClick={() => { setSelectedVeoSourceId(entry.requestId); setOpenDropdown(null); }}>
+                              {`${index + 1}. ${entry.prompt || entry.model || "Source video"}`}
                             </PromptMenuItem>
                           ))}
                         </PromptMenuList>
@@ -3891,7 +3914,9 @@ export default function VideoStudio({
                   </div>
                 </div>
               ) : (
-                <p className="text-xs text-white/60">{copy.veo.sourceHelp[selectedVeoTool.key]}</p>
+                <p className="text-xs text-white/60">
+                  {selectedVeoTool ? copy.veo.sourceHelp[selectedVeoTool.key] : continuationConfig.emptySourceMessage}
+                </p>
               )}
             </div>
           ) : isExtendMode && (
@@ -3967,7 +3992,7 @@ export default function VideoStudio({
           <PromptAction
               className="!h-11 !w-full !transform-none !rounded-lg !border-0 !bg-[#edff52] !px-4 !text-sm !font-medium !text-black !shadow-none hover:!brightness-95 hover:!scale-100 active:!scale-100"
               onClick={handleGenerate}
-              disabled={generating || mediaUploading || (selectedTool?.group === "continueGenerated" && !hasContinuationSource) || (selectedVeoTool && !selectedVeoSource)}
+              disabled={generating || mediaUploading || (selectedTool?.group === "continueGenerated" && !hasContinuationSource) || (Boolean(continuationConfig) && !selectedVeoSource)}
             >
               {generating ? (
                 <>

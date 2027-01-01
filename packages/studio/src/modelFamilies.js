@@ -76,6 +76,8 @@ const IMAGE_FAMILY_ALIASES = {
   "kling-o1-text-to-image": "kling-o1",
   "kling-o3-image": "kling-o3",
   "kling-o3-image-edit": "kling-o3",
+  "kling-4.0-text-to-image": "kling-4.0-image",
+  "kling-4.0-image-edit": "kling-4.0-image",
   "midjourney-v7-image-to-image": "midjourney-v7-text-to-image",
   "midjourney-v7-omni-reference": "midjourney-v7",
   "midjourney-v7-style-reference": "midjourney-v7",
@@ -111,6 +113,7 @@ const IMAGE_FAMILY_NAMES = {
   gpt4o: "GPT-4o",
   "grok-imagine": "Grok Imagine",
   "google-imagen4": "Google Imagen 4",
+  "kling-4.0-image": "Kling 4.0 Image",
   "kling-o3": "Kling O3",
   "seedream-5.0": "Seedream 5.0",
   "gpt-image-2": "GPT Image 2",
@@ -139,6 +142,7 @@ const VIDEO_FAMILY_ALIASES = {
 const VIDEO_FAMILY_NAMES = {
   "ai-video-upscaler": "AI Video Upscaler",
   hunyuan: "Hunyuan",
+  "kling-v4.5": "Kling 4.5",
   "minimax-h3-max": "MiniMax H3 Max",
   "muse-video-2": "Muse Video 2",
   "topaz-upscale-video": "Topaz Video Upscale",
@@ -282,6 +286,9 @@ function videoFamilyId(model) {
   match = id.match(/^minimax-hailuo-(\d+(?:\.\d+)?)(?:-|$)/);
   if (match) return `minimax-hailuo-${normalizeVersion(match[1])}`;
 
+  match = id.match(/^magi-(\d+(?:\.\d+)?)(?:-|$)/);
+  if (match) return `magi-${normalizeVersion(match[1])}`;
+
   if (id.startsWith("minimax-h3-max")) return "minimax-h3-max";
   if (id.startsWith("minimax-h3")) return "minimax-h3";
   if (id.startsWith("openai-sora-2")) return "sora-2";
@@ -305,6 +312,8 @@ function cleanImageFamilyName(name) {
 }
 
 function videoFamilyName(familyId, fallbackName) {
+  if (VIDEO_FAMILY_NAMES[familyId]) return VIDEO_FAMILY_NAMES[familyId];
+
   const versionedNames = [
     [/^kling-v(.+)$/, "Kling v"],
     [/^seedance-(.+)$/, "Seedance "],
@@ -315,6 +324,7 @@ function videoFamilyName(familyId, fallbackName) {
     [/^ltx-(.+)$/, "LTX "],
     [/^happy-horse-(.+)$/, "Happy Horse "],
     [/^minimax-hailuo-(.+)$/, "Hailuo "],
+    [/^magi-(.+)$/, "Magi "],
   ];
 
   for (const [pattern, prefix] of versionedNames) {
@@ -334,13 +344,15 @@ function videoFamilyName(familyId, fallbackName) {
 
 function videoSeriesVersion(family) {
   const match = family.id.match(
-    /^(kling-v|seedance-|wan-|veo-|pixverse-|vidu-q|ltx-|happy-horse-|minimax-hailuo-)(\d+(?:\.\d+)?)/,
+    /^(kling-v|seedance-|wan-|veo-|pixverse-|vidu-q|ltx-|happy-horse-|minimax-hailuo-|magi-)(\d+(?:\.\d+)?)/,
   );
   return match ? { series: match[1], version: Number(match[2]) } : null;
 }
 
 function imageSeriesVersion(family) {
   const patterns = [
+    [/^kling-(\d+(?:\.\d+)?)-/, "kling-image"],
+    [/^kling-o(\d+(?:\.\d+)?)/, "kling-image"],
     [/^gpt-image-(\d+(?:\.\d+)?)/, "gpt-image"],
     [/^hunyuan-image-(\d+(?:\.\d+)?)/, "hunyuan-image"],
     [/^midjourney-v(\d+(?:\.\d+)?)/, "midjourney"],
@@ -375,6 +387,7 @@ function stripFamilyPrefix(name, family) {
     [/^ltx-(.+)$/, (version) => new RegExp(`^LTX\\s+${version.replace(".", "\\.")}(?:\\.0)?\\s*`, "i")],
     [/^happy-horse-(.+)$/, (version) => new RegExp(`^Happy\\s*Horse\\s+${version.replace(".", "\\.")}(?:\\.0)?\\s*`, "i")],
     [/^minimax-hailuo-(.+)$/, (version) => new RegExp(`^(?:MiniMax\\s+)?Hailuo\\s+${version.replace(".", "\\.")}(?:\\.0)?\\s*`, "i")],
+    [/^magi-(.+)$/, (version) => new RegExp(`^Magi\\s+${version.replace(".", "\\.")}(?:\\.0)?\\s*`, "i")],
   ];
   for (const [familyPattern, createNamePattern] of versionPatterns) {
     const match = family.id.match(familyPattern);
@@ -820,6 +833,7 @@ function videoWorkflowSuffixFromId(modelId) {
   if (id.includes("omni-reference")) return "Omni Reference";
   if (id.includes("motion-control")) return "Motion Control";
   if (id.includes("video-edit") || id.includes("edit-video") || id.endsWith("-edit")) return "Video Edit";
+  if (id.includes("draft-to-video")) return "Draft to Video";
   if (id.includes("video-extend") || id.endsWith("-extend")) return id.includes("video-extend") ? "Video Extend" : "Extend";
   return "";
 }
@@ -840,7 +854,7 @@ function formatVideoEntryName(model, family, isPairedT2V) {
         if (/^(?:text to video|image to video|first & last frame|reference to video|video edit|video extend)$/i.test(base)) {
           return `${family.name} ${base}`;
         }
-        if (/^(?:seedance|happywan|wan|kling|veo|vidu|pixverse|minimax|sora|grok|ltx|happy horse|hunyuan|runway|gemini|seed audio)/i.test(base)) {
+        if (/^(?:seedance|happywan|wan|kling|veo|vidu|pixverse|minimax|sora|grok|ltx|happy horse|hunyuan|runway|gemini|seed audio|magi)/i.test(base)) {
           return base;
         }
         return `${family.name} ${base}`;

@@ -5285,6 +5285,217 @@ export const t2iModels = [
     },
     "provider": "minimax",
     "provider_name": "Minimax"
+  },
+  {
+    "id": "kling-4.0-text-to-image",
+    "name": "Kling 4.0 Text to Image",
+    "endpoint": "kling-4.0-text-to-image",
+    "family": "kling-4.0-image",
+    "promptRequired": true,
+    "inputs": {
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt",
+        "description": "Text prompt (max 20000 characters). Put text to render inside quotation marks.",
+        "examples": [
+          "A red apple on a white table, studio lighting, photorealistic"
+        ]
+      },
+      "mode": {
+        "enum": [
+          "default",
+          "series"
+        ],
+        "type": "string",
+        "title": "Mode",
+        "name": "mode",
+        "description": "default: standard generation (count 1-9). series: a coherent set of images (count 2-10).",
+        "default": "default"
+      },
+      "resolution": {
+        "enum": [
+          "2k",
+          "4k",
+          "8k"
+        ],
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. 2k/4k usually return PNG, 8k returns JPEG.",
+        "default": "2k"
+      },
+      "aspect_ratio": {
+        "enum": [
+          "auto",
+          "9:16",
+          "2:3",
+          "3:4",
+          "1:1",
+          "4:3",
+          "3:2",
+          "16:9",
+          "21:9"
+        ],
+        "type": "string",
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "description": "Output aspect ratio. auto lets the model choose from the prompt and references.",
+        "default": "auto"
+      },
+      "count": {
+        "type": "integer",
+        "title": "Number of Images",
+        "name": "count",
+        "description": "Number of images to generate (1-9 in default mode, 2-10 in series mode).",
+        "minValue": 1,
+        "maxValue": 10,
+        "step": 1,
+        "default": 1
+      }
+    },
+    "description": "Kling 4.0 Text to Image generates images from a text prompt, with series mode for coherent sets, 2K, 4K or 8K output and nine aspect ratios.",
+    "provider": "kling",
+    "provider_name": "Kling",
+    "image_url": "https://cdn.muapi.ai/assets/796a30e8-26ce-44a0-b7fd-79257762cd54.avif",
+    "example_url": "https://cdn.muapi.ai/assets/796a30e8-26ce-44a0-b7fd-79257762cd54.avif"
+  },
+  {
+    "id": "kling-4.0-image-set",
+    "name": "Kling 4.0 Image Set",
+    "endpoint": "kling-4.0-image-set",
+    "family": "kling-4.0-image",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "maxImages": 10,
+    "promptRequired": true,
+    "inputs": {
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt",
+        "description": "Text prompt (max 20000 characters) describing the whole set, e.g. the same character from morning to night. Mention references as @image_1 and elements as @name.",
+        "examples": [
+          "A red apple on a white table, studio lighting, photorealistic"
+        ]
+      },
+      "images_list": {
+        "examples": [
+          "https://static.aiquickdraw.com/tools/example/1764851484363_ScV1s2aq.webp"
+        ],
+        "description": "Optional reference images (up to 10). Mention them in the prompt as @image_1, @image_2 in array order.",
+        "field": "images_list",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "title": "Image URLs",
+        "name": "images_list",
+        "maxItems": 10
+      },
+      "elements": {
+        "type": "array",
+        "title": "Elements",
+        "name": "elements",
+        "description": "Optional subjects for this task, mentioned in the prompt as @name. Images plus elements cannot exceed 10.",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "Name",
+              "name": "name",
+              "description": "Name used in the prompt as @name (1-20 characters).",
+              "maxLength": 20
+            },
+            "images_list": {
+              "type": "array",
+              "title": "Images",
+              "name": "images_list",
+              "description": "2-4 images of the same subject from different angles; the first is the primary view.",
+              "field": "images_list",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 2,
+              "maxItems": 4
+            },
+            "tag": {
+              "type": "string",
+              "title": "Tag",
+              "name": "tag",
+              "description": "Optional subject category.",
+              "enum": [
+                "character",
+                "animal",
+                "prop",
+                "costume",
+                "scene",
+                "effect",
+                "others"
+              ]
+            },
+            "description": {
+              "type": "string",
+              "title": "Description",
+              "name": "description",
+              "description": "Optional subject description (max 100 characters).",
+              "maxLength": 100
+            }
+          },
+          "required": [
+            "name",
+            "images_list"
+          ]
+        }
+      },
+      "resolution": {
+        "enum": [
+          "2k",
+          "4k",
+          "8k"
+        ],
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. 2k/4k usually return PNG, 8k returns JPEG.",
+        "default": "2k"
+      },
+      "aspect_ratio": {
+        "enum": [
+          "auto",
+          "9:16",
+          "2:3",
+          "3:4",
+          "1:1",
+          "4:3",
+          "3:2",
+          "16:9",
+          "21:9"
+        ],
+        "type": "string",
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "description": "Output aspect ratio. auto lets the model choose from the prompt and references.",
+        "default": "auto"
+      },
+      "count": {
+        "type": "integer",
+        "title": "Number of Images",
+        "name": "count",
+        "description": "Number of images in the set (2-10).",
+        "minValue": 2,
+        "maxValue": 10,
+        "step": 1,
+        "default": 4
+      }
+    },
+    "description": "Kling 4.0 Image Set generates a coherent set of 2-10 images in one request, optionally from reference images and named subjects, at 2K, 4K or 8K.",
+    "provider": "kling",
+    "provider_name": "Kling",
+    "image_url": "https://cdn.muapi.ai/assets/524604b2-eae4-4165-b79f-5d1591e68b76.avif",
+    "example_url": "https://cdn.muapi.ai/assets/524604b2-eae4-4165-b79f-5d1591e68b76.avif"
   }
 ];
 
@@ -13646,6 +13857,319 @@ export const t2vModels = [
     "provider_name": "Meta",
     "image_url": "https://cdn.muapi.ai/assets/8beb7709-59f7-4264-b104-7fc2f5f60f28.avif",
     "example_url": "https://cdn.muapi.ai/assets/8beb7709-59f7-4264-b104-7fc2f5f60f28.avif"
+  },
+  {
+    "id": "magi-2-text-to-video",
+    "name": "Magi 2 Text to Video",
+    "endpoint": "magi-2-text-to-video",
+    "family": "magi-2",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and desired sound. Put dialogue in quotation marks and identify the speaker.",
+        "examples": [
+          "A lighthouse keeper climbs a spiral staircase with a lantern during a storm, waves crashing against the rocks outside, wind howling, slow tracking shot up the stairs, cinematic lighting."
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the generated video.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. $0.03 per second at 540p, $0.06 at 720p, $0.08 at 1080p.",
+        "enum": [
+          "540p",
+          "720p",
+          "1080p"
+        ],
+        "default": "1080p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in whole seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio (dialogue, sound effects, music). Does not change the price.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed (0-2147483647). Leave empty for a random seed.",
+        "minValue": 0,
+        "maxValue": 2147483647
+      }
+    },
+    "description": "Magi 2 Text-to-Video generates 540p, 720p or 1080p video with synchronized audio (dialogue, sound effects and music) from a text prompt, in 4-30 second clips.",
+    "provider": "magi",
+    "provider_name": "Magi",
+    "image_url": "https://cdn.muapi.ai/assets/9e299b49-3e9e-4cb7-8021-4a1a4f3a3d42.avif",
+    "example_url": "https://cdn.muapi.ai/assets/9e299b49-3e9e-4cb7-8021-4a1a4f3a3d42.avif"
+  },
+  {
+    "id": "magi-2-spicy-text-to-video",
+    "name": "Magi 2 Spicy Text to Video",
+    "endpoint": "magi-2-spicy-text-to-video",
+    "family": "magi-2",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and desired sound. Put dialogue in quotation marks and identify the speaker. Up to 8000 characters.",
+        "examples": [
+          "A lighthouse keeper climbs a spiral staircase with a lantern during a storm, waves crashing against the rocks outside, wind howling, slow tracking shot up the stairs, cinematic lighting."
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the generated video.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. $0.0375 per second at 540p, $0.075 at 720p, $0.10 at 1080p.",
+        "enum": [
+          "540p",
+          "720p",
+          "1080p"
+        ],
+        "default": "1080p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in whole seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio (dialogue, sound effects, music). Does not change the price.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed (0-2147483647). Leave empty for a random seed.",
+        "minValue": 0,
+        "maxValue": 2147483647
+      }
+    },
+    "description": "Relaxed-moderation Magi 2 Spicy Text-to-Video generates 540p, 720p or 1080p video with synchronized audio (dialogue, sound effects and music) from a text prompt, in 4-30 second clips.",
+    "provider": "magi",
+    "provider_name": "Magi",
+    "image_url": "https://cdn.muapi.ai/assets/9e299b49-3e9e-4cb7-8021-4a1a4f3a3d42.avif",
+    "example_url": "https://cdn.muapi.ai/assets/9e299b49-3e9e-4cb7-8021-4a1a4f3a3d42.avif"
+  },
+  {
+    "id": "magi-2.5-text-to-video",
+    "name": "Magi 2.5 Text to Video",
+    "endpoint": "magi-2.5-text-to-video",
+    "family": "magi-2.5",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and desired sound. Put dialogue in quotation marks and identify the speaker.",
+        "examples": [
+          "A lighthouse keeper climbs a spiral staircase with a lantern during a storm, waves crashing against the rocks outside, wind howling, slow tracking shot up the stairs, cinematic lighting."
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the generated video.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in whole seconds (4-30). Price is $0.10 per second.",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio (dialogue, sound effects, music). Does not change the price.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed (0-2147483647). Leave empty for a random seed.",
+        "minValue": 0,
+        "maxValue": 2147483647
+      }
+    },
+    "description": "Magi 2.5 Text-to-Video turns a prompt into a 1080p video with synchronized native audio, 4-30 seconds long.",
+    "provider": "magi",
+    "provider_name": "Magi",
+    "image_url": "https://cdn.muapi.ai/assets/9e299b49-3e9e-4cb7-8021-4a1a4f3a3d42.avif",
+    "example_url": "https://cdn.muapi.ai/assets/9e299b49-3e9e-4cb7-8021-4a1a4f3a3d42.avif"
+  },
+  {
+    "id": "kling-4.5-text-to-video",
+    "name": "Kling 4.5 Text to Video",
+    "endpoint": "kling-4.5-text-to-video",
+    "family": "kling-4.5",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the video.",
+        "examples": [
+          "A lighthouse keeper climbs a spiral staircase at dusk, lantern in hand, as waves crash against the rocks below and the beam begins to turn."
+        ]
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video length in seconds (3-45).",
+        "default": 10,
+        "minValue": 3,
+        "maxValue": 45,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. 480p is Draft Mode: a faster, cheaper preview.",
+        "enum": [
+          "480p",
+          "1080p"
+        ],
+        "default": "1080p"
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the video. 'auto' lets the model infer it from the prompt (16:9 if none).",
+        "enum": [
+          "auto",
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      }
+    },
+    "description": "Kling 4.5 Preview generates 1080p videos from text prompts, 3 to 45 seconds long, with a cheaper 480p Draft Mode.",
+    "provider": "kling",
+    "provider_name": "Kling",
+    "image_url": "https://cdn.muapi.ai/assets/3e52ea86-9c23-4e35-9d88-a7ea6cc84661.avif",
+    "example_url": "https://cdn.muapi.ai/assets/3e52ea86-9c23-4e35-9d88-a7ea6cc84661.avif"
+  },
+  {
+    "id": "kling-4.5-draft-to-video",
+    "name": "Kling 4.5 Draft to Video",
+    "endpoint": "kling-4.5-draft-to-video",
+    "family": "kling-4.5",
+    "requiresRequestId": true,
+    "hasPrompt": false,
+    "required": [
+      "request_id"
+    ],
+    "inputs": {
+      "request_id": {
+        "title": "Draft Request ID",
+        "name": "request_id",
+        "type": "string",
+        "description": "The request_id of a completed 480p kling-4.5 text, image or reference to video generation from your account, at most 7 days old."
+      }
+    },
+    "description": "Kling 4.5 Preview renders a finished 480p Draft Mode video from text, image or reference to video at 1080p, keeping the original motion, composition, audio, duration and aspect ratio. Drafts can be upgraded within 7 days.",
+    "provider": "kling",
+    "provider_name": "Kling",
+    "image_url": "https://cdn.muapi.ai/assets/5942f24e-b2c5-4751-9c30-dc378dd11247.avif",
+    "example_url": "https://cdn.muapi.ai/assets/5942f24e-b2c5-4751-9c30-dc378dd11247.avif"
   }
 ];
 
@@ -19197,6 +19721,240 @@ export const i2iModels = [
     },
     "provider": "minimax",
     "provider_name": "Minimax"
+  },
+  {
+    "id": "kling-4.0-image-edit",
+    "name": "Kling 4.0 Image Edit",
+    "endpoint": "kling-4.0-image-edit",
+    "family": "kling-4.0-image",
+    "imageField": "images_list",
+    "maxImages": 10,
+    "promptRequired": true,
+    "inputs": {
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt",
+        "description": "Text prompt (max 20000 characters). Mention reference images as @image_1, @image_2 in array order and elements as @name. Put text to render inside quotation marks.",
+        "examples": [
+          "A red apple on a white table, studio lighting, photorealistic"
+        ]
+      },
+      "images_list": {
+        "examples": [
+          "https://static.aiquickdraw.com/tools/example/1764851484363_ScV1s2aq.webp"
+        ],
+        "description": "Reference images (1-10) to edit or compose. Mention them in the prompt as @image_1, @image_2 in array order.",
+        "field": "images_list",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "title": "Image URLs",
+        "name": "images_list",
+        "maxItems": 10
+      },
+      "elements": {
+        "type": "array",
+        "title": "Elements",
+        "name": "elements",
+        "description": "Optional subjects for this task, mentioned in the prompt as @name. Images plus elements cannot exceed 10.",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "Name",
+              "name": "name",
+              "description": "Name used in the prompt as @name (1-20 characters).",
+              "maxLength": 20
+            },
+            "images_list": {
+              "type": "array",
+              "title": "Images",
+              "name": "images_list",
+              "description": "2-4 images of the same subject from different angles; the first is the primary view.",
+              "field": "images_list",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 2,
+              "maxItems": 4
+            },
+            "tag": {
+              "type": "string",
+              "title": "Tag",
+              "name": "tag",
+              "description": "Optional subject category.",
+              "enum": [
+                "character",
+                "animal",
+                "prop",
+                "costume",
+                "scene",
+                "effect",
+                "others"
+              ]
+            },
+            "description": {
+              "type": "string",
+              "title": "Description",
+              "name": "description",
+              "description": "Optional subject description (max 100 characters).",
+              "maxLength": 100
+            }
+          },
+          "required": [
+            "name",
+            "images_list"
+          ]
+        }
+      },
+      "mode": {
+        "enum": [
+          "default",
+          "series"
+        ],
+        "type": "string",
+        "title": "Mode",
+        "name": "mode",
+        "description": "default: standard generation (count 1-9). series: a coherent set of images (count 2-10).",
+        "default": "default"
+      },
+      "resolution": {
+        "enum": [
+          "2k",
+          "4k",
+          "8k"
+        ],
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. 2k/4k usually return PNG, 8k returns JPEG.",
+        "default": "2k"
+      },
+      "aspect_ratio": {
+        "enum": [
+          "auto",
+          "9:16",
+          "2:3",
+          "3:4",
+          "1:1",
+          "4:3",
+          "3:2",
+          "16:9",
+          "21:9"
+        ],
+        "type": "string",
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "description": "Output aspect ratio. auto lets the model choose from the prompt and references.",
+        "default": "auto"
+      },
+      "count": {
+        "type": "integer",
+        "title": "Number of Images",
+        "name": "count",
+        "description": "Number of images to generate (1-9 in default mode, 2-10 in series mode).",
+        "minValue": 1,
+        "maxValue": 10,
+        "step": 1,
+        "default": 1
+      }
+    },
+    "description": "Kling 4.0 Image Edit edits and composes images from up to 10 reference images and named subjects, with series mode and 2K, 4K or 8K output.",
+    "provider": "kling",
+    "provider_name": "Kling",
+    "image_url": "https://cdn.muapi.ai/assets/65595a99-6514-4170-88d0-63dd3a62a52e.avif",
+    "example_url": "https://cdn.muapi.ai/assets/65595a99-6514-4170-88d0-63dd3a62a52e.avif"
+  },
+  {
+    "id": "kling-4.0-long-image",
+    "name": "Kling 4.0 Long Image",
+    "endpoint": "kling-4.0-long-image",
+    "family": "kling-4.0-image",
+    "imageField": "images_list",
+    "maxImages": 3,
+    "promptRequired": true,
+    "inputs": {
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt",
+        "description": "Text prompt (max 20000 characters). ecommerce: reference products as @image_1, @image_2. webpage: reference @style and @subject. Avoid stray @ handles.",
+        "examples": [
+          "A product detail page for @image_1, clean white background, highlight the key features section by section"
+        ]
+      },
+      "skill": {
+        "enum": [
+          "ecommerce",
+          "webpage"
+        ],
+        "type": "string",
+        "title": "Skill",
+        "name": "skill",
+        "description": "ecommerce: product detail page (requires images_list). webpage: web page design (style_image and subject_image only).",
+        "default": "ecommerce"
+      },
+      "images_list": {
+        "examples": [
+          "https://static.aiquickdraw.com/tools/example/1764851484363_ScV1s2aq.webp"
+        ],
+        "description": "1-3 product images. Required for ecommerce; not allowed for webpage.",
+        "field": "images_list",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "title": "Product Images",
+        "name": "images_list",
+        "maxItems": 3
+      },
+      "length": {
+        "enum": [
+          "short",
+          "medium",
+          "long"
+        ],
+        "type": "string",
+        "title": "Length",
+        "name": "length",
+        "description": "ecommerce only. short: ~2-5 sections, medium: ~6-10, long: ~11-18. Defaults to medium.",
+        "default": "medium"
+      },
+      "style_image": {
+        "type": "string",
+        "title": "Style Image",
+        "name": "style_image",
+        "field": "image",
+        "description": "webpage only. Style reference, mentioned as @style in the prompt."
+      },
+      "subject_image": {
+        "type": "string",
+        "title": "Subject Image",
+        "name": "subject_image",
+        "field": "image",
+        "description": "webpage only. Subject reference, mentioned as @subject in the prompt."
+      },
+      "resolution": {
+        "enum": [
+          "1k",
+          "2k"
+        ],
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution: 1k or 2k.",
+        "default": "2k"
+      }
+    },
+    "description": "Kling 4.0 Long Image generates one complete long image: an e-commerce product detail page from product photos, or a web page design from style and subject references.",
+    "provider": "kling",
+    "provider_name": "Kling",
+    "image_url": "https://cdn.muapi.ai/assets/2a315427-c106-4fe0-b79c-78a33a12577b.avif",
+    "example_url": "https://cdn.muapi.ai/assets/2a315427-c106-4fe0-b79c-78a33a12577b.avif"
   }
 ];
 
@@ -38292,6 +39050,763 @@ export const i2vModels = [
     "provider_name": "Meta",
     "image_url": "https://cdn.muapi.ai/assets/a2b18776-16dc-4793-9253-4205e81812ab.avif",
     "example_url": "https://cdn.muapi.ai/assets/a2b18776-16dc-4793-9253-4205e81812ab.avif"
+  },
+  {
+    "id": "magi-2-image-to-video",
+    "name": "Magi 2 Image to Video",
+    "endpoint": "magi-2-image-to-video",
+    "family": "magi-2",
+    "imageField": "image_url",
+    "lastImageField": "last_image",
+    "lastImageRequiresResolution": "1080p",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "image_url",
+      "prompt"
+    ],
+    "inputs": {
+      "image_url": {
+        "title": "Image",
+        "name": "image_url",
+        "type": "string",
+        "description": "First-frame image URL.",
+        "field": "image"
+      },
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and desired sound. Put dialogue in quotation marks and identify the speaker.",
+        "examples": [
+          "The camera slowly pushes in as the subject turns and speaks, natural movement, ambient sound."
+        ]
+      },
+      "last_image": {
+        "title": "Last Image",
+        "name": "last_image",
+        "type": "string",
+        "description": "Optional image to guide the final frame. 1080p only.",
+        "field": "image"
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the generated video. If omitted, the closest supported ratio to the starting image is used.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "allowEmpty": true,
+        "default": ""
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. $0.03 per second at 540p, $0.06 at 720p, $0.08 at 1080p.",
+        "enum": [
+          "540p",
+          "720p",
+          "1080p"
+        ],
+        "default": "1080p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in whole seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio (dialogue, sound effects, music). Does not change the price.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed (0-2147483647). Leave empty for a random seed.",
+        "minValue": 0,
+        "maxValue": 2147483647
+      }
+    },
+    "description": "Magi 2 Image-to-Video animates a starting image into 540p-1080p video with synchronized audio, with optional last-frame guidance, in 4-30 second clips.",
+    "provider": "magi",
+    "provider_name": "Magi",
+    "image_url": "https://cdn.muapi.ai/assets/83f9b3ed-e750-4ad8-b691-911a440ceb1e.avif",
+    "example_url": "https://cdn.muapi.ai/assets/83f9b3ed-e750-4ad8-b691-911a440ceb1e.avif"
+  },
+  {
+    "id": "magi-2-reference-to-video",
+    "name": "Magi 2 Reference to Video",
+    "endpoint": "magi-2-reference-to-video",
+    "family": "magi-2",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and desired sound. Put dialogue in quotation marks and identify the speaker.",
+        "examples": [
+          "The kitten from @image_1 trots down the snowy lantern-lit street from @image_2, leaving tiny paw prints, snowflakes drifting, soft wind chimes and crunching snow."
+        ]
+      },
+      "images_list": {
+        "title": "Reference Images",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs. Up to 10 images.",
+        "field": "images_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "videos_list": {
+        "title": "Reference Videos",
+        "name": "videos_list",
+        "type": "array",
+        "description": "Reference video URLs. Up to 5 clips, 2-30 seconds each and 30 seconds combined; longer clips are trimmed.",
+        "field": "videos_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Reference Audio",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs. Up to 5 clips, 2-30 seconds each and 30 seconds combined; longer clips are trimmed.",
+        "field": "audios_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the generated video.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. $0.03 per second at 540p, $0.06 at 720p, $0.08 at 1080p.",
+        "enum": [
+          "540p",
+          "720p",
+          "1080p"
+        ],
+        "default": "1080p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in whole seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio (dialogue, sound effects, music). Does not change the price.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed (0-2147483647). Leave empty for a random seed.",
+        "minValue": 0,
+        "maxValue": 2147483647
+      }
+    },
+    "description": "Magi 2 Reference-to-Video generates 540p, 720p or 1080p video with synchronized audio guided by up to 10 reference images, 5 reference videos and 5 reference audio clips, in 4-30 second clips.",
+    "provider": "magi",
+    "provider_name": "Magi",
+    "image_url": "https://cdn.muapi.ai/assets/895c7c4c-cdf0-4743-adcd-9c3bb584c852.avif",
+    "example_url": "https://cdn.muapi.ai/assets/895c7c4c-cdf0-4743-adcd-9c3bb584c852.avif"
+  },
+  {
+    "id": "magi-2-spicy-image-to-video",
+    "name": "Magi 2 Spicy Image to Video",
+    "endpoint": "magi-2-spicy-image-to-video",
+    "family": "magi-2",
+    "imageField": "image_url",
+    "lastImageField": "last_image",
+    "lastImageRequiresResolution": "1080p",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "image_url",
+      "prompt"
+    ],
+    "inputs": {
+      "image_url": {
+        "title": "Image",
+        "name": "image_url",
+        "type": "string",
+        "description": "First-frame image URL.",
+        "field": "image"
+      },
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and desired sound. Put dialogue in quotation marks and identify the speaker. Up to 8000 characters.",
+        "examples": [
+          "The camera slowly pushes in as the subject turns and speaks, natural movement, ambient sound."
+        ]
+      },
+      "last_image": {
+        "title": "Last Image",
+        "name": "last_image",
+        "type": "string",
+        "description": "Optional image to guide the final frame. 1080p only.",
+        "field": "image"
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the generated video. If omitted, the closest supported ratio to the starting image is used.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "allowEmpty": true,
+        "default": ""
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. $0.0375 per second at 540p, $0.075 at 720p, $0.10 at 1080p.",
+        "enum": [
+          "540p",
+          "720p",
+          "1080p"
+        ],
+        "default": "1080p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in whole seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio (dialogue, sound effects, music). Does not change the price.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed (0-2147483647). Leave empty for a random seed.",
+        "minValue": 0,
+        "maxValue": 2147483647
+      }
+    },
+    "description": "Relaxed-moderation Magi 2 Spicy Image-to-Video animates a starting image into 540p-1080p video with synchronized audio, with optional last-frame guidance, in 4-30 second clips.",
+    "provider": "magi",
+    "provider_name": "Magi",
+    "image_url": "https://cdn.muapi.ai/assets/83f9b3ed-e750-4ad8-b691-911a440ceb1e.avif",
+    "example_url": "https://cdn.muapi.ai/assets/83f9b3ed-e750-4ad8-b691-911a440ceb1e.avif"
+  },
+  {
+    "id": "magi-2-spicy-reference-to-video",
+    "name": "Magi 2 Spicy Reference to Video",
+    "endpoint": "magi-2-spicy-reference-to-video",
+    "family": "magi-2",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and desired sound. Put dialogue in quotation marks and identify the speaker. Up to 8000 characters.",
+        "examples": [
+          "The kitten from @image_1 trots down the snowy lantern-lit street from @image_2, leaving tiny paw prints, snowflakes drifting, soft wind chimes and crunching snow."
+        ]
+      },
+      "images_list": {
+        "title": "Reference Images",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs. Up to 10 images.",
+        "field": "images_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "videos_list": {
+        "title": "Reference Videos",
+        "name": "videos_list",
+        "type": "array",
+        "description": "Reference video URLs. Up to 5 clips, 2-30 seconds each and 30 seconds combined; longer clips are trimmed.",
+        "field": "videos_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Reference Audio",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs. Up to 5 clips, 2-30 seconds each and 30 seconds combined; longer clips are trimmed.",
+        "field": "audios_list",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the generated video.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. $0.0375 per second at 540p, $0.075 at 720p, $0.10 at 1080p.",
+        "enum": [
+          "540p",
+          "720p",
+          "1080p"
+        ],
+        "default": "1080p"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in whole seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio (dialogue, sound effects, music). Does not change the price.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed (0-2147483647). Leave empty for a random seed.",
+        "minValue": 0,
+        "maxValue": 2147483647
+      }
+    },
+    "description": "Relaxed-moderation Magi 2 Spicy Reference-to-Video generates 540p, 720p or 1080p video with synchronized audio guided by up to 10 reference images, 5 reference videos and 5 reference audio clips, in 4-30 second clips.",
+    "provider": "magi",
+    "provider_name": "Magi",
+    "image_url": "https://cdn.muapi.ai/assets/895c7c4c-cdf0-4743-adcd-9c3bb584c852.avif",
+    "example_url": "https://cdn.muapi.ai/assets/895c7c4c-cdf0-4743-adcd-9c3bb584c852.avif"
+  },
+  {
+    "id": "magi-2.5-image-to-video",
+    "name": "Magi 2.5 Image to Video",
+    "endpoint": "magi-2.5-image-to-video",
+    "family": "magi-2.5",
+    "imageField": "image_url",
+    "lastImageField": "last_image",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "image_url",
+      "prompt"
+    ],
+    "inputs": {
+      "image_url": {
+        "title": "Image",
+        "name": "image_url",
+        "type": "string",
+        "description": "First-frame image URL.",
+        "field": "image"
+      },
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and desired sound. Put dialogue in quotation marks and identify the speaker.",
+        "examples": [
+          "The camera slowly pushes in as the subject turns and speaks, natural movement, ambient sound."
+        ]
+      },
+      "last_image": {
+        "title": "Last Image",
+        "name": "last_image",
+        "type": "string",
+        "description": "Optional image to guide the final frame.",
+        "field": "image"
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Optional. Leave empty to follow the first frame; a ratio that differs from the image may not be followed.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4"
+        ],
+        "allowEmpty": true,
+        "default": ""
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in whole seconds (4-30). Price is $0.10 per second.",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio (dialogue, sound effects, music). Does not change the price.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed (0-2147483647). Leave empty for a random seed.",
+        "minValue": 0,
+        "maxValue": 2147483647
+      }
+    },
+    "description": "Magi 2.5 Image-to-Video animates a first frame, with an optional last frame, into a 1080p video with native audio, 4-30 seconds long.",
+    "provider": "magi",
+    "provider_name": "Magi",
+    "image_url": "https://cdn.muapi.ai/assets/83f9b3ed-e750-4ad8-b691-911a440ceb1e.avif",
+    "example_url": "https://cdn.muapi.ai/assets/83f9b3ed-e750-4ad8-b691-911a440ceb1e.avif"
+  },
+  {
+    "id": "magi-2.5-reference-to-video",
+    "name": "Magi 2.5 Reference to Video",
+    "endpoint": "magi-2.5-reference-to-video",
+    "family": "magi-2.5",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the scene, action, camera movement and desired sound. Put dialogue in quotation marks and identify the speaker.",
+        "examples": [
+          "The kitten from @image_1 trots down the snowy lantern-lit street from @image_2, leaving tiny paw prints, snowflakes drifting, soft wind chimes and crunching snow."
+        ]
+      },
+      "images_list": {
+        "title": "Reference Images",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs (JPG, PNG, WEBP). Up to 50.",
+        "field": "images_list",
+        "maxItems": 50,
+        "items": {
+          "type": "string"
+        }
+      },
+      "videos_list": {
+        "title": "Reference Videos",
+        "name": "videos_list",
+        "type": "array",
+        "description": "Reference video URLs (MP4, MOV). Up to 10 clips, 2-30 seconds each and 30 seconds combined. Billed at $0.07 per input second.",
+        "field": "videos_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Reference Audio",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (MP3, WAV). Up to 10 clips, 2-30 seconds each and 30 seconds combined.",
+        "field": "audios_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the generated video.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in whole seconds (4-30). Price is $0.10 per second. Reference video adds $0.07 per input second.",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio (dialogue, sound effects, music). Does not change the price.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed (0-2147483647). Leave empty for a random seed.",
+        "minValue": 0,
+        "maxValue": 2147483647
+      }
+    },
+    "description": "Magi 2.5 Reference-to-Video generates 1080p video with native audio guided by up to 50 reference images, 10 videos and 10 audio clips, in 4-30 second clips.",
+    "provider": "magi",
+    "provider_name": "Magi",
+    "image_url": "https://cdn.muapi.ai/assets/895c7c4c-cdf0-4743-adcd-9c3bb584c852.avif",
+    "example_url": "https://cdn.muapi.ai/assets/895c7c4c-cdf0-4743-adcd-9c3bb584c852.avif"
+  },
+  {
+    "id": "kling-4.5-image-to-video",
+    "name": "Kling 4.5 Image to Video",
+    "endpoint": "kling-4.5-image-to-video",
+    "family": "kling-4.5",
+    "imageField": "start_image_url",
+    "lastImageField": "end_image_url",
+    "hasPrompt": true,
+    "promptRequired": false,
+    "required": [],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Optional prompt. Refer to the start image as @image_1 and the end image as @image_2.",
+        "examples": [
+          "The camera slowly pushes in on @image_1 as a gentle breeze moves through the scene and warm evening light spreads across it."
+        ]
+      },
+      "start_image_url": {
+        "title": "Start Image URL",
+        "name": "start_image_url",
+        "type": "string",
+        "description": "Required. Image used as the first frame (publicly accessible URL).",
+        "field": "image",
+        "examples": [
+          "https://storage.googleapis.com/falserverless/kling/kling_input.jpeg"
+        ]
+      },
+      "end_image_url": {
+        "title": "End Image URL",
+        "name": "end_image_url",
+        "type": "string",
+        "description": "Optional image used as the last frame. Same limits as the start image.",
+        "field": "image"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video length in seconds (3-45).",
+        "default": 10,
+        "minValue": 3,
+        "maxValue": 45,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. 480p is Draft Mode: a faster, cheaper preview.",
+        "enum": [
+          "480p",
+          "1080p"
+        ],
+        "default": "1080p"
+      }
+    },
+    "description": "Kling 4.5 Preview animates a start frame, with an optional end frame, into 1080p videos of 3 to 45 seconds, with a cheaper 480p Draft Mode.",
+    "provider": "kling",
+    "provider_name": "Kling",
+    "image_url": "https://cdn.muapi.ai/assets/57223e58-3adc-4149-b9ab-514e9439233a.avif",
+    "example_url": "https://cdn.muapi.ai/assets/57223e58-3adc-4149-b9ab-514e9439233a.avif"
+  },
+  {
+    "id": "kling-4.5-reference-to-video",
+    "name": "Kling 4.5 Reference to Video",
+    "endpoint": "kling-4.5-reference-to-video",
+    "family": "kling-4.5",
+    "imageField": "images_list",
+    "imageOptional": false,
+    "maxImages": 9,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt",
+      "images_list"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Describe the video. Refer to the reference images by position as @Image1, @Image2 and so on.",
+        "examples": [
+          "@Image1 walks through @Image2, stops to look around, and smiles at the camera in warm evening light."
+        ]
+      },
+      "images_list": {
+        "title": "Reference Image URLs",
+        "name": "images_list",
+        "type": "array",
+        "description": "1 to 9 reference images of characters, props, products or settings.",
+        "field": "images_list",
+        "maxItems": 9,
+        "items": {
+          "type": "string"
+        },
+        "examples": [
+          "https://storage.googleapis.com/falserverless/kling/kling_input.jpeg"
+        ]
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video length in seconds (3-45).",
+        "default": 10,
+        "minValue": 3,
+        "maxValue": 45,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution. 480p is Draft Mode: a faster, cheaper preview.",
+        "enum": [
+          "480p",
+          "1080p"
+        ],
+        "default": "1080p"
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio of the video. 'auto' lets the model infer it from the prompt (16:9 if none).",
+        "enum": [
+          "auto",
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "auto"
+      }
+    },
+    "description": "Kling 4.5 Preview turns a prompt and 1 to 9 reference images of characters, products, props or settings into 1080p videos of 3 to 45 seconds, with a cheaper 480p Draft Mode.",
+    "provider": "kling",
+    "provider_name": "Kling",
+    "image_url": "https://cdn.muapi.ai/assets/57223e58-3adc-4149-b9ab-514e9439233a.avif",
+    "example_url": "https://cdn.muapi.ai/assets/57223e58-3adc-4149-b9ab-514e9439233a.avif"
   }
 ];
 

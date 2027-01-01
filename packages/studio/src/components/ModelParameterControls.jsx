@@ -167,15 +167,27 @@ function ArrayInput({ schema, value, onChange, label, inline = false }) {
                     <span className="truncate">{propTitle}</span>
                     {property.description && <InfoTooltip text={property.description} label={propTitle} />}
                   </span>
-                  <ScalarInput
-                    schema={property}
-                    label={propTitle}
-                    value={item?.[key] ?? createEmptyValue(property)}
-                    inline={inline}
-                    onChange={(nextValue) =>
-                      updateItem(index, { ...item, [key]: nextValue })
-                    }
-                  />
+                  {property.type === "array" ? (
+                    <ArrayInput
+                      schema={property}
+                      label={propTitle}
+                      value={item?.[key] ?? createEmptyValue(property)}
+                      inline={inline}
+                      onChange={(nextValue) =>
+                        updateItem(index, { ...item, [key]: nextValue })
+                      }
+                    />
+                  ) : (
+                    <ScalarInput
+                      schema={property}
+                      label={propTitle}
+                      value={item?.[key] ?? createEmptyValue(property)}
+                      inline={inline}
+                      onChange={(nextValue) =>
+                        updateItem(index, { ...item, [key]: nextValue })
+                      }
+                    />
+                  )}
                 </label>
                 );
               })}

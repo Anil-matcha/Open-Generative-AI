@@ -539,6 +539,18 @@ const CONTINUATION_FAMILIES = Object.freeze({
     emptySourceMessage:
       "Select a completed Grok Imagine video before extending it.",
   },
+  kling45: {
+    sourceModelIds: Object.freeze([
+      "kling-4.5-text-to-video",
+      "kling-4.5-image-to-video",
+      "kling-4.5-reference-to-video",
+    ]),
+    sourceDefaultResolutions: Object.freeze({
+      "kling-4.5-text-to-video": "1080p",
+      "kling-4.5-image-to-video": "1080p",
+      "kling-4.5-reference-to-video": "1080p",
+    }),
+  },
 });
 
 const CONTINUATION_TARGETS = Object.freeze({
@@ -560,6 +572,13 @@ const CONTINUATION_TARGETS = Object.freeze({
       "Select a completed Veo 3.1 or Veo 3.1 Fast video before creating a 4K version.",
   },
   "grok-imagine-extend": { family: "grok" },
+  "kling-4.5-draft-to-video": {
+    family: "kling45",
+    requiredSourceResolution: "480p",
+    sourceLabel: "Kling 4.5 480p draft video",
+    emptySourceMessage:
+      "Select a completed 480p Kling 4.5 draft video to render at 1080p.",
+  },
 });
 
 const continuationSourceModelIds = new Map(

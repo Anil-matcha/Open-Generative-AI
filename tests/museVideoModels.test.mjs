@@ -79,7 +79,7 @@ test("Muse Video 2 capabilities support optional images/audios on Ref/Edit/Exten
 });
 
 test("Meta and Magi provider logos and Muse model provider metadata are configured", () => {
-  assert.equal(getProviderLogo("meta"), "https://cdn.muapi.ai/models/meta_.png");
+  assert.equal(getProviderLogo("meta"), "https://cdn.muapi.ai/models/meta-logo.png");
   assert.equal(getProviderLogo("magi"), "https://cdn.muapi.ai/models/magi.png");
 
   for (const model of [

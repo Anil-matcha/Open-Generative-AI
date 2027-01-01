@@ -1,5 +1,6 @@
 const BASE_CONTRACT = Object.freeze({
   primaryImageRequired: false,
+  primaryImageAllowed: true,
   primaryImageLabel: "Reference image",
   promptField: "prompt",
   promptRequired: false,
@@ -11,6 +12,12 @@ const requiredImage = (field, label) => Object.freeze({
   field,
   label,
   required: true,
+});
+
+const optionalImage = (field, label) => Object.freeze({
+  field,
+  label,
+  required: false,
 });
 
 const hasText = (value) => typeof value === "string" && value.trim().length > 0;
@@ -66,11 +73,29 @@ const CONTRACTS = Object.freeze({
   }),
 });
 
-export function getImageInputContract(model, mode) {
+export function getImageInputContract(model, mode, parameterValues = {}) {
   const contractKey = `${mode}:${model?.id}`;
-  const patch = Object.hasOwn(CONTRACTS, contractKey)
+  let patch = Object.hasOwn(CONTRACTS, contractKey)
     ? CONTRACTS[contractKey]
     : {};
+  if (contractKey === "i2i:kling-4.0-long-image") {
+    const skill = parameterValues?.skill || model?.inputs?.skill?.default || "ecommerce";
+    patch = skill === "webpage"
+      ? {
+          primaryImageRequired: false,
+          primaryImageAllowed: false,
+          auxiliaryImages: Object.freeze([
+            optionalImage("style_image", "Style image"),
+            optionalImage("subject_image", "Subject image"),
+          ]),
+        }
+      : {
+          primaryImageRequired: true,
+          primaryImageAllowed: true,
+          primaryImageLabel: "Product image",
+          auxiliaryImages: Object.freeze([]),
+        };
+  }
   const isTextToImage = mode === "t2i";
   const promptRequired =
     patch.promptRequired ?? model?.promptRequired ?? isTextToImage;
@@ -88,8 +113,8 @@ export function getImageInputContract(model, mode) {
   };
 }
 
-export function getAuxiliaryImageInputs(model, mode) {
-  const configured = getImageInputContract(model, mode).auxiliaryImages;
+export function getAuxiliaryImageInputs(model, mode, parameterValues = {}) {
+  const configured = getImageInputContract(model, mode, parameterValues).auxiliaryImages;
   if (!model?.swapField || configured.some(({ field }) => field === model.swapField)) {
     return configured;
   }
@@ -106,9 +131,10 @@ export function getImageInputValidationError(
     prompt = "",
     primaryImageUrls = [],
     auxiliaryImageUrls = {},
+    parameterValues = auxiliaryImageUrls,
   } = {},
 ) {
-  const contract = getImageInputContract(model, mode);
+  const contract = getImageInputContract(model, mode, parameterValues);
   if (contract.primaryImageRequired && !primaryImageUrls.some(hasText)) {
     return `Please upload a ${contract.primaryImageLabel.toLowerCase()}.`;
   }
@@ -117,7 +143,7 @@ export function getImageInputValidationError(
       ? "Please enter a scene description."
       : "Please enter a prompt.";
   }
-  const missingImage = getAuxiliaryImageInputs(model, mode).find(
+  const missingImage = getAuxiliaryImageInputs(model, mode, parameterValues).find(
     ({ field, required }) => required && !hasText(auxiliaryImageUrls[field]),
   );
   return missingImage
@@ -126,12 +152,12 @@ export function getImageInputValidationError(
 }
 
 export function buildImageInputPayload(model, mode, params = {}) {
-  const contract = getImageInputContract(model, mode);
+  const contract = getImageInputContract(model, mode, params);
   const payload = {};
   if (hasText(params.prompt)) {
     payload[contract.promptField] = params.prompt;
   }
-  for (const { field } of getAuxiliaryImageInputs(model, mode)) {
+  for (const { field } of getAuxiliaryImageInputs(model, mode, params)) {
     if (hasText(params[field])) payload[field] = params[field];
   }
   return payload;

@@ -31,6 +31,10 @@ import {
   savePendingGeneration,
 } from "../utils/pendingGenerations.js";
 import { buildImageSizePayload } from "../imageSizing.js";
+import {
+  getImageInputContract,
+  getImageInputValidationError,
+} from "../imageInputContracts.js";
 import { GenerationCost } from "../costEstimate.js";
 import DrawModal from "./DrawModal.jsx";
 import ModelParameterControls from "./ModelParameterControls.jsx";
@@ -126,7 +130,7 @@ const PROVIDER_LOGOS = {
   pixverse: "https://cdn.muapi.ai/models/pixverse.png",
   reve: "https://cdn.muapi.ai/models/reve.png",
   stability: "https://cdn.muapi.ai/models/stability.png",
-  meta: "https://cdn.muapi.ai/models/meta_.png",
+  meta: "https://cdn.muapi.ai/models/meta-logo.png",
   magi: "https://cdn.muapi.ai/models/magi.png",
 };
 
@@ -563,11 +567,14 @@ export default function ImageStudio({
   const [prompt, setPrompt] = useState("");
   const [uploadedImageUrls, setUploadedImageUrls] = useState([]);
   const [swapImageUrl, setSwapImageUrl] = useState(null);
+  const [auxiliaryImageUrls, setAuxiliaryImageUrls] = useState({});
   const [uploadHistory, setUploadHistory] = useState([]); // [{id, name, url, progress}]
   const [imageUploading, setImageUploading] = useState(false);
   const [imageProgress, setImageProgress] = useState(0);
   const [swapUploading, setSwapUploading] = useState(false);
   const [swapProgress, setSwapProgress] = useState(0);
+  const [auxUploadingField, setAuxUploadingField] = useState(null);
+  const [auxProgress, setAuxProgress] = useState(0);
   const {
     images: libraryImages,
     recordMedia,
@@ -605,13 +612,13 @@ export default function ImageStudio({
   selectionRef.current = { imageMode, selectedFamilyId, selectedModelId };
   const promptControlId = useId();
 
-  const mediaUploading = imageUploading || swapUploading;
+  const mediaUploading = imageUploading || swapUploading || Boolean(auxUploadingField);
 
   useEffect(() => {
     if (validationError) setValidationError(null);
     // Clear previous validation warning once user updates required inputs
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prompt, uploadedImageUrls, swapImageUrl, selectedModelId, imageMode]);
+  }, [prompt, uploadedImageUrls, swapImageUrl, auxiliaryImageUrls, modelParameterValues, selectedModelId, imageMode]);
   const history = historyItems ?? localHistory;
 
   const savedImageIds = useMemo(
@@ -796,12 +803,26 @@ export default function ImageStudio({
   const selectedModelDisplayName = selectedPickerEntry?.name || selectedFamily.name;
   const currentMode = imageMode ? "i2i" : "t2i";
   const selectedVariant = imageModelCatalog.variantById.get(selectedModelId);
+  const imageInputContract = getImageInputContract(
+    selectedVariant?.model,
+    currentMode,
+    modelParameterValues,
+  );
+  const primaryImageAllowed = imageInputContract.primaryImageAllowed !== false;
+  const auxiliaryInputs = imageInputContract.auxiliaryImages.filter(
+    ({ field }) => field !== selectedVariant?.model?.swapField,
+  );
   const supplementalInputs = getSupplementalModelInputs(
     selectedVariant?.model,
     buildImageSizePayload(selectedVariant?.model, selectedAr),
   );
-  const primarySupplementalInputs = supplementalInputs.filter(({ key }) => key !== "seed");
-  const advancedSupplementalInputs = supplementalInputs.filter(({ key }) => key === "seed");
+  const visibleSupplementalInputs =
+    selectedModelId === "kling-4.0-long-image" &&
+    (modelParameterValues.skill || "ecommerce") === "webpage"
+      ? supplementalInputs.filter(({ key }) => key !== "length")
+      : supplementalInputs;
+  const primarySupplementalInputs = visibleSupplementalInputs.filter(({ key }) => key !== "seed");
+  const advancedSupplementalInputs = visibleSupplementalInputs.filter(({ key }) => key === "seed");
   const referenceVariant = getImageReferenceVariant(
     imageModelCatalog,
     selectedFamily,
@@ -964,6 +985,7 @@ export default function ImageStudio({
         setUploadedImageUrls((urls) => urls.slice(0, maxImages));
       }
       setSwapImageUrl(null);
+      setAuxiliaryImageUrls({});
       applySelectedVariant(variant, mode, family);
     },
     [applySelectedVariant],
@@ -1117,6 +1139,34 @@ export default function ImageStudio({
     [apiKey, copy.uploadButton.tooLargeAlert, copy.uploadButton.uploadFailedAlert],
   );
 
+  const uploadAuxiliaryFiles = useCallback(
+    async (field, files) => {
+      const file = Array.from(files).find((f) => f.type.startsWith("image/"));
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error(copy.uploadButton.tooLargeAlert.replace("{names}", file.name), {
+          toasterId: "image-studio",
+        });
+        return;
+      }
+      setAuxUploadingField(field);
+      setAuxProgress(0);
+      try {
+        const url = await uploadFile(apiKey, file, (pct) => setAuxProgress(pct));
+        recordMedia("images", url, file.name);
+        setAuxiliaryImageUrls((prev) => ({ ...prev, [field]: url }));
+      } catch (err) {
+        toast.error(copy.uploadButton.uploadFailedAlert.replace("{message}", err.message), {
+          toasterId: "image-studio",
+        });
+      } finally {
+        setAuxUploadingField(null);
+        setAuxProgress(0);
+      }
+    },
+    [apiKey, copy.uploadButton.tooLargeAlert, copy.uploadButton.uploadFailedAlert],
+  );
+
   // ── Handle Dropped Files ────────────────────────────────────────────────
   useEffect(() => {
     if (droppedFiles && droppedFiles.length > 0) {
@@ -1237,15 +1287,30 @@ export default function ImageStudio({
   // ── Generation ───────────────────────────────────────────────────────────
   // Shared by Generate and the price shown on its button.
   const buildGenerationParams = () => {
+    const supplementalPayload = buildSupplementalInputPayload(
+      selectedVariant?.model,
+      modelParameterValues,
+    );
+    if (
+      selectedModelId === "kling-4.0-long-image" &&
+      (modelParameterValues.skill || "ecommerce") === "webpage"
+    ) {
+      delete supplementalPayload.length;
+    }
     const genParams = {
       model: selectedModelId,
-      ...buildSupplementalInputPayload(selectedVariant?.model, modelParameterValues),
+      ...supplementalPayload,
       ...(imageMode
-        ? { images_list: uploadedImageUrls, image_url: uploadedImageUrls[0] }
+        ? primaryImageAllowed
+          ? { images_list: uploadedImageUrls, image_url: uploadedImageUrls[0] }
+          : {}
         : buildReferenceParams(selectedVariant?.model, { imageUrls: uploadedImageUrls })),
-      aspect_ratio: selectedAr,
+      ...(currentAspectRatios.length > 0 && selectedAr ? { aspect_ratio: selectedAr } : {}),
     };
     if (imageMode && swapImageUrl) genParams.swap_url = swapImageUrl;
+    for (const { field } of auxiliaryInputs) {
+      if (auxiliaryImageUrls[field]) genParams[field] = auxiliaryImageUrls[field];
+    }
     if (!imageMode || prompt.trim()) genParams.prompt = prompt.trim();
     if (currentQualityField && selectedQuality) {
       genParams[currentQualityField] = selectedQuality;
@@ -1277,17 +1342,13 @@ export default function ImageStudio({
       if (focusPrompt) textareaRef.current?.focus();
     };
 
-    if (imageMode) {
-      if (uploadedImageUrls.length === 0) {
-        failValidation(copy.errors.uploadReferenceFirst);
-        return;
-      }
-      const modelInfo = getI2IModelById(selectedModelId);
-      if (modelInfo?.swapField && !swapImageUrl) {
-        failValidation(copy.errors.uploadSwapFaceFirst);
-        return;
-      }
-    } else {
+    const effectiveAuxiliary = {
+      ...auxiliaryImageUrls,
+      ...(swapImageUrl && selectedVariant?.model?.swapField
+        ? { [selectedVariant.model.swapField]: swapImageUrl }
+        : {}),
+    };
+    if (!imageMode) {
       const imageCapability = getModelMediaCapabilities(selectedVariant?.model).image;
       if (uploadedImageUrls.length > 0 && imageCapability.maxItems === 0) {
         failValidation(copy.errors.noImageReferenceSupport.replace("{name}", selectedModelDisplayName));
@@ -1297,6 +1358,41 @@ export default function ImageStudio({
         failValidation(copy.errors.enterPromptFirst, true);
         return;
       }
+    }
+
+    const contractError = getImageInputValidationError(selectedVariant?.model, currentMode, {
+      prompt,
+      primaryImageUrls: uploadedImageUrls,
+      auxiliaryImageUrls: effectiveAuxiliary,
+      parameterValues: modelParameterValues,
+    });
+    if (contractError) {
+      failValidation(contractError, contractError.toLowerCase().includes("prompt"));
+      return;
+    }
+
+    if (
+      (selectedModelId === "kling-4.0-text-to-image" || selectedModelId === "kling-4.0-image-edit") &&
+      selectedVariant?.model?.inputs?.count
+    ) {
+      const modeValue = modelParameterValues.mode || "default";
+      const countValue = Number(modelParameterValues.count ?? 1);
+      if (modeValue === "series" && (countValue < 2 || countValue > 10)) {
+        failValidation("Series mode requires 2 to 10 images.");
+        return;
+      }
+      if (modeValue === "default" && (countValue < 1 || countValue > 9)) {
+        failValidation("Default mode supports 1 to 9 images.");
+        return;
+      }
+    }
+
+    if (
+      (selectedModelId === "kling-4.0-image-edit" || selectedModelId === "kling-4.0-image-set") &&
+      uploadedImageUrls.length + (Array.isArray(modelParameterValues.elements) ? modelParameterValues.elements.length : 0) > 10
+    ) {
+      failValidation("Reference images plus elements cannot exceed 10.");
+      return;
     }
 
     setValidationError(null);
@@ -1338,24 +1434,30 @@ export default function ImageStudio({
       );
 
       results.forEach((res) => {
-        if (res && res.url) {
+        const outputUrls = Array.isArray(res?.outputs) && res.outputs.length > 0
+          ? res.outputs.filter(Boolean)
+          : res?.url
+            ? [res.url]
+            : [];
+        const baseId = res?.id || Math.random().toString(36).substring(7);
+        outputUrls.forEach((outputUrl, outputIndex) => {
           const entry = {
-            id: res.id || Math.random().toString(36).substring(7),
+            id: outputUrls.length > 1 ? `${baseId}-${outputIndex + 1}` : baseId,
             requestId: res.request_id,
-            url: res.url,
+            url: outputUrl,
             prompt: prompt.trim(),
             model: selectedModelId,
-            aspect_ratio: selectedAr,
+            ...(currentAspectRatios.length > 0 && selectedAr ? { aspect_ratio: selectedAr } : {}),
             timestamp: new Date().toISOString(),
           };
           addToHistory(entry);
           onGenerationComplete?.({
-            url: res.url,
+            url: outputUrl,
             model: selectedModelId,
             prompt: prompt.trim(),
             type: "image",
           });
-        }
+        });
       });
     } catch (e) {
       console.error("[ImageStudio] Generation failed:", e);
@@ -1392,8 +1494,12 @@ export default function ImageStudio({
     return list;
   }, [uploadHistory, libraryImages]);
 
+  const hasAuxiliaryUploadUrls = auxiliaryInputs.some(({ field }) => Boolean(auxiliaryImageUrls[field]));
   const hasReferenceMedia = Boolean(
-    referenceVariant || uploadedImageUrls.length > 0 || swapFieldEnabled,
+    (referenceVariant && primaryImageAllowed) ||
+      (primaryImageAllowed && uploadedImageUrls.length > 0) ||
+      swapFieldEnabled ||
+      auxiliaryInputs.length > 0,
   );
 
   // ── Render ───────────────────────────────────────────────────────────────
@@ -2234,13 +2340,13 @@ export default function ImageStudio({
                   </h3>
                 </div>
 
-                {(uploadedImageUrls.length > 0 || swapImageUrl) && (
+                {((primaryImageAllowed && uploadedImageUrls.length > 0) || swapImageUrl || hasAuxiliaryUploadUrls) && (
                   <div className="flex flex-col gap-2">
                     <h4 className="text-[11px] font-medium text-white/45">
                       {copy.workspace.uploadedMedia}
                     </h4>
                     <div className="grid grid-cols-[repeat(auto-fit,minmax(136px,1fr))] items-start gap-2.5">
-                      {uploadedImageUrls.map((url, idx) => (
+                      {primaryImageAllowed && uploadedImageUrls.map((url, idx) => (
                         <ReferencePreview
                           key={`${url}-${idx}`}
                           url={url}
@@ -2263,23 +2369,49 @@ export default function ImageStudio({
                           copy={copy}
                         />
                       )}
+                      {auxiliaryInputs.map(({ field, label }) =>
+                        auxiliaryImageUrls[field] ? (
+                          <ReferencePreview
+                            key={field}
+                            url={auxiliaryImageUrls[field]}
+                            index={0}
+                            onRemove={() =>
+                              setAuxiliaryImageUrls((prev) => ({ ...prev, [field]: "" }))
+                            }
+                            label={label}
+                            copy={copy}
+                          />
+                        ) : null,
+                      )}
                     </div>
                     <UploadedMediaDropdown
                       label={locale === "zh" ? "已上传图片" : "Uploaded images"}
                       type="image"
                       items={mergedUploadedImages}
                       isSelected={(item) =>
-                        uploadedImageUrls.includes(item.url) ||
-                        swapImageUrl === item.url
+                        (primaryImageAllowed && uploadedImageUrls.includes(item.url)) ||
+                        swapImageUrl === item.url ||
+                        auxiliaryInputs.some(({ field }) => auxiliaryImageUrls[field] === item.url)
                       }
                       onSelect={(item) => {
                         if (
+                          primaryImageAllowed &&
                           referenceVariant &&
                           uploadedImageUrls.length < referenceImageLimit
                         ) {
                           handleUploadSelect({ urls: [item.url], append: true });
                         } else if (swapFieldEnabled && !swapImageUrl) {
                           setSwapImageUrl(item.url);
+                        } else {
+                          const openAux = auxiliaryInputs.find(
+                            ({ field }) => !auxiliaryImageUrls[field],
+                          );
+                          if (openAux) {
+                            setAuxiliaryImageUrls((prev) => ({
+                              ...prev,
+                              [openAux.field]: item.url,
+                            }));
+                          }
                         }
                       }}
                       onDelete={(item) => {
@@ -2295,14 +2427,15 @@ export default function ImageStudio({
                   </div>
                 )}
 
-                {((referenceVariant && uploadedImageUrls.length < referenceImageLimit) ||
-                  (swapFieldEnabled && !swapImageUrl)) && (
+                {((primaryImageAllowed && referenceVariant && uploadedImageUrls.length < referenceImageLimit) ||
+                  (swapFieldEnabled && !swapImageUrl) ||
+                  auxiliaryInputs.some(({ field }) => !auxiliaryImageUrls[field])) && (
                   <div className="flex flex-col gap-2">
                     <h4 className="text-[11px] font-medium text-white/45">
                       {copy.workspace.addMedia}
                     </h4>
                     <div className="grid grid-cols-[repeat(auto-fit,minmax(136px,1fr))] items-start gap-2.5">
-                      {referenceVariant && uploadedImageUrls.length < referenceImageLimit && (
+                      {primaryImageAllowed && referenceVariant && uploadedImageUrls.length < referenceImageLimit && (
                         <ReferenceUploadButton
                           inputRef={imageFileInputRef}
                           multiple={referenceImageLimit - uploadedImageUrls.length > 1}
@@ -2322,7 +2455,7 @@ export default function ImageStudio({
                               ? `${copy.media.image} (${uploadedImageUrls.length}/${referenceImageLimit})`
                               : copy.media.image
                           }
-                          required={imageMode}
+                          required={imageInputContract.primaryImageRequired}
                           copy={copy}
                         />
                       )}
@@ -2339,23 +2472,50 @@ export default function ImageStudio({
                           copy={copy}
                         />
                       )}
+                      {auxiliaryInputs.map(({ field, label, required }) =>
+                        !auxiliaryImageUrls[field] ? (
+                          <ReferenceUploadButton
+                            key={field}
+                            multiple={false}
+                            onFiles={(files) => uploadAuxiliaryFiles(field, files)}
+                            title={label}
+                            uploading={auxUploadingField === field}
+                            progress={auxUploadingField === field ? auxProgress : 0}
+                            label={label}
+                            required={required}
+                            copy={copy}
+                          />
+                        ) : null,
+                      )}
                     </div>
                     <UploadedMediaDropdown
                       label={locale === "zh" ? "已上传图片" : "Uploaded images"}
                       type="image"
                       items={mergedUploadedImages}
                       isSelected={(item) =>
-                        uploadedImageUrls.includes(item.url) ||
-                        swapImageUrl === item.url
+                        (primaryImageAllowed && uploadedImageUrls.includes(item.url)) ||
+                        swapImageUrl === item.url ||
+                        auxiliaryInputs.some(({ field }) => auxiliaryImageUrls[field] === item.url)
                       }
                       onSelect={(item) => {
                         if (
+                          primaryImageAllowed &&
                           referenceVariant &&
                           uploadedImageUrls.length < referenceImageLimit
                         ) {
                           handleUploadSelect({ urls: [item.url], append: true });
                         } else if (swapFieldEnabled && !swapImageUrl) {
                           setSwapImageUrl(item.url);
+                        } else {
+                          const openAux = auxiliaryInputs.find(
+                            ({ field }) => !auxiliaryImageUrls[field],
+                          );
+                          if (openAux) {
+                            setAuxiliaryImageUrls((prev) => ({
+                              ...prev,
+                              [openAux.field]: item.url,
+                            }));
+                          }
                         }
                       }}
                       onDelete={(item) => {
@@ -2380,7 +2540,18 @@ export default function ImageStudio({
                 inputs={primarySupplementalInputs}
                 values={modelParameterValues}
                 onChange={(key, value) =>
-                  setModelParameterValues((values) => ({ ...values, [key]: value }))
+                  setModelParameterValues((values) => {
+                    const next = { ...values, [key]: value };
+                    if (
+                      key === "mode" &&
+                      selectedVariant?.model?.inputs?.count
+                    ) {
+                      const countValue = Number(next.count ?? 1);
+                      if (value === "series" && countValue < 2) next.count = 2;
+                      if (value === "default" && countValue > 9) next.count = 9;
+                    }
+                    return next;
+                  })
                 }
               />
 
