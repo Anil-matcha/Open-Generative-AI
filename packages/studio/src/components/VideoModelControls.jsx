@@ -4,6 +4,7 @@ import { useId } from "react";
 import { FiChevronDown } from "react-icons/fi";
 
 import usePromptMenu from "./prompt/usePromptMenu.js";
+import InfoTooltip from "./InfoTooltip.jsx";
 import ModelParameterControls from "./ModelParameterControls.jsx";
 import { PromptPopover } from "./prompt/PromptComposer.jsx";
 
@@ -27,17 +28,22 @@ export function VideoOptionControl({ label, field, open, onToggle, onSelect, cop
     if (field.key === "speed" || (field.options.length === 0 && !field.label)) return null;
     return (
       <div className="flex w-full min-w-0 flex-col gap-2">
-        <span className="text-xs font-medium text-white/65 light:!text-zinc-600">{label}</span>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="truncate text-xs font-medium text-white/65 light:!text-zinc-600">{label}</span>
+          {hint && <InfoTooltip text={hint} label={label} />}
+        </div>
         <span role="group" aria-label={`${label}: ${selectedLabel}`} className="flex py-2 w-full min-w-0 items-center rounded-lg border border-white/10 bg-[#111] px-3 text-sm text-white/80 light:!border-zinc-200 light:!bg-white light:!text-zinc-800">
           <span className="truncate">{selectedLabel}</span>
         </span>
-        {hint && <span className="-mt-1 text-[10px] leading-relaxed text-white/40 light:!text-zinc-500">{hint}</span>}
       </div>
     );
   }
   return (
     <div className="relative flex w-full min-w-0 flex-col gap-2">
-      <span className="text-xs font-medium text-white/65 light:!text-zinc-600">{label}</span>
+      <div className="flex items-center gap-1.5 min-w-0">
+        <span className="truncate text-xs font-medium text-white/65 light:!text-zinc-600">{label}</span>
+        {hint && <InfoTooltip text={hint} label={label} />}
+      </div>
       <button
         type="button"
         ref={triggerRef}
@@ -97,7 +103,6 @@ export function VideoOptionControl({ label, field, open, onToggle, onSelect, cop
           </div>
         </PromptPopover>
       )}
-      {hint && <span className="-mt-1 text-[10px] leading-relaxed text-white/40 light:!text-zinc-500">{hint}</span>}
     </div>
   );
 }

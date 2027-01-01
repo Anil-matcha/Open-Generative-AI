@@ -794,6 +794,8 @@ export default function ImageStudio({
     selectedVariant?.model,
     buildImageSizePayload(selectedVariant?.model, selectedAr),
   );
+  const primarySupplementalInputs = supplementalInputs.filter(({ key }) => key !== "seed");
+  const advancedSupplementalInputs = supplementalInputs.filter(({ key }) => key === "seed");
   const referenceVariant = getImageReferenceVariant(
     imageModelCatalog,
     selectedFamily,
@@ -2369,13 +2371,11 @@ export default function ImageStudio({
             <section ref={parameterDropdownRef} className="flex flex-col gap-3">
               <ModelParameterControls
                 inline
-                inputs={supplementalInputs}
+                inputs={primarySupplementalInputs}
                 values={modelParameterValues}
                 onChange={(key, value) =>
                   setModelParameterValues((values) => ({ ...values, [key]: value }))
                 }
-                advancedKeys={["seed"]}
-                advancedLabel={copy.modelControls.advanced}
               />
 
               {currentAspectRatios.length > 0 && (
@@ -2460,6 +2460,19 @@ export default function ImageStudio({
                 }}
                 copy={copy.modelControls}
               />
+
+              {advancedSupplementalInputs.length > 0 && (
+                <ModelParameterControls
+                  inline
+                  inputs={advancedSupplementalInputs}
+                  values={modelParameterValues}
+                  onChange={(key, value) =>
+                    setModelParameterValues((values) => ({ ...values, [key]: value }))
+                  }
+                  advancedKeys={["seed"]}
+                  advancedLabel={copy.modelControls.advanced}
+                />
+              )}
 
               {/* Draw button */}
               <div className="flex min-w-0 flex-col justify-end">

@@ -1213,11 +1213,15 @@ export default function VideoStudio({
     }, [selectedVariant, groupedConfiguration, selectedWorkflowId, groupCopy],
   );
   const supplementalNonToggleInputs = useMemo(
-    () => supplementalInputs.filter(({ schema }) => schema.type !== "boolean"),
+    () => supplementalInputs.filter(({ key, schema }) => schema.type !== "boolean" && key !== "seed"),
     [supplementalInputs],
   );
   const supplementalToggleInputs = useMemo(
-    () => supplementalInputs.filter(({ schema }) => schema.type === "boolean"),
+    () => supplementalInputs.filter(({ key, schema }) => schema.type === "boolean" && key !== "seed"),
+    [supplementalInputs],
+  );
+  const supplementalAdvancedInputs = useMemo(
+    () => supplementalInputs.filter(({ key }) => key === "seed"),
     [supplementalInputs],
   );
   const handleModelParameterChange = useCallback((key, value) => {
@@ -1499,9 +1503,35 @@ export default function VideoStudio({
       };
     }
 
-    // Families with explicit workflows never switch endpoints because a file
-    // was uploaded. The user chooses the workflow first.
-    if (getVideoWorkflowFamily(family?.id)) return null;
+    // Families with explicit workflows only auto-switch from base T2V into
+    // animate_image when an image is selected; other modes stay explicit.
+    const workflowFamilyConfig = getVideoWorkflowFamily(family?.id);
+    if (workflowFamilyConfig) {
+      if (
+        mediaType === "image" &&
+        !selection.selectedWorkflowId &&
+        workflowFamilyConfig.hasBase &&
+        workflowFamilyConfig.workflowById.has("animate_image")
+      ) {
+        const targetVariant = resolveVideoWorkflowVariant(
+          family.id,
+          "animate_image",
+          selection.selectedModel,
+          workflowVariantPreferencesRef.current.get(
+            workflowContextKey(family.id, "animate_image"),
+          ),
+        );
+        if (targetVariant) {
+          return {
+            family,
+            mode: targetVariant.mode || "i2v",
+            workflowId: "animate_image",
+            variant: targetVariant,
+          };
+        }
+      }
+      return null;
+    }
 
     const targetMode = mediaType === "image" ? "i2v" : mediaType === "video" ? "v2v" : null;
     if (!targetMode || !family?.supports[targetMode]) return null;
@@ -1526,6 +1556,41 @@ export default function VideoStudio({
       if (!resolvedTarget) {
         const family = videoModelCatalog.familyById.get(selectionRef.current.selectedFamilyId);
         toast.error(copy.errors.modelDoesNotSupportReference.replace('{family}', family.name).replace('{mediaType}', mediaType), { toasterId: "video-studio" });
+        return;
+      }
+
+      if (resolvedTarget.workflowId) {
+        const targetWorkflowId = resolvedTarget.workflowId;
+        const draftKey = getVideoWorkflowDraftKey(
+          resolvedTarget.family.id,
+          targetWorkflowId,
+        );
+        const slot = getVideoWorkflowMediaSlots(
+          resolvedTarget.variant.model,
+          targetWorkflowId,
+        ).find((item) => item.mediaType === mediaType);
+        if (slot) {
+          const appendUploads = (drafts) =>
+            appendVideoWorkflowMedia(
+              drafts,
+              draftKey,
+              slot,
+              validUrls,
+              projectVideoWorkflowMedia(
+                resolvedTarget.variant.model,
+                targetWorkflowId,
+                drafts[draftKey] || {},
+              ),
+            );
+          workflowMediaDraftsRef.current = appendUploads(workflowMediaDraftsRef.current);
+          setWorkflowMediaDrafts(appendUploads);
+        }
+        applySelectedVariant(
+          resolvedTarget.variant,
+          resolvedTarget.mode,
+          resolvedTarget.family,
+          targetWorkflowId,
+        );
         return;
       }
 
@@ -1751,15 +1816,46 @@ export default function VideoStudio({
 
   const removeWorkflowMedia = useCallback((slotId, index) => {
     if (!workflowMediaDraftKey) return;
-    setWorkflowMediaDrafts((drafts) =>
-      removeVideoWorkflowMedia(
-        drafts,
-        workflowMediaDraftKey,
-        slotId,
-        index,
-      ),
+    const nextDrafts = removeVideoWorkflowMedia(
+      workflowMediaDraftsRef.current,
+      workflowMediaDraftKey,
+      slotId,
+      index,
     );
-  }, [workflowMediaDraftKey]);
+    workflowMediaDraftsRef.current = nextDrafts;
+    setWorkflowMediaDrafts(nextDrafts);
+
+    const remainingStartFrames = nextDrafts[workflowMediaDraftKey]?.startFrame || [];
+    const activeWorkflowFamily = getVideoWorkflowFamily(selectedFamilyId);
+    if (
+      selectedWorkflowId === "animate_image" &&
+      slotId === "startFrame" &&
+      remainingStartFrames.length === 0 &&
+      activeWorkflowFamily?.hasBase
+    ) {
+      const baseVariant = resolveVideoBaseVariant(
+        selectedFamilyId,
+        selectedModel,
+        workflowVariantPreferencesRef.current.get(
+          workflowContextKey(selectedFamilyId, null),
+        ),
+      );
+      if (baseVariant && activeWorkflowFamily.family) {
+        applySelectedVariant(
+          baseVariant,
+          "t2v",
+          activeWorkflowFamily.family,
+          null,
+        );
+      }
+    }
+  }, [
+    applySelectedVariant,
+    selectedFamilyId,
+    selectedModel,
+    selectedWorkflowId,
+    workflowMediaDraftKey,
+  ]);
 
   const uploadReferences = useCallback(
     async (mediaType, files) => {
@@ -1771,10 +1867,11 @@ export default function VideoStudio({
         return;
       }
       const capability = getModelMediaCapabilities(target.variant.model)[mediaType];
-      const workflowConfig = selectionAtStart.selectedWorkflowId
+      const targetWorkflowId = selectionAtStart.selectedWorkflowId || target.workflowId;
+      const workflowConfig = targetWorkflowId
         ? getVideoWorkflowMediaConfig(
             target.variant.model,
-            selectionAtStart.selectedWorkflowId,
+            targetWorkflowId,
           )
         : null;
       const currentUrls = mediaType === "image"
@@ -2285,6 +2382,16 @@ export default function VideoStudio({
       }
     }
 
+    if (
+      selectedModel === "seed-audio-1.5-video-translation" &&
+      params.subtitle_url &&
+      Array.isArray(params.glossaries) &&
+      params.glossaries.length > 0
+    ) {
+      failValidation("Subtitle URL cannot be combined with Glossaries. Clear one before generating.");
+      return;
+    }
+
     setValidationError(null);
     onGenerationStart?.();
     setGenerating(true);
@@ -2475,14 +2582,24 @@ export default function VideoStudio({
   const workflowMediaConfig = selectedWorkflowId
     ? getVideoWorkflowMediaConfig(currentModelObj, selectedWorkflowId)
     : null;
+  const canAutoAnimateFromBase = Boolean(
+    !selectedWorkflowId &&
+      workflowFamily?.hasBase &&
+      workflowFamily.workflowById.has("animate_image"),
+  );
   const canUploadImageReference = workflowMediaConfig
     ? workflowMediaConfig.imageLimit > 0
-    : workflowFamily
-      ? currentModelCapabilities.image.maxItems > 0
-    : currentModelCapabilities.image.maxItems > 0 ||
-      (!v2vMode && selectedFamily.supports.i2v);
+    : canAutoAnimateFromBase
+      ? true
+      : workflowFamily
+        ? currentModelCapabilities.image.maxItems > 0
+        : currentModelCapabilities.image.maxItems > 0 ||
+          (!v2vMode && selectedFamily.supports.i2v);
   const imageTargetVariant = workflowFamily
-    ? selectedVariant
+    ? canAutoAnimateFromBase
+      ? resolveVideoWorkflowVariant(selectedFamilyId, "animate_image", selectedModel) ||
+        selectedVariant
+      : selectedVariant
     : currentModelCapabilities.image.maxItems > 0
       ? selectedVariant
       : getFamilyVariant(videoModelCatalog, selectedFamily, "i2v", selectedModel);
@@ -3502,8 +3619,14 @@ export default function VideoStudio({
                         type="image"
                         items={libraryImages}
                         isSelected={(item) =>
-                          uploadedImageUrls.includes(item.url) ||
-                          uploadedEndImageUrl === item.url
+                          selectedWorkflowId
+                            ? workflowMediaSlots.some(
+                                (slot) =>
+                                  slot.mediaType === "image" &&
+                                  (activeWorkflowMediaDraft?.[slot.id] || []).includes(item.url),
+                              )
+                            : uploadedImageUrls.includes(item.url) ||
+                              uploadedEndImageUrl === item.url
                         }
                         onSelect={(item) => handleSelectLibraryMedia("image", item.url)}
                         onDelete={(item) => deleteMedia("images", item.url)}
@@ -3579,8 +3702,6 @@ export default function VideoStudio({
                       inputs={supplementalNonToggleInputs}
                       values={modelParameterValues}
                       onChange={handleModelParameterChange}
-                      advancedKeys={["seed"]}
-                      advancedLabel={copy.modelControls.advanced || "Advanced"}
                     />
                   )}
 
@@ -3691,6 +3812,17 @@ export default function VideoStudio({
                       inputs={supplementalToggleInputs}
                       values={modelParameterValues}
                       onChange={handleModelParameterChange}
+                    />
+                  )}
+
+                  {supplementalAdvancedInputs.length > 0 && (
+                    <ModelParameterControls
+                      inline
+                      inputs={supplementalAdvancedInputs}
+                      values={modelParameterValues}
+                      onChange={handleModelParameterChange}
+                      advancedKeys={["seed"]}
+                      advancedLabel={(groupedConfiguration ? groupCopy.advanced : null) || copy.modelControls.advanced || "Advanced"}
                     />
                   )}
 

@@ -312,6 +312,20 @@ Object.assign(VIDEO_TOOL_OVERRIDES, {
       },
     },
   },
+  "seed-audio-1.5-video-translation": {
+    hasPrompt: false,
+    operation: "translate",
+    summary:
+      "Translate and dub Chinese or English speech into 30 target languages (4-360 seconds, up to 200 MB). Supply either a subtitle file or term glossaries, not both.",
+    inputs: {
+      target_language: { configurable: true },
+      subtitle_url: { configurable: true },
+      glossaries: { configurable: true },
+      dialogue_enhancement: { configurable: true },
+      output_format: { configurable: true },
+      sample_rate: { configurable: true },
+    },
+  },
   "topaz-video-upscale": {
     hasPrompt: false,
     operation: "upscale",

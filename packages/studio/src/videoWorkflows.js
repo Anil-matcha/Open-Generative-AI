@@ -19,6 +19,12 @@ export const VIDEO_WORKFLOW_IDS = Object.freeze([
   "motion_transfer",
 ]);
 
+const EXTEND_END_FRAME_FAMILIES = new Set(["seedance-2.5", "seedance-2.6"]);
+
+function supportsExtendEndFrame(familyId) {
+  return EXTEND_END_FRAME_FAMILIES.has(familyId);
+}
+
 const WORKFLOW_DEFINITIONS = Object.freeze({
   animate_image: { id: "animate_image", label: "Animate Image" },
   keyframes: { id: "keyframes", label: "Start & End Frames" },
@@ -439,7 +445,7 @@ export function getVideoWorkflowMediaConfig(model, workflowId) {
     return {
       ...config,
       imageLimit: workflowId === "extend_uploaded_video" &&
-        getSeedanceConfiguration(model?.id)?.familyId === "seedance-2.5"
+        supportsExtendEndFrame(getSeedanceConfiguration(model?.id)?.familyId)
         ? Math.min(config.imageLimit, 1)
         : config.imageLimit,
       videoLimit: Math.min(config.videoLimit, 1),
@@ -741,7 +747,7 @@ export function getVideoWorkflowMediaSlots(model, workflowId) {
         1,
         { isArray: capabilities.video.isArray },
       ),
-      familyId === "seedance-2.5" && lastImageField && createMediaSlot(
+      supportsExtendEndFrame(familyId) && lastImageField && createMediaSlot(
         "endFrame",
         "image",
         lastImageField,

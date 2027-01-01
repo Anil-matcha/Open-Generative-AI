@@ -3,6 +3,7 @@
 import { Children, useRef, useState } from "react";
 import { FiChevronDown } from "react-icons/fi";
 import usePromptMenu from "./prompt/usePromptMenu.js";
+import InfoTooltip from "./InfoTooltip.jsx";
 
 import {
   PROMPT_CONTROL_LABEL_CLASS,
@@ -35,16 +36,13 @@ function createEmptyValue(schema = {}) {
 }
 
 function FieldLabel({ schema, inputKey, inline = false }) {
+  const title = schema.title || inputKey.replaceAll("_", " ");
   return (
-    <div className="min-w-0">
-      <div className={`text-xs ${inline ? "font-medium text-white/65 light:!text-zinc-600" : "font-semibold text-white/75"}`}>
-        {schema.title || inputKey.replaceAll("_", " ")}
+    <div className="flex min-w-0 items-center gap-1.5">
+      <div className={`min-w-0 truncate text-xs ${inline ? "font-medium text-white/65 light:!text-zinc-600" : "font-semibold text-white/75"}`}>
+        {title}
       </div>
-      {schema.description && (
-        <div className={`mt-0.5 text-[10px] leading-relaxed ${inline ? "text-white/40 light:!text-zinc-500" : "text-white/35"}`}>
-          {schema.description}
-        </div>
-      )}
+      {schema.description && <InfoTooltip text={schema.description} label={title} />}
     </div>
   );
 }
@@ -161,14 +159,17 @@ function ArrayInput({ schema, value, onChange, label, inline = false }) {
         >
           {itemSchema.type === "object" ? (
             <div className="flex flex-col gap-2">
-              {Object.entries(itemSchema.properties || {}).map(([key, property]) => (
+              {Object.entries(itemSchema.properties || {}).map(([key, property]) => {
+                const propTitle = property.title || key.replaceAll("_", " ");
+                return (
                 <label key={key} className="flex flex-col gap-1">
-                  <span className="text-[10px] font-semibold text-white/45">
-                    {property.title || key.replaceAll("_", " ")}
+                  <span className="flex items-center gap-1.5 text-[10px] font-semibold text-white/45 light:!text-zinc-500">
+                    <span className="truncate">{propTitle}</span>
+                    {property.description && <InfoTooltip text={property.description} label={propTitle} />}
                   </span>
                   <ScalarInput
                     schema={property}
-                    label={property.title || key.replaceAll("_", " ")}
+                    label={propTitle}
                     value={item?.[key] ?? createEmptyValue(property)}
                     inline={inline}
                     onChange={(nextValue) =>
@@ -176,7 +177,8 @@ function ArrayInput({ schema, value, onChange, label, inline = false }) {
                     }
                   />
                 </label>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <ScalarInput

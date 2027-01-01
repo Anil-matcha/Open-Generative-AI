@@ -12784,6 +12784,442 @@ export const t2vModels = [
     "image_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-turbo-text-to-video.avif",
     "example_url": "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/vidu-q3-turbo-text-to-video.mp4"
   }
+,
+  {
+    "id": "seedance-2.6-intl-text-to-video",
+    "name": "Intl Text to Video",
+    "endpoint": "seedance-2.6-intl-text-to-video",
+    "family": "seedance-2.6",
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the video scene and motion.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Intl Text-to-Video is the fast, low-cost Seedance 2.5 tier: 4-30 second 720p/1080p/4K clips with native synchronized audio generated from a text prompt. International (Dreamina) route with standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/f8d2f97b-400c-4d62-9c28-ad367cdf9451.avif",
+    "example_url": "https://cdn.muapi.ai/assets/f8d2f97b-400c-4d62-9c28-ad367cdf9451.avif"
+  },
+  {
+    "id": "seedance-2.6-text-to-video",
+    "name": "Text to Video",
+    "endpoint": "seedance-2.6-text-to-video",
+    "family": "seedance-2.6",
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the video scene and motion.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Text-to-Video is the fast, low-cost Seedance 2.5 tier: 4-30 second 720p/1080p/4K clips with native synchronized audio generated from a text prompt. Standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/fb2f1efa-258c-43af-8019-15a2b5ba6aa9.avif",
+    "example_url": "https://cdn.muapi.ai/assets/fb2f1efa-258c-43af-8019-15a2b5ba6aa9.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-intl-text-to-video",
+    "name": "Flash Intl Text to Video",
+    "endpoint": "seedance-2.6-flash-intl-text-to-video",
+    "family": "seedance-2.6",
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the video scene and motion.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Intl Text-to-Video is the fastest, lowest-cost Seedance 2.6 tier: 4-30 second 480p/720p/1080p clips with native synchronized audio generated from a text prompt. International (Dreamina) route with standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/e1f8d4d1-d287-4737-81e6-1ed7f8ac46ed.avif",
+    "example_url": "https://cdn.muapi.ai/assets/e1f8d4d1-d287-4737-81e6-1ed7f8ac46ed.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-spicy-text-to-video",
+    "name": "Flash Spicy Text to Video",
+    "endpoint": "seedance-2.6-flash-spicy-text-to-video",
+    "family": "seedance-2.6",
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the video scene and motion.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Spicy Text-to-Video is the fastest, lowest-cost Seedance 2.6 tier: 4-30 second 480p/720p/1080p clips with native synchronized audio generated from a text prompt. Relaxed content-moderation tier for mature creative work.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/e5c094b3-9c55-4b9f-8672-6cd4710116c2.avif",
+    "example_url": "https://cdn.muapi.ai/assets/e5c094b3-9c55-4b9f-8672-6cd4710116c2.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-text-to-video",
+    "name": "Flash Text to Video",
+    "endpoint": "seedance-2.6-flash-text-to-video",
+    "family": "seedance-2.6",
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the video scene and motion.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Output aspect ratio.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Text-to-Video is the fastest, lowest-cost Seedance 2.6 tier: 4-30 second 480p/720p/1080p clips with native synchronized audio generated from a text prompt. Standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/e1f8d4d1-d287-4737-81e6-1ed7f8ac46ed.avif",
+    "example_url": "https://cdn.muapi.ai/assets/e1f8d4d1-d287-4737-81e6-1ed7f8ac46ed.avif"
+  }
 ];
 
 export const getVideoModelById = (id) => t2vModels.find(m => m.id === id);
@@ -34507,6 +34943,1781 @@ export const i2vModels = [
     "image_url": "https://cdn.muapi.ai/assets/3cdf0a3b-de34-4bbe-8df1-c32b0f374a09.avif",
     "example_url": "https://cdn.muapi.ai/assets/3cdf0a3b-de34-4bbe-8df1-c32b0f374a09.avif"
   }
+,
+  {
+    "id": "seedance-2.6-intl-image-to-video",
+    "name": "Intl Image to Video",
+    "endpoint": "seedance-2.6-intl-image-to-video",
+    "family": "seedance-2.6",
+    "imageField": "image_url",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt",
+      "image_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the motion.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "image_url": {
+        "title": "Image URL",
+        "name": "image_url",
+        "type": "string",
+        "description": "First-frame image. Output follows the image's aspect ratio.",
+        "field": "image",
+        "examples": [
+          "https://cdn.muapi.ai/assets/image_download_23.avif"
+        ]
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Intl Image-to-Video animates a single image into a 4-30 second 720p/1080p/4K clip with native audio, following the image's aspect ratio. International (Dreamina) route with standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/e17fe364-9b28-4efd-a1f4-449d82ae3ee2.avif",
+    "example_url": "https://cdn.muapi.ai/assets/e17fe364-9b28-4efd-a1f4-449d82ae3ee2.avif"
+  },
+  {
+    "id": "seedance-2.6-intl-first-last-frame",
+    "name": "Intl First & Last Frame",
+    "endpoint": "seedance-2.6-intl-first-last-frame",
+    "family": "seedance-2.6",
+    "imageField": "images_list",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt",
+      "images_list"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the transition.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "[first_frame, last_frame] image URLs.",
+        "field": "images_list",
+        "maxItems": 2,
+        "items": {
+          "type": "string"
+        }
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Intl First & Last Frame generates a smooth 4-30 second transition between a start and end image, with native audio at 720p, 1080p or 4K. International (Dreamina) route with standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/d6b35b21-90cb-4e13-b6fb-76997586487f.avif",
+    "example_url": "https://cdn.muapi.ai/assets/d6b35b21-90cb-4e13-b6fb-76997586487f.avif"
+  },
+  {
+    "id": "seedance-2.6-intl-reference-to-video",
+    "name": "Intl Reference to Video",
+    "endpoint": "seedance-2.6-intl-reference-to-video",
+    "family": "seedance-2.6",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Prompt; refer to assets in order as @Image1, @Video1, @Audio1.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs (up to 30).",
+        "field": "images_list",
+        "maxItems": 30,
+        "items": {
+          "type": "string"
+        }
+      },
+      "videos_list": {
+        "title": "Videos List",
+        "name": "videos_list",
+        "type": "array",
+        "description": "Reference video URLs (up to 10).",
+        "field": "videos_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Audios List",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 10).",
+        "field": "audios_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "omni_reference_task_type": {
+        "title": "Omni Reference Task Type",
+        "name": "omni_reference_task_type",
+        "type": "string",
+        "description": "Hint for the subtask type: reference-to-video, video editing, or video extension. Use extend with a reference video (continues it) plus reference images. edit and extend require ratio=adaptive (edit additionally requires duration=-1). The model still re-derives the actual task type from the prompt, so a mismatch can still surface as an async error.",
+        "enum": [
+          "auto",
+          "reference",
+          "edit",
+          "extend"
+        ],
+        "default": "auto"
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Only used when no reference image or video is supplied.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Intl Reference-to-Video generates 4-30 second clips guided by up to 30 reference images, 10 reference videos and 10 reference audio clips (use @Image1, @Video1, @Audio1 in the prompt). International (Dreamina) route with standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/d28643c0-9134-43ef-be2e-774643a4320b.avif",
+    "example_url": "https://cdn.muapi.ai/assets/d28643c0-9134-43ef-be2e-774643a4320b.avif"
+  },
+  {
+    "id": "seedance-2.6-spicy-first-last-frame",
+    "name": "Spicy First & Last Frame",
+    "endpoint": "seedance-2.6-spicy-first-last-frame",
+    "family": "seedance-2.6",
+    "imageField": "images_list",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt",
+      "images_list"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the transition.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "[first_frame, last_frame] image URLs.",
+        "field": "images_list",
+        "maxItems": 2,
+        "items": {
+          "type": "string"
+        }
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Spicy First & Last Frame generates a smooth 4-30 second transition between a start and end image, with native audio at 720p, 1080p or 4K. Relaxed content-moderation tier for mature creative work.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/d0455eb0-d6fa-425a-a04e-039352e53c77.avif",
+    "example_url": "https://cdn.muapi.ai/assets/d0455eb0-d6fa-425a-a04e-039352e53c77.avif"
+  },
+  {
+    "id": "seedance-2.6-spicy-reference-to-video",
+    "name": "Spicy Reference to Video",
+    "endpoint": "seedance-2.6-spicy-reference-to-video",
+    "family": "seedance-2.6",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Prompt; refer to assets in order as @Image1, @Video1, @Audio1.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs (up to 30).",
+        "field": "images_list",
+        "maxItems": 30,
+        "items": {
+          "type": "string"
+        }
+      },
+      "videos_list": {
+        "title": "Videos List",
+        "name": "videos_list",
+        "type": "array",
+        "description": "Reference video URLs (up to 10).",
+        "field": "videos_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Audios List",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 10).",
+        "field": "audios_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "omni_reference_task_type": {
+        "title": "Omni Reference Task Type",
+        "name": "omni_reference_task_type",
+        "type": "string",
+        "description": "Hint for the subtask type: reference-to-video, video editing, or video extension. Use extend with a reference video (continues it) plus reference images. edit and extend require ratio=adaptive (edit additionally requires duration=-1). The model still re-derives the actual task type from the prompt, so a mismatch can still surface as an async error.",
+        "enum": [
+          "auto",
+          "reference",
+          "edit",
+          "extend"
+        ],
+        "default": "auto"
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Only used when no reference image or video is supplied.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Spicy Reference-to-Video generates 4-30 second clips guided by up to 30 reference images, 10 reference videos and 10 reference audio clips (use @Image1, @Video1, @Audio1 in the prompt). Relaxed content-moderation tier for mature creative work.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/c4afcd8e-d21f-4892-91c9-746df20e3398.avif",
+    "example_url": "https://cdn.muapi.ai/assets/c4afcd8e-d21f-4892-91c9-746df20e3398.avif"
+  },
+  {
+    "id": "seedance-2.6-image-to-video",
+    "name": "Image to Video",
+    "endpoint": "seedance-2.6-image-to-video",
+    "family": "seedance-2.6",
+    "imageField": "image_url",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt",
+      "image_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the motion.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "image_url": {
+        "title": "Image URL",
+        "name": "image_url",
+        "type": "string",
+        "description": "First-frame image. Output follows the image's aspect ratio.",
+        "field": "image",
+        "examples": [
+          "https://cdn.muapi.ai/assets/image_download_23.avif"
+        ]
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Image-to-Video animates a single image into a 4-30 second 720p/1080p/4K clip with native audio, following the image's aspect ratio. Standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/ed95ed77-7e56-495f-bf5e-8acc96e77a97.avif",
+    "example_url": "https://cdn.muapi.ai/assets/ed95ed77-7e56-495f-bf5e-8acc96e77a97.avif"
+  },
+  {
+    "id": "seedance-2.6-first-last-frame",
+    "name": "First & Last Frame",
+    "endpoint": "seedance-2.6-first-last-frame",
+    "family": "seedance-2.6",
+    "imageField": "images_list",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt",
+      "images_list"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the transition.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "[first_frame, last_frame] image URLs.",
+        "field": "images_list",
+        "maxItems": 2,
+        "items": {
+          "type": "string"
+        }
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 First & Last Frame generates a smooth 4-30 second transition between a start and end image, with native audio at 720p, 1080p or 4K. Standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/d5125fef-7709-43df-82d2-5559bb15dc6b.avif",
+    "example_url": "https://cdn.muapi.ai/assets/d5125fef-7709-43df-82d2-5559bb15dc6b.avif"
+  },
+  {
+    "id": "seedance-2.6-reference-to-video",
+    "name": "Reference to Video",
+    "endpoint": "seedance-2.6-reference-to-video",
+    "family": "seedance-2.6",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Prompt; refer to assets in order as @Image1, @Video1, @Audio1.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs (up to 30).",
+        "field": "images_list",
+        "maxItems": 30,
+        "items": {
+          "type": "string"
+        }
+      },
+      "videos_list": {
+        "title": "Videos List",
+        "name": "videos_list",
+        "type": "array",
+        "description": "Reference video URLs (up to 10).",
+        "field": "videos_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Audios List",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 10).",
+        "field": "audios_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "omni_reference_task_type": {
+        "title": "Omni Reference Task Type",
+        "name": "omni_reference_task_type",
+        "type": "string",
+        "description": "Hint for the subtask type: reference-to-video, video editing, or video extension. Use extend with a reference video (continues it) plus reference images. edit and extend require ratio=adaptive (edit additionally requires duration=-1). The model still re-derives the actual task type from the prompt, so a mismatch can still surface as an async error.",
+        "enum": [
+          "auto",
+          "reference",
+          "edit",
+          "extend"
+        ],
+        "default": "auto"
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Only used when no reference image or video is supplied.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Reference-to-Video generates 4-30 second clips guided by up to 30 reference images, 10 reference videos and 10 reference audio clips (use @Image1, @Video1, @Audio1 in the prompt). Standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/c536a55a-0206-4d6e-8353-4c61b3a298c7.avif",
+    "example_url": "https://cdn.muapi.ai/assets/c536a55a-0206-4d6e-8353-4c61b3a298c7.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-intl-image-to-video",
+    "name": "Flash Intl Image to Video",
+    "endpoint": "seedance-2.6-flash-intl-image-to-video",
+    "family": "seedance-2.6",
+    "imageField": "image_url",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt",
+      "image_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the motion.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "image_url": {
+        "title": "Image URL",
+        "name": "image_url",
+        "type": "string",
+        "description": "First-frame image. Output follows the image's aspect ratio.",
+        "field": "image",
+        "examples": [
+          "https://cdn.muapi.ai/assets/image_download_23.avif"
+        ]
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Intl Image-to-Video animates a single image into a 4-30 second 480p/720p/1080p clip with native audio, following the image's aspect ratio. International (Dreamina) route with standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/f44c7939-6d2b-4622-b8e5-869258b68335.avif",
+    "example_url": "https://cdn.muapi.ai/assets/f44c7939-6d2b-4622-b8e5-869258b68335.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-intl-first-last-frame",
+    "name": "Flash Intl First & Last Frame",
+    "endpoint": "seedance-2.6-flash-intl-first-last-frame",
+    "family": "seedance-2.6",
+    "imageField": "images_list",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt",
+      "images_list"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the transition.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "[first_frame, last_frame] image URLs.",
+        "field": "images_list",
+        "maxItems": 2,
+        "items": {
+          "type": "string"
+        }
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Intl First & Last Frame generates a smooth 4-30 second transition between a start and end image, with native audio at 480p, 720p or 1080p. International (Dreamina) route with standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/c91a030c-57c5-430e-a907-5b3f0a8036f3.avif",
+    "example_url": "https://cdn.muapi.ai/assets/c91a030c-57c5-430e-a907-5b3f0a8036f3.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-intl-reference-to-video",
+    "name": "Flash Intl Reference to Video",
+    "endpoint": "seedance-2.6-flash-intl-reference-to-video",
+    "family": "seedance-2.6",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Prompt; refer to assets in order as @Image1, @Video1, @Audio1.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs (up to 30).",
+        "field": "images_list",
+        "maxItems": 30,
+        "items": {
+          "type": "string"
+        }
+      },
+      "videos_list": {
+        "title": "Videos List",
+        "name": "videos_list",
+        "type": "array",
+        "description": "Reference video URLs (up to 10).",
+        "field": "videos_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Audios List",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 10).",
+        "field": "audios_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "omni_reference_task_type": {
+        "title": "Omni Reference Task Type",
+        "name": "omni_reference_task_type",
+        "type": "string",
+        "description": "Hint for the subtask type: reference-to-video, video editing, or video extension. Use extend with a reference video (continues it) plus reference images. edit and extend require ratio=adaptive (edit additionally requires duration=-1). The model still re-derives the actual task type from the prompt, so a mismatch can still surface as an async error.",
+        "enum": [
+          "auto",
+          "reference",
+          "edit",
+          "extend"
+        ],
+        "default": "auto"
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Only used when no reference image or video is supplied.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Intl Reference-to-Video generates 4-30 second clips guided by up to 30 reference images, 10 reference videos and 10 reference audio clips (use @Image1, @Video1, @Audio1 in the prompt). International (Dreamina) route with standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/c5e97932-bd5a-46e3-b75d-720451e59b5f.avif",
+    "example_url": "https://cdn.muapi.ai/assets/c5e97932-bd5a-46e3-b75d-720451e59b5f.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-spicy-image-to-video",
+    "name": "Flash Spicy Image to Video",
+    "endpoint": "seedance-2.6-flash-spicy-image-to-video",
+    "family": "seedance-2.6",
+    "imageField": "image_url",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt",
+      "image_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the motion.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "image_url": {
+        "title": "Image URL",
+        "name": "image_url",
+        "type": "string",
+        "description": "First-frame image. Output follows the image's aspect ratio.",
+        "field": "image",
+        "examples": [
+          "https://cdn.muapi.ai/assets/image_download_23.avif"
+        ]
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Spicy Image-to-Video animates a single image into a 4-30 second 480p/720p/1080p clip with native audio, following the image's aspect ratio. Relaxed content-moderation tier for mature creative work.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/f44c7939-6d2b-4622-b8e5-869258b68335.avif",
+    "example_url": "https://cdn.muapi.ai/assets/f44c7939-6d2b-4622-b8e5-869258b68335.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-spicy-first-last-frame",
+    "name": "Flash Spicy First & Last Frame",
+    "endpoint": "seedance-2.6-flash-spicy-first-last-frame",
+    "family": "seedance-2.6",
+    "imageField": "images_list",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt",
+      "images_list"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the transition.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "[first_frame, last_frame] image URLs.",
+        "field": "images_list",
+        "maxItems": 2,
+        "items": {
+          "type": "string"
+        }
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Spicy First & Last Frame generates a smooth 4-30 second transition between a start and end image, with native audio at 480p, 720p or 1080p. Relaxed content-moderation tier for mature creative work.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/d1edd266-140a-41da-b5f2-b5e6e628389c.avif",
+    "example_url": "https://cdn.muapi.ai/assets/d1edd266-140a-41da-b5f2-b5e6e628389c.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-spicy-reference-to-video",
+    "name": "Flash Spicy Reference to Video",
+    "endpoint": "seedance-2.6-flash-spicy-reference-to-video",
+    "family": "seedance-2.6",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Prompt; refer to assets in order as @Image1, @Video1, @Audio1.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs (up to 30).",
+        "field": "images_list",
+        "maxItems": 30,
+        "items": {
+          "type": "string"
+        }
+      },
+      "videos_list": {
+        "title": "Videos List",
+        "name": "videos_list",
+        "type": "array",
+        "description": "Reference video URLs (up to 10).",
+        "field": "videos_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Audios List",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 10).",
+        "field": "audios_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "omni_reference_task_type": {
+        "title": "Omni Reference Task Type",
+        "name": "omni_reference_task_type",
+        "type": "string",
+        "description": "Hint for the subtask type: reference-to-video, video editing, or video extension. Use extend with a reference video (continues it) plus reference images. edit and extend require ratio=adaptive (edit additionally requires duration=-1). The model still re-derives the actual task type from the prompt, so a mismatch can still surface as an async error.",
+        "enum": [
+          "auto",
+          "reference",
+          "edit",
+          "extend"
+        ],
+        "default": "auto"
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Only used when no reference image or video is supplied.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Spicy Reference-to-Video generates 4-30 second clips guided by up to 30 reference images, 10 reference videos and 10 reference audio clips (use @Image1, @Video1, @Audio1 in the prompt). Relaxed content-moderation tier for mature creative work.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/bdef5f1e-2284-49b3-8a56-321e4b83146c.avif",
+    "example_url": "https://cdn.muapi.ai/assets/bdef5f1e-2284-49b3-8a56-321e4b83146c.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-image-to-video",
+    "name": "Flash Image to Video",
+    "endpoint": "seedance-2.6-flash-image-to-video",
+    "family": "seedance-2.6",
+    "imageField": "image_url",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt",
+      "image_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the motion.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "image_url": {
+        "title": "Image URL",
+        "name": "image_url",
+        "type": "string",
+        "description": "First-frame image. Output follows the image's aspect ratio.",
+        "field": "image",
+        "examples": [
+          "https://cdn.muapi.ai/assets/image_download_23.avif"
+        ]
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Image-to-Video animates a single image into a 4-30 second 480p/720p/1080p clip with native audio, following the image's aspect ratio. Standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/f44c7939-6d2b-4622-b8e5-869258b68335.avif",
+    "example_url": "https://cdn.muapi.ai/assets/f44c7939-6d2b-4622-b8e5-869258b68335.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-first-last-frame",
+    "name": "Flash First & Last Frame",
+    "endpoint": "seedance-2.6-flash-first-last-frame",
+    "family": "seedance-2.6",
+    "imageField": "images_list",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt",
+      "images_list"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Text prompt describing the transition.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "[first_frame, last_frame] image URLs.",
+        "field": "images_list",
+        "maxItems": 2,
+        "items": {
+          "type": "string"
+        }
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash First & Last Frame generates a smooth 4-30 second transition between a start and end image, with native audio at 480p, 720p or 1080p. Standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/c91a030c-57c5-430e-a907-5b3f0a8036f3.avif",
+    "example_url": "https://cdn.muapi.ai/assets/c91a030c-57c5-430e-a907-5b3f0a8036f3.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-reference-to-video",
+    "name": "Flash Reference to Video",
+    "endpoint": "seedance-2.6-flash-reference-to-video",
+    "family": "seedance-2.6",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "required": [
+      "prompt"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Prompt; refer to assets in order as @Image1, @Video1, @Audio1.",
+        "examples": [
+          "A slow dolly shot through a rainy neon street at night, reflections on wet asphalt, ambient city sound"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs (up to 30).",
+        "field": "images_list",
+        "maxItems": 30,
+        "items": {
+          "type": "string"
+        }
+      },
+      "videos_list": {
+        "title": "Videos List",
+        "name": "videos_list",
+        "type": "array",
+        "description": "Reference video URLs (up to 10).",
+        "field": "videos_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Audios List",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 10).",
+        "field": "audios_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "omni_reference_task_type": {
+        "title": "Omni Reference Task Type",
+        "name": "omni_reference_task_type",
+        "type": "string",
+        "description": "Hint for the subtask type: reference-to-video, video editing, or video extension. Use extend with a reference video (continues it) plus reference images. edit and extend require ratio=adaptive (edit additionally requires duration=-1). The model still re-derives the actual task type from the prompt, so a mismatch can still surface as an async error.",
+        "enum": [
+          "auto",
+          "reference",
+          "edit",
+          "extend"
+        ],
+        "default": "auto"
+      },
+      "aspect_ratio": {
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Only used when no reference image or video is supplied.",
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Video duration in seconds (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "seed": {
+        "title": "Seed",
+        "name": "seed",
+        "type": "int",
+        "description": "Random seed for reproducible generation. Use -1 for random.",
+        "minValue": -1,
+        "maxValue": 2147483647,
+        "examples": [
+          42
+        ]
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Reference-to-Video generates 4-30 second clips guided by up to 30 reference images, 10 reference videos and 10 reference audio clips (use @Image1, @Video1, @Audio1 in the prompt). Standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/c5e97932-bd5a-46e3-b75d-720451e59b5f.avif",
+    "example_url": "https://cdn.muapi.ai/assets/c5e97932-bd5a-46e3-b75d-720451e59b5f.avif"
+  }
 ];
 
 export const getI2IModelById = (id) => i2iModels.find(m => m.id === id);
@@ -39868,6 +42079,1207 @@ export const v2vModels = [
     "provider": "bytedance",
     "provider_name": "ByteDance"
   }
+,
+  {
+    "id": "seedance-2.6-intl-video-edit",
+    "name": "Intl Video Edit",
+    "endpoint": "seedance-2.6-intl-video-edit",
+    "family": "seedance-2.6",
+    "videoField": "video_url",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "edit",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Instructions for the edit: lighting, style, weather, environment, or elements to change.",
+        "examples": [
+          "Change the scene to golden hour with warm light and light fog"
+        ]
+      },
+      "video_url": {
+        "title": "Video URL",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to edit.",
+        "field": "video",
+        "examples": [
+          "https://cdn.muapi.ai/assets/reference.mp4"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs guiding subject identity or style (up to 30).",
+        "field": "images_list",
+        "maxItems": 30,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Audios List",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 10).",
+        "field": "audios_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Intl Video Edit restyles, relights or changes elements of an existing clip at 720p, 1080p or 4K, keeping the source length, with up to 4K output. International (Dreamina) route with standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/c29ab398-f4b0-48ca-89da-9ff30744f7f8.avif",
+    "example_url": "https://cdn.muapi.ai/assets/c29ab398-f4b0-48ca-89da-9ff30744f7f8.avif"
+  },
+  {
+    "id": "seedance-2.6-intl-video-extend",
+    "name": "Intl Video Extend",
+    "endpoint": "seedance-2.6-intl-video-extend",
+    "family": "seedance-2.6",
+    "videoField": "video_url",
+    "imageField": "last_image",
+    "imageOptional": true,
+    "lastImageField": "last_image",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "extend",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Desired continuation: action, camera movement, lighting, mood.",
+        "examples": [
+          "The camera keeps pushing forward as the rain gets heavier"
+        ]
+      },
+      "video_url": {
+        "title": "Video URL",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to extend. Generation continues from its last frame.",
+        "field": "video",
+        "examples": [
+          "https://cdn.muapi.ai/assets/reference.mp4"
+        ]
+      },
+      "last_image": {
+        "title": "Last Image",
+        "name": "last_image",
+        "type": "string",
+        "description": "Optional target frame URL. When set, the continuation interpolates from the input video's final frame toward this image.",
+        "field": "image"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Seconds of new footage to generate (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Intl Video Extend continues an existing clip forward by 4-30 seconds with native audio at 720p, 1080p or 4K, with up to 4K output. International (Dreamina) route with standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/c42f2253-d057-4504-81aa-4795f27af09e.avif",
+    "example_url": "https://cdn.muapi.ai/assets/c42f2253-d057-4504-81aa-4795f27af09e.avif"
+  },
+  {
+    "id": "seedance-2.6-spicy-video-edit",
+    "name": "Spicy Video Edit",
+    "endpoint": "seedance-2.6-spicy-video-edit",
+    "family": "seedance-2.6",
+    "videoField": "video_url",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "edit",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Instructions for the edit: lighting, style, weather, environment, or elements to change.",
+        "examples": [
+          "Change the scene to golden hour with warm light and light fog"
+        ]
+      },
+      "video_url": {
+        "title": "Video URL",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to edit.",
+        "field": "video",
+        "examples": [
+          "https://cdn.muapi.ai/assets/reference.mp4"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs guiding subject identity or style (up to 30).",
+        "field": "images_list",
+        "maxItems": 30,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Audios List",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 10).",
+        "field": "audios_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Spicy Video Edit restyles, relights or changes elements of an existing clip at 720p, 1080p or 4K, keeping the source length, with up to 4K output. Relaxed content-moderation tier for mature creative work.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/c29ab398-f4b0-48ca-89da-9ff30744f7f8.avif",
+    "example_url": "https://cdn.muapi.ai/assets/c29ab398-f4b0-48ca-89da-9ff30744f7f8.avif"
+  },
+  {
+    "id": "seedance-2.6-spicy-video-extend",
+    "name": "Spicy Video Extend",
+    "endpoint": "seedance-2.6-spicy-video-extend",
+    "family": "seedance-2.6",
+    "videoField": "video_url",
+    "imageField": "last_image",
+    "imageOptional": true,
+    "lastImageField": "last_image",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "extend",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Desired continuation: action, camera movement, lighting, mood.",
+        "examples": [
+          "The camera keeps pushing forward as the rain gets heavier"
+        ]
+      },
+      "video_url": {
+        "title": "Video URL",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to extend. Generation continues from its last frame.",
+        "field": "video",
+        "examples": [
+          "https://cdn.muapi.ai/assets/reference.mp4"
+        ]
+      },
+      "last_image": {
+        "title": "Last Image",
+        "name": "last_image",
+        "type": "string",
+        "description": "Optional target frame URL. When set, the continuation interpolates from the input video's final frame toward this image.",
+        "field": "image"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Seconds of new footage to generate (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Spicy Video Extend continues an existing clip forward by 4-30 seconds with native audio at 720p, 1080p or 4K, with up to 4K output. Relaxed content-moderation tier for mature creative work.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/c42f2253-d057-4504-81aa-4795f27af09e.avif",
+    "example_url": "https://cdn.muapi.ai/assets/c42f2253-d057-4504-81aa-4795f27af09e.avif"
+  },
+  {
+    "id": "seedance-2.6-video-edit",
+    "name": "Video Edit",
+    "endpoint": "seedance-2.6-video-edit",
+    "family": "seedance-2.6",
+    "videoField": "video_url",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "edit",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Instructions for the edit: lighting, style, weather, environment, or elements to change.",
+        "examples": [
+          "Change the scene to golden hour with warm light and light fog"
+        ]
+      },
+      "video_url": {
+        "title": "Video URL",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to edit.",
+        "field": "video",
+        "examples": [
+          "https://cdn.muapi.ai/assets/reference.mp4"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs guiding subject identity or style (up to 30).",
+        "field": "images_list",
+        "maxItems": 30,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Audios List",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 10).",
+        "field": "audios_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Video Edit restyles, relights or changes elements of an existing clip at 720p, 1080p or 4K, keeping the source length, with up to 4K output. Standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/b6393b46-d3ee-4478-885e-50a3e8596ab0.avif",
+    "example_url": "https://cdn.muapi.ai/assets/b6393b46-d3ee-4478-885e-50a3e8596ab0.avif"
+  },
+  {
+    "id": "seedance-2.6-video-extend",
+    "name": "Video Extend",
+    "endpoint": "seedance-2.6-video-extend",
+    "family": "seedance-2.6",
+    "videoField": "video_url",
+    "imageField": "last_image",
+    "imageOptional": true,
+    "lastImageField": "last_image",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "extend",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Desired continuation: action, camera movement, lighting, mood.",
+        "examples": [
+          "The camera keeps pushing forward as the rain gets heavier"
+        ]
+      },
+      "video_url": {
+        "title": "Video URL",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to extend. Generation continues from its last frame.",
+        "field": "video",
+        "examples": [
+          "https://cdn.muapi.ai/assets/reference.mp4"
+        ]
+      },
+      "last_image": {
+        "title": "Last Image",
+        "name": "last_image",
+        "type": "string",
+        "description": "Optional target frame URL. When set, the continuation interpolates from the input video's final frame toward this image.",
+        "field": "image"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Seconds of new footage to generate (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (720p, 1080p or 4k).",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Video Extend continues an existing clip forward by 4-30 seconds with native audio at 720p, 1080p or 4K, with up to 4K output. Standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/b080e379-931e-4fdc-bdc3-c9d6f516dc71.avif",
+    "example_url": "https://cdn.muapi.ai/assets/b080e379-931e-4fdc-bdc3-c9d6f516dc71.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-intl-video-edit",
+    "name": "Flash Intl Video Edit",
+    "endpoint": "seedance-2.6-flash-intl-video-edit",
+    "family": "seedance-2.6",
+    "videoField": "video_url",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "edit",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Instructions for the edit: lighting, style, weather, environment, or elements to change.",
+        "examples": [
+          "Change the scene to golden hour with warm light and light fog"
+        ]
+      },
+      "video_url": {
+        "title": "Video URL",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to edit.",
+        "field": "video",
+        "examples": [
+          "https://cdn.muapi.ai/assets/reference.mp4"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs guiding subject identity or style (up to 30).",
+        "field": "images_list",
+        "maxItems": 30,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Audios List",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 10).",
+        "field": "audios_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Intl Video Edit restyles, relights or changes elements of an existing clip at 480p, 720p or 1080p, keeping the source length. International (Dreamina) route with standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/af771b87-f351-4ece-8efc-09dbd1de98c3.avif",
+    "example_url": "https://cdn.muapi.ai/assets/af771b87-f351-4ece-8efc-09dbd1de98c3.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-intl-video-extend",
+    "name": "Flash Intl Video Extend",
+    "endpoint": "seedance-2.6-flash-intl-video-extend",
+    "family": "seedance-2.6",
+    "videoField": "video_url",
+    "imageField": "last_image",
+    "imageOptional": true,
+    "lastImageField": "last_image",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "extend",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Desired continuation: action, camera movement, lighting, mood.",
+        "examples": [
+          "The camera keeps pushing forward as the rain gets heavier"
+        ]
+      },
+      "video_url": {
+        "title": "Video URL",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to extend. Generation continues from its last frame.",
+        "field": "video",
+        "examples": [
+          "https://cdn.muapi.ai/assets/reference.mp4"
+        ]
+      },
+      "last_image": {
+        "title": "Last Image",
+        "name": "last_image",
+        "type": "string",
+        "description": "Optional target frame URL. When set, the continuation interpolates from the input video's final frame toward this image.",
+        "field": "image"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Seconds of new footage to generate (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Intl Video Extend continues an existing clip forward by 4-30 seconds with native audio at 480p, 720p or 1080p. International (Dreamina) route with standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/be6c888d-14ff-420d-b8f4-3e5b95990fab.avif",
+    "example_url": "https://cdn.muapi.ai/assets/be6c888d-14ff-420d-b8f4-3e5b95990fab.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-spicy-video-edit",
+    "name": "Flash Spicy Video Edit",
+    "endpoint": "seedance-2.6-flash-spicy-video-edit",
+    "family": "seedance-2.6",
+    "videoField": "video_url",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "edit",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Instructions for the edit: lighting, style, weather, environment, or elements to change.",
+        "examples": [
+          "Change the scene to golden hour with warm light and light fog"
+        ]
+      },
+      "video_url": {
+        "title": "Video URL",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to edit.",
+        "field": "video",
+        "examples": [
+          "https://cdn.muapi.ai/assets/reference.mp4"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs guiding subject identity or style (up to 30).",
+        "field": "images_list",
+        "maxItems": 30,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Audios List",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 10).",
+        "field": "audios_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Spicy Video Edit restyles, relights or changes elements of an existing clip at 480p, 720p or 1080p, keeping the source length. Relaxed content-moderation tier for mature creative work.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/a5709b71-e246-498b-b804-5d718330dd9f.avif",
+    "example_url": "https://cdn.muapi.ai/assets/a5709b71-e246-498b-b804-5d718330dd9f.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-spicy-video-extend",
+    "name": "Flash Spicy Video Extend",
+    "endpoint": "seedance-2.6-flash-spicy-video-extend",
+    "family": "seedance-2.6",
+    "videoField": "video_url",
+    "imageField": "last_image",
+    "imageOptional": true,
+    "lastImageField": "last_image",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "extend",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Desired continuation: action, camera movement, lighting, mood.",
+        "examples": [
+          "The camera keeps pushing forward as the rain gets heavier"
+        ]
+      },
+      "video_url": {
+        "title": "Video URL",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to extend. Generation continues from its last frame.",
+        "field": "video",
+        "examples": [
+          "https://cdn.muapi.ai/assets/reference.mp4"
+        ]
+      },
+      "last_image": {
+        "title": "Last Image",
+        "name": "last_image",
+        "type": "string",
+        "description": "Optional target frame URL. When set, the continuation interpolates from the input video's final frame toward this image.",
+        "field": "image"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Seconds of new footage to generate (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Spicy Video Extend continues an existing clip forward by 4-30 seconds with native audio at 480p, 720p or 1080p. Relaxed content-moderation tier for mature creative work.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/bea1ba0d-a6e1-4a6a-9c25-a7490dae60c8.avif",
+    "example_url": "https://cdn.muapi.ai/assets/bea1ba0d-a6e1-4a6a-9c25-a7490dae60c8.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-video-edit",
+    "name": "Flash Video Edit",
+    "endpoint": "seedance-2.6-flash-video-edit",
+    "family": "seedance-2.6",
+    "videoField": "video_url",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "edit",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Instructions for the edit: lighting, style, weather, environment, or elements to change.",
+        "examples": [
+          "Change the scene to golden hour with warm light and light fog"
+        ]
+      },
+      "video_url": {
+        "title": "Video URL",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to edit.",
+        "field": "video",
+        "examples": [
+          "https://cdn.muapi.ai/assets/reference.mp4"
+        ]
+      },
+      "images_list": {
+        "title": "Images List",
+        "name": "images_list",
+        "type": "array",
+        "description": "Reference image URLs guiding subject identity or style (up to 30).",
+        "field": "images_list",
+        "maxItems": 30,
+        "items": {
+          "type": "string"
+        }
+      },
+      "audios_list": {
+        "title": "Audios List",
+        "name": "audios_list",
+        "type": "array",
+        "description": "Reference audio URLs (up to 10).",
+        "field": "audios_list",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        }
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Video Edit restyles, relights or changes elements of an existing clip at 480p, 720p or 1080p, keeping the source length. Standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/af771b87-f351-4ece-8efc-09dbd1de98c3.avif",
+    "example_url": "https://cdn.muapi.ai/assets/af771b87-f351-4ece-8efc-09dbd1de98c3.avif"
+  },
+  {
+    "id": "seedance-2.6-flash-video-extend",
+    "name": "Flash Video Extend",
+    "endpoint": "seedance-2.6-flash-video-extend",
+    "family": "seedance-2.6",
+    "videoField": "video_url",
+    "imageField": "last_image",
+    "imageOptional": true,
+    "lastImageField": "last_image",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "operation": "extend",
+    "required": [
+      "prompt",
+      "video_url"
+    ],
+    "inputs": {
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "Desired continuation: action, camera movement, lighting, mood.",
+        "examples": [
+          "The camera keeps pushing forward as the rain gets heavier"
+        ]
+      },
+      "video_url": {
+        "title": "Video URL",
+        "name": "video_url",
+        "type": "string",
+        "description": "URL of the video to extend. Generation continues from its last frame.",
+        "field": "video",
+        "examples": [
+          "https://cdn.muapi.ai/assets/reference.mp4"
+        ]
+      },
+      "last_image": {
+        "title": "Last Image",
+        "name": "last_image",
+        "type": "string",
+        "description": "Optional target frame URL. When set, the continuation interpolates from the input video's final frame toward this image.",
+        "field": "image"
+      },
+      "duration": {
+        "title": "Duration",
+        "name": "duration",
+        "type": "int",
+        "description": "Seconds of new footage to generate (4-30).",
+        "default": 5,
+        "minValue": 4,
+        "maxValue": 30,
+        "step": 1
+      },
+      "resolution": {
+        "title": "Resolution",
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution (480p, 720p or 1080p). Flash has no 4K.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "generate_audio": {
+        "title": "Generate Audio",
+        "name": "generate_audio",
+        "type": "boolean",
+        "description": "Generate synchronized audio.",
+        "default": true
+      },
+      "high_bitrate": {
+        "title": "High Bitrate",
+        "name": "high_bitrate",
+        "type": "boolean",
+        "description": "Enable high bitrate mode for better visual fidelity. Produces larger files.",
+        "default": false
+      }
+    },
+    "description": "Seedance 2.6 Flash Video Extend continues an existing clip forward by 4-30 seconds with native audio at 480p, 720p or 1080p. Standard content-safety filtering.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/be6c888d-14ff-420d-b8f4-3e5b95990fab.avif",
+    "example_url": "https://cdn.muapi.ai/assets/be6c888d-14ff-420d-b8f4-3e5b95990fab.avif"
+  },
+  {
+    "id": "seed-audio-1.5-video-translation",
+    "name": "Seed Audio 1.5 Video Translation",
+    "endpoint": "seed-audio-1.5-video-translation",
+    "family": "seed-audio-1.5",
+    "videoField": "video_url",
+    "hasPrompt": false,
+    "required": [
+      "video_url",
+      "target_language"
+    ],
+    "inputs": {
+      "video_url": {
+        "title": "Video URL",
+        "name": "video_url",
+        "type": "string",
+        "description": "Source video with Chinese or English speech (mp4 or mov, 4-360 seconds, 12-60 fps, up to 200 MB).",
+        "field": "video",
+        "examples": [
+          "https://storage.googleapis.com/falserverless/example_outputs/omnihuman_output.mp4"
+        ]
+      },
+      "target_language": {
+        "title": "Target Language",
+        "name": "target_language",
+        "type": "string",
+        "description": "Language to dub the video into.",
+        "enum": [
+          "zh",
+          "en",
+          "ja",
+          "ko",
+          "de",
+          "fr",
+          "pt-BR",
+          "th",
+          "id",
+          "vi",
+          "ms",
+          "fil",
+          "it",
+          "ru",
+          "nl",
+          "pl",
+          "tr",
+          "sv",
+          "es-ES",
+          "es-MX",
+          "ar",
+          "pt-PT",
+          "fi",
+          "da",
+          "no",
+          "cs",
+          "hu",
+          "el",
+          "ro",
+          "hi"
+        ],
+        "default": "es-ES"
+      },
+      "subtitle_url": {
+        "title": "Subtitle URL",
+        "name": "subtitle_url",
+        "type": "string",
+        "description": "Optional UTF-8 SRT file in the target language. When set, machine translation is skipped and the video is dubbed from these subtitles (each segment at most 15 seconds). Cannot be combined with glossaries."
+      },
+      "glossaries": {
+        "title": "Glossaries",
+        "name": "glossaries",
+        "type": "array",
+        "description": "Fixed translations for specific terms. Cannot be combined with subtitle_url.",
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "x-order-properties": [
+            "source",
+            "target"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "title": "Source term",
+              "name": "source"
+            },
+            "target": {
+              "type": "string",
+              "title": "Translation",
+              "name": "target"
+            }
+          },
+          "required": [
+            "source",
+            "target"
+          ]
+        }
+      },
+      "dialogue_enhancement": {
+        "title": "Dialogue Enhancement",
+        "name": "dialogue_enhancement",
+        "type": "string",
+        "description": "Dialogue enhancement level applied to the dubbed audio.",
+        "enum": [
+          "off",
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "off"
+      },
+      "output_format": {
+        "title": "Output Format",
+        "name": "output_format",
+        "type": "string",
+        "description": "Output audio format.",
+        "enum": [
+          "mp3",
+          "wav",
+          "pcm",
+          "ogg_opus"
+        ],
+        "default": "mp3"
+      },
+      "sample_rate": {
+        "title": "Sample Rate",
+        "name": "sample_rate",
+        "type": "integer",
+        "description": "Output sample rate in Hz. Defaults to 44100 (48000 for ogg_opus, the only rate it supports).",
+        "enum": [
+          8000,
+          16000,
+          24000,
+          32000,
+          44100,
+          48000
+        ]
+      }
+    },
+    "description": "Seed Audio 1.5 translates Chinese or English speech in a video into 30 target languages and returns the dubbed video and audio track, plus subtitle files. Supports translation glossaries, your own target-language subtitles and dialogue enhancement. Accepts MP4 or MOV video from 4 to 360 seconds.",
+    "provider": "bytedance",
+    "provider_name": "ByteDance",
+    "image_url": "https://cdn.muapi.ai/assets/b0c53048-baf2-4568-bbc5-6f7d145d518c.avif",
+    "example_url": "https://cdn.muapi.ai/assets/b0c53048-baf2-4568-bbc5-6f7d145d518c.avif"
+  }
 ];
 
 // ─── LipSync / Speech-to-Video models ────────────────────────────────────────
@@ -44616,6 +48028,109 @@ export const audioModels = [
     },
     "provider": "suno",
     "provider_name": "Suno"
+  }
+,
+  {
+    "id": "seed-audio-1.5-video-dubbing",
+    "name": "Seed Audio 1.5 Video Dubbing",
+    "endpoint": "seed-audio-1.5-video-dubbing",
+    "family": "seed-audio-1.5",
+    "description": "Seed Audio 1.5 generates a replacement audio performance aligned to the lines, cadence and timing of a reference video, from the complete spoken text. Supports voice references and controls for pacing, speech speed, volume and pitch. Accepts MP4 or MOV video from 4 to 360 seconds.",
+    "required": [
+      "video_url",
+      "prompt"
+    ],
+    "example_url": "https://cdn.muapi.ai/assets/affb3e82-aa3f-4439-b7fb-5f18661bf69d.avif",
+    "image_url": "https://cdn.muapi.ai/assets/affb3e82-aa3f-4439-b7fb-5f18661bf69d.avif",
+    "inputs": {
+      "video_url": {
+        "title": "Video URL",
+        "name": "video_url",
+        "type": "string",
+        "description": "Reference video whose lines, cadence and timing the audio follows (mp4 or mov, 4-360 seconds, 12-60 fps, up to 200 MB).",
+        "field": "video",
+        "examples": [
+          "https://storage.googleapis.com/falserverless/example_outputs/omnihuman_output.mp4"
+        ]
+      },
+      "prompt": {
+        "title": "Prompt",
+        "name": "prompt",
+        "type": "string",
+        "description": "The complete text spoken in the video, plus the voice, emotion and pacing to perform it with.",
+        "maxLength": 10000,
+        "examples": [
+          "Re-perform the video's lines in a warm, calm female voice, aligned with the timing of the visuals: 'OmniHuman generates video using an image paired with an audio file. It supports images of any aspect ratio that include a human figure.'"
+        ]
+      },
+      "audio_urls": {
+        "title": "Reference Audio URLs",
+        "name": "audio_urls",
+        "type": "array",
+        "description": "Up to 6 reference audio URLs that set the voice timbre or performance. Each clip: wav or mp3, 2-30 seconds, up to 15 MB. State in the prompt which reference each speaker uses, in input order.",
+        "field": "audios_list",
+        "maxItems": 6,
+        "items": {
+          "type": "string"
+        }
+      },
+      "output_format": {
+        "title": "Output Format",
+        "name": "output_format",
+        "type": "string",
+        "description": "Output audio format.",
+        "enum": [
+          "mp3",
+          "wav",
+          "pcm",
+          "ogg_opus"
+        ],
+        "default": "mp3"
+      },
+      "sample_rate": {
+        "title": "Sample Rate",
+        "name": "sample_rate",
+        "type": "integer",
+        "description": "Output sample rate in Hz. Defaults to 44100 (48000 for ogg_opus, the only rate it supports).",
+        "enum": [
+          8000,
+          16000,
+          24000,
+          32000,
+          44100,
+          48000
+        ]
+      },
+      "speed": {
+        "title": "Speed",
+        "name": "speed",
+        "type": "number",
+        "description": "Speech speed multiplier (0.5-2). 1 is normal.",
+        "default": 1,
+        "minValue": 0.5,
+        "maxValue": 2
+      },
+      "volume": {
+        "title": "Volume",
+        "name": "volume",
+        "type": "number",
+        "description": "Volume multiplier (0.5-2). 1 is normal.",
+        "default": 1,
+        "minValue": 0.5,
+        "maxValue": 2
+      },
+      "pitch": {
+        "title": "Pitch",
+        "name": "pitch",
+        "type": "integer",
+        "description": "Voice pitch shift in semitones (-12 to 12). 0 is normal.",
+        "default": 0,
+        "minValue": -12,
+        "maxValue": 12
+      }
+    },
+    "provider": "bytedance",
+    "provider_name": "ByteDance"
   }
 ];
 
