@@ -48,6 +48,7 @@ import {
 } from "../utils/motionControlConfig.js";
 import en from "../messages/en/motionControlStudio.json";
 import zh from "../messages/zh/motionControlStudio.json";
+import cs from "../messages/cs/motionControlStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
 const MOTION_TOASTER_ID = "motion-control-studio";
@@ -574,7 +575,7 @@ export default function MotionControlStudio({
   onNavigateTab,
   locale = "en",
 }) {
-  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const LEGACY_PERSIST_KEY = "hg_motion_control_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
   const SAVED_PERSIST_KEY = scopedPersistKey(

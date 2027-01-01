@@ -50,6 +50,7 @@ import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
 import MobileGenerationActions from "./MobileGenerationActions.jsx";
 import en from "../messages/en/layersStudio.json";
 import zh from "../messages/zh/layersStudio.json";
+import cs from "../messages/cs/layersStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
 const UPSCALE_MODELS = [
@@ -316,7 +317,7 @@ export default function LayersStudio({
   historyItems,
   locale = "en",
 }) {
-  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const LEGACY_HISTORY_KEY = "hg_layers_studio_history_v1";
   const HISTORY_PERSIST_KEY = scopedPersistKey(LEGACY_HISTORY_KEY, apiKey);
   const LIBRARY_PERSIST_KEY = scopedPersistKey("hg_layers_studio_library_v1", apiKey);

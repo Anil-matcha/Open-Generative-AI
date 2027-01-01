@@ -43,6 +43,7 @@ import UploadedMediaDropdown, {
 import { GenerationCost } from "../costEstimate.js";
 import en from "../messages/en/cinemaStudio.json";
 import zh from "../messages/zh/cinemaStudio.json";
+import cs from "../messages/cs/cinemaStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
 const UPLOAD_STATE = {
@@ -731,7 +732,7 @@ export default function CinemaStudio({
   onNavigateTab,
   locale = "en",
 }) {
-  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const LEGACY_PERSIST_KEY = "hg_cinema_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
   const LIBRARY_PERSIST_KEY = scopedPersistKey("hg_cinema_studio_library_v1", apiKey);

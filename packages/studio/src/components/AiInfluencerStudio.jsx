@@ -24,6 +24,7 @@ import { generateImage } from "../muapi.js";
 import { formatErrorMessage } from "../utils/formatError.js";
 import en from "../messages/en/aiInfluencerStudio.json";
 import zh from "../messages/zh/aiInfluencerStudio.json";
+import cs from "../messages/cs/aiInfluencerStudio.json";
 import { resolveCopy } from "../i18nUtils";
 import { GenerationCost } from "../costEstimate.js";
 import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
@@ -555,7 +556,7 @@ export default function AiInfluencerStudio({
   onNavigateTab,
   locale = "en",
 }) {
-  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const subcopy = useMemo(() => copy.subcategories || {}, [copy]);
 
   // Character builder state

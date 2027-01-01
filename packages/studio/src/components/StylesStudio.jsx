@@ -44,6 +44,7 @@ import {
 } from "../utils/stylesConfig.js";
 import en from "../messages/en/stylesStudio.json";
 import zh from "../messages/zh/stylesStudio.json";
+import cs from "../messages/cs/stylesStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
 const STYLES_TOASTER_ID = "styles-studio";
@@ -318,7 +319,7 @@ export default function StylesStudio({
   onGenerationComplete,
   onGenerationError,
 }) {
-  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const resultsKey = useMemo(
     () => scopedPersistKey(RESULTS_PERSIST_KEY, apiKey),
     [apiKey],

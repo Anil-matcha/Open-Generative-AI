@@ -57,6 +57,7 @@ import {
 } from "../utils/vibeMotionConfig.js";
 import en from "../messages/en/vibeMotionStudio.json";
 import zh from "../messages/zh/vibeMotionStudio.json";
+import cs from "../messages/cs/vibeMotionStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
 const VIBE_TOASTER_ID = "vibe-motion-studio";
@@ -321,7 +322,7 @@ export default function VibeMotionStudio({
   onNavigateTab,
   locale = "en",
 }) {
-  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const LEGACY_PERSIST_KEY = "hg_vibe_motion_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
   const SAVED_PERSIST_KEY = scopedPersistKey(

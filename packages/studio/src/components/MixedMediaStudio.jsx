@@ -47,6 +47,7 @@ import {
 } from "../utils/mixedMediaConfig.js";
 import en from "../messages/en/mixedMediaStudio.json";
 import zh from "../messages/zh/mixedMediaStudio.json";
+import cs from "../messages/cs/mixedMediaStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
 const MIXED_MEDIA_TOASTER_ID = "mixed-media-studio";
@@ -195,7 +196,7 @@ export default function MixedMediaStudio({
   onGenerationComplete,
   onGenerationError,
 }) {
-  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const videoInputRef = useRef(null);
   const lookTriggerRef = useRef(null);
   const videoDragCounterRef = useRef(0);

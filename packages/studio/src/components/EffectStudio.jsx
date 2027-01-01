@@ -36,6 +36,7 @@ import UploadedMediaDropdown, {
 } from "./UploadedMediaDropdown.jsx";
 import en from "../messages/en/effectStudio.json";
 import zh from "../messages/zh/effectStudio.json";
+import cs from "../messages/cs/effectStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
 const FILTER_ALL = "all";
@@ -531,7 +532,7 @@ export default function EffectStudio({
     recordMedia,
     deleteMedia,
   } = useUploadedMediaLibrary(apiKey);
-  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const allEffects = useMemo(
     () => videoEffectGroups.flatMap((group) => group.effects.map((effect) => ({ ...effect, groupId: group.id, groupTitle: group.title }))),
     [],

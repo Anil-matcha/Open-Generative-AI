@@ -1,0 +1,148 @@
+{
+  "tabs": {
+    "studioNavigation": "Sekce video studia",
+    "aiModels": "Modely AI",
+    "effects": "Efekty",
+    "lipSync": "Synchronizace rtů",
+    "clipping": "AI střih",
+    "motionControl": "Ovládání pohybu",
+    "vibeMotion": "Pohyb podle nálady",
+    "marketing": "Marketing",
+    "bodySwap": "Výměna těla"
+  },
+  "workspace": {
+    "tabs": "Pracovní prostor AI střihu",
+    "history": "Historie",
+    "results": "Výsledky",
+    "howItWorks": "Jak to funguje",
+    "historyTitle": "Úlohy střihu",
+    "historyDescription": "Vystřižené sestřihy nejzajímavějších momentů a úlohy s časovými značkami, které můžete prohlédnout nebo stáhnout.",
+    "resultCount": "Úloh: {count}",
+    "allFilter": "Vše",
+    "savedFilter": "Uložené",
+    "searchPlaceholder": "Hledat adresy URL videí, zadání nebo režimy",
+    "showGrid": "Zobrazit mřížku",
+    "showList": "Zobrazit seznam",
+    "noMatches": "Tomuto filtru neodpovídají žádné úlohy střihu.",
+    "noMatchesDescription": "Zkuste jiný dotaz nebo přepněte zpět na Vše.",
+    "clearFilters": "Vymazat filtry",
+    "emptyTitle": "Proměňte dlouhá videa ve virální klipy.",
+    "emptyDescription": "Nahrajte zdrojové video nebo vložte přímou adresu URL videa, zvolte počet zajímavých momentů a poměr stran a vytvořte krátké klipy nebo přesné časové značky.",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "saveToLibrary": "Uložit úlohu",
+    "removeFromLibrary": "Odebrat uloženou úlohu",
+    "generatingTitle": "Analyzuji zajímavé momenty ve videu",
+    "generatingSubtitle": "Rozpoznávám klíčové momenty a upravuji záběr na poměr {ratio} ({elapsed}s)...",
+    "howTitle": "Jak funguje AI střih",
+    "howDescription": "Proměňte dlouhé záznamy ve svižné krátké klipy nebo vyhledatelné časové značky zajímavých momentů ve třech krocích.",
+    "steps": [
+      {
+        "title": "Nahrajte nebo vložte video",
+        "description": "Přetáhněte sem video o velikosti až 100 MB nebo vložte přímou adresu URL .mp4/.mov do pole zadání."
+      },
+      {
+        "title": "Nastavte klipy a záběr",
+        "description": "Zvolte cílový poměr stran (9:16, 16:9, 1:1, 4:5, 4:3, 3:4), maximální počet zajímavých momentů (1-60) nebo režim časové osy Pouze časové značky."
+      },
+      {
+        "title": "Prohlédněte, přejděte na čas nebo stáhněte",
+        "description": "Přehrávejte vystřižené vertikální klipy vedle sebe nebo kliknutím na časové značky přejděte na daný okamžik a prohlédněte si ho v původním přehrávači videa."
+      }
+    ]
+  },
+  "fields": {
+    "sourceVideo": "Zdrojové video",
+    "promptOrUrl": "Zaměření na zajímavé momenty nebo adresa URL videa",
+    "aspectRatio": "Poměr stran",
+    "maxHighlights": "Max. počet zajímavých momentů",
+    "outputMode": "Režim výstupu",
+    "uploadHint": "Přetáhněte sem video nebo kliknutím vyberte soubor (max. {mb}MB)",
+    "videoReady": "Připraveno ke střihu",
+    "coordinatesHint": "Vrátit časové značky zajímavých momentů bez vykreslení samostatných videosouborů"
+  },
+  "tooltips": {
+    "sourceVideo": "Nahrajte videosoubor (až 100MB) nebo níže vložte přímý odkaz na video.",
+    "promptOrUrl": "Volitelně popište, které momenty chcete vystřihnout, nebo vložte přímou adresu URL videa https:// a načtěte je jako zdrojové video.",
+    "aspectRatio": "Poměr stran přizpůsobeného výstupu při vykreslování vystřižených klipů.",
+    "maxHighlights": "Maximální počet rozpoznaných úseků s virálním potenciálem (1 až 60).",
+    "outputMode": "Zapnutím možnosti Pouze časové značky získáte přesné časové značky s okamžitým přechodem a přehráním. Pokud ji necháte vypnutou, vykreslí se samostatné klipy."
+  },
+  "actions": {
+    "close": "Zavřít",
+    "confirmDelete": "Potvrdit",
+    "clear": "Vymazat",
+    "fullscreen": "Náhled na celou obrazovku"
+  },
+  "headings": {
+    "startCreatingWith": "ZAČNĚTE TVOŘIT S",
+    "aiClippingStudio": "STUDIO AI STŘIHU",
+    "emptyStateSubtitle": "Automaticky vystřihněte z videí virální zajímavé momenty a získejte jejich přesné časové značky.",
+    "clippingHistoryRuns": "Historie úloh střihu",
+    "savedGenerations": "Uložená generování: {count}",
+    "backToHistory": "Zpět na historii",
+    "highlightsTimeline": "Časová osa zajímavých momentů",
+    "matches": "Shod: {count}",
+    "extractedVideoClips": "Vystřižené video klipy",
+    "aspectRatioLabel": "Poměr stran: {ratio}",
+    "originalVideoPlayer": "Přehrávač původního videa"
+  },
+  "modes": {
+    "timelineSeek": "Režim přechodu na časové ose",
+    "clipsGallery": "Režim galerie klipů"
+  },
+  "labels": {
+    "highlights": "Zajímavé momenty: {count}",
+    "clips": "Klipy: {count}",
+    "highlightFallback": "Zajímavý moment č. {index}",
+    "scoreSuffix": "% skóre",
+    "durationSuffix": "s délka",
+    "seekAndPlay": "Přejít a přehrát",
+    "clipIndex": "Klip č. {index}",
+    "aiClipping": "AI střih"
+  },
+  "buttons": {
+    "deleteFromHistory": "Smazat z historie",
+    "delete": "Smazat",
+    "copyLink": "Kopírovat odkaz",
+    "copyLinkShort": "Kopírovat odkaz",
+    "download": "Stáhnout",
+    "clearVideo": "Odebrat video",
+    "uploadSourceVideo": "Nahrát zdrojové video",
+    "generate": "Vytvořit klipy",
+    "generating": "Vytvářím...",
+    "coordinatesOnly": "Pouze časové značky"
+  },
+  "placeholders": {
+    "promptOrUrl": "Popište zajímavé momenty, které chcete vystřihnout, nebo vložte přímou adresu URL videa..."
+  },
+  "popovers": {
+    "aspectRatio": "Poměr stran",
+    "maxHighlights": "Max. počet zajímavých momentů",
+    "limit": "Limit:"
+  },
+  "empty": {
+    "noHighlights": "Nebyly vystřiženy žádné zajímavé momenty.",
+    "noClips": "Nebyly vytvořeny žádné video klipy. Zkuste úlohu spustit znovu."
+  },
+  "alerts": {
+    "urlCopied": "Adresa URL byla zkopírována do schránky!",
+    "needVideo": "Nejprve nahrajte video nebo vložte jeho adresu URL."
+  },
+  "errors": {
+    "dismissNotification": "Zavřít oznámení",
+    "videoTooLarge": "Soubor je pro tento režim příliš velký. Zkomprimujte nebo zkraťte video a nahrajte menší soubor.",
+    "videoExceedsLimit": "Video překračuje limit {mb}MB.",
+    "uploadFailed": "Video se nepodařilo nahrát. Zkuste to znovu.",
+    "generationFailed": "Zpracování AI střihu se nezdařilo."
+  },
+  "sourceVideoFallback": "source_video.mp4",
+  "aspectRatioLabels": {
+    "9:16": "9:16 (TikTok / Reels / Shorts)",
+    "16:9": "16:9 (YouTube / TV)",
+    "1:1": "1:1 (Instagram čtvercový formát)",
+    "4:5": "4:5 (Instagram na výšku)",
+    "4:3": "4:3 (klasické video)",
+    "3:4": "3:4 (na výšku)"
+  }
+}

@@ -35,6 +35,7 @@ import UploadedMediaDropdown, {
 import { GenerationCost } from "../costEstimate.js";
 import en from "../messages/en/clippingStudio.json";
 import zh from "../messages/zh/clippingStudio.json";
+import cs from "../messages/cs/clippingStudio.json";
 import { resolveCopy } from "../i18nUtils";
 import {
   CLIPPING_ASPECT_RATIOS,
@@ -389,7 +390,7 @@ export default function ClippingStudio({
   onNavigateTab,
   locale = "en",
 }) {
-  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const LEGACY_PERSIST_KEY = "hg_clipping_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
   const SAVED_PERSIST_KEY = scopedPersistKey(

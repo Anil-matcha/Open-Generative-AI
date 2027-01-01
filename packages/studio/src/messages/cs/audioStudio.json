@@ -1,0 +1,130 @@
+{
+  "uploader": {
+    "clear": "Vymazat",
+    "uploadPrompt": "Nahrát zvukovou stopu",
+    "uploadHint": "MP3, WAV, M4A až do 20MB",
+    "uploadVideoPrompt": "Nahrát referenční video",
+    "uploadVideoHint": "MP4, MOV, WEBM až do 100MB",
+    "uploadImagePrompt": "Nahrát referenční obrázek",
+    "uploadImageHint": "PNG, JPG, WEBP až do 10MB",
+    "videoSizeLimitError": "Video soubor překračuje limit 100MB.",
+    "imageSizeLimitError": "Obrázek překračuje limit 10MB.",
+    "itemLabel": "Položka #{index}",
+    "uploading": "Nahrávání...",
+    "ready": "Připraveno ke generování",
+    "maxSuffix": "(Max. {max})",
+    "trackLabel": "Stopa #{index}",
+    "sizeLimitError": "Zvukový soubor překračuje limit 20MB.",
+    "uploadFailedError": "Nahrávání se nezdařilo: {message}"
+  },
+  "player": {
+    "nowPlaying": "Právě se přehrává",
+    "defaultTitle": "Vygenerovaná stopa",
+    "muteUnmute": "Ztlumit / zapnout zvuk",
+    "pause": "Pozastavit",
+    "play": "Přehrát",
+    "download": "Stáhnout zvuk",
+    "save": "Uložit"
+  },
+  "sidebar": {
+    "aiModelsTab": "Modely AI",
+    "modelLabel": "Model",
+    "changeModel": "Změnit",
+    "selectModel": "Vybrat model",
+    "searchModels": "Hledat modely...",
+    "modelsSuffix": "modely",
+    "noModelsFound": "Nebyly nalezeny žádné modely",
+    "categoryAll": "Vše",
+    "categoryMusic": "Hudba a zvukové efekty",
+    "categorySpeech": "Řeč a převod textu na řeč",
+    "categoryTools": "Hlas a nástroje",
+    "close": "Zavřít",
+    "descriptionLabel": "Popis",
+    "selectOption": "Vybrat možnost",
+    "promptPlaceholder": "Zadejte, co chcete vygenerovat...",
+    "lyricsPromptLabel": "Text písně / zadání",
+    "fieldPlaceholder": "Zadejte {field}...",
+    "requiredFieldError": "Vyplňte povinné pole: {field}",
+    "requiredArrayItemError": "Vyplňte {itemField} v poli {field} #{index}",
+    "searchOptions": "Hledat možnosti...",
+    "useCustomValue": "Použít \"{value}\"",
+    "clearOption": "Zrušit výběr (výchozí)",
+    "noOptions": "Žádné odpovídající možnosti",
+    "addItem": "Přidat {field}",
+    "removeItem": "Odebrat",
+    "loadExample": "Načíst příklad",
+    "emptyArray": "Zatím žádné položky. Přidejte jednu níže nebo načtěte příklad.",
+    "optionalLabel": "Volitelné"
+  },
+  "generate": {
+    "generating": "Generování zvuku...",
+    "cta": "Vygenerovat stopu",
+    "noUrlError": "API nevrátilo URL zvuku.",
+    "genericError": "Generování zvuku se nezdařilo",
+    "droppedFileUploadError": "Nahrání přetaženého souboru se nezdařilo: {message}"
+  },
+  "result": {
+    "errorHeading": "Chyba při generování",
+    "loadingHeading": "Generování zvukové stopy",
+    "loadingSubtext": "Vykreslování zvukových vln a vokálů...",
+    "emptyHeading": "Zvukové studio",
+    "emptyBody": "Vyberte model pro tvorbu hudby, klonování hlasu nebo generování zvuků. Upravte parametry vlevo a vytvořte svou další vysoce kvalitní stopu.",
+    "newGeneration": "Nové generování",
+    "success": "Hotovo"
+  },
+  "history": {
+    "heading": "Historie generování ({count})",
+    "untitled": "Nepojmenovaný zvuk",
+    "fallbackModel": "Zvuk",
+    "delete": "Smazat",
+    "confirmDelete": "Potvrdit"
+  },
+  "workspace": {
+    "tabs": "Zvukové pracovní prostředí",
+    "history": "Historie",
+    "library": "Knihovna",
+    "howItWorks": "Jak to funguje",
+    "historyTitle": "Historie generování",
+    "historyDescription": "Vaše vygenerované stopy s možností přehrávání, stažení, uložení nebo odebrání.",
+    "libraryTitle": "Uložený zvuk",
+    "libraryDescription": "Stopy uložené z historie generování.",
+    "resultCount": "{count} stop",
+    "searchAudio": "Hledat názvy, zadání nebo modely",
+    "showGrid": "Zobrazit mřížku",
+    "showList": "Zobrazit seznam",
+    "noHistoryMatches": "Žádné stopy neodpovídají hledání.",
+    "noHistoryMatchesDescription": "Zkuste jiné hledání.",
+    "clearFilters": "Vymazat hledání",
+    "startCreating": "Začít tvořit",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "saveToLibrary": "Uložit do knihovny",
+    "removeFromLibrary": "Odebrat z knihovny",
+    "historyEmptyTitle": "Zatím žádný zvuk",
+    "historyEmptyDescription": "Zde se zobrazí vygenerovaná hudba, řeč a zvukové stopy s možností přehrávání, stažení, uložení a odebrání.",
+    "featuredModel": "Doporučený model",
+    "featuredDescription": "Vyberte tento model, zadejte zadání, text písně nebo referenční zvuk a spusťte generování.",
+    "useModel": "Použít tento model",
+    "moreLikeThis": "Podobné modely",
+    "exploreModelsDescription": "Procházejte zvukové modely podle ukázek. Výběrem karty načtete její parametry vlevo.",
+    "modelCount": "{count} modelů",
+    "libraryEmptyTitle": "Vaše knihovna je prázdná",
+    "libraryEmptyDescription": "Uložte vygenerované stopy z Historie a uchovejte si je zde.",
+    "howTitle": "Vytvořte zvuk v několika krocích",
+    "howDescription": "Vyberte zvukový model, zadejte zadání nebo referenční stopy, dolaďte dostupné parametry a spusťte generování.",
+    "steps": [
+      {
+        "title": "Vyberte zvukový model",
+        "description": "Ve výběru modelů nebo v Knihovně zvolte generátor hudby, model TTS s více mluvčími, klonovač hlasu nebo nástroj pro práci se stopami."
+      },
+      {
+        "title": "Nastavte zadání a parametry",
+        "description": "Zadejte text písně, repliky dialogu nebo nahrajte referenční zvuk. Najeďte na ikony i, kde najdete vysvětlení parametrů."
+      },
+      {
+        "title": "Vygenerujte, poslechněte a uložte",
+        "description": "Přehrajte hotové stopy ve zvukovém přehrávači studia, stáhněte je nebo si oblíbené uložte do Knihovny."
+      }
+    ]
+  }
+}

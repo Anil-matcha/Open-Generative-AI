@@ -1,0 +1,115 @@
+{
+  "studioNavigation": "Sekce obrazového studia",
+  "tabs": {
+    "aiModels": "Modely AI",
+    "styles": "Styly",
+    "effects": "Efekty",
+    "layers": "Studio vrstev",
+    "cinema": "Filmové studio",
+    "aiInfluencer": "AI influencer"
+  },
+  "workspace": {
+    "tabs": "Zobrazení pracovního prostoru",
+    "historyTab": "Historie",
+    "libraryTab": "Knihovna",
+    "howItWorksTab": "Jak to funguje",
+    "historyTitle": "Vygenerované stylizované obrázky",
+    "historySubtitle": "Obrázky vytvořené pomocí stylových LoRA Krea 2 a vybraných vizuálních stylů Muapi.",
+    "resultCount": "Výsledky: {count}",
+    "searchPlaceholder": "Hledat styly, zadání nebo modely...",
+    "allFilter": "Vše",
+    "savedFilter": "Uložené",
+    "showGrid": "Zobrazení mřížky",
+    "showList": "Zobrazení seznamu",
+    "emptyHistoryTitle": "Zatím žádné stylizované obrázky",
+    "emptyHistoryBody": "Vyberte jeden z 9 pečlivě vybraných stylů, popište, co chcete nakreslit, a obrázek se vygeneruje během několika sekund.",
+    "createFirst": "Začít generovat",
+    "noMatches": "Žádné odpovídající obrázky",
+    "noMatchesDescription": "Zkuste vymazat hledání nebo filtr.",
+    "featuredStyle": "Doporučený styl",
+    "useStyle": "Použít styl",
+    "moreLikeThis": "Další podobné",
+    "exploreStylesSubtitle": "Vyberte jeden z 9 vizuálních stylů Krea 2 a načtěte jeho LoRA a spouštěcí frázi do postranního panelu.",
+    "generatingCardTitle": "Generuje se stylizovaný obrázek",
+    "generatingHint": "Vykresluje se {style} pomocí modelu {model} (uplynulo {elapsed}s).",
+    "reuse": "Použít znovu"
+  },
+  "controls": {
+    "modelLabel": "Stylový model",
+    "selectModel": "Vybrat stylový model",
+    "allModels": "Vše",
+    "modelsSuffix": "modely",
+    "noModelsFound": "Žádné modely neodpovídají hledání.",
+    "searchModels": "Hledat modely...",
+    "change": "Změnit",
+    "styleLabel": "Styl",
+    "selectStyle": "Vybrat styl",
+    "styleBadge": "9 stylů",
+    "styleCount": "Počet stylů: {count}",
+    "promptLabel": "Co nakreslit",
+    "promptPlaceholder": "Popište, co chcete nakreslit — například „liška čtoucí za soumraku pod stromem“...",
+    "promptHint": "Spouštěcí fráze a váha LoRA vybraného stylu se použijí automaticky.",
+    "referenceLabel": "Referenční obrázek (volitelné)",
+    "referenceHint": "Volitelně nahrajte zdrojový obrázek a upravte jeho styl pomocí Krea 2, místo abyste generovali pouze z textu.",
+    "dropImageTitle": "Klikněte nebo přetáhněte referenční obrázek",
+    "dropImageSub": "PNG, JPEG, WebP (max. 10 MB)",
+    "uploadedImages": "Nahrané obrázky",
+    "uploadedImageDefault": "Nahraný obrázek",
+    "removeImage": "Vymazat",
+    "ready": "Připraveno",
+    "uploading": "Nahrává se obrázek...",
+    "styleStrengthLabel": "Intenzita stylu",
+    "styleStrengthHelp": "Váha LoRA použitá při generování v Krea 2 (doporučeno 0.3–1.2).",
+    "imageStrengthLabel": "Intenzita změny stylu",
+    "imageStrengthHelp": "Jak volně Krea 2 překreslí nahraný referenční obrázek (0 = věrně předloze, 1 = kompletní překreslení).",
+    "enhancePromptLabel": "Vylepšit zadání",
+    "enhancePromptHelp": "Před vykreslením automaticky rozšíří a upřesní váš popis.",
+    "aspectRatioLabel": "Poměr stran",
+    "resolutionLabel": "Rozlišení",
+    "seedLabel": "Seed",
+    "seedHelp": "Pro náhodný seed při každém spuštění použijte -1.",
+    "seedRandom": "Náhodný",
+    "generateButton": "Generovat styl"
+  },
+  "howItWorks": {
+    "title": "Jak fungují styly",
+    "subtitle": "Devět pečlivě vybraných stylů LoRA pro Krea 2 Turbo a obrazové modely Muapi s promyšlenými zadáními v jediném kroku.",
+    "steps": [
+      {
+        "title": "1. Vyberte vizuální styl",
+        "description": "Vyberte si z 9 charakteristických vzhledů (jemný akvarel, tušová malba, tečkování, dětská kresba, neonové kapky, deštivé okno, retro anime, rozostřený západ slunce nebo vintage tarot)."
+      },
+      {
+        "title": "2. Připojte spouštěcí frázi a LoRA",
+        "description": "Při použití LoRA pro Krea 2 Turbo se výběrem stylu automaticky doplní jeho spouštěcí fráze a připojí odpovídající LoRA Comfy-Org/Krea-2 se zvolenou intenzitou."
+      },
+      {
+        "title": "3. Generujte z textu nebo referenčního obrázku",
+        "description": "Generujte obrázek pouze z textu nebo přidejte volitelnou fotografii a změňte styl stávající kompozice s nastavitelnou intenzitou změny."
+      }
+    ],
+    "modelsHeading": "Podporované modely Muapi"
+  },
+  "actions": {
+    "download": "Stáhnout",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "delete": "Smazat",
+    "confirmDelete": "Potvrdit",
+    "close": "Zavřít"
+  },
+  "errors": {
+    "apiKey": "Nejprve přidejte svůj klíč API Muapi v Nastavení.",
+    "imageType": "Vyberte platný soubor obrázku (PNG, JPEG, WebP).",
+    "imageSize": "Soubor obrázku může mít nejvýše 10 MB.",
+    "uploadFailed": "Referenční obrázek se nepodařilo nahrát.",
+    "promptRequired": "Nejprve zadejte, co chcete nakreslit.",
+    "generationFailed": "Generování stylizovaného obrázku se nezdařilo."
+  },
+  "messages": {
+    "imageUploaded": "Referenční obrázek byl nahrán.",
+    "generationComplete": "Stylizovaný obrázek je připraven!",
+    "deleted": "Odstraněno z historie.",
+    "loadedStyle": "Přednastavený styl byl načten do postranního panelu."
+  }
+}

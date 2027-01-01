@@ -96,6 +96,7 @@ import {
 import usePromptMenu from "./prompt/usePromptMenu.js";
 import en from "../messages/en/videoStudio.json";
 import zh from "../messages/zh/videoStudio.json";
+import cs from "../messages/cs/videoStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
 async function downloadFile(url, filename) {
@@ -695,7 +696,7 @@ export default function VideoStudio({
   locale = "en",
   onNavigateTab,
 }) {
-  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const LEGACY_PERSIST_KEY = "hg_video_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
   const LIBRARY_PERSIST_KEY = scopedPersistKey("hg_video_studio_library", apiKey);

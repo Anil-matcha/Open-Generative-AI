@@ -83,6 +83,7 @@ import {
 } from "./prompt/PromptComposer.jsx";
 import en from "../messages/en/imageStudio.json";
 import zh from "../messages/zh/imageStudio.json";
+import cs from "../messages/cs/imageStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
 // ─── helpers ────────────────────────────────────────────────────────────────
@@ -537,7 +538,7 @@ export default function ImageStudio({
   locale = "en",
   onNavigateTab,
 }) {
-  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const LEGACY_PERSIST_KEY = "hg_image_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
   const LIBRARY_PERSIST_KEY = scopedPersistKey("hg_image_studio_library", apiKey);

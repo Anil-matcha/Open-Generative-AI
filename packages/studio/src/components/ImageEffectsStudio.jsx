@@ -35,6 +35,7 @@ import UploadedMediaDropdown, {
 } from "./UploadedMediaDropdown.jsx";
 import en from "../messages/en/imageEffectsStudio.json";
 import zh from "../messages/zh/imageEffectsStudio.json";
+import cs from "../messages/cs/imageEffectsStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
 const FILTER_ALL = "all";
@@ -808,7 +809,7 @@ export default function ImageEffectsStudio({
   locale = "en",
   onNavigateTab,
 }) {
-  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const allEffects = useMemo(
     () => imageEffectDisplayGroups.flatMap((group) => group.effects),
     [],

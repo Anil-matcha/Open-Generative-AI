@@ -1,0 +1,173 @@
+{
+  "tabs": {
+    "studioNavigation": "Sekce video studia",
+    "aiModels": "Modely AI",
+    "effects": "Efekty",
+    "lipSync": "Synchronizace rtů",
+    "clipping": "Střih AI",
+    "motionControl": "Ovládání pohybu",
+    "vibeMotion": "Vibe Motion",
+    "marketing": "Marketing",
+    "bodySwap": "Výměna těla"
+  },
+  "workspace": {
+    "tabs": "Pracovní prostor Vibe Motion",
+    "history": "Historie",
+    "library": "Knihovna",
+    "howItWorks": "Jak to funguje",
+    "historyTitle": "Vykreslené projekty Vibe Motion",
+    "historyDescription": "Pohyblivá grafika vytvořená pomocí React/Remotion, připravená k náhledu, úpravám, uložení nebo stažení.",
+    "resultCount": "{count} videí",
+    "allFilter": "Vše",
+    "savedFilter": "Uložené",
+    "searchPlaceholder": "Hledat zadání, kategorie nebo režimy",
+    "showGrid": "Zobrazit mřížku",
+    "showList": "Zobrazit seznam",
+    "noMatches": "Tomuto hledání neodpovídá žádná pohyblivá grafika.",
+    "noMatchesDescription": "Zkuste jiné hledání nebo přepněte zpět na Vše.",
+    "clearFilters": "Vymazat filtry",
+    "emptyTitle": "Proměňte zadání v pohyblivou grafiku React/Remotion.",
+    "emptyDescription": "Popište animované přehledy, kinetickou typografii, odhalení loga nebo prezentaci a vytvořte animace MP4 či upravte předchozí výstupy.",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "saveToLibrary": "Uložit video",
+    "removeFromLibrary": "Odebrat uložené video",
+    "generatingTitle": "Vykreslování pohyblivé grafiky",
+    "generatingSubtitle": "Kompilace animace React/Remotion ({ratio}, {elapsed}s)...",
+    "remixingTitle": "Úprava pohyblivé grafiky",
+    "featuredModel": "Doporučený model",
+    "featuredDescription": "Vytvořte zadanou pohyblivou grafiku s volitelnými obrázky a videoklipy nebo upravte existující animace.",
+    "useModel": "Použít model",
+    "moreLikeThis": "Další podobné",
+    "exploreCategoriesDescription": "Vyberte kategorii stylu pohybu a začněte.",
+    "libraryTitle": "Uložená videa",
+    "libraryDescription": "Uložené výstupy Vibe Motion připravené k náhledu nebo stažení.",
+    "howTitle": "Jak Vibe Motion funguje",
+    "howDescription": "Vytvářejte animace pomocí kódu z textu, obrázků a videoklipů na pozadí a potom libovolný výstup dolaďte v režimu Remix.",
+    "steps": [
+      {
+        "title": "Popište animaci a styl",
+        "description": "Napište zadání scény a vyberte Automaticky nebo specializovanou kategorii (Infografika, Animace textu, Logo, Produkt, Prezentace atd.)."
+      },
+      {
+        "title": "Přidejte volitelná média nebo média kategorie",
+        "description": "Nahrajte až 6 obrázků (povinné pro Prezentaci, Ukázku a Reel) a až 2 videoklipy na pozadí."
+      },
+      {
+        "title": "Vykreslete a upravujte další verze",
+        "description": "Prohlédněte si vygenerovaná videa, uložte si oblíbená nebo klikněte na Remix u libovolného výstupu a dolaďte barvy, načasování či efekty."
+      }
+    ]
+  },
+  "tooltips": {
+    "model": "Motion Graphics vytváří animace React/Remotion z textu a médií; Motion Graphics Edit upravuje existující výstup podle ID požadavku.",
+    "mode": "Generovat vytvoří novou animaci pohyblivé grafiky. Upravit pozmění dříve vytvořený výstup podle pokynů v běžném jazyce.",
+    "editSource": "Vyberte dokončený výstup Vibe Motion, který chcete upravit. Délka a poměr stran se ve výchozím nastavení přizpůsobí vybranému zdroji.",
+    "prompt": "Popište rozvržení, vizuální prvky, typografii, barevnou paletu, styl pohybu a přechody.",
+    "editPrompt": "Popište změny, které chcete ve zdrojové animaci provést (barvy, rychlost, prvky, efekty).",
+    "category": "Předvolba stylu animace. Prezentace, Ukázka a Reel vyžadují alespoň jeden nahraný obrázek.",
+    "images": "Volitelné obrázky pro začlenění do animace (max. {max}). Povinné pro Prezentaci, Ukázku a Reel.",
+    "videos": "Volitelné videoklipy na pozadí nebo pro ukázku (max. {max}).",
+    "aspectRatio": "Poměr stran výsledného plátna (16:9, 9:16 nebo 1:1).",
+    "duration": "Délka vykreslené animace ({min}–{max} sekund)."
+  },
+  "actions": {
+    "close": "Zavřít",
+    "clear": "Vymazat",
+    "download": "Stáhnout",
+    "delete": "Smazat",
+    "confirmDelete": "Potvrdit",
+    "fullscreen": "Náhled na celou obrazovku",
+    "remixThis": "Upravit tento výstup",
+    "generatedSuccess": "Pohyblivá grafika byla úspěšně vytvořena!",
+    "remixedSuccess": "Pohyblivá grafika byla úspěšně upravena!"
+  },
+  "labels": {
+    "model": "Nástroj",
+    "mode": "Režim",
+    "providerName": "Muapi",
+    "engineGenerate": "Motion Graphics",
+    "engineEdit": "Motion Graphics Edit",
+    "runtimeBadge": "Remotion",
+    "editSource": "Zdrojový výstup",
+    "noEditSources": "Zatím nemáte žádné výstupy k úpravě — nejprve vytvořte pohyblivou grafiku.",
+    "prompt": "Zadání",
+    "editPrompt": "Pokyny k úpravám",
+    "category": "Kategorie",
+    "images": "Referenční obrázky",
+    "imagesRequiredHint": "Pro vybranou kategorii povinné",
+    "addImage": "Přidat obrázek",
+    "uploadImagesHint": "PNG, JPEG, WebP (max. {max})",
+    "videos": "Videoklipy (volitelné)",
+    "addVideo": "Přidat video",
+    "uploadVideoHint": "MP4, WebM, MOV (max. {max}, nejvýše 100MB)",
+    "uploadedImages": "Nahrané obrázky",
+    "uploadedVideos": "Nahraná videa",
+    "aspectRatio": "Poměr stran",
+    "duration": "Délka",
+    "remove": "Odebrat"
+  },
+  "categories": {
+    "auto": "Automaticky (vybere AI)",
+    "infographics": "Infografika",
+    "text-animation": "Animace textu",
+    "social-media": "Sociální sítě",
+    "presentation": "Prezentace",
+    "logo": "Odhalení loga",
+    "product": "Prezentace produktu",
+    "3d": "3D pohyb",
+    "slideshow": "Prezentace (vyžadují se obrázky)",
+    "showcase": "Ukázka (vyžadují se obrázky)",
+    "reel": "Reel (vyžadují se obrázky)"
+  },
+  "modeToggle": {
+    "generate": "Generovat",
+    "edit": "Upravit / Remix"
+  },
+  "placeholder": {
+    "generate": "Popište pohyblivou grafiku — např. „Animovaný přehled prodeje se zářícími sloupcovými grafy a rostoucími ukazateli“...",
+    "edit": "Popište požadované změny — např. „Změňte pozadí na tmavě modré, obarvěte sloupce grafu zlatě a zpomalte animace o 25 %“..."
+  },
+  "controls": {
+    "pickSource": "Vyberte zdrojový výstup...",
+    "sourcePrefix": "Upravujete:",
+    "shortcutHint": "Ctrl+Enter pro generování"
+  },
+  "card": {
+    "modeEdit": "Upraveno",
+    "modeGenerated": "Vygenerováno",
+    "tag": "Vibe Motion",
+    "noPrompt": "Pohyblivá grafika bez názvu",
+    "legacyRemixUnavailable": "Starší výstup — kód animace nebyl uložen na serveru."
+  },
+  "empty": {
+    "titleLine1": "ZAČNĚTE TVOŘIT S",
+    "titleLine2": "VIBE MOTION STUDIO",
+    "description": "Vytvářejte pohyblivou grafiku ze zadání v podobě textu — kinetickou typografii, datové grafy, odhalení loga a další."
+  },
+  "errors": {
+    "missingPrompt": "Popište pohyblivou grafiku, kterou chcete vytvořit.",
+    "missingEditSource": "Vyberte zdrojový výstup, který chcete upravit.",
+    "missingEditPrompt": "Popište požadované změny v režimu Upravit.",
+    "missingImagesForCategory": "Vybraná kategorie ({category}) vyžaduje alespoň jeden nahraný obrázek.",
+    "maxImagesExceeded": "Lze nahrát nejvýše {max} obrázků.",
+    "maxVideosExceeded": "Lze nahrát nejvýše {max} videoklipů.",
+    "imageTooLarge": "Obrázek překračuje limit 20MB.",
+    "videoTooLarge": "Video překračuje limit 100MB.",
+    "imageUploadFailed": "Nahrání obrázku se nezdařilo: {message}",
+    "videoUploadFailed": "Nahrání videa se nezdařilo: {message}",
+    "staleEditUnavailable": "Tento výstup nelze upravit — kód animace nebyl uložen na serveru. Nejprve vytvořte novou animaci a pak ji upravte.",
+    "generationFailed": "Vytvoření Vibe Motion se nezdařilo",
+    "noOutputUrl": "Poskytovatel nevrátil URL výsledného videa."
+  },
+  "generateButton": {
+    "remixing": "Probíhá úprava...",
+    "generating": "Probíhá vykreslování...",
+    "remix": "Upravit pohyb",
+    "generate": "Vytvořit pohyb"
+  },
+  "defaults": {
+    "selectedImage": "Referenční obrázek",
+    "selectedVideo": "Videoklip"
+  }
+}

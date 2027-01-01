@@ -54,6 +54,7 @@ import {
 import { GenerationCost } from "../costEstimate.js";
 import en from "../messages/en/lipSyncStudio.json";
 import zh from "../messages/zh/lipSyncStudio.json";
+import cs from "../messages/cs/lipSyncStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
 const UPLOAD_STATE = {
@@ -764,7 +765,7 @@ export default function LipSyncStudio({
   onNavigateTab,
   locale = "en",
 }) {
-  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const LEGACY_PERSIST_KEY = "hg_lipsync_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
   const LIBRARY_PERSIST_KEY = scopedPersistKey("hg_lipsync_studio_library_v1", apiKey);

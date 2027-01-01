@@ -1,0 +1,148 @@
+{
+  "hero": {
+    "titleLine1": "ZAČNĚTE TVOŘIT S",
+    "titleLine2": "LIP SYNC STUDIO",
+    "subtitle": "Synchronizujte libovolný hlas s portrétem nebo videem a vytvořte výrazné mluvící avatary."
+  },
+  "modes": {
+    "all": "Vše",
+    "portraitImage": "Portrét",
+    "video": "Video na video"
+  },
+  "media": {
+    "imageLabel": "Portrétní obrázek",
+    "videoLabel": "Zdrojové video",
+    "audioLabel": "Zvuková stopa",
+    "referenceMedia": "Referenční média",
+    "uploadImagePrompt": "Nahrajte portrét",
+    "uploadImageHint": "PNG, JPG, WEBP do 10MB",
+    "uploadVideoPrompt": "Nahrajte zdrojové video",
+    "uploadVideoHint": "MP4, MOV, WEBM do 50MB",
+    "uploadAudioPrompt": "Nahrajte zvukový soubor",
+    "uploadAudioHint": "MP3, WAV, M4A do 10MB",
+    "uploading": "Nahrávání...",
+    "ready": "Připraveno k synchronizaci",
+    "clear": "Vymazat",
+    "play": "Přehrát",
+    "pause": "Pozastavit",
+    "uploadFilePrefix": "Nahrát",
+    "uploadFileSuffix": "soubor",
+    "clickToClear": "kliknutím vymažete",
+    "noImage": "Žádný obrázek",
+    "noVideo": "Žádné video",
+    "noAudio": "Žádný zvuk"
+  },
+  "prompt": {
+    "label": "Pokyn",
+    "placeholder": "Popište způsob řeči, výrazy nebo pohyb ve scéně..."
+  },
+  "model": {
+    "aiModelsTab": "Modely AI",
+    "effectsTab": "Efekty",
+    "lipSyncTab": "Synchronizace rtů",
+    "clippingTab": "AI výřezy",
+    "motionControlTab": "Ovládání pohybu",
+    "vibeMotionTab": "Vibe Motion",
+    "marketingTab": "Marketing",
+    "bodySwapTab": "Výměna těla",
+    "studioNavigation": "Sekce video studia",
+    "label": "Model",
+    "change": "Změnit",
+    "selectModel": "Vyberte model",
+    "dropdownTitle": "Model",
+    "resolutionDropdownTitle": "Rozlišení",
+    "searchModels": "Hledat modely...",
+    "modelsSuffix": "modelů",
+    "noModelsFound": "Nebyly nalezeny žádné modely",
+    "searchOptions": "Hledat možnosti...",
+    "noOptions": "Žádné odpovídající možnosti",
+    "selectOption": "Vyberte možnost",
+    "close": "Zavřít"
+  },
+  "actions": {
+    "generate": "Synchronizovat rty",
+    "generating": "Synchronizuji...",
+    "download": "Stáhnout",
+    "delete": "Smazat",
+    "confirmDelete": "Potvrdit",
+    "newGeneration": "Nové generování",
+    "fullscreen": "Celá obrazovka",
+    "close": "Zavřít"
+  },
+  "confirm": {
+    "deleteItem": "Opravdu chcete tuto vygenerovanou položku smazat?"
+  },
+  "badges": {
+    "lipSync": "Synchronizace rtů",
+    "portraitMode": "Obrázek + zvuk",
+    "videoMode": "Video + zvuk"
+  },
+  "result": {
+    "errorHeading": "Chyba generování",
+    "loadingHeading": "Synchronizuji pohyby rtů",
+    "loadingSubtext": "Sladění hlásek ve zvuku s výrazy a pohyby obličeje...",
+    "success": "Hotovo"
+  },
+  "workspace": {
+    "tabs": "Pracovní prostor synchronizace rtů",
+    "history": "Historie",
+    "library": "Knihovna",
+    "howItWorks": "Jak to funguje",
+    "historyTitle": "Historie generování",
+    "historyDescription": "Vaše synchronizovaná videa. Můžete si je přehrát, stáhnout, uložit nebo odstranit.",
+    "libraryTitle": "Uložená videa",
+    "libraryDescription": "Mluvící avatary a klipy se synchronizovanými rty uložené z historie.",
+    "resultCount": "{count} videí",
+    "searchVideos": "Hledat pokyny nebo modely",
+    "showGrid": "Zobrazit mřížku",
+    "showList": "Zobrazit seznam",
+    "noHistoryMatches": "Žádná videa neodpovídají hledání.",
+    "noHistoryMatchesDescription": "Zkuste jiné hledání.",
+    "clearFilters": "Vymazat hledání",
+    "startCreating": "Začít tvořit",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "saveToLibrary": "Uložit do knihovny",
+    "removeFromLibrary": "Odebrat z knihovny",
+    "historyEmptyTitle": "Zatím žádná videa se synchronizovanými rty",
+    "historyEmptyDescription": "Vygenerovaní mluvící avataři a synchronizované klipy se tu zobrazí k přehrání, stažení nebo uložení.",
+    "featuredModel": "Doporučený model",
+    "featuredDescription": "Nahrajte portrét nebo zdrojové video a zvukovou stopu, potom klikněte na Synchronizovat rty.",
+    "useModel": "Použít tento model",
+    "moreLikeThis": "Podobné modely",
+    "exploreModelsDescription": "Prohlédněte si modely synchronizace rtů. Výběrem karty načtete vstupy vlevo.",
+    "modelCount": "{count} modelů",
+    "libraryEmptyTitle": "Vaše knihovna je prázdná",
+    "libraryEmptyDescription": "Uložte vygenerovaná videa z historie a najdete je zde.",
+    "howTitle": "Vytvořte video se synchronizovanými rty v několika krocích",
+    "howDescription": "Vyberte model animace portrétu nebo synchronizace videa, nahrajte portrét či video a zvukovou stopu a spusťte generování.",
+    "steps": [
+      {
+        "title": "Vyberte model synchronizace rtů",
+        "description": "Zvolte model avatara Portrét + zvuk nebo model synchronizace Video na video podle poskytovatele."
+      },
+      {
+        "title": "Nahrajte média a nastavte možnosti",
+        "description": "Přidejte portrét nebo zdrojové video, připojte zvukovou stopu a případně nastavte pokyn stylu, rozlišení nebo režim."
+      },
+      {
+        "title": "Vygenerujte, přehrajte a uložte",
+        "description": "Prohlédněte si výsledek přímo v pracovním prostoru, otevřete ho na celou obrazovku, stáhněte MP4 nebo ho uložte do knihovny."
+      }
+    ]
+  },
+  "errors": {
+    "imageTooLarge": "Obrázek překračuje limit 10MB.",
+    "videoTooLarge": "Video překračuje limit 50MB.",
+    "audioTooLarge": "Zvukový soubor překračuje limit 10MB.",
+    "imageUploadFailed": "Nahrání obrázku se nezdařilo: {message}",
+    "videoUploadFailed": "Nahrání videa se nezdařilo: {message}",
+    "audioUploadFailed": "Nahrání zvukového souboru se nezdařilo: {message}",
+    "needAudio": "Nejprve nahrajte zvukový soubor.",
+    "needImage": "Nejprve nahrajte portrét.",
+    "needVideo": "Nejprve nahrajte zdrojové video.",
+    "needPrompt": "Zadejte pokyn pro tento model.",
+    "generationFailed": "Generování synchronizace rtů se nezdařilo",
+    "noUrlError": "API nevrátilo URL videa"
+  }
+}

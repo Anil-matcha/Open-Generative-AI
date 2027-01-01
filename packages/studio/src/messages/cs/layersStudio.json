@@ -1,0 +1,271 @@
+{
+  "tabs": {
+    "studioNavigation": "Sekce obrazového studia",
+    "aiModels": "Modely AI",
+    "effects": "Efekty",
+    "layers": "Studio vrstev",
+    "cinema": "Filmové studio",
+    "aiInfluencer": "AI influencer"
+  },
+  "workspace": {
+    "tabs": "Pracovní plocha vrstev",
+    "history": "Historie",
+    "library": "Knihovna",
+    "canvas": "Plátno",
+    "howItWorks": "Jak to funguje",
+    "historyTitle": "Historie vrstev",
+    "historyDescription": "Rozložení do vrstev, zvětšení rozlišení, výřezy a úpravy vytvořené AI. Otevřete libovolný výsledek znovu na plátně.",
+    "resultCount": "Výsledků: {count}",
+    "allFilter": "Vše",
+    "savedFilter": "Uložené",
+    "searchResults": "Hledat prompty nebo nástroje",
+    "showGrid": "Zobrazit mřížku",
+    "showList": "Zobrazit seznam",
+    "noHistoryMatches": "Tomuto filtru neodpovídají žádné výsledky.",
+    "noHistoryMatchesDescription": "Zkuste jiné hledání nebo přepněte zpět na Vše.",
+    "clearFilters": "Vymazat filtry",
+    "historyEmptyTitle": "Zatím žádné výstupy vrstev",
+    "historyEmptyDescription": "Spusťte na plátně Rozložení do vrstev, Zvětšení rozlišení, Barevné korekce, Odstranění pozadí nebo Rozšíření obrazu a vytvořte historii.",
+    "openCanvas": "Otevřít plátno",
+    "loadOnCanvas": "Otevřít na plátně",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "saveToLibrary": "Přidat do záložek",
+    "removeFromLibrary": "Odebrat ze záložek",
+    "howTitle": "Jak funguje Studio vrstev",
+    "howDescription": "Spojte interaktivní výběr na plátně, barevné korekce a vícevrstvé AI procesy v jedné pracovní ploše.",
+    "steps": [
+      {
+        "title": "Vyberte nástroj a připravte plátno",
+        "description": "Nahrajte nebo přetáhněte obrázek na plátno Knihovny, případně načtěte ukázku s 5 vrstvami a prozkoumejte interaktivní skládání vrstev."
+      },
+      {
+        "title": "Označte oblasti nebo upravujte barvy průběžně",
+        "description": "Použijte laso, regionální úpravy, zvýrazňovací pero, tvary nebo posuvníky barevných korekcí s okamžitou vinětací a filmovým zrnem."
+      },
+      {
+        "title": "Oddělte, zvětšete a zkontrolujte",
+        "description": "Spusťte rozložení pomocí AI, superrozlišení, vyříznutí pozadí nebo rozšíření obrazu a spravujte všechny výstupy v Historii."
+      }
+    ]
+  },
+  "actions": {
+    "copyImage": "Kopírovat obrázek",
+    "imageCopied": "Obrázek zkopírován",
+    "copyPrompt": "Kopírovat prompt",
+    "promptCopied": "Prompt zkopírován",
+    "download": "Stáhnout",
+    "delete": "Smazat",
+    "confirmDelete": "Potvrdit",
+    "close": "Zavřít",
+    "processing": "Zpracovává se..."
+  },
+  "toolDescriptions": {
+    "activeTool": "Vyberte AI proces nebo nedestruktivní úpravu barev pro aktivní obrázek na plátně.",
+    "prompt": "Volitelné pokyny pro rozdělení objektů a pozadí nebo pro vedení úprav pomocí AI a změn textu.",
+    "resolution": "Úroveň výstupního rozlišení pro rozložení do vrstev Seedream (1K, 1.5K nebo 2K).",
+    "layers": "Počet průhledných vrstev, které se mají z kompozice extrahovat."
+  },
+  "common": {
+    "model": "Model",
+    "reset": "Obnovit"
+  },
+  "panels": {
+    "layer-decomposition": "Rozložení do vrstev",
+    "upscale": "Zvětšení rozlišení",
+    "color-grading": "Barevné korekce",
+    "remove-bg": "Odstranění pozadí",
+    "expand-crop": "Rozšíření obrázku",
+    "tools": "Nástroje"
+  },
+  "menuItems": {
+    "layer-decomposition": "Rozložení do vrstev",
+    "upscale": "Zvětšení rozlišení",
+    "color-grading": "Barevné korekce",
+    "remove-bg": "Odstranit pozadí",
+    "expand-crop": "Rozšířit a domalovat",
+    "edit-text": "Upravit text",
+    "enhancer": "Vylepšení",
+    "relight": "Změnit osvětlení",
+    "angles": "Úhly",
+    "new": "Nový"
+  },
+  "tools": {
+    "uploadOrChangeImage": "Nahrát nebo změnit obrázek",
+    "clearMarkedRegions": "Zrušit označení oblastí",
+    "runSelectionEdit": "Upravit výběr",
+    "line": "Čára",
+    "arrow": "Šipka",
+    "rectangle": "Obdélník",
+    "circle": "Kruh",
+    "customColor": "Vlastní barva",
+    "undoStroke": "Vrátit tah",
+    "redoStroke": "Zopakovat tah",
+    "clearDrawings": "Vymazat kresby",
+    "selectPointerTool": "Vybrat nástroj ukazatele",
+    "panTool": "Nástroj pro posun",
+    "lassoEdit": "Úprava lasem",
+    "regionalEdit": "Regionální úprava",
+    "highlightMarkerPen": "Zvýrazňovací pero",
+    "eraserTool": "Guma",
+    "shapes": "Tvary (R)",
+    "resetZoomPan": "Obnovit přiblížení a posun",
+    "addImage": "Přidat obrázek",
+    "runLayerDecomposition": "Spustit rozložení do vrstev",
+    "backToTools": "Zpět k nástrojům",
+    "closePanel": "Zavřít panel",
+    "regionalPromptPlaceholder": "Zde zadejte prompt..."
+  },
+  "sample": {
+    "clickToLoad": "Kliknutím načtete tento příklad rozložení do vrstev",
+    "original": "Původní",
+    "layersCount": "5 vrstev",
+    "try": "Vyzkoušet →",
+    "clickToExplore": "Kliknutím prozkoumáte ukázku"
+  },
+  "settings": {
+    "heading": "Nastavení",
+    "resolution": "Rozlišení",
+    "layers": "Vrstvy"
+  },
+  "carousel": {
+    "heading": "Karusel vrstev",
+    "soloActive": "Zobrazit pouze aktivní",
+    "stackMode": "Režim skládání",
+    "viewOnlyActive": "Zobrazit pouze aktivní vrstvu",
+    "downloadAll": "Stáhnout vše",
+    "previousLayer": "Předchozí vrstva",
+    "nextLayer": "Další vrstva",
+    "toggleVisibility": "Přepnout viditelnost",
+    "downloadThisLayer": "Stáhnout tuto vrstvu",
+    "save": "Uložit",
+    "layerLabel": "Vrstva {n}",
+    "seedreamDecomposed": "Rozloženo pomocí Seedream"
+  },
+  "colorGrading": {
+    "colorCorrect": {
+      "heading": "Barevné korekce",
+      "info": "Teplota, odstín, sytost, kontrast a rozdělené tónování",
+      "reset": "Obnovit barevné korekce"
+    },
+    "softenDetails": {
+      "heading": "Změkčení detailů",
+      "info": "Poloměr a změkčení detailů",
+      "reset": "Obnovit změkčení detailů"
+    },
+    "bloom": {
+      "heading": "Záře",
+      "info": "Rozptyl světla a režim prolnutí",
+      "reset": "Obnovit záři"
+    },
+    "halation": {
+      "heading": "Halace",
+      "info": "Červená filmová záře kolem výrazných světel",
+      "reset": "Obnovit halaci"
+    },
+    "lensInstructions": {
+      "heading": "Nastavení objektivu",
+      "info": "Vinětace a optické zkreslení objektivu",
+      "reset": "Obnovit nastavení objektivu"
+    },
+    "exposure": {
+      "heading": "Expozice",
+      "info": "Úprava expozičních stupňů",
+      "reset": "Obnovit expozici"
+    },
+    "filmGrain": {
+      "heading": "Filmové zrno",
+      "info": "Simulace zrna analogového filmu",
+      "reset": "Obnovit filmové zrno"
+    },
+    "resetToDefault": "Obnovit výchozí nastavení",
+    "resetAll": "Obnovit všechny barevné korekce",
+    "download": "Stáhnout"
+  },
+  "removeBg": {
+    "modelName": "AI odstraňovač pozadí",
+    "targetPreview": "Náhled cíle",
+    "alphaMatte": "Výřez s alfa maskou",
+    "feature1": "Přesná extrakce okrajů (vlasy, srst, jemné obrysy)",
+    "feature2": "Průhledný výstup PNG ve vysokém rozlišení"
+  },
+  "expandCrop": {
+    "modelName": "AI rozšíření obrázku",
+    "canvasPreview": "Náhled plátna",
+    "boundaryOutpainting": "Domalování okrajů",
+    "expand": "Rozšířit",
+    "feature1": "Rozšíří okraje a zachová osvětlení, styl i textury",
+    "feature2": "Automatické inteligentní domalování a navázání na okraje"
+  },
+  "editText": {
+    "heading": "Nástroj pro úpravu textu",
+    "placeholder": "Zadejte prompt pro úpravu textu...",
+    "run": "Spustit úpravu textu",
+    "processing": "Zpracovává se..."
+  },
+  "enhancer": {
+    "heading": "AI vylepšení",
+    "description": "Automaticky optimalizuje osvětlení, ostrost a vyvážení barev.",
+    "run": "Vylepšit obrázek",
+    "processing": "Vylepšuje se..."
+  },
+  "relight": {
+    "heading": "AI změna osvětlení",
+    "description": "Upravte osvětlení, okolní světlo ve studiu a stíny.",
+    "run": "Použít nové osvětlení",
+    "processing": "Mění se osvětlení..."
+  },
+  "angles": {
+    "heading": "Perspektiva 3D úhlu",
+    "description": "Upravte náklon perspektivy a orientaci úhlu kamery.",
+    "run": "Použít perspektivní úhel",
+    "processing": "Transformuje se..."
+  },
+  "footer": {
+    "decomposing": "Rozkládá se ({progress} %)...",
+    "separateLayers": "Oddělit vrstvy {count}",
+    "upscaling": "Zvětšuje se rozlišení ({progress} %)...",
+    "upscaleCost": "Zvětšení rozlišení {cost}",
+    "removingBackground": "Odstraňuje se pozadí ({progress} %)...",
+    "removeBackgroundCost": "Odstranění pozadí 1.0",
+    "expandingBorders": "Rozšiřují se okraje ({progress} %)...",
+    "expandImageCost": "Rozšíření obrázku 0.03"
+  },
+  "toasts": {
+    "enterApiKeyUpload": "Před nahráním obrázků zadejte svůj klíč API.",
+    "imageUploaded": "Obrázek byl úspěšně nahrán!",
+    "uploadFailed": "Nahrávání se nezdařilo: {error}",
+    "uploadImageFileOnly": "Nahrajte prosím soubor obrázku.",
+    "fileTooLarge": "Soubor je příliš velký (max. 20 MB): {name}",
+    "viewReset": "Zobrazení obnoveno",
+    "enterApiKey": "Zadejte prosím svůj klíč API.",
+    "enterRegionPrompt": "Zadejte prosím prompt pro vybranou oblast.",
+    "editFailed": "Úprava se nezdařila: {error}",
+    "apiKeyMissingSet": "Chybí klíč API. Nastavte prosím svůj klíč API.",
+    "uploadOrSelectDecompose": "Nahrajte nebo vyberte obrázek, který chcete rozložit do vrstev.",
+    "decomposedInto": "Rozloženo do {count} vrstev!",
+    "decompositionFailed": "Rozložení se nezdařilo: {error}",
+    "uploadOrSelectUpscale": "Vyberte nebo nahrajte obrázek, jehož rozlišení chcete zvětšit.",
+    "upscaleSuccess": "Rozlišení obrázku bylo úspěšně zvětšeno pomocí modelu {model}!",
+    "upscaleNoOutput": "Zvětšení rozlišení bylo dokončeno, ale nebyla vrácena žádná URL výstupu.",
+    "upscaleFailed": "Zvětšení rozlišení se nezdařilo: {error}",
+    "uploadOrSelectRemoveBg": "Nahrajte nebo vyberte obrázek, ze kterého chcete odstranit pozadí.",
+    "removeBgSuccess": "Pozadí bylo čistě odstraněno pomocí AI odstraňovače pozadí!",
+    "removeBgNoOutput": "Odstranění pozadí bylo dokončeno, ale nebyla vrácena žádná URL výstupu.",
+    "removeBgFailed": "Odstranění pozadí se nezdařilo: {error}",
+    "uploadOrSelectExpand": "Nahrajte nebo vyberte obrázek, který chcete rozšířit.",
+    "expandSuccess": "Obrázek byl úspěšně rozšířen pomocí AI rozšíření obrázku!",
+    "expandNoOutput": "Rozšíření obrázku bylo dokončeno, ale nebyla vrácena žádná URL výstupu.",
+    "expandFailed": "Rozšíření obrázku se nezdařilo: {error}",
+    "upscaleSettingsReset": "Nastavení zvětšení rozlišení obnoveno na výchozí",
+    "resetCategory": "Obnoveno: {category}",
+    "colorGradingReset": "Barevné korekce obnoveny na výchozí",
+    "downloadedGraded": "Barevně upravený obrázek stažen!",
+    "loadedSample": "Načtena ukázka Seedream s 5 vrstvami!",
+    "apiKeyMissing": "Chybí klíč API.",
+    "uploadImageFirst": "Nejprve nahrajte obrázek.",
+    "toolCompleted": "Nástroj {tool} byl úspěšně dokončen!",
+    "operationFailed": "Operace se nezdařila: {error}",
+    "downloadingAll": "Stahují se všechny vrstvy..."
+  }
+}

@@ -50,6 +50,7 @@ import {
 } from "../utils/recastConfig.js";
 import en from "../messages/en/recastStudio.json";
 import zh from "../messages/zh/recastStudio.json";
+import cs from "../messages/cs/recastStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
 const RECAST_TOASTER_ID = "recast-body-swap-studio";
@@ -559,7 +560,7 @@ export default function RecastStudio({
   onFilesHandled,
   locale = "en",
 }) {
-  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const LEGACY_PERSIST_KEY = "hg_recast_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
   const SAVED_PERSIST_KEY = scopedPersistKey("hg_recast_saved_v1", apiKey);

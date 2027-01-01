@@ -55,6 +55,7 @@ import {
 } from "../utils/marketingConfig.js";
 import en from "../messages/en/marketingStudio.json";
 import zh from "../messages/zh/marketingStudio.json";
+import cs from "../messages/cs/marketingStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
 const MARKETING_TOASTER_ID = "marketing-studio";
@@ -302,7 +303,7 @@ export default function MarketingStudio({
   historyItems,
   locale = "en",
 }) {
-  const copy = useMemo(() => resolveCopy(en, { zh }[locale], locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const LEGACY_PERSIST_KEY = "hg_marketing_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
   const SAVED_PERSIST_KEY = scopedPersistKey("hg_marketing_saved_v1", apiKey);
