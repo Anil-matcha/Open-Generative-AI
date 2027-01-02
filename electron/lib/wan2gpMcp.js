@@ -5,6 +5,7 @@
 
 const PROTOCOL_VERSION = '2025-06-18';
 const POLL_INTERVAL_MS = 2000;
+const MAX_FAILED_POLLS = 30; // in a row: about a minute without the server
 
 function normalizeMcpUrl(url) {
     const trimmed = (url || '').trim().replace(/\/+$/, '');
@@ -51,7 +52,13 @@ function toProgressEvent(event) {
     };
 }
 
-function createMcpClient(url, { fetchImpl = fetch } = {}) {
+// A dropped connection (fetch rejects with a TypeError) or a busy server says
+// nothing about a job that is still running there.
+function isTemporaryFailure(err) {
+    return err instanceof TypeError || /^Wan2GP MCP HTTP (?:429|5\d\d):/.test(err.message);
+}
+
+function createMcpClient(url, { fetchImpl = fetch, pollIntervalMs = POLL_INTERVAL_MS } = {}) {
     const endpoint = normalizeMcpUrl(url);
     let sessionId = null;
     let nextId = 1;
@@ -159,10 +166,18 @@ function createMcpClient(url, { fetchImpl = fetch } = {}) {
         let snapshot = job;
         let lastKey = '';
         let maxProgress = 0;
+        let failedPolls = 0;
         while (!snapshot.done) {
             if (signal?.aborted) throw new Error('Generation cancelled');
-            await new Promise(r => setTimeout(r, POLL_INTERVAL_MS));
-            snapshot = await callTool('wangp_get_job', { job_id: jobId, event_limit: 20 });
+            await new Promise(r => setTimeout(r, pollIntervalMs));
+            try {
+                snapshot = await callTool('wangp_get_job', { job_id: jobId, event_limit: 20 });
+                failedPolls = 0;
+            } catch (err) {
+                failedPolls += 1;
+                if (!isTemporaryFailure(err) || failedPolls >= MAX_FAILED_POLLS) throw err;
+                continue;
+            }
             const latest = (snapshot.events || []).map(toProgressEvent).filter(Boolean).pop();
             // Post-processing phases restart their own percentage; keep the bar monotonic.
             if (latest && latest.progress >= maxProgress) {
