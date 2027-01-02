@@ -97,3 +97,23 @@ test('parseGenerationProgressChunk still joins a progress record split across ch
         { step: 1, totalSteps: 20, progress: 0.05 },
     ]);
 });
+
+test('parseGenerationProgressChunk reads the it/s unit sd-cli prints for sub-second steps', () => {
+    const state = { tail: '', lastStep: 0, lastTotalSteps: 0, expectedSteps: 20 };
+    const chunk = '\r  |==> | 1/20 - 1.52s/it\u001b[K\r  |=====> | 2/20 - 3.21it/s\u001b[K\r  |=======> |  3/20 -   3.40it/s - ETA 00:05\u001b[K';
+
+    assert.deepEqual(parseGenerationProgressChunk(chunk, state), [
+        { step: 1, totalSteps: 20, progress: 0.05 },
+        { step: 2, totalSteps: 20, progress: 0.1 },
+        { step: 3, totalSteps: 20, progress: 0.15 },
+    ]);
+});
+
+test('parseGenerationProgressChunk does not mistake tensor loading for sampling', () => {
+    const state = { tail: '', lastStep: 0, lastTotalSteps: 0, expectedSteps: 20 };
+
+    assert.deepEqual(parseGenerationProgressChunk('\r  |====| 1130/1130 - 850.00it/s\u001b[K\n', state), []);
+    assert.deepEqual(parseGenerationProgressChunk('\r  |==> | 1/20 - 3.21it/s\u001b[K', state), [
+        { step: 1, totalSteps: 20, progress: 0.05 },
+    ]);
+});
