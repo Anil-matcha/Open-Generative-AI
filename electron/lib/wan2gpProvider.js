@@ -64,7 +64,7 @@ function mcpClientFor(url) {
 // Explain the most common misconfiguration: the URL of WanGP's Gradio UI.
 async function explainRemoteFailure(url, err) {
     try {
-        const res = await fetch(`${url.replace(/\/mcp$/, '')}/config`, { signal: AbortSignal.timeout(4000) });
+        const res = await fetch(`${normalizeMcpUrl(url).replace(/\/mcp$/, '')}/config`, { signal: AbortSignal.timeout(4000) });
         if (res.ok && (await res.json()).mode === 'blocks') {
             return 'This is the Wan2GP web UI (Gradio), which has no generation API. Start Wan2GP with '
                 + '"python wgp.py --mcp --mcp-api-version 1 --mcp-transport streamable-http --mcp-host 0.0.0.0 --mcp-port 7866" '

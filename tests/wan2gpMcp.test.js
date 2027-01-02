@@ -42,6 +42,12 @@ test('normalizeMcpUrl appends /mcp once', () => {
     assert.equal(normalizeMcpUrl(''), '');
 });
 
+test('normalizeMcpUrl accepts an address without http://', () => {
+    assert.equal(normalizeMcpUrl('192.168.1.42:7866'), 'http://192.168.1.42:7866/mcp');
+    assert.equal(normalizeMcpUrl('localhost:7866/mcp'), 'http://localhost:7866/mcp');
+    assert.equal(normalizeMcpUrl('https://gpu.example/mcp'), 'https://gpu.example/mcp');
+});
+
 test('toProgressEvent maps WanGP job events onto app progress', () => {
     assert.deepEqual(
         toProgressEvent({ kind: 'progress', data: { phase: 'inference', status: 'Denoising', progress: 36, current_step: 2, total_steps: 8 } }),
