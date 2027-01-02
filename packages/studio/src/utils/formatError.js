@@ -49,8 +49,9 @@ export function formatErrorMessage(err, fallback = "Generation failed") {
     return "Too many requests. Please wait a moment and try again.";
   }
 
-  // Strip technical prefix like "API Request Failed: 500 Internal Server Error -"
-  message = message.replace(/^API Request Failed: \d+ [^-]+ - /, '');
+  // Strip technical prefix like "API Request Failed: 500 Internal Server Error -".
+  // HTTP/2 replies have no status text, which leaves "API Request Failed: 500  - ".
+  message = message.replace(/^API Request Failed: \d+ .*? - /, '');
 
   return message.length > 150 ? message.slice(0, 147) + '...' : message;
 }
