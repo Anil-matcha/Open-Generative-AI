@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { downloadFile } from '../../packages/studio/src/utils/downloadFile.js';
 import { localAI } from '../lib/localInferenceClient.js';
 import { LOCAL_MODEL_CATALOG } from '../lib/localModels.js';
+import { addToLocalHistory, loadHistory } from '../lib/localStudioHistory.js';
 import { getLang } from '../lib/i18n.js';
 import Link from './next/link.jsx';
 
@@ -30,28 +31,8 @@ const COPY = {
     },
 };
 
-const HISTORY_KEY = 'local_studio_history';
-// Histories written by earlier versions, which mixed local and cloud results.
-const OLD_HISTORY_KEYS = ['muapi_history', 'video_history'];
-
 const modelsFor = (kind) => LOCAL_MODEL_CATALOG.filter((model) => (model.type === 'video') === (kind === 'video'));
 const isVideoUrl = (entry) => entry.kind === 'video';
-
-function readList(key) {
-    try { const value = JSON.parse(localStorage.getItem(key)); return Array.isArray(value) ? value : []; }
-    catch { return []; }
-}
-
-function loadHistory() {
-    if (localStorage.getItem(HISTORY_KEY) !== null) return readList(HISTORY_KEY);
-    const localIds = new Set(LOCAL_MODEL_CATALOG.map((model) => model.id));
-    return OLD_HISTORY_KEYS.flatMap(readList)
-        .filter((entry) => entry?.url && localIds.has(String(entry.model).replace(/^local:/, '')))
-        .map((entry) => {
-            const model = String(entry.model).replace(/^local:/, '');
-            return { ...entry, model, kind: LOCAL_MODEL_CATALOG.find((m) => m.id === model).type === 'video' ? 'video' : 'image' };
-        });
-}
 
 const panel = 'rounded-lg border border-white/[0.08] bg-[#0d0d0e] light:!border-zinc-200 light:!bg-zinc-50';
 const field = `${panel} w-full px-3 py-2.5 text-sm text-white outline-none focus:border-[#edff52]/50 light:!text-zinc-900`;
@@ -146,8 +127,7 @@ export default function LocalStudio({ kind }) {
                 kind: response.mediaType === 'video' ? 'video' : 'image', timestamp: new Date().toISOString(),
             };
             // Saved even if the user has moved to another screen meanwhile.
-            const next = [entry, ...loadHistory()].slice(0, 50);
-            localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+            const next = addToLocalHistory(entry);
             if (mounted.current) { setHistory(next); setSelected(entry.id); }
         } catch (err) {
             if (mounted.current && !/Generation cancelled/.test(err.message)) setError(err.message);
