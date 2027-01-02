@@ -52,6 +52,7 @@ import en from "../messages/en/layersStudio.json";
 import zh from "../messages/zh/layersStudio.json";
 import cs from "../messages/cs/layersStudio.json";
 import { resolveCopy } from "../i18nUtils";
+import { downloadImage } from "../utils/downloadImage.js";
 
 const UPSCALE_MODELS = [
   {
@@ -1489,22 +1490,8 @@ export default function LayersStudio({
     setVisibleLayers((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const handleDownloadSingle = async (url, filename) => {
-    try {
-      const resp = await fetch(url);
-      const blob = await resp.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = filename || `layer.${outputFormat}`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(blobUrl);
-    } catch {
-      window.open(url, "_blank");
-    }
-  };
+  const handleDownloadSingle = (url, filename) =>
+    downloadImage(url, filename || `layer.${outputFormat}`);
 
   const handleDownloadAll = () => {
     if (decomposedLayers.length === 0) {

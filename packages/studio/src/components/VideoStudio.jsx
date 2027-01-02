@@ -98,23 +98,7 @@ import en from "../messages/en/videoStudio.json";
 import zh from "../messages/zh/videoStudio.json";
 import cs from "../messages/cs/videoStudio.json";
 import { resolveCopy } from "../i18nUtils";
-
-async function downloadFile(url, filename) {
-  try {
-    const response = await fetch(url);
-    const blob = await response.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = blobUrl;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(blobUrl);
-  } catch {
-    window.open(url, "_blank");
-  }
-}
+import { downloadFile } from "../utils/downloadFile.js";
 
 function mergeReferenceUrls(current, incoming, limit) {
   return [...new Set([...current, ...incoming])].slice(0, limit);

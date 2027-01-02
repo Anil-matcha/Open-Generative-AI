@@ -56,6 +56,7 @@ import en from "../messages/en/lipSyncStudio.json";
 import zh from "../messages/zh/lipSyncStudio.json";
 import cs from "../messages/cs/lipSyncStudio.json";
 import { resolveCopy } from "../i18nUtils";
+import { downloadFile } from "../utils/downloadFile.js";
 
 const UPLOAD_STATE = {
   IDLE: "idle",
@@ -86,23 +87,6 @@ const isVideoFile = (file) => {
   const ext = file.name?.split(".").pop()?.toLowerCase();
   return ["mp4", "mov", "webm", "mkv", "avi"].includes(ext);
 };
-
-async function downloadFile(url, filename) {
-  try {
-    const response = await fetch(url);
-    const blob = await response.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = blobUrl;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(blobUrl);
-  } catch {
-    window.open(url, "_blank");
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Viewport-safe 'i' Info Tooltip
