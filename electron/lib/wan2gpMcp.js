@@ -9,7 +9,8 @@ const POLL_INTERVAL_MS = 2000;
 function normalizeMcpUrl(url) {
     const trimmed = (url || '').trim().replace(/\/+$/, '');
     if (!trimmed) return '';
-    return /\/mcp$/.test(trimmed) ? trimmed : `${trimmed}/mcp`;
+    const absolute = /^[a-z][a-z\d+.-]*:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`;
+    return /\/mcp$/.test(absolute) ? absolute : `${absolute}/mcp`;
 }
 
 function parseRpcResponse(text, contentType, id) {
