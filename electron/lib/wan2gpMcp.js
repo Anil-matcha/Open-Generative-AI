@@ -58,6 +58,7 @@ function createMcpClient(url, { fetchImpl = fetch } = {}) {
     let initialized = null;
 
     async function rpc(method, params, { notify = false, signal } = {}) {
+        const sentSession = sessionId;
         const body = notify ? { jsonrpc: '2.0', method, params } : { jsonrpc: '2.0', id: nextId++, method, params };
         const res = await fetchImpl(endpoint, {
             method: 'POST',
@@ -73,7 +74,14 @@ function createMcpClient(url, { fetchImpl = fetch } = {}) {
         const sid = res.headers.get('mcp-session-id');
         if (sid) sessionId = sid;
         const text = await res.text();
-        if (!res.ok) throw new Error(`Wan2GP MCP HTTP ${res.status}: ${text.slice(0, 200)}`);
+        if (!res.ok) {
+            const err = new Error(`Wan2GP MCP HTTP ${res.status}: ${text.slice(0, 200)}`);
+            // 404 per the MCP spec; some server versions answer 400 instead.
+            if (sentSession && (res.status === 404 || (res.status === 400 && /session/i.test(text)))) {
+                err.expiredSession = sentSession;
+            }
+            throw err;
+        }
         if (notify) return null;
         const msg = parseRpcResponse(text, res.headers.get('content-type'), body.id);
         if (!msg) throw new Error(`Wan2GP MCP returned no response to ${method}`);
@@ -96,9 +104,25 @@ function createMcpClient(url, { fetchImpl = fetch } = {}) {
         return initialized;
     }
 
-    async function callTool(name, args, { signal } = {}) {
+    // A restarted server no longer knows our session: start a new one and retry once.
+    async function request(method, params, options) {
         await ensureInitialized();
-        const result = await rpc('tools/call', { name, arguments: args }, { signal });
+        try {
+            return await rpc(method, params, options);
+        } catch (err) {
+            if (!err.expiredSession) throw err;
+            // Another request may already have replaced the session.
+            if (sessionId === err.expiredSession) {
+                sessionId = null;
+                initialized = null;
+            }
+            await ensureInitialized();
+            return rpc(method, params, options);
+        }
+    }
+
+    async function callTool(name, args, { signal } = {}) {
+        const result = await request('tools/call', { name, arguments: args }, { signal });
         const payload = result.structuredContent ?? (result.content || []).map(c => c.text).join('\n');
         if (result.isError) throw new Error(typeof payload === 'string' ? payload : JSON.stringify(payload));
         return payload;
@@ -106,7 +130,7 @@ function createMcpClient(url, { fetchImpl = fetch } = {}) {
 
     async function probe() {
         const info = await ensureInitialized();
-        const tools = await rpc('tools/list', {});
+        const tools = await request('tools/list', {});
         const names = new Set((tools.tools || []).map(t => t.name));
         if (!names.has('wangp_generate') || !names.has('wangp_get_job')) {
             throw new Error('This MCP server does not expose WanGP generation tools (start it with --mcp-api-version 1).');
