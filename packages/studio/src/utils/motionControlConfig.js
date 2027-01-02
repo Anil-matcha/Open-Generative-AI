@@ -23,6 +23,13 @@ export function trimCharacterImagesForModel(images = [], model) {
   return Array.isArray(images) ? images.slice(0, maxImages) : [];
 }
 
+// An empty seed box (also while typing "-") means random, not seed 0.
+export function parseSeedInput(raw) {
+  const text = String(raw ?? "").trim();
+  const seed = text === "" ? -1 : Math.trunc(Number(text));
+  return Number.isFinite(seed) ? seed : -1;
+}
+
 export function validateMotionControlInputs(
   { videoUrl, characterImages },
   errors = {},
