@@ -51,9 +51,10 @@ import zh from "../messages/zh/audioStudio.json";
 import cs from "../messages/cs/audioStudio.json";
 import { resolveCopy } from "../i18nUtils";
 import { downloadFile } from "../utils/downloadFile.js";
+import { getAudioDownloadFilename } from "../utils/audioFilename.js";
 
-const audioFilename = (title) =>
-  title ? `${title.replace(/\s+/g, "_")}.mp3` : "generated_audio.mp3";
+const downloadAudioFile = (url, title) =>
+  downloadFile(url, (blob) => getAudioDownloadFilename(title, url, blob.type));
 
 const UPLOAD_STATE = {
   IDLE: "idle",
@@ -1126,7 +1127,7 @@ function PremiumAudioPlayer({ url, title, copy = en }) {
     return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
   };
 
-  const downloadAudio = () => downloadFile(url, audioFilename(title));
+  const downloadAudio = () => downloadAudioFile(url, title);
 
   return (
     <div className="w-full space-y-5 rounded-xl border border-white/[0.08] bg-[#111112] p-6 shadow-xl light:!border-zinc-200 light:!bg-white">
@@ -1478,7 +1479,7 @@ export default function AudioStudio({
     setInternalHistory((prev) => prev.filter((item, idx) => String(item.id || idx) !== entryId));
   };
 
-  const downloadTrackUrl = (url, title) => downloadFile(url, audioFilename(title));
+  const downloadTrackUrl = downloadAudioFile;
 
   const handleGenerate = async () => {
     if (!selectedModel) return;
