@@ -7,7 +7,15 @@ export const ALIBABA_FAMILY_NAMES = Object.freeze({
   "wan-2.5": "Wan 2.5",
   "wan-2.2": "Wan 2.2",
   "wan-2.1": "Wan 2.1",
+  happywan: "HappyWan",
 });
+
+const HAPPY_WAN_PROFILES = Object.freeze([
+  ["standard", "happywan"],
+  ["prime", "happywan-prime"],
+  ["spicy", "happywan-spicy"],
+  ["prime_spicy", "happywan-prime-spicy"],
+]);
 
 const registry = createGroupedVideoRegistry({
   facetOptions: {
@@ -15,6 +23,7 @@ const registry = createGroupedVideoRegistry({
       { value: "standard", label: "Standard" },
       { value: "prime", label: "Prime" },
       { value: "spicy", label: "Spicy" },
+      { value: "prime_spicy", label: "Prime Spicy" },
     ],
     speed: [
       { value: "standard", label: "Standard" },
@@ -54,6 +63,14 @@ const registry = createGroupedVideoRegistry({
     register("wan2.2-spicy-video-extend", "wan-2.2", ["extend_uploaded_video"], { profile: "spicy" });
     register("wan2.2-animate", "wan-2.2", ["motion_transfer"]);
     register("wan2.1-reference-video", "wan-2.1", ["references"]);
+
+    for (const [profile, prefix] of HAPPY_WAN_PROFILES) {
+      register(`${prefix}-text-to-video`, "happywan", [null], { profile });
+      register(`${prefix}-image-to-video`, "happywan", ["animate_image", "keyframes"], { profile });
+      register(`${prefix}-reference-to-video`, "happywan", ["references"], { profile });
+      register(`${prefix}-video-edit`, "happywan", ["edit_video"], { profile });
+      register(`${prefix}-extend`, "happywan", ["extend_uploaded_video"], { profile });
+    }
   },
 });
 

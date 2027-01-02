@@ -12,7 +12,27 @@ export function getUploadHistory() {
 export function saveUpload({ id, name, uploadedUrl, thumbnail, timestamp }) {
     const history = getUploadHistory();
     history.unshift({ id, name, uploadedUrl, thumbnail, timestamp });
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, MAX_UPLOADS)));
+    // The upload itself has already succeeded, so a full localStorage must not
+    // make it fail. Drop the oldest entries until the rest fits.
+    for (let count = Math.min(history.length, MAX_UPLOADS); count > 0; count--) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, count)));
+            return;
+        } catch {
+            /* over quota: retry with one entry less */
+        }
+    }
+    console.warn('[UploadHistory] Could not save the upload: browser storage is full or unavailable.');
+}
+
+// blob: URLs from local mode stop working when the app closes.
+export function isReusableUpload(url) {
+    return typeof url === 'string' && !url.startsWith('blob:');
+}
+
+// The API needs a hosted image, while local engines read the file from disk.
+export function isUploadUsable(url, { local }) {
+    return isReusableUpload(url) && url.startsWith('file:') === Boolean(local);
 }
 
 export function removeUpload(id) {

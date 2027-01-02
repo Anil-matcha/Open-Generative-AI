@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo, useId } from "react";
 import toast, { Toaster } from "react-hot-toast";
+import { FiArrowDown, FiArrowRight, FiBookmark, FiCheck, FiChevronDown, FiClock, FiDownload, FiFolder, FiGrid, FiImage, FiInfo, FiList, FiLoader, FiPause, FiPlay, FiRotateCcw, FiSearch, FiTrash2, FiUploadCloud, FiVideo, FiX } from "react-icons/fi";
 import { generateVideo, generateI2V, processV2V, uploadFile } from "../muapi.js";
+import { GenerationCost } from "../costEstimate.js";
 import { formatErrorMessage } from "../utils/formatError.js";
 import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
 import DrawModal from "./DrawModal.jsx";
@@ -11,9 +13,11 @@ import { VideoOptionControl, VideoSettingsControl } from "./VideoModelControls.j
 import MobileGenerationActions, {
   GenerationCopyButtons,
 } from "./MobileGenerationActions.jsx";
+import UploadedMediaDropdown, {
+  useUploadedMediaLibrary,
+} from "./UploadedMediaDropdown.jsx";
 import {
   t2vModels,
-  getAspectRatiosForVideoModel,
   getDurationsForModel,
   getResolutionsForVideoModel,
   getAspectRatiosForI2VModel,
@@ -77,20 +81,14 @@ import {
   validateVideoWorkflowMedia,
 } from "../videoWorkflows.js";
 import {
-  PROMPT_CONTROL_LABEL_CLASS,
   PROMPT_MEDIA_PREVIEW_CLASS,
-  PromptAspectRatioIcon,
   PromptAction,
   PromptChevronIcon,
-  PromptComposer,
   PromptControls,
-  PromptFooter,
   PromptMenuItem,
   PromptMenuList,
   PromptPopover,
   PromptPopoverHeader,
-  PromptDurationIcon,
-  PromptQualityIcon,
   PromptTextarea,
   promptControlClassName,
   promptMediaButtonClassName,
@@ -98,6 +96,7 @@ import {
 import usePromptMenu from "./prompt/usePromptMenu.js";
 import en from "../messages/en/videoStudio.json";
 import zh from "../messages/zh/videoStudio.json";
+import cs from "../messages/cs/videoStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
 async function downloadFile(url, filename) {
@@ -139,7 +138,7 @@ function ReferenceMediaLabel({ label, required = false }) {
   if (!label) return null;
   return (
     <span
-      className={`flex min-h-6 max-w-[88px] items-start justify-center text-balance text-center text-[10px] font-semibold leading-3 ${
+      className={`flex min-h-6 max-w-[88px] items-start justify-center text-balance text-center text-[10px] font-medium leading-3 ${
         required ? "text-white/60" : "text-white/45"
       }`}
     >
@@ -160,10 +159,79 @@ function ReferencePreview({
   onRemove,
   label = null,
   description = null,
+  card = false,
   copy = en,
 }) {
+  const audioRef = useRef(null);
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const [audioError, setAudioError] = useState(false);
   const mediaLabel = label || (type === "image" ? copy.media.image : type === "video" ? copy.media.video : copy.media.audio);
   const actionLabel = description || mediaLabel;
+
+  const toggleAudioPlayback = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (!audio.paused && !audio.ended) {
+      audio.pause();
+      return;
+    }
+    setAudioError(false);
+    try {
+      await audio.play();
+    } catch {
+      setAudioPlaying(false);
+      setAudioError(true);
+    }
+  };
+
+  if (card) {
+    return (
+      <div className="group relative aspect-[4/3] min-w-0 overflow-hidden rounded-lg border border-white/10 bg-[#151516] light:!border-zinc-200 light:!bg-zinc-100">
+        {type === "image" ? (
+          <img src={url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        ) : type === "video" ? (
+          <video src={url} className="absolute inset-0 h-full w-full object-cover" muted />
+        ) : (
+          <div className="absolute inset-x-0 top-3 flex flex-col items-center gap-2 bg-gradient-to-b from-white/[0.03] to-transparent text-white/65 light:!from-zinc-50 light:!text-zinc-600">
+            <audio
+              ref={audioRef}
+              src={url}
+              preload="metadata"
+              aria-label={mediaLabel}
+              onPlay={() => { setAudioPlaying(true); setAudioError(false); }}
+              onPause={() => setAudioPlaying(false)}
+              onEnded={() => setAudioPlaying(false)}
+              onError={() => { setAudioPlaying(false); setAudioError(true); }}
+              className="sr-only"
+            />
+            <button
+              type="button"
+              aria-label={audioPlaying ? copy.media.pauseAudio : copy.media.playAudio}
+              aria-pressed={audioPlaying}
+              onClick={toggleAudioPlayback}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#edff52] text-black shadow-sm transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#edff52]/70"
+            >
+              {audioPlaying ? <FiPause size={17} aria-hidden="true" /> : <FiPlay size={17} aria-hidden="true" className="translate-x-px" />}
+            </button>
+            {audioError && <span role="status" className="max-w-[90%] truncate text-[10px] text-rose-500" title={copy.errors.audioPlaybackFailed}>{copy.errors.audioPlaybackFailed}</span>}
+          </div>
+        )}
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2.5 pb-2 pt-8">
+          <span className="block truncate text-[11px] font-medium text-white" title={mediaLabel}>{mediaLabel}</span>
+        </div>
+        <button
+          type="button"
+          aria-label={`${copy.media.removePrefix} ${actionLabel}`}
+          title={`${copy.media.removePrefix} ${actionLabel}`}
+          onClick={() => onRemove(index)}
+          className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-lg border border-white/15 bg-black/60 text-white/90 transition hover:bg-black/80"
+        >
+          <FiX size={14} aria-hidden="true" />
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-w-[60px] flex-col items-center gap-1.5">
       <div className={PROMPT_MEDIA_PREVIEW_CLASS}>
@@ -172,13 +240,7 @@ function ReferencePreview({
         ) : type === "video" ? (
           <video src={url} className="w-full h-full object-cover" muted />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-white/5 text-primary">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M9 18V5l10-2v13" />
-              <circle cx="6" cy="18" r="3" />
-              <circle cx="16" cy="16" r="3" />
-            </svg>
-          </div>
+          <div className="h-full w-full bg-white/5" aria-hidden="true" />
         )}
         <button
           type="button"
@@ -206,6 +268,7 @@ function ReferenceUploadButton({
   progress,
   type,
   label = null,
+  card = false,
   required = false,
   disabled = false,
   copy = en,
@@ -218,7 +281,6 @@ function ReferenceUploadButton({
   );
   const [isUploadDragging, setIsUploadDragging] = useState(false);
   const uploadDragCounterRef = useRef(0);
-
   const acceptPrefixes = (accept || "")
     .split(",")
     .map((token) => token.trim())
@@ -278,7 +340,9 @@ function ReferenceUploadButton({
   return (
     <div
       className={
-        label
+        card
+          ? "relative min-w-0"
+          : label
           ? "relative flex min-w-[60px] flex-col items-center gap-1.5"
           : "relative"
       }
@@ -302,44 +366,41 @@ function ReferenceUploadButton({
         onDragLeave={handleUploadDragLeave}
         onDragOver={handleUploadDragOver}
         onDrop={handleUploadDrop}
-        className={`${promptMediaButtonClassName()} disabled:cursor-not-allowed disabled:opacity-50${
-          isUploadDragging ? " ring-2 ring-primary border-primary bg-primary/10" : ""
-        }`}
+        className={card
+          ? `group relative flex min-h-[112px] w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-dashed border-white/15 bg-white/[0.02] px-3 py-3 text-center transition-colors hover:border-primary/40 hover:bg-white/[0.04] light:!border-zinc-300 light:!bg-zinc-50 light:hover:!border-[#718400]/50 light:hover:!bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50${isUploadDragging ? " !border-primary !bg-primary/10 ring-2 ring-primary/30" : ""}`
+          : `${promptMediaButtonClassName()} disabled:cursor-not-allowed disabled:opacity-50${
+            isUploadDragging ? " ring-2 ring-primary border-primary bg-primary/10" : ""
+          }`}
       >
         {uploading ? (
-          <div className="flex flex-col items-center justify-center w-full h-full absolute inset-0 bg-black/80 z-20 backdrop-blur-[2px]">
-            <svg className="w-8 h-8 -rotate-90">
-              <circle cx="16" cy="16" r="14" stroke="currentColor" strokeWidth="2" fill="transparent" className="text-white/10" />
-              <circle
-                cx="16"
-                cy="16"
-                r="14"
-                stroke="currentColor"
-                strokeWidth="2"
-                fill="transparent"
-                strokeDasharray={88}
-                strokeDashoffset={88 - (88 * progress) / 100}
-                className="text-[#22d3ee] transition-all duration-300"
-              />
-            </svg>
-            <span className="absolute text-[9px] font-black text-[#22d3ee] leading-none">{progress}%</span>
-          </div>
+          card ? (
+            <span className="flex flex-col items-center gap-1 text-primary">
+              <FiLoader size={20} className="animate-spin" aria-hidden="true" />
+              <span className="text-[10px] font-medium">{progress}%</span>
+            </span>
+          ) : (
+            <div className="absolute inset-0 z-20 flex h-full w-full flex-col items-center justify-center bg-black/80 backdrop-blur-[2px]">
+              <FiLoader size={24} className="animate-spin text-primary" aria-hidden="true" />
+              <span className="text-[9px] font-medium leading-none text-primary">{progress}%</span>
+            </div>
+          )
+        ) : card ? (
+          <>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.06] text-white/60 transition-colors group-hover:text-primary light:!bg-zinc-100 light:!text-zinc-500 light:group-hover:!text-[#718400]">
+              <FiUploadCloud size={17} aria-hidden="true" />
+            </span>
+            <span className="max-w-full truncate text-xs font-medium text-white/85 light:!text-zinc-800">
+              {label || (type === "image" ? copy.media.image : type === "video" ? copy.media.video : copy.media.audio)}
+              {required && <span className="ml-0.5 text-primary" aria-hidden="true">*</span>}
+            </span>
+            <span className="text-[10px] text-white/45 light:!text-zinc-500">{copy.upload.dropOrChoose}</span>
+          </>
         ) : type === "video" ? (
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="text-white/40 group-hover:text-[#22d3ee] transition-colors">
-            <polygon points="23 7 16 12 23 17 23 7" />
-            <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
-          </svg>
+          <FiVideo className="text-white/40 transition-colors group-hover:text-[#22d3ee]" size={16} aria-hidden="true" />
         ) : type === "audio" ? (
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-white/40 group-hover:text-[#22d3ee] transition-colors">
-            <path d="M9 18V5l10-2v13" />
-            <circle cx="6" cy="18" r="3" />
-            <circle cx="16" cy="16" r="3" />
-          </svg>
+          <FiUploadCloud className="text-white/40 transition-colors group-hover:text-[#22d3ee]" size={16} aria-hidden="true" />
         ) : (
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-white/40 group-hover:text-[#22d3ee] transition-colors">
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
+          <FiImage className="text-white/40 transition-colors group-hover:text-[#22d3ee]" size={16} aria-hidden="true" />
         )}
       </button>
       <span
@@ -350,55 +411,17 @@ function ReferenceUploadButton({
       >
         {uploading ? copy.upload.uploadingProgress.replace('{title}', title).replace('{progress}', announcedProgress) : ""}
       </span>
-      <ReferenceMediaLabel label={label} required={required} />
+      {!card && <ReferenceMediaLabel label={label} required={required} />}
     </div>
   );
 }
 
-// ── SVG icons (kept inline to avoid extra deps) ───────────────────────────────
-
-const CheckSvg = () => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="#22d3ee"
-    strokeWidth="4"
-  >
-    <polyline points="20 6 9 17 4 12" />
-  </svg>
-);
-
 const VideoIconSvg = ({ className }) => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    className={className}
-  >
-    <polygon points="23 7 16 12 23 17 23 7" />
-    <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
-  </svg>
+  <FiVideo size={18} className={className} aria-hidden="true" />
 );
 
 const VideoReadySvg = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    className="text-primary"
-  >
-    <polygon points="23 7 16 12 23 17 23 7" />
-    <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
-    <polyline points="7 10 10 13 15 8" stroke="#22d3ee" strokeWidth="2.5" />
-  </svg>
+  <FiCheck size={18} className="text-[#edff52] light:!text-[#718400]" aria-hidden="true" />
 );
 
 // ── Dropdown components ───────────────────────────────────────────────────────
@@ -428,7 +451,9 @@ const PROVIDER_LOGOS = {
   lightricks: "https://cdn.muapi.ai/models/lightricks.png",
   pixverse: "https://cdn.muapi.ai/models/pixverse.png",
   reve: "https://cdn.muapi.ai/models/reve.png",
-  stability: "https://cdn.muapi.ai/models/stability.png"
+  stability: "https://cdn.muapi.ai/models/stability.png",
+  meta: "https://cdn.muapi.ai/models/meta-logo.png",
+  magi: "https://cdn.muapi.ai/models/magi.png"
 };
 
 const invertLogos = ['openai', 'blackforest', 'runway', 'ideogram', 'lightricks', 'grok'];
@@ -444,13 +469,10 @@ function seedanceToolLabel(tool, copy, includeAction = false) {
 function ModelDropdown({ selectedModel, onSelect, onClose, copy = en }) {
   const [search, setSearch] = useState("");
   const selectedEntry = videoModelPickerEntryByVariantId.get(selectedModel);
-  const selectedModelProvider = selectedEntry?.family.provider || "all";
+  const selectedProviderId = selectedEntry?.family.provider || "muapi";
+  const [expandedProviders, setExpandedProviders] = useState(() => new Set([selectedProviderId]));
   const modelCategories = [
-    {
-      id: "all",
-      label: copy.categories.all,
-      entries: videoModelPickerEntries,
-    },
+    { id: "all", label: copy.categories.all, entries: videoModelPickerEntries },
     {
       id: "t2v",
       label: copy.categories.t2v,
@@ -468,20 +490,7 @@ function ModelDropdown({ selectedModel, onSelect, onClose, copy = en }) {
     },
   ];
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedProvider, setSelectedProvider] = useState(
-    () => selectedModelProvider,
-  );
   const activeCategory = modelCategories.find((category) => category.id === selectedCategory) || modelCategories[0];
-  const modelEntries = activeCategory.entries;
-
-  const activeItemRef = useRef(null);
-
-  useEffect(() => {
-    // Automatically scroll the active model into view when opening
-    if (activeItemRef.current) {
-      activeItemRef.current.scrollIntoView({ block: "nearest" });
-    }
-  }, []);
 
   const getProviderStyle = (provider) => {
     switch (provider) {
@@ -513,256 +522,160 @@ function ModelDropdown({ selectedModel, onSelect, onClose, copy = en }) {
         return { text: "LE", bg: "bg-violet-500/10 text-violet-400 border-violet-500/25" };
       case "stability":
         return { text: "SD", bg: "bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/25" };
-      default:
+      case "meta":
+        return { text: "MT", bg: "bg-blue-500/10 text-blue-400 border-blue-500/25" };
+      case "magi":
+        return { text: "MG", bg: "bg-violet-500/10 text-violet-400 border-violet-500/25" };
+      default: {
         const name = provider ? provider.toUpperCase() : "AI";
         return { text: name.substring(0, 2), bg: "bg-primary/10 text-primary border-primary/25" };
+      }
     }
   };
 
-  // Dynamically compute list of providers from the input models lists
-  const availableProviders = [];
-  const seenProviders = new Set();
-  
-  modelEntries.forEach(({ family }) => {
-    const pId = family.provider || 'muapi';
-    const pName = family.provider_name || 'Muapi';
-    if (!seenProviders.has(pId)) {
-      seenProviders.add(pId);
-      availableProviders.push({ id: pId, name: pName });
-    }
-  });
+  const filtered = activeCategory.entries.filter((entry) =>
+    entry.searchText.includes(search.trim().toLowerCase()),
+  );
+  const groupedProviders = [];
+  const providerGroups = new Map();
 
-  const lf = search.toLowerCase();
-
-  const filtered = modelEntries.filter((entry) => {
-    const { family } = entry;
-    // 1. Filter by provider tab
-    if (selectedProvider !== "all") {
-      const pId = family.provider || 'muapi';
-      if (pId !== selectedProvider) return false;
-    }
-    // 2. Filter by search query
-    return entry.searchText.includes(lf);
-  });
-  const selectedTool = getSeedanceToolConfiguration(selectedModel);
-  const selectedVeoTool = getVeoToolConfiguration(selectedModel);
-  const mainEntries = [];
-  const seedanceToolsByGroup = { continueGenerated: [], removeWatermark: [] };
-  const veoTools = [];
   for (const entry of filtered) {
-    const tool = getSeedanceToolConfiguration(entry.defaultVariant.model.id);
+    const providerId = entry.family.provider || "muapi";
+    const providerName = entry.family.provider_name
+      || providerId.replace(/[-_]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+    const seedanceTool = getSeedanceToolConfiguration(entry.defaultVariant.model.id);
     const veoTool = getVeoToolConfiguration(entry.defaultVariant.model.id);
-    if (tool) seedanceToolsByGroup[tool.group][tool.order] = entry;
-    else if (veoTool) veoTools[veoTool.order] = entry;
-    else mainEntries.push(entry);
+    const label = seedanceTool
+      ? seedanceToolLabel(seedanceTool, copy)
+      : veoTool
+        ? copy.veo.toolNames[veoTool.key] || entry.name
+        : entry.name;
+
+    let group = providerGroups.get(providerId);
+    if (!group) {
+      group = { id: providerId, name: providerName, entries: [] };
+      providerGroups.set(providerId, group);
+      groupedProviders.push(group);
+    }
+    group.entries.push({ entry, label });
   }
 
-  const getIconColor = (family) => {
-    if (family.id.includes("kling")) return "bg-blue-500/10 text-blue-400 border-blue-500/10";
-    if (family.id.includes("veo")) return "bg-purple-500/10 text-purple-400 border-purple-500/10";
-    if (family.id.includes("sora")) return "bg-rose-500/10 text-rose-400 border-rose-500/10";
-    return "bg-primary/10 text-primary border-primary/10";
+  const toggleProvider = (providerId) => {
+    setExpandedProviders((current) => {
+      const next = new Set(current);
+      if (next.has(providerId)) next.delete(providerId);
+      else next.add(providerId);
+      return next;
+    });
   };
 
-  const renderItem = (entry, label = entry.name) => {
-    const { family } = entry;
+  const renderItem = ({ entry, label }) => {
     const isSelected = selectedEntry === entry;
     return (
-    <button
-      type="button"
-      key={entry.id}
-      aria-pressed={isSelected}
-      ref={isSelected ? activeItemRef : null}
-      className={`flex w-full text-left items-center justify-between p-3.5 hover:bg-white/5 rounded-2xl cursor-pointer transition-all border border-transparent hover:border-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${isSelected ? "bg-white/5 border-white/5" : ""}`}
-      onClick={(e) => {
-        e.stopPropagation();
-        onSelect(entry, activeCategory.id);
-        onClose();
-      }}
-    >
-      <div className="flex items-center gap-3.5">
-        {PROVIDER_LOGOS[family.provider] ? (
-          <div className="w-8 h-8 rounded-xl border border-white/5 overflow-hidden shrink-0 flex items-center justify-center bg-white/[0.02]">
-            <img
-              src={PROVIDER_LOGOS[family.provider]}
-              alt={family.provider_name}
-              className={`w-full h-full object-contain p-1 ${invertLogos.includes(family.provider) ? "invert" : ""}`}
-            />
-          </div>
-        ) : (
-          <div
-            className={`w-9 h-9 ${getIconColor(family)} border rounded-xl flex items-center justify-center font-black text-xs shadow-inner uppercase`}
-          >
-            {entry.name.charAt(0)}
-          </div>
+      <button
+        key={entry.id}
+        type="button"
+        aria-pressed={isSelected}
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelect(entry, activeCategory.id);
+          onClose();
+        }}
+        className={"flex w-full min-w-0 items-center justify-between rounded-lg border border-transparent px-2.5 py-2 text-left transition-colors hover:border-white/10 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary light:hover:!border-zinc-200 light:hover:!bg-zinc-50 " + (
+          isSelected ? "border-[#edff52]/35 bg-[#edff52]/[0.08] light:!border-[#718400]/25 light:!bg-[#718400]/[0.07]" : ""
         )}
-        <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="text-xs font-bold text-white tracking-tight truncate">
-            {label}
-          </span>
-          <div className="flex items-center gap-1.5">
-            {selectedProvider === "all" && family.provider_name && (
-              <span className="text-[9px] text-white/40">
-                {family.provider_name}
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-      {isSelected && <CheckSvg />}
-    </button>
+      >
+        <span className="min-w-0 truncate text-xs font-medium tracking-tight text-[color:var(--ff-ink)]">{label}</span>
+        {isSelected && <FiCheck className="ml-2 shrink-0 text-[#edff52] light:!text-[#718400]" aria-hidden="true" />}
+      </button>
     );
   };
 
   return (
-    <div className="flex gap-4 h-full max-h-[70vh] min-h-[350px]">
-      {/* Left Sidebar: Provider tabs */}
-      <div className="flex flex-col gap-2.5 items-center pr-2 border-r border-white/5 shrink-0 select-none overflow-y-auto custom-scrollbar w-14 pt-0.5">
-        <button
-          type="button"
-          onClick={() => setSelectedProvider("all")}
-          className={`w-8 h-8 rounded-full flex items-center justify-center border transition-all flex-shrink-0 cursor-pointer ${
-            selectedProvider === "all"
-              ? "bg-white/10 text-yellow-400 border-yellow-500/30 shadow-md scale-105"
-              : "bg-white/[0.02] text-white/50 border-white/[0.03] hover:bg-white/5 hover:text-white"
-          }`}
-          title={copy.providers.allProviders}
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill={selectedProvider === "all" ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-          </svg>
-        </button>
-        
-        {availableProviders.map(p => {
-          const style = getProviderStyle(p.id);
-          const isSelected = selectedProvider === p.id;
-          return (
+    <div className="flex min-h-0 min-w-0 max-w-full flex-1 flex-col gap-2 overflow-hidden">
+      <div className="shrink-0 space-y-2 border-b border-white/5 px-1 pb-2">
+        <div className="flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-0.5">
+          {modelCategories.map((category) => (
             <button
-              key={p.id}
+              key={category.id}
               type="button"
-              onClick={() => setSelectedProvider(p.id)}
-              aria-pressed={isSelected}
-              className={`w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center overflow-hidden font-black text-[10px] border transition-all cursor-pointer ${
-                isSelected
-                  ? `${style.bg} scale-105 shadow-md shadow-black/10`
-                  : "bg-white/[0.02] text-white/40 border-white/[0.02] hover:bg-white/5 hover:text-white/80"
-              }`}
-              title={p.name}
-            >
-              {PROVIDER_LOGOS[p.id] ? (
-                <img
-                  src={PROVIDER_LOGOS[p.id]}
-                  alt={p.name}
-                  className={`w-full h-full rounded-full object-contain ${invertLogos.includes(p.id) ? "invert" : ""}`}
-                />
-              ) : (
-                style.text
+              aria-pressed={selectedCategory === category.id}
+              onClick={() => setSelectedCategory(category.id)}
+              className={"shrink-0 rounded-lg border px-2.5 py-1.5 text-[10px] font-medium transition-colors " + (
+                selectedCategory === category.id
+                  ? "border-[#edff52] bg-[#edff52] text-black light:!text-zinc-900"
+                  : "border-white/[0.04] bg-white/[0.02] text-white/50 hover:bg-white/5 hover:text-white light:!border-zinc-200 light:!bg-white light:!text-zinc-500 light:hover:!bg-zinc-50 light:hover:!text-zinc-900"
               )}
+            >
+              {category.label}
             </button>
-          );
-        })}
+          ))}
+        </div>
+        <label className="flex min-w-0 items-center gap-2 rounded-lg border border-white/5 bg-white/5 px-3 py-2 transition-colors focus-within:border-[#edff52]/50 light:focus-within:!border-[#718400]/50 light:!border-zinc-200 light:!bg-white">
+          <FiSearch className="shrink-0 text-white/40" size={14} aria-hidden="true" />
+          <input
+            type="text"
+            placeholder={copy.search.placeholder}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            onClick={(event) => event.stopPropagation()}
+            className="video-model-search-input min-w-0 w-full border-none bg-transparent p-0 text-xs text-white outline-none focus:ring-0 placeholder:text-white/35 light:placeholder:!text-zinc-400"
+          />
+        </label>
       </div>
 
-      {/* Right Pane: Search + Lists */}
-      <div className="flex-1 flex flex-col gap-2 min-w-0">
-        <div className="px-1 pb-2 border-b border-white/5 shrink-0 space-y-2">
-          <div className="flex gap-1.5 overflow-x-auto custom-scrollbar pb-0.5">
-            {modelCategories.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                onClick={() => {
-                  setSelectedCategory(category.id);
-                  setSelectedProvider("all");
-                }}
-                className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[10px] font-bold transition-colors border ${
-                  selectedCategory === category.id
-                    ? "bg-primary/15 text-primary border-primary/30"
-                    : "bg-white/[0.02] text-white/50 border-white/[0.04] hover:bg-white/5 hover:text-white"
-                }`}
-              >
-                {category.label}
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-3 bg-white/5 rounded-xl px-4 py-2 border border-white/5 focus-within:border-primary/50 transition-colors">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3"
-              className="text-muted"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <path d="M21 21l-4.35-4.35" />
-            </svg>
-            <input
-              type="text"
-              placeholder={copy.search.placeholder}
-              value={search}
-              onChange={(e) => {
-                const value = e.target.value;
-                setSearch(value);
-                if (value.trim()) setSelectedProvider("all");
-              }}
-              onClick={(e) => e.stopPropagation()}
-              className="bg-transparent border-none text-xs text-white focus:ring-0 w-full p-0 outline-none"
-            />
-          </div>
-        </div>
-        
-        <div className="text-xs font-bold text-secondary px-2 py-1 shrink-0 flex items-center justify-between">
-          <span>{activeCategory.label} models</span>
-          {selectedProvider !== "all" && (
-            <span className="text-[10px] bg-white/5 px-2 py-0.5 rounded text-white/60">
-              {availableProviders.find(p => p.id === selectedProvider)?.name || selectedProvider}
-            </span>
-          )}
-        </div>
-        
-        <div className="flex flex-col gap-1.5 overflow-y-auto custom-scrollbar pr-1 pb-2 flex-1">
-          {filtered.length === 0 ? (
-            <div className="text-xs text-white/30 text-center py-6">
-              No models found
-            </div>
-          ) : (
-            <>
-              {mainEntries.map((entry) => renderItem(entry))}
-              {Object.values(seedanceToolsByGroup).some((entries) => entries.length > 0) && (
-                <details open={Boolean(search.trim()) || Boolean(selectedTool)} className="mt-2 border-t border-white/5 pt-2">
-                  <summary className="cursor-pointer px-3 py-2 text-xs font-semibold text-white/50">
-                    {copy.seedance.tools}
-                  </summary>
-                  {["continueGenerated", "removeWatermark"].map((group) => {
-                    const entries = seedanceToolsByGroup[group].filter(Boolean);
-                    return entries.length > 0 && (
-                      <div key={group} role="group" aria-label={copy.seedance[group]} className="pt-2">
-                        <p className="px-3 pb-1 text-[11px] font-semibold text-white/60">{copy.seedance[group]}</p>
-                        {entries.map((entry) => renderItem(entry, seedanceToolLabel(getSeedanceToolConfiguration(entry.defaultVariant.model.id), copy)))}
-                      </div>
-                    );
-                  })}
-                </details>
-              )}
-              {veoTools.length > 0 && (
-                <details open={Boolean(search.trim()) || Boolean(selectedVeoTool)} className="mt-2 border-t border-white/5 pt-2">
-                  <summary className="cursor-pointer px-3 py-2 text-xs font-semibold text-white/50">{copy.veo.tools}</summary>
-                  <p className="px-3 pb-2 text-[11px] text-white/45">{copy.veo.toolsHelp}</p>
-                  {veoTools.filter(Boolean).map((entry) => renderItem(
-                    entry, copy.veo.toolNames[getVeoToolConfiguration(entry.defaultVariant.model.id).key],
-                  ))}
-                </details>
-              )}
-            </>
-          )}
-        </div>
+      <div className="flex shrink-0 items-center justify-between px-2 py-1 text-xs font-medium text-secondary">
+        <span>{activeCategory.label} models</span>
+        <span className="rounded-full bg-white/[0.06] px-1.5 py-0.5 text-[10px] text-white/50 light:!bg-zinc-100 light:!text-zinc-500">
+          {filtered.length}
+        </span>
+      </div>
+
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto custom-scrollbar pr-1 pb-2">
+        {groupedProviders.length === 0 ? (
+          <div className="py-6 text-center text-xs text-white/40 light:!text-zinc-500">No models found</div>
+        ) : (
+          groupedProviders.map((group) => {
+            const isExpanded = Boolean(search.trim()) || expandedProviders.has(group.id);
+            const providerStyle = getProviderStyle(group.id);
+            const groupId = "video-model-provider-" + group.id;
+            return (
+              <section key={group.id} className="shrink-0 overflow-hidden rounded-lg border border-white/[0.08] bg-[#111112] light:!border-zinc-200 light:!bg-white">
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  aria-controls={groupId}
+                  aria-label={group.name + ", " + group.entries.length + " models"}
+                  onClick={() => toggleProvider(group.id)}
+                  className="flex py-2 w-full min-w-0 items-center gap-2.5 px-2.5 py-2 text-left transition-colors hover:bg-white/[0.04] light:hover:!bg-zinc-50"
+                >
+                  <span className={"flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg border text-[10px] font-medium " + providerStyle.bg + " light:!border-zinc-200 light:!bg-zinc-100 light:!text-zinc-700"}>
+                    {PROVIDER_LOGOS[group.id] ? (
+                      <img
+                        src={PROVIDER_LOGOS[group.id]}
+                        alt=""
+                        aria-hidden="true"
+                        className={"h-full w-full object-contain p-1 " + (invertLogos.includes(group.id) ? "invert" : "")}
+                      />
+                    ) : providerStyle.text}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-xs font-medium text-[color:var(--ff-ink)]">{group.name}</span>
+                  <span className="rounded-full bg-white/[0.06] px-1.5 py-0.5 text-[10px] text-white/50 light:!bg-zinc-100 light:!text-zinc-500">{group.entries.length}</span>
+                  <FiChevronDown className={"shrink-0 text-white/45 transition-transform light:!text-zinc-500 " + (isExpanded ? "rotate-180" : "")} size={14} aria-hidden="true" />
+                </button>
+                {isExpanded && (
+                  <div id={groupId} role="group" aria-label={group.name} className="space-y-0.5 border-t border-white/[0.06] p-1 light:!border-zinc-100">
+                    {group.entries.map(renderItem)}
+                  </div>
+                )}
+              </section>
+            );
+          })
+        )}
       </div>
     </div>
   );
 }
-
 // ── Control button ────────────────────────────────────────────────────────────
 
 // ── Dropdown panel ─────────────────────────────────────────────────────────────
@@ -781,10 +694,12 @@ export default function VideoStudio({
   droppedFiles,
   onFilesHandled,
   locale = "en",
+  onNavigateTab,
 }) {
-  const copy = useMemo(() => resolveCopy(en, zh, locale), [locale]);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const LEGACY_PERSIST_KEY = "hg_video_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
+  const LIBRARY_PERSIST_KEY = scopedPersistKey("hg_video_studio_library", apiKey);
   useEffect(() => {
     migrateLegacyPersistKey(LEGACY_PERSIST_KEY, PERSIST_KEY);
   }, [PERSIST_KEY]);
@@ -821,10 +736,6 @@ export default function VideoStudio({
   const [videoProgress, setVideoProgress] = useState(0);
 
   // ── control visibility ──
-  const [showAr, setShowAr] = useState(true);
-  const [showDuration, setShowDuration] = useState(true);
-  const [showResolution, setShowResolution] = useState(false);
-  const [showQuality, setShowQuality] = useState(false);
   const [showEffect, setShowEffect] = useState(false);
 
   // ── uploads ──
@@ -838,6 +749,13 @@ export default function VideoStudio({
   const [uploadedAudioUrls, setUploadedAudioUrls] = useState([]);
   const [audioUploading, setAudioUploading] = useState(false);
   const [audioProgress, setAudioProgress] = useState(0);
+  const {
+    images: libraryImages,
+    videos: libraryVideos,
+    audio: libraryAudios,
+    recordMedia,
+    deleteMedia,
+  } = useUploadedMediaLibrary(apiKey);
   const [workflowMediaDrafts, setWorkflowMediaDrafts] = useState({});
   const [workflowUploadSlotId, setWorkflowUploadSlotId] = useState(null);
   const mediaUploading = imageUploading || endImageUploading || videoUploading ||
@@ -847,6 +765,7 @@ export default function VideoStudio({
 
   // ── generation / canvas ──
   const [generating, setGenerating] = useState(false);
+  const [validationError, setValidationError] = useState(null);
   const [generateError, setGenerateError] = useState(null);
   const [fullscreenUrl, setFullscreenUrl] = useState(null);
   const [canvasUrl, setCanvasUrl] = useState(null);
@@ -859,6 +778,33 @@ export default function VideoStudio({
   // ── history ──
   const [localHistory, setLocalHistory] = useState([]);
   const [activeHistoryIdx, setActiveHistoryIdx] = useState(0);
+  const [workspaceView, setWorkspaceView] = useState("history");
+  const [showModelExamples, setShowModelExamples] = useState(true);
+  const [creatorModeTab, setCreatorModeTab] = useState("create");
+  const [savedVideos, setSavedVideos] = useState([]);
+  const [restoredLibraryKey, setRestoredLibraryKey] = useState(null);
+  const [historyQuery, setHistoryQuery] = useState("");
+  const [historyStatusFilter, setHistoryStatusFilter] = useState("all");
+  const [historyLayout, setHistoryLayout] = useState("grid");
+
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem(LIBRARY_PERSIST_KEY) || "[]");
+      setSavedVideos(Array.isArray(stored) ? stored.slice(0, 50) : []);
+    } catch {
+      setSavedVideos([]);
+    }
+    setRestoredLibraryKey(LIBRARY_PERSIST_KEY);
+  }, [LIBRARY_PERSIST_KEY]);
+
+  useEffect(() => {
+    if (restoredLibraryKey !== LIBRARY_PERSIST_KEY) return;
+    try {
+      window.localStorage.setItem(LIBRARY_PERSIST_KEY, JSON.stringify(savedVideos.slice(0, 50)));
+    } catch {
+      // Saving to the library is best-effort when browser storage is unavailable.
+    }
+  }, [LIBRARY_PERSIST_KEY, restoredLibraryKey, savedVideos]);
 
   // ── dropdown ──
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -866,10 +812,18 @@ export default function VideoStudio({
   // ── prompt ──
   const [prompt, setPrompt] = useState("");
 
+  useEffect(() => {
+    if (validationError) setValidationError(null);
+    // Clear previous validation warning once user updates required inputs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prompt, uploadedImageUrls, uploadedVideoUrls, uploadedAudioUrls, workflowMediaDrafts, selectedModel, imageMode, v2vMode, selectedWorkflowId]);
+
   // ── refs ──
   const containerRef = useRef(null);
   const textareaRef = useRef(null);
   const dropdownRef = useRef(null);
+  const parameterDropdownRef = useRef(null);
+  const modelPickerRef = useRef(null);
   const imageFileInputRef = useRef(null);
   const endImageFileInputRef = useRef(null);
   const videoFileInputRef = useRef(null);
@@ -909,6 +863,30 @@ export default function VideoStudio({
 
   // ── derived data ──
   const history = historyItems ?? localHistory;
+  const savedVideoIds = useMemo(
+    () => new Set(savedVideos.map((entry) => String(entry.id || entry.url))),
+    [savedVideos],
+  );
+  const sourceVideos = workspaceView === "library" ? savedVideos : history;
+  const visibleVideos = useMemo(() => {
+    const query = (workspaceView === "history" ? historyQuery : "").trim().toLowerCase();
+    return sourceVideos.filter((entry) => {
+      const status = String(entry.status || (entry.url ? "completed" : "processing")).toLowerCase();
+      const matchesStatus = workspaceView === "library" || historyStatusFilter === "all" ||
+        (historyStatusFilter === "processing" && ["submitting", "processing", "queued", "pending"].includes(status)) ||
+        (historyStatusFilter === "completed" && status === "completed") ||
+        (historyStatusFilter === "failed" && ["failed", "interrupted", "error"].includes(status));
+      const searchable = `${entry.prompt || ""} ${entry.model || ""} ${entry.id || ""}`.toLowerCase();
+      return matchesStatus && (!query || searchable.includes(query));
+    });
+  }, [sourceVideos, historyQuery, historyStatusFilter, workspaceView]);
+
+  const toggleSavedVideo = useCallback((entry) => {
+    const id = String(entry.id || entry.url);
+    setSavedVideos((previous) => previous.some((item) => String(item.id || item.url) === id)
+      ? previous.filter((item) => String(item.id || item.url) !== id)
+      : [entry, ...previous].slice(0, 50));
+  }, []);
 
   // See ImageStudio's handleDeleteEntry: when historyItems is server-backed
   // (White Label / backfilled sessions), localHistory isn't what's rendered,
@@ -921,28 +899,6 @@ export default function VideoStudio({
       setLocalHistory((prev) => prev.filter((_, i) => i !== idx));
     }
   }, [historyItems, onDeleteHistoryItem]);
-
-  const getCurrentAspectRatios = useCallback(
-    (id) =>
-      imageMode
-        ? getAspectRatiosForI2VModel(id)
-        : getAspectRatiosForVideoModel(id),
-    [imageMode],
-  );
-
-  const getCurrentDurations = useCallback(
-    (id) =>
-      imageMode ? getDurationsForI2VModel(id) : getDurationsForModel(id),
-    [imageMode],
-  );
-
-  const getCurrentResolutions = useCallback(
-    (id) =>
-      imageMode
-        ? getResolutionsForI2VModel(id)
-        : getResolutionsForVideoModel(id),
-    [imageMode],
-  );
 
   const getCurrentModel = useCallback(
     () => videoModelCatalog.variantById.get(selectedModel)?.model,
@@ -960,72 +916,18 @@ export default function VideoStudio({
 
   // ── update controls when the selected model changes ─────────────────────
   const applyControlsForModel = useCallback(
-    (modelId, isImageMode, isV2vMode) => {
-      if (getGroupedVideoConfiguration(modelId)) {
-        const model = videoModelCatalog.variantById.get(modelId)?.model;
-        const options = getVideoCommonOptions(model, commonParameterValuesRef.current);
-        const values = getVideoCommonValues(model, commonParameterValuesRef.current);
-        setShowAr(options.aspectRatios.length > 0);
-        setShowDuration(options.durations.length > 0);
-        setShowResolution(options.resolutions.length > 0);
-        setShowQuality(options.qualities.length > 0);
-        setShowEffect(false);
-        if (values.aspectRatio !== undefined) setSelectedAr(values.aspectRatio);
-        if (values.duration !== undefined) setSelectedDuration(values.duration);
-        const resolution = values.resolution ?? getSeedanceEndpointResolution(modelId);
-        if (resolution !== undefined) setSelectedResolution(resolution);
-        if (values.quality !== undefined) setSelectedQuality(values.quality);
-        return;
-      }
-      if (isV2vMode || getVeoToolConfiguration(modelId)) {
-        setShowAr(false);
-        setShowDuration(false);
-        setShowResolution(false);
-        setShowQuality(false);
-        setShowEffect(false);
-        return;
-      }
-
+    (modelId, isImageMode) => {
       const model = videoModelCatalog.variantById.get(modelId)?.model;
-
-      const ars = isImageMode
-        ? getAspectRatiosForI2VModel(modelId)
-        : getAspectRatiosForVideoModel(modelId);
-      if (ars.length > 0) {
-        setSelectedAr(ars[0]);
-        setShowAr(true);
-      } else {
-        setShowAr(false);
+      const values = getVideoCommonValues(model, commonParameterValuesRef.current);
+      if (values.aspectRatio !== undefined) setSelectedAr(values.aspectRatio);
+      if (values.duration !== undefined) setSelectedDuration(values.duration);
+      if (values.resolution !== undefined) setSelectedResolution(values.resolution);
+      else {
+        const fixedResolution = getSeedanceEndpointResolution(modelId);
+        if (fixedResolution !== undefined) setSelectedResolution(fixedResolution);
       }
-
-      const durations = isImageMode
-        ? getDurationsForI2VModel(modelId)
-        : getDurationsForModel(modelId);
-      if (durations.length > 0) {
-        setSelectedDuration(model?.inputs?.duration?.default ?? durations[0]);
-        setShowDuration(true);
-      } else {
-        setShowDuration(false);
-      }
-
-      const resolutions = isImageMode
-        ? getResolutionsForI2VModel(modelId)
-        : getResolutionsForVideoModel(modelId);
-      if (resolutions.length > 0) {
-        setSelectedResolution(resolutions[0]);
-        setShowResolution(true);
-      } else {
-        setShowResolution(false);
-      }
-
-      const qualities = model?.inputs?.quality?.enum || [];
-      if (qualities.length > 0) {
-        setSelectedQuality(model?.inputs?.quality?.default || qualities[0]);
-        setShowQuality(true);
-      } else {
-        setSelectedQuality("");
-        setShowQuality(false);
-      }
+      if (values.quality !== undefined) setSelectedQuality(values.quality);
+      else setSelectedQuality("");
 
       const effects = isImageMode ? getEffectsForI2VModel(modelId) : [];
       if (effects.length > 0) {
@@ -1042,11 +944,13 @@ export default function VideoStudio({
   const selectedFamily =
     videoModelCatalog.familyById.get(selectedFamilyId) || defaultFamily;
   const currentFamilyMode = v2vMode ? "v2v" : imageMode ? "i2v" : "t2v";
-  const workflowFamily = getVideoWorkflowFamily(selectedFamilyId);
+  const selectedPickerEntry = videoModelPickerEntryByVariantId.get(selectedModel);
+  const isGroupedPickerEntry = Boolean(selectedPickerEntry?.groupedVideo);
+  const workflowFamily = isGroupedPickerEntry ? getVideoWorkflowFamily(selectedFamilyId) : null;
   const selectedWorkflow = selectedWorkflowId
     ? workflowFamily?.workflowById.get(selectedWorkflowId) || null
     : null;
-  const groupedConfiguration = getGroupedVideoConfiguration(selectedModel);
+  const groupedConfiguration = isGroupedPickerEntry ? getGroupedVideoConfiguration(selectedModel) : null;
   const groupCopyKey = getGroupedVideoCopyKey(selectedFamilyId);
   const providerCopy = copy[groupCopyKey] || copy.seedance;
   const groupCopy = useMemo(() => ({
@@ -1080,18 +984,120 @@ export default function VideoStudio({
       workflowMediaDrafts,
     ],
   );
-  const selectedPickerEntry = videoModelPickerEntryByVariantId.get(selectedModel);
   const selectedTool = getSeedanceToolConfiguration(selectedModel);
   const selectedVeoTool = getVeoToolConfiguration(selectedModel);
-  const veoContinuation = selectedVeoTool ? getContinuationConfig(selectedModel) : null;
-  const veoSources = useMemo(() => selectedVeoTool
+  const continuationConfig = getContinuationConfig(selectedModel);
+  const veoSources = useMemo(() => continuationConfig
     ? getCompatibleContinuationSources(selectedModel, history) : [],
-  [selectedModel, selectedVeoTool, history]);
+  [selectedModel, continuationConfig, history]);
   const selectedVeoSource = veoSources.find((entry) => entry.requestId === selectedVeoSourceId) || veoSources[0];
   const selectedPickerLabel = selectedTool
     ? seedanceToolLabel(selectedTool, copy, true)
     : selectedVeoTool ? copy.veo.toolNames[selectedVeoTool.key]
     : selectedPickerEntry?.name || selectedFamily.name;
+  const exampleCards = useMemo(() => {
+    const providerId = selectedFamily?.provider || "muapi";
+    const cards = [...videoModelCatalog.variantById.values()]
+      .filter((variant) => (variant.model?.provider || "muapi") === providerId)
+      .map((variant) => {
+        const model = variant?.model;
+        const family = videoModelCatalog.familyByVariantId.get(model?.id) || selectedFamily;
+        const previewUrl = model?.image_url || model?.imageUrl || model?.example_url || model?.exampleUrl;
+        if (!variant) return null;
+        return {
+          key: model.id,
+          modelId: model.id,
+          variant,
+          family,
+          name: model.name || model.id,
+          model,
+          previewUrl,
+        };
+      })
+      .filter(Boolean);
+    const familyPreview = Object.values(selectedFamily?.variants || {})
+      .flat()
+      .map((variant) => variant?.model?.image_url || variant?.model?.imageUrl || variant?.model?.example_url || variant?.model?.exampleUrl)
+      .find(Boolean);
+    const providerPreview = cards.find(
+      (card) => card.previewUrl,
+    )?.previewUrl;
+    const selectedModelPreview = selectedVariant?.model?.image_url || selectedVariant?.model?.imageUrl ||
+      selectedVariant?.model?.example_url || selectedVariant?.model?.exampleUrl ||
+      selectedPickerEntry?.defaultVariant?.model?.image_url || selectedPickerEntry?.defaultVariant?.model?.imageUrl ||
+      selectedPickerEntry?.defaultVariant?.model?.example_url || selectedPickerEntry?.defaultVariant?.model?.exampleUrl ||
+      familyPreview || providerPreview;
+    const selectedCard = selectedVariant ? {
+      key: `selected-${selectedModel}`,
+      modelId: selectedModel,
+      variant: selectedVariant,
+      family: selectedFamily,
+      name: selectedVariant.model.name || selectedPickerLabel,
+      model: selectedVariant.model,
+      previewUrl: selectedModelPreview,
+    } : null;
+    const ordered = selectedCard
+      ? [selectedCard, ...cards.filter((card) => card.modelId !== selectedModel)]
+      : cards;
+    return ordered;
+  }, [selectedModel, selectedVariant, selectedFamily, selectedPickerEntry, selectedPickerLabel]);
+  const featuredExample = exampleCards[0] || null;
+  const selectedModelPreviewCard = exampleCards.find((card) => card.modelId === selectedModel) || null;
+  const relatedExamples = featuredExample
+    ? exampleCards.filter((card) => card.key !== featuredExample.key)
+    : exampleCards;
+  const handleLoadVideoExample = (example) => {
+    if (example?.variant) handleSelectProviderModel(example);
+    const samplePrompt = example?.model?.inputs?.prompt?.examples?.[0];
+    if (samplePrompt) setPrompt(String(samplePrompt));
+    setOpenDropdown(null);
+    setWorkspaceView("history");
+    setShowModelExamples(true);
+    requestAnimationFrame(() => textareaRef.current?.focus());
+  };
+  const renderVideoExamplePreview = (example, className, featured = false) => {
+    const url = example?.previewUrl;
+    if (!url) return <span className={`${className} flex items-center justify-center text-xs text-white/40 light:!text-zinc-500`}>{copy.workspace.previewUnavailable}</span>;
+    const isVideoUrl = (value) => /\.(mp4|webm|mov|m4v)(?:$|[?#])/i.test(value || "");
+    const isVideo = isVideoUrl(url);
+    if (!isVideo) {
+      return <img src={url} alt={example.name} loading={featured ? "eager" : "lazy"} className={className} />;
+    }
+
+    if (!featured) {
+      const familyStill = Object.values(example.family?.variants || {})
+        .flat()
+        .flatMap((variant) => [
+          variant?.model?.image_url,
+          variant?.model?.imageUrl,
+          variant?.model?.example_url,
+          variant?.model?.exampleUrl,
+        ])
+        .find((candidate) => candidate && !isVideoUrl(candidate));
+      if (familyStill) {
+        return <img src={familyStill} alt={example.name} loading="lazy" className={className} />;
+      }
+      return (
+        <span className={`${className} flex items-center justify-center bg-[#171719] text-white/50 light:!bg-zinc-100 light:!text-zinc-500`} aria-label={`${example.name} ${copy.workspace.previewUnavailable}`}>
+          <FiPlay size={20} aria-hidden="true" />
+        </span>
+      );
+    }
+
+    return (
+      <video
+        src={url}
+        aria-label={`${example.name} ${copy.workspace.examplePreview}`}
+        className={className}
+        autoPlay
+        controls
+        loop
+        muted
+        playsInline
+        preload="metadata"
+      />
+    );
+  };
   const getSelectionPlan = useCallback((options = {}) => planGroupedVideoSelection({
     familyId: selectedFamilyId,
     workflowId: selectedWorkflowId,
@@ -1127,7 +1133,9 @@ export default function VideoStudio({
           const plan = getSelectionPlan({ changes: { [field.key]: option.value } });
           return {
             ...option,
-            description: groupCopy.speedDescriptions?.[option.value],
+            description: field.key === "speed"
+              ? groupCopy.speedDescriptions?.[option.value]
+              : option.description,
             disabled: !plan,
             adjustmentDescription: plan ? describeSelectionAdjustments(plan.adjustments) : "",
           };
@@ -1163,6 +1171,19 @@ export default function VideoStudio({
       resolution: selectedResolution, quality: selectedQuality,
     }), [selectedVariant, modelParameterValues, selectedAr, selectedDuration, selectedResolution, selectedQuality],
   );
+  useEffect(() => {
+    const values = getVideoCommonValues(selectedVariant?.model, {
+      ...modelParameterValues,
+      aspectRatio: selectedAr,
+      duration: selectedDuration,
+      resolution: selectedResolution,
+      quality: selectedQuality,
+    });
+    if (values.aspectRatio !== undefined && values.aspectRatio !== selectedAr) setSelectedAr(values.aspectRatio);
+    if (values.duration !== undefined && values.duration !== selectedDuration) setSelectedDuration(values.duration);
+    if (values.resolution !== undefined && values.resolution !== selectedResolution) setSelectedResolution(values.resolution);
+    if (values.quality !== undefined && values.quality !== selectedQuality) setSelectedQuality(values.quality);
+  }, [selectedVariant, modelParameterValues, selectedAr, selectedDuration, selectedResolution, selectedQuality]);
   const aspectRatioHelp = groupCopy[selectedVariant?.model.inputs?.aspect_ratio?.descriptionKey];
   const groupedModes = useMemo(() => groupedConfiguration && workflowFamily
     ? [...(workflowFamily.hasBase ? [{ id: null }] : []), ...workflowFamily.workflows].map((workflow) => {
@@ -1179,10 +1200,12 @@ export default function VideoStudio({
         };
       })
     : [], [groupedConfiguration, workflowFamily, getSelectionPlan, describeSelectionAdjustments, groupCopy]);
-  const promptDisabled = Boolean(selectedVeoTool && !selectedVariant?.model.inputs?.prompt) || shouldDisableVideoPrompt(
-    selectedVariant?.model,
-    currentFamilyMode,
-  );
+  const promptDisabled = Boolean(selectedVariant?.model && selectedVariant.model.hasPrompt === false) ||
+    Boolean(selectedVeoTool && !selectedVariant?.model.inputs?.prompt) ||
+    shouldDisableVideoPrompt(
+      selectedVariant?.model,
+      currentFamilyMode,
+    );
   const workflowMediaSlots = useMemo(
     () => selectedWorkflowId
       ? getVideoWorkflowMediaSlots(selectedVariant?.model, selectedWorkflowId)
@@ -1204,13 +1227,37 @@ export default function VideoStudio({
         : inputs;
     }, [selectedVariant, groupedConfiguration, selectedWorkflowId, groupCopy],
   );
+  const supplementalNonToggleInputs = useMemo(
+    () => supplementalInputs.filter(({ key, schema }) => schema.type !== "boolean" && key !== "seed"),
+    [supplementalInputs],
+  );
+  const supplementalToggleInputs = useMemo(
+    () => supplementalInputs.filter(({ key, schema }) => schema.type === "boolean" && key !== "seed"),
+    [supplementalInputs],
+  );
+  const supplementalAdvancedInputs = useMemo(
+    () => supplementalInputs.filter(({ key }) => key === "seed"),
+    [supplementalInputs],
+  );
   const handleModelParameterChange = useCallback((key, value) => {
     setModelParameterValues((values) => ({ ...values, [key]: value }));
-    if (selectedVariant?.model.commonParameterRules) {
+    if (key === "dynamic_range" && value === "hdr") {
+      const target4k = commonOptions.resolutions.find(
+        (res) => String(res).toLowerCase() === "4k",
+      );
+      if (target4k && String(selectedResolution || "").toLowerCase() !== "4k") {
+        setSelectedResolution(target4k);
+        commonParameterValuesRef.current = {
+          ...commonParameterValuesRef.current,
+          resolution: target4k,
+        };
+      }
+    }
+    if (selectedVariant?.model.commonParameterRules || Object.values(selectedVariant?.model.inputs || {}).some((schema) => schema.enum_dependencies)) {
       commonParameterValuesRef.current = { ...commonParameterValuesRef.current, [key]: value };
       applyControlsForModel(selectedModel, imageMode, v2vMode);
     }
-  }, [selectedVariant, selectedModel, imageMode, v2vMode, applyControlsForModel]);
+  }, [selectedVariant, selectedModel, imageMode, v2vMode, applyControlsForModel, commonOptions.resolutions, selectedResolution]);
 
   const applySelectedVariant = useCallback(
     (variant, mode, family, workflowId = null) => {
@@ -1219,6 +1266,12 @@ export default function VideoStudio({
       const nextImageMode = mode === "i2v";
 
       const previous = selectionRef.current;
+      const previousModel = previous?.selectedModel
+        ? videoModelCatalog.variantById.get(previous.selectedModel)?.model
+        : null;
+      if (model.inputs?.aspect_ratio?.allowEmpty && !previousModel?.inputs?.aspect_ratio?.allowEmpty) {
+        commonParameterValuesRef.current = { ...commonParameterValuesRef.current, aspectRatio: "" };
+      }
       if (previous?.selectedFamilyId && previous?.selectedModel) {
         workflowVariantPreferencesRef.current.set(
           workflowContextKey(previous.selectedFamilyId, previous.selectedWorkflowId),
@@ -1309,27 +1362,30 @@ export default function VideoStudio({
         let restoredFamilyId = defaultFamily.id;
         let restoredResolution = data.selectedResolution;
         if (data.selectedModel) {
+          const legacyRes = typeof data.selectedModel === "string"
+            ? data.selectedModel.match(/-(480p|720p|1080p|4k)$/i)?.[1]
+            : undefined;
           const restored = resolvePersistedVideoWorkflowSelection(
-            migrateSeedanceResolutionSelection(data.selectedModel, data.selectedResolution),
-            data.selectedWorkflowId || null,
-            { hasEndFrame: Boolean(data.uploadedEndImageUrl || data.uploadedImageUrls?.[1]) },
+            data.selectedModel,
+            null,
           );
           if (restored.family && restored.variant) {
             restoredModelId = restored.variant.model.id;
             restoredMode = restored.variant.mode;
-            restoredWorkflowId = restored.workflowId;
+            restoredWorkflowId = null;
             restoredModel = restored.variant.model;
             restoredFamilyId = restored.family.id;
-            const resolutionField = getGroupedVideoResolutionOptions(
-              restoredFamilyId, restoredWorkflowId, restoredModelId, restoredResolution,
-            );
-            // Restore the exact endpoint while respecting the workflow's allowed resolutions.
-            restoredResolution = resolutionField.options.find((option) =>
-              option.modelId === restoredModelId && option.value === resolutionField.value,
-            )?.resolution ?? restoredResolution;
+            const candidateRes = legacyRes || restoredResolution;
+            const resOptions = restoredModel.inputs?.resolution?.enum || [];
+            if (candidateRes && resOptions.length > 0) {
+              const matchedRes = resOptions.find(
+                (opt) => String(opt).toLowerCase() === String(candidateRes).toLowerCase(),
+              );
+              if (matchedRes) restoredResolution = matchedRes;
+            }
             setSelectedModel(restoredModelId);
             setSelectedFamilyId(restored.family.id);
-            setSelectedWorkflowId(restored.workflowId);
+            setSelectedWorkflowId(null);
             setModelParameterValues(
               mergeModelParameterValues(
                 restoredModel,
@@ -1341,7 +1397,14 @@ export default function VideoStudio({
         setImageMode(restoredMode === "i2v");
         setV2vMode(restoredMode === "v2v");
         if (data.selectedAr) setSelectedAr(data.selectedAr);
-        if (data.selectedDuration) setSelectedDuration(data.selectedDuration);
+        if (data.selectedDuration) {
+          const allowed = getGroupedVideoConfiguration(restoredModelId)
+            ? []
+            : (restoredMode === "i2v" ? getDurationsForI2VModel : getDurationsForModel)(restoredModelId);
+          if (allowed.length === 0 || allowed.includes(data.selectedDuration)) {
+            setSelectedDuration(data.selectedDuration);
+          }
+        }
         if (restoredResolution) setSelectedResolution(restoredResolution);
         if (data.selectedQuality) setSelectedQuality(data.selectedQuality);
         if (data.selectedEffect) setSelectedEffect(data.selectedEffect);
@@ -1476,19 +1539,14 @@ export default function VideoStudio({
       };
     }
 
-    // Families with explicit workflows never switch endpoints because a file
-    // was uploaded. The user chooses the workflow first.
-    if (getVideoWorkflowFamily(family?.id)) return null;
-
+    const entry = videoModelPickerEntryByVariantId.get(selection.selectedModel);
     const targetMode = mediaType === "image" ? "i2v" : mediaType === "video" ? "v2v" : null;
-    if (!targetMode || !family?.supports[targetMode]) return null;
-    const variant = getFamilyVariant(
-      videoModelCatalog,
-      family,
-      targetMode,
-      selection.selectedModel,
-    );
-    return variant ? { family, mode: targetMode, variant } : null;
+    if (!targetMode || (mediaType === "image" && selection.v2vMode)) return null;
+    const pairedVariant = entry?.variantsByMode?.[targetMode];
+    if (pairedVariant && mediaType === "image") {
+      return { family, mode: targetMode, variant: pairedVariant };
+    }
+    return null;
   }, []);
 
   const applyReferenceUrls = useCallback(
@@ -1496,13 +1554,48 @@ export default function VideoStudio({
       const validUrls = urls.filter(Boolean);
       if (validUrls.length === 0) return;
       if (selectionAtStart && !isSameSelection(selectionAtStart, selectionRef.current)) {
-        toast.error(copy.errors.modelChangedDuringUpload);
+        toast.error(copy.errors.modelChangedDuringUpload, { toasterId: "video-studio" });
         return;
       }
       const resolvedTarget = target || resolveMediaTarget(mediaType);
       if (!resolvedTarget) {
         const family = videoModelCatalog.familyById.get(selectionRef.current.selectedFamilyId);
-        toast.error(copy.errors.modelDoesNotSupportReference.replace('{family}', family.name).replace('{mediaType}', mediaType));
+        toast.error(copy.errors.modelDoesNotSupportReference.replace('{family}', family.name).replace('{mediaType}', mediaType), { toasterId: "video-studio" });
+        return;
+      }
+
+      if (resolvedTarget.workflowId) {
+        const targetWorkflowId = resolvedTarget.workflowId;
+        const draftKey = getVideoWorkflowDraftKey(
+          resolvedTarget.family.id,
+          targetWorkflowId,
+        );
+        const slot = getVideoWorkflowMediaSlots(
+          resolvedTarget.variant.model,
+          targetWorkflowId,
+        ).find((item) => item.mediaType === mediaType);
+        if (slot) {
+          const appendUploads = (drafts) =>
+            appendVideoWorkflowMedia(
+              drafts,
+              draftKey,
+              slot,
+              validUrls,
+              projectVideoWorkflowMedia(
+                resolvedTarget.variant.model,
+                targetWorkflowId,
+                drafts[draftKey] || {},
+              ),
+            );
+          workflowMediaDraftsRef.current = appendUploads(workflowMediaDraftsRef.current);
+          setWorkflowMediaDrafts(appendUploads);
+        }
+        applySelectedVariant(
+          resolvedTarget.variant,
+          resolvedTarget.mode,
+          resolvedTarget.family,
+          targetWorkflowId,
+        );
         return;
       }
 
@@ -1552,7 +1645,7 @@ export default function VideoStudio({
         );
       });
       if (!slot || !workflowMediaDraftKey || !entry?.url) {
-        toast.error(copy.errors.sourceDoesNotAcceptImages);
+        toast.error(copy.errors.sourceDoesNotAcceptImages, { toasterId: "video-studio" });
         return;
       }
       setWorkflowMediaDrafts((drafts) => {
@@ -1586,7 +1679,7 @@ export default function VideoStudio({
       const selectedFiles = Array.from(files);
       const tooLarge = selectedFiles.find((file) => file.size > maxBytes);
       if (tooLarge) {
-        alert(copy.errors.labelExceedsLimit.replace('{label}', label).replace('{limit}', Math.round(maxBytes / 1024 / 1024)));
+        toast.error(copy.errors.labelExceedsLimit.replace('{label}', label).replace('{limit}', Math.round(maxBytes / 1024 / 1024)), { toasterId: "video-studio" });
         return [];
       }
       setUploading(true);
@@ -1609,23 +1702,31 @@ export default function VideoStudio({
             : [],
         );
         if (failures.length > 0) {
-          alert(copy.errors.labelUploadFailed
+          toast.error(copy.errors.labelUploadFailed
             .replace('{label}', label)
-            .replace('{message}', failures.join('\n')));
+            .replace('{message}', failures.join('\n')), { toasterId: "video-studio" });
         }
-        return results.flatMap((result) =>
-          result.status === "fulfilled" ? [result.value] : [],
-        );
+        return results.flatMap((result, index) => {
+          if (result.status !== "fulfilled" || !result.value) return [];
+          const file = selectedFiles[index];
+          const bucket = file?.type?.startsWith("video/")
+            ? "videos"
+            : file?.type?.startsWith("audio/")
+              ? "audio"
+              : "images";
+          recordMedia(bucket, result.value, file?.name || "");
+          return [result.value];
+        });
       } catch (err) {
         console.error(`[VideoStudio] ${label} upload failed:`, err);
-        alert(copy.errors.labelUploadFailed.replace('{label}', label).replace('{message}', err.message));
+        toast.error(copy.errors.labelUploadFailed.replace('{label}', label).replace('{message}', err.message), { toasterId: "video-studio" });
         return [];
       } finally {
         setUploading(false);
         setProgress(0);
       }
     },
-    [apiKey, copy.errors.labelExceedsLimit, copy.errors.labelUploadFailed],
+    [apiKey, copy.errors.labelExceedsLimit, copy.errors.labelUploadFailed, recordMedia],
   );
 
   const uploadWorkflowSlotFiles = useCallback(
@@ -1720,15 +1821,46 @@ export default function VideoStudio({
 
   const removeWorkflowMedia = useCallback((slotId, index) => {
     if (!workflowMediaDraftKey) return;
-    setWorkflowMediaDrafts((drafts) =>
-      removeVideoWorkflowMedia(
-        drafts,
-        workflowMediaDraftKey,
-        slotId,
-        index,
-      ),
+    const nextDrafts = removeVideoWorkflowMedia(
+      workflowMediaDraftsRef.current,
+      workflowMediaDraftKey,
+      slotId,
+      index,
     );
-  }, [workflowMediaDraftKey]);
+    workflowMediaDraftsRef.current = nextDrafts;
+    setWorkflowMediaDrafts(nextDrafts);
+
+    const remainingStartFrames = nextDrafts[workflowMediaDraftKey]?.startFrame || [];
+    const activeWorkflowFamily = getVideoWorkflowFamily(selectedFamilyId);
+    if (
+      selectedWorkflowId === "animate_image" &&
+      slotId === "startFrame" &&
+      remainingStartFrames.length === 0 &&
+      activeWorkflowFamily?.hasBase
+    ) {
+      const baseVariant = resolveVideoBaseVariant(
+        selectedFamilyId,
+        selectedModel,
+        workflowVariantPreferencesRef.current.get(
+          workflowContextKey(selectedFamilyId, null),
+        ),
+      );
+      if (baseVariant && activeWorkflowFamily.family) {
+        applySelectedVariant(
+          baseVariant,
+          "t2v",
+          activeWorkflowFamily.family,
+          null,
+        );
+      }
+    }
+  }, [
+    applySelectedVariant,
+    selectedFamilyId,
+    selectedModel,
+    selectedWorkflowId,
+    workflowMediaDraftKey,
+  ]);
 
   const uploadReferences = useCallback(
     async (mediaType, files) => {
@@ -1736,14 +1868,15 @@ export default function VideoStudio({
       const target = resolveMediaTarget(mediaType);
       if (!target) {
         const family = videoModelCatalog.familyById.get(selectionRef.current.selectedFamilyId);
-        toast.error(`${family.name} does not support ${mediaType} references.`);
+        toast.error(`${family.name} does not support ${mediaType} references.`, { toasterId: "video-studio" });
         return;
       }
       const capability = getModelMediaCapabilities(target.variant.model)[mediaType];
-      const workflowConfig = selectionAtStart.selectedWorkflowId
+      const targetWorkflowId = selectionAtStart.selectedWorkflowId || target.workflowId;
+      const workflowConfig = targetWorkflowId
         ? getVideoWorkflowMediaConfig(
             target.variant.model,
-            selectionAtStart.selectedWorkflowId,
+            targetWorkflowId,
           )
         : null;
       const currentUrls = mediaType === "image"
@@ -1782,7 +1915,7 @@ export default function VideoStudio({
     if (droppedFiles && droppedFiles.length > 0) {
       if (selectedWorkflowId) {
         if (workflowUploadSlotRef.current) {
-          toast.error(copy.errors.waitForCurrentUpload);
+          toast.error(copy.errors.waitForCurrentUpload, { toasterId: "video-studio" });
           onFilesHandled?.();
           return;
         }
@@ -1822,7 +1955,11 @@ export default function VideoStudio({
   useEffect(() => {
     if (!openDropdown) return;
     const handler = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+      if (
+        !dropdownRef.current?.contains(e.target)
+        && !parameterDropdownRef.current?.contains(e.target)
+        && !modelPickerRef.current?.contains(e.target)
+      ) {
         setOpenDropdown(null);
       }
     };
@@ -1852,9 +1989,11 @@ export default function VideoStudio({
       if (workflowFamily) return;
       if (isMotionControlSelection(selectedModel, v2vMode)) return;
       if (currentFamilyMode === "t2v" && currentModelCapabilities.image.maxItems > 0) return;
-      const family = videoModelCatalog.familyById.get(selectedFamilyId);
-      const target = getFamilyVariant(videoModelCatalog, family, "t2v", selectedModel);
-      if (target) applyUserSelectedVariant(target, "t2v", family);
+      const t2vTarget = videoModelPickerEntryByVariantId.get(selectedModel)?.variantsByMode?.t2v;
+      if (t2vTarget && currentFamilyMode === "i2v") {
+        const family = videoModelCatalog.familyById.get(selectedFamilyId);
+        applyUserSelectedVariant(t2vTarget, "t2v", family);
+      }
     }
   };
 
@@ -1863,7 +2002,7 @@ export default function VideoStudio({
     const file = e.target.files[0];
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
-      alert(copy.errors.imageExceeds10MB);
+      toast.error(copy.errors.imageExceeds10MB, { toasterId: "video-studio" });
       return;
     }
     setEndImageUploading(true);
@@ -1873,6 +2012,7 @@ export default function VideoStudio({
       const url = await uploadFile(apiKey, file, (pct) => {
         setEndImageProgress(pct);
       });
+      recordMedia("images", url, file.name);
       const latestModel = videoModelCatalog.variantById.get(
         selectionRef.current.selectedModel,
       )?.model;
@@ -1884,7 +2024,7 @@ export default function VideoStudio({
         setUploadedEndImageUrl(url);
       }
     } catch (err) {
-      alert(`End frame upload failed: ${err.message}`);
+      toast.error(`End frame upload failed: ${err.message}`, { toasterId: "video-studio" });
     } finally {
       setEndImageUploading(false);
       setEndImageProgress(0);
@@ -1931,7 +2071,7 @@ export default function VideoStudio({
 
   const handleGroupedSelection = useCallback((plan, family, workflowId) => {
     if (!plan) {
-      toast.error(groupCopy.incompatible);
+      toast.error(groupCopy.incompatible, { toasterId: "video-studio" });
       return;
     }
     const { selection, adjustments } = plan;
@@ -1942,7 +2082,7 @@ export default function VideoStudio({
     applyUserSelectedVariant(target, target.mode, family, workflowId);
     if (selection.resolution !== undefined) setSelectedResolution(selection.resolution);
     if (adjustments.length) {
-      toast(describeSelectionAdjustments(adjustments));
+      toast(describeSelectionAdjustments(adjustments), { toasterId: "video-studio" });
     }
   }, [applyUserSelectedVariant, describeSelectionAdjustments, groupCopy]);
 
@@ -1983,7 +2123,7 @@ export default function VideoStudio({
         : variantsByMode[currentFamilyMode] || defaultVariant;
       if (!target) return;
 
-      const targetWorkflowFamily = getVideoWorkflowFamily(family.id);
+      const targetWorkflowFamily = pickerEntry.groupedVideo ? getVideoWorkflowFamily(family.id) : null;
       if (targetWorkflowFamily) {
         const workflowId = targetWorkflowFamily.base.variantIds.has(target.model.id) ||
           targetWorkflowFamily.unmanagedVariantIds.has(target.model.id)
@@ -2010,6 +2150,23 @@ export default function VideoStudio({
       selectedResolution,
     ],
   );
+
+  const handleSelectProviderModel = useCallback((example) => {
+    const variant = example?.variant || videoModelCatalog.variantById.get(example?.modelId);
+    const family = variant && videoModelCatalog.familyByVariantId.get(variant.model.id);
+    if (!variant || !family) return;
+    const workflowFamily = getVideoWorkflowFamily(family.id);
+    const workflowId = workflowFamily &&
+      !workflowFamily.base.variantIds.has(variant.model.id) &&
+      !workflowFamily.unmanagedVariantIds.has(variant.model.id)
+      ? inferVideoWorkflowId(family.id, variant.model.id, {
+          preferredWorkflowId: family.id === selectedFamilyId ? selectedWorkflowId : null,
+        })
+      : null;
+    applyUserSelectedVariant(variant, variant.mode, family, workflowId);
+    setOpenDropdown(null);
+    setCreatorModeTab("create");
+  }, [applyUserSelectedVariant, selectedFamilyId, selectedWorkflowId]);
 
   const handleWorkflowSelect = useCallback((workflowId) => {
     if (getGroupedVideoConfiguration(selectedModel)) {
@@ -2052,6 +2209,16 @@ export default function VideoStudio({
 
   const handleGroupedResolutionChange = useCallback((option) => {
     if (option.disabled) return;
+    const nextRes = String(option.resolution || option.value || "").toLowerCase();
+    if (nextRes !== "4k" && modelParameterValues.dynamic_range === "hdr") {
+      setModelParameterValues((values) =>
+        values.dynamic_range === "hdr" ? { ...values, dynamic_range: "sdr" } : values,
+      );
+      commonParameterValuesRef.current = {
+        ...commonParameterValuesRef.current,
+        dynamic_range: "sdr",
+      };
+    }
     const adjustments = getGroupedVideoSelectionAdjustments({
       currentModelId: selectedModel,
       currentWorkflowId: selectedWorkflowId,
@@ -2063,12 +2230,14 @@ export default function VideoStudio({
     });
     handleGroupedSelection({ selection: option, adjustments }, selectedFamily, selectedWorkflowId);
     setOpenDropdown(null);
-  }, [handleGroupedSelection, selectedFamily, selectedWorkflowId, selectedModel, selectedResolution, activeWorkflowMediaDraft]);
+  }, [handleGroupedSelection, selectedFamily, selectedWorkflowId, selectedModel, selectedResolution, activeWorkflowMediaDraft, modelParameterValues.dynamic_range]);
 
   // ── add to local history ──────────────────────────────────────────────────
   const addToLocalHistory = useCallback((entry) => {
     setLocalHistory((prev) => [entry, ...prev].slice(0, 30));
     setActiveHistoryIdx(0);
+    setShowModelExamples(false);
+    setWorkspaceView("history");
   }, []);
 
   // ── show result in canvas ─────────────────────────────────────────────────
@@ -2079,24 +2248,19 @@ export default function VideoStudio({
   }, []);
 
   // ── generate ──────────────────────────────────────────────────────────────
-  const handleGenerate = useCallback(async () => {
-    if (mediaUploading || workflowUploadSlotRef.current) {
-      toast.error(copy.errors.waitForCurrentUpload);
-      return;
-    }
+  // The request Generate will send; also used for the price on its button.
+  const buildVideoRequest = () => {
     const currentModel = getCurrentModel();
     const grouped = getGroupedVideoConfiguration(selectedModel);
     const activeParameterValues = createModelParameterValues(currentModel, modelParameterValues);
     const generationParameterValues = grouped && currentModel.inputs?.omni_reference_task_type
       ? { ...activeParameterValues, omni_reference_task_type: "auto" }
       : activeParameterValues;
-    const commonParams = grouped
-      ? buildVideoCommonPayload(currentModel, {
-          ...generationParameterValues,
-          aspectRatio: selectedAr, duration: selectedDuration,
-          resolution: selectedResolution, quality: selectedQuality,
-        })
-      : {};
+    const commonParams = buildVideoCommonPayload(currentModel, {
+      ...generationParameterValues,
+      aspectRatio: selectedAr, duration: selectedDuration,
+      resolution: selectedResolution, quality: selectedQuality,
+    });
     const groupedHistorySettings = grouped ? {
       ...currentModel.fixedParameters,
       ...commonParams,
@@ -2105,7 +2269,7 @@ export default function VideoStudio({
     } : {};
     const isExtendMode = currentModel?.requiresRequestId;
     const capabilities = getModelMediaCapabilities(currentModel);
-    const requestSource = selectedVeoTool ? selectedVeoSource : generationSources[selectedFamily.id];
+    const requestSource = continuationConfig ? selectedVeoSource : generationSources[selectedFamily.id];
     const trimmedPrompt = promptDisabled ? "" : prompt.trim();
     const workflowMedia = selectedWorkflowId
       ? activeWorkflowMediaDraft || {}
@@ -2116,20 +2280,84 @@ export default function VideoStudio({
           audioUrls: uploadedAudioUrls,
         };
 
+    const referenceParams = selectedWorkflowId
+      ? buildVideoWorkflowMediaParams(currentModel, selectedWorkflowId, workflowMedia)
+      : buildReferenceParams(currentModel, workflowMedia);
+    const params = {
+      model: selectedModel,
+      ...buildSupplementalInputPayload(currentModel, generationParameterValues),
+      ...commonParams,
+      ...referenceParams,
+    };
+    let generate = generateVideo;
+    let aspectRatios = [];
+    if (v2vMode) {
+      generate = processV2V;
+      if (currentModel?.hasPrompt && trimmedPrompt) params.prompt = trimmedPrompt;
+    } else if (imageMode) {
+      generate = generateI2V;
+      if (trimmedPrompt) params.prompt = trimmedPrompt;
+      aspectRatios = getAspectRatiosForI2VModel(selectedModel);
+      if (!grouped && aspectRatios.length > 0 && selectedAr) params.aspect_ratio = selectedAr;
+      const durations = getDurationsForI2VModel(selectedModel);
+      if (!grouped && durations.length > 0) params.duration = selectedDuration;
+      const resolutions = getResolutionsForI2VModel(selectedModel);
+      if (!grouped && resolutions.length > 0) params.resolution = selectedResolution;
+      if (!grouped && selectedQuality) params.quality = selectedQuality;
+      if (showEffect && selectedEffect) params.name = selectedEffect;
+    } else {
+      // T2V (including extend mode)
+      if (trimmedPrompt) params.prompt = trimmedPrompt;
+      if (isExtendMode) {
+        params.request_id = requestSource?.requestId;
+      } else if (!grouped && selectedAr) {
+        params.aspect_ratio = selectedAr;
+      }
+      const durations = getDurationsForModel(selectedModel);
+      if (!grouped && durations.length > 0) params.duration = selectedDuration;
+      const resolutions = getResolutionsForVideoModel(selectedModel);
+      if (!grouped && resolutions.length > 0) params.resolution = selectedResolution;
+      if (!grouped && !selectedVeoTool && selectedQuality) params.quality = selectedQuality;
+    }
+    return {
+      generate, params, commonParams, currentModel, grouped, groupedHistorySettings, isExtendMode,
+      capabilities, requestSource, trimmedPrompt, workflowMedia, aspectRatios,
+    };
+  };
+
+  const handleGenerate = useCallback(async () => {
+    if (mediaUploading || workflowUploadSlotRef.current) {
+      toast.error(copy.errors.waitForCurrentUpload, {
+        id: "video-validation",
+        toasterId: "video-studio",
+      });
+      return;
+    }
+    const {
+      generate, params, commonParams, currentModel, grouped, groupedHistorySettings, isExtendMode,
+      capabilities, requestSource, trimmedPrompt, workflowMedia, aspectRatios,
+    } = buildVideoRequest();
+
+    const failValidation = (msg, focusPrompt = false) => {
+      setValidationError(msg);
+      toast.error(msg, { id: "video-validation", toasterId: "video-studio" });
+      if (focusPrompt) textareaRef.current?.focus();
+    };
+
     if (!selectedWorkflowId && uploadedVideoUrls.length > 0 && capabilities.video.maxItems === 0) {
-      alert(`${selectedFamily.name} does not support video references.`);
+      failValidation(`${selectedFamily.name} does not support video references.`);
       return;
     }
     if (!selectedWorkflowId && uploadedImageUrls.length > 0 && capabilities.image.maxItems === 0) {
-      alert(`${selectedFamily.name} does not support image references.`);
+      failValidation(`${selectedFamily.name} does not support image references.`);
       return;
     }
     if (!selectedWorkflowId && uploadedAudioUrls.length > 0 && capabilities.audio.maxItems === 0) {
-      alert(`${selectedFamily.name} does not support audio references.`);
+      failValidation(`${selectedFamily.name} does not support audio references.`);
       return;
     }
-    if ((currentModel?.promptRequired || veoContinuation?.promptRequired) && !trimmedPrompt) {
-      alert(copy.errors.noPromptForModel);
+    if ((currentModel?.promptRequired || continuationConfig?.promptRequired) && !trimmedPrompt) {
+      failValidation(copy.errors.noPromptForModel, true);
       return;
     }
 
@@ -2140,64 +2368,84 @@ export default function VideoStudio({
         currentModel,
       );
       if (!validation.valid) {
-        alert(validation.message);
+        failValidation(validation.message);
         return;
       }
     } else if (v2vMode) {
       if (!uploadedVideoUrl) {
-        alert(copy.errors.uploadVideoFirst);
+        failValidation(copy.errors.uploadVideoFirst);
         return;
       }
       if (currentModel?.imageField && !currentModel?.imageOptional && !uploadedImageUrl) {
-        alert(copy.errors.uploadReferenceImageForMotion);
+        failValidation(copy.errors.uploadReferenceImageForMotion);
         return;
       }
     } else if (isExtendMode) {
-      if (!requestSource?.requestId || (selectedFamily.id === "seedance-2" && !isContinuationSourceModel(currentModel, requestSource.modelId))) {
-        alert(copy.errors.noContinuationSource.replace("{family}", selectedFamily.name));
+      if (!requestSource?.requestId || (continuationConfig && !isContinuationSourceModel(currentModel, requestSource.modelId))) {
+        failValidation(
+          continuationConfig?.emptySourceMessage ||
+          copy.errors.noContinuationSource.replace("{family}", selectedFamily.name),
+        );
         return;
       }
     } else if (imageMode) {
       const requiresImage =
         currentModel?.imageField && !currentModel?.imageOptional;
       if (requiresImage && uploadedImageUrls.length === 0) {
-        alert(copy.errors.uploadAtLeastOneReferenceImage);
+        failValidation(copy.errors.uploadAtLeastOneReferenceImage);
         return;
       }
     } else {
       if (!trimmedPrompt) {
-        alert(copy.errors.enterPromptToGenerate);
+        failValidation(copy.errors.enterPromptToGenerate, true);
         return;
       }
     }
 
+    if (
+      params.dynamic_range === "hdr" &&
+      String(params.resolution || "").toLowerCase() !== "4k"
+    ) {
+      failValidation("HDR is only available at 4K resolution.");
+      return;
+    }
+
+    if (
+      params.last_image &&
+      currentModel?.lastImageRequiresResolution &&
+      String(params.resolution || "").toLowerCase() !==
+        String(currentModel.lastImageRequiresResolution).toLowerCase()
+    ) {
+      failValidation(
+        `Last frame image is only supported at ${currentModel.lastImageRequiresResolution} resolution.`,
+      );
+      return;
+    }
+
+    if (
+      selectedModel === "seed-audio-1.5-video-translation" &&
+      params.subtitle_url &&
+      Array.isArray(params.glossaries) &&
+      params.glossaries.length > 0
+    ) {
+      failValidation("Subtitle URL cannot be combined with Glossaries. Clear one before generating.");
+      return;
+    }
+
+    setValidationError(null);
     onGenerationStart?.();
     setGenerating(true);
     setGenerateError(null);
+    setWorkspaceView("history");
+    setShowModelExamples(false);
 
     try {
       let res;
-      const referenceParams = selectedWorkflowId
-        ? buildVideoWorkflowMediaParams(
-            currentModel,
-            selectedWorkflowId,
-            workflowMedia,
-          )
-        : buildReferenceParams(currentModel, workflowMedia);
 
       if (v2vMode) {
         // V2V: dedicated processV2V handles single-input tools (e.g. watermark
         // remover) and motion-control models (which take video + image + prompt)
-        const v2vParams = {
-          model: selectedModel,
-          ...buildSupplementalInputPayload(currentModel, generationParameterValues),
-          ...commonParams,
-          ...referenceParams,
-        };
-        if (currentModel?.hasPrompt && trimmedPrompt) {
-          v2vParams.prompt = trimmedPrompt;
-        }
-        res = await processV2V(apiKey, v2vParams);
+        res = await generate(apiKey, params);
         if (!res?.url) throw new Error(copy.errors.noVideoUrlReturned);
 
         const genId = res.request_id || res.id || Date.now().toString();
@@ -2206,6 +2454,7 @@ export default function VideoStudio({
           url: res.url,
           prompt: currentModel?.hasPrompt ? trimmedPrompt : "",
           model: selectedModel,
+          ...commonParams,
           ...groupedHistorySettings,
           timestamp: new Date().toISOString(),
         };
@@ -2219,23 +2468,7 @@ export default function VideoStudio({
             type: "video",
           });
       } else if (imageMode) {
-        const i2vParams = {
-          model: selectedModel,
-          ...buildSupplementalInputPayload(currentModel, generationParameterValues),
-          ...commonParams,
-          ...referenceParams,
-        };
-        if (trimmedPrompt) i2vParams.prompt = trimmedPrompt;
-        const aspectRatios = getAspectRatiosForI2VModel(selectedModel);
-        if (!grouped && aspectRatios.length > 0) i2vParams.aspect_ratio = selectedAr;
-        const durations = getDurationsForI2VModel(selectedModel);
-        if (!grouped && durations.length > 0) i2vParams.duration = selectedDuration;
-        const resolutions = getResolutionsForI2VModel(selectedModel);
-        if (!grouped && resolutions.length > 0) i2vParams.resolution = selectedResolution;
-        if (!grouped && selectedQuality) i2vParams.quality = selectedQuality;
-        if (showEffect && selectedEffect) i2vParams.name = selectedEffect;
-
-        res = await generateI2V(apiKey, i2vParams);
+        res = await generate(apiKey, params);
         if (!res?.url) throw new Error(copy.errors.noVideoUrlReturned);
 
         const genId = res.request_id || res.id || Date.now().toString();
@@ -2247,10 +2480,7 @@ export default function VideoStudio({
           url: res.url,
           prompt: trimmedPrompt,
           model: selectedModel,
-          ...(!grouped ? {
-            ...(aspectRatios.length > 0 ? { aspect_ratio: selectedAr } : {}),
-            duration: selectedDuration,
-          } : {}),
+          ...commonParams,
           ...groupedHistorySettings,
           timestamp: new Date().toISOString(),
         };
@@ -2264,28 +2494,7 @@ export default function VideoStudio({
             type: "video",
           });
       } else {
-        // T2V (including extend mode)
-        const params = {
-          model: selectedModel,
-          ...buildSupplementalInputPayload(currentModel, generationParameterValues),
-          ...commonParams,
-          ...referenceParams,
-        };
-        if (trimmedPrompt) params.prompt = trimmedPrompt;
-
-        if (isExtendMode) {
-          params.request_id = requestSource.requestId;
-        } else if (!grouped) {
-          params.aspect_ratio = selectedAr;
-        }
-
-        const durations = getDurationsForModel(selectedModel);
-        if (!grouped && durations.length > 0) params.duration = selectedDuration;
-        const resolutions = getResolutionsForVideoModel(selectedModel);
-        if (!grouped && resolutions.length > 0) params.resolution = selectedResolution;
-        if (!grouped && !selectedVeoTool && selectedQuality) params.quality = selectedQuality;
-
-        res = await generateVideo(apiKey, params);
+        res = await generate(apiKey, params);
         if (!res?.url) throw new Error(copy.errors.noVideoUrlReturned);
 
         const genId = res.request_id || res.id || Date.now().toString();
@@ -2297,10 +2506,7 @@ export default function VideoStudio({
           url: res.url,
           prompt: trimmedPrompt,
           model: selectedModel,
-          ...(!grouped && !selectedVeoTool ? {
-            aspect_ratio: selectedAr,
-            duration: selectedDuration,
-          } : {}),
+          ...commonParams,
           ...groupedHistorySettings,
           timestamp: new Date().toISOString(),
         };
@@ -2318,7 +2524,7 @@ export default function VideoStudio({
       console.error("[VideoStudio]", e);
       const errMsg = formatErrorMessage(e, copy.errors.videoGenerationFailed);
       if (onGenerationError) onGenerationError(errMsg);
-      else toast.error(errMsg);
+      else toast.error(errMsg, { toasterId: "video-studio" });
     } finally {
       setGenerating(false);
       onGenerationEnd?.();
@@ -2348,7 +2554,7 @@ export default function VideoStudio({
     generationSources,
     selectedVeoTool,
     selectedVeoSource,
-    veoContinuation,
+    continuationConfig,
     mediaUploading,
     getCurrentModel,
     addToLocalHistory,
@@ -2358,6 +2564,15 @@ export default function VideoStudio({
     onGenerationError,
     onGenerationStart,
   ]);
+
+  const buildCostRequest = () => {
+    try {
+      const { generate, params } = buildVideoRequest();
+      return { generate, params };
+    } catch {
+      return { params: null }; // inputs still incomplete
+    }
+  };
 
   // ── reset to prompt bar ───────────────────────────────────────────────────
   const resetToPromptBar = useCallback(() => {
@@ -2407,17 +2622,17 @@ export default function VideoStudio({
   const workflowMediaConfig = selectedWorkflowId
     ? getVideoWorkflowMediaConfig(currentModelObj, selectedWorkflowId)
     : null;
+  const pairedI2VVariant = !v2vMode ? selectedPickerEntry?.variantsByMode?.i2v : null;
   const canUploadImageReference = workflowMediaConfig
     ? workflowMediaConfig.imageLimit > 0
     : workflowFamily
       ? currentModelCapabilities.image.maxItems > 0
-    : currentModelCapabilities.image.maxItems > 0 ||
-      (!v2vMode && selectedFamily.supports.i2v);
+      : currentModelCapabilities.image.maxItems > 0 || Boolean(pairedI2VVariant);
   const imageTargetVariant = workflowFamily
     ? selectedVariant
     : currentModelCapabilities.image.maxItems > 0
       ? selectedVariant
-      : getFamilyVariant(videoModelCatalog, selectedFamily, "i2v", selectedModel);
+      : pairedI2VVariant || null;
   const imageUploadCapability = getModelMediaCapabilities(imageTargetVariant?.model).image;
   const imageUploadLimit = workflowMediaConfig
     ? workflowMediaConfig.imageLimit
@@ -2438,7 +2653,6 @@ export default function VideoStudio({
   const showEndImageUpload = workflowMediaConfig
     ? workflowMediaConfig.separateEndImage
     : imageUploadCapability.separateLastItem;
-
   const promptPlaceholder = selectedWorkflowId === "edit_video"
     ? copy.placeholders.editVideo
     : selectedWorkflowId === "extend_uploaded_video"
@@ -2458,10 +2672,284 @@ export default function VideoStudio({
               ? copy.placeholders.motionOrEffect
               : copy.placeholders.motionOrEffectOptional
             : isExtendMode
-              ? veoContinuation?.promptRequired
+              ? continuationConfig?.promptRequired
                 ? copy.placeholders.continueVideo
                 : copy.placeholders.optionalContinueVideo
               : copy.placeholders.describeVideo;
+
+  const uploadedReferenceCards = selectedWorkflowId
+    ? workflowMediaSlots.flatMap((slot) => {
+        const values = activeWorkflowMediaDraft?.[slot.id] || [];
+        return values.map((url, index) => (
+          <ReferencePreview
+            key={`${slot.id}:${index}:${url}`}
+            copy={copy}
+            card
+            type={slot.mediaType}
+            url={url}
+            index={index}
+            onRemove={(itemIndex) => removeWorkflowMedia(slot.id, itemIndex)}
+            label={values.length > 1 ? `${slot.label} · ${index + 1}` : slot.label}
+            description={values.length > 1 ? `${slot.description} ${index + 1}` : slot.description}
+          />
+        ));
+      })
+    : [
+        ...uploadedImageUrls.map((url, index) => (
+          <ReferencePreview
+            key={`image:${url}`}
+            copy={copy}
+            card
+            type="image"
+            url={url}
+            index={index}
+            onRemove={removeImageAtIndex}
+            label={uploadedImageUrls.length > 1 ? `${copy.media.image} · ${index + 1}` : copy.media.image}
+          />
+        )),
+        ...(uploadedEndImageUrl ? [
+          <ReferencePreview
+            key={`end-image:${uploadedEndImageUrl}`}
+            copy={copy}
+            card
+            type="image"
+            url={uploadedEndImageUrl}
+            index={0}
+            onRemove={clearEndImage}
+            label={copy.media.endFrame}
+          />,
+        ] : []),
+        ...uploadedVideoUrls.map((url, index) => (
+          <ReferencePreview
+            key={`video:${url}`}
+            copy={copy}
+            card
+            type="video"
+            url={url}
+            index={index}
+            onRemove={removeVideoAtIndex}
+            label={uploadedVideoUrls.length > 1 ? `${copy.media.video} · ${index + 1}` : copy.media.video}
+          />
+        )),
+        ...uploadedAudioUrls.map((url, index) => (
+          <ReferencePreview
+            key={`audio:${url}`}
+            copy={copy}
+            card
+            type="audio"
+            url={url}
+            index={index}
+            onRemove={removeAudioAtIndex}
+            label={uploadedAudioUrls.length > 1 ? `${copy.media.audio} · ${index + 1}` : copy.media.audio}
+          />
+        )),
+      ];
+
+  const referenceUploadCards = selectedWorkflowId
+    ? workflowMediaSlots.map((slot) => {
+        const remaining = getVideoWorkflowSlotRemaining(slot, activeWorkflowMediaDraft);
+        if (remaining <= 0) return null;
+        const uploadKey = `${workflowMediaDraftKey}:${slot.id}`;
+        const uploading = workflowUploadSlotId === uploadKey;
+        const progress = slot.mediaType === "image"
+          ? imageProgress
+          : slot.mediaType === "video"
+            ? videoProgress
+            : audioProgress;
+        return (
+          <ReferenceUploadButton
+            key={slot.id}
+            copy={copy}
+            card
+            accept={`${slot.mediaType}/*`}
+            multiple={remaining > 1}
+            onChange={async (event) => {
+              const files = Array.from(event.target.files || []);
+              event.target.value = "";
+              await uploadWorkflowSlotFiles(workflowMediaDraftKey, slot, files);
+            }}
+            title={`${slot.description || slot.label}${slot.required ? " (required)" : " (optional)"}`}
+            uploading={uploading}
+            progress={progress}
+            type={slot.mediaType}
+            label={slot.label}
+            required={slot.required}
+            disabled={Boolean(workflowUploadSlotId)}
+          />
+        );
+      })
+    : [
+        ...(canUploadImageReference && uploadedImageUrls.length < imageUploadLimit ? [
+          <ReferenceUploadButton
+            key="image-upload"
+            copy={copy}
+            card
+            inputRef={imageFileInputRef}
+            accept="image/*"
+            multiple={imageUploadLimit - uploadedImageUrls.length > 1}
+            onChange={handleImageFileChange}
+            onClick={() => imageFileInputRef.current?.click()}
+            title={selectedWorkflowId === "keyframes"
+              ? copy.upload.uploadStartFrame
+              : copy.upload.uploadUpToReferenceImages.replace("{count}", imageUploadLimit)}
+            uploading={imageUploading}
+            progress={imageProgress}
+            type="image"
+            label={selectedWorkflowId === "keyframes" ? copy.upload.uploadStartFrame : copy.media.image}
+          />,
+        ] : []),
+        ...(showEndImageUpload && !uploadedEndImageUrl ? [
+          <ReferenceUploadButton
+            key="end-image-upload"
+            copy={copy}
+            card
+            inputRef={endImageFileInputRef}
+            accept="image/*"
+            multiple={false}
+            onChange={handleEndImageFileChange}
+            onClick={() => endImageFileInputRef.current?.click()}
+            title={copy.upload.uploadEndFrame}
+            uploading={endImageUploading}
+            progress={endImageProgress}
+            type="image"
+            label={copy.media.endFrame}
+          />,
+        ] : []),
+        ...(videoUploadLimit > 0 && uploadedVideoUrls.length < videoUploadLimit ? [
+          <ReferenceUploadButton
+            key="video-upload"
+            copy={copy}
+            card
+            inputRef={videoFileInputRef}
+            accept="video/*"
+            multiple={videoUploadLimit - uploadedVideoUrls.length > 1}
+            onChange={handleVideoFileChange}
+            onClick={() => videoFileInputRef.current?.click()}
+            title={`Upload up to ${videoUploadLimit} reference videos`}
+            uploading={videoUploading}
+            progress={videoProgress}
+            type="video"
+            label={copy.media.video}
+          />,
+        ] : []),
+        ...(audioUploadLimit > 0 && uploadedAudioUrls.length < audioUploadLimit ? [
+          <ReferenceUploadButton
+            key="audio-upload"
+            copy={copy}
+            card
+            inputRef={audioFileInputRef}
+            accept="audio/*"
+            multiple={audioUploadLimit - uploadedAudioUrls.length > 1}
+            onChange={handleAudioFileChange}
+            onClick={() => audioFileInputRef.current?.click()}
+            title={`Upload up to ${audioUploadLimit} reference audio files`}
+            uploading={audioUploading}
+            progress={audioProgress}
+            type="audio"
+            label={copy.media.audio}
+          />,
+        ] : []),
+      ];
+  const hasUploadedReferenceMedia = uploadedReferenceCards.length > 0;
+  const hasReferenceMediaUploadInputs = referenceUploadCards.some(Boolean);
+  const hasReferenceMedia = hasUploadedReferenceMedia || hasReferenceMediaUploadInputs;
+  const canPickImage = Boolean(
+    (canUploadImageReference && uploadedImageUrls.length < imageUploadLimit) ||
+      (showEndImageUpload && !uploadedEndImageUrl) ||
+      (selectedWorkflowId &&
+        workflowMediaSlots.some(
+          (slot) =>
+            slot.mediaType === "image" &&
+            getVideoWorkflowSlotRemaining(slot, activeWorkflowMediaDraft) > 0,
+        )),
+  );
+  const canPickVideo = Boolean(
+    (videoUploadLimit > 0 && uploadedVideoUrls.length < videoUploadLimit) ||
+      (selectedWorkflowId &&
+        workflowMediaSlots.some(
+          (slot) =>
+            slot.mediaType === "video" &&
+            getVideoWorkflowSlotRemaining(slot, activeWorkflowMediaDraft) > 0,
+        )),
+  );
+  const canPickAudio = Boolean(
+    (audioUploadLimit > 0 && uploadedAudioUrls.length < audioUploadLimit) ||
+      (selectedWorkflowId &&
+        workflowMediaSlots.some(
+          (slot) =>
+            slot.mediaType === "audio" &&
+            getVideoWorkflowSlotRemaining(slot, activeWorkflowMediaDraft) > 0,
+        )),
+  );
+  const handleSelectLibraryMedia = useCallback(
+    (mediaType, url) => {
+      if (!url) return;
+      if (selectedWorkflowId && workflowMediaDraftKey) {
+        const slot = workflowMediaSlots.find(
+          (s) =>
+            s.mediaType === mediaType &&
+            getVideoWorkflowSlotRemaining(s, activeWorkflowMediaDraft) > 0,
+        );
+        if (slot) {
+          const targetModel = videoModelCatalog.variantById.get(
+            selectionRef.current.selectedModel,
+          )?.model;
+          const appendUploads = (drafts) =>
+            appendVideoWorkflowMedia(
+              drafts,
+              workflowMediaDraftKey,
+              slot,
+              [url],
+              projectVideoWorkflowMedia(
+                targetModel,
+                selectedWorkflowId,
+                drafts[workflowMediaDraftKey] || {},
+              ),
+            );
+          workflowMediaDraftsRef.current = appendUploads(
+            workflowMediaDraftsRef.current,
+          );
+          setWorkflowMediaDrafts(appendUploads);
+          return;
+        }
+      }
+      if (
+        mediaType === "image" &&
+        !(canUploadImageReference && uploadedImageUrls.length < imageUploadLimit) &&
+        showEndImageUpload &&
+        !uploadedEndImageUrl
+      ) {
+        setUploadedEndImageUrl(url);
+        return;
+      }
+      applyReferenceUrls(mediaType, [url]);
+    },
+    [
+      selectedWorkflowId,
+      workflowMediaDraftKey,
+      workflowMediaSlots,
+      activeWorkflowMediaDraft,
+      canUploadImageReference,
+      uploadedImageUrls.length,
+      imageUploadLimit,
+      showEndImageUpload,
+      uploadedEndImageUrl,
+      applyReferenceUrls,
+    ],
+  );
+  const hasAdditionalVideoParameters = Boolean(
+    groupedSpeed?.options.length > 1 ||
+    groupedProfile?.options.length ||
+    supplementalInputs.length ||
+    commonOptions.qualities.length ||
+    commonOptions.aspectRatios.length ||
+    showEffect ||
+    commonOptions.durations.length ||
+    groupedResolution?.options.length ||
+    groupedResolution?.label ||
+    commonOptions.resolutions.length ||
+    canUploadImageReference,
+  );
 
   const {
     triggerRef: workflowTriggerRef,
@@ -2482,27 +2970,306 @@ export default function VideoStudio({
     setOpenDropdown((prev) => (prev === type ? null : type));
   };
 
+  const handleCreatorModeChange = (mode) => {
+    setCreatorModeTab(mode);
+    setOpenDropdown(null);
+    setShowModelExamples(true);
+    if (mode === "templates") {
+      setWorkspaceView("history");
+      return;
+    }
+    setWorkspaceView("history");
+    if (mode === "create") {
+      if (selectedWorkflowId) {
+        clearWorkflow();
+        return;
+      }
+      const baseVariant = getFamilyVariant(videoModelCatalog, selectedFamily, "t2v", selectedModel);
+      if (baseVariant) applyUserSelectedVariant(baseVariant, "t2v", selectedFamily);
+      else setOpenDropdown("model");
+      return;
+    }
+
+    if (mode === "edit") {
+      if (workflowFamily?.workflowById.has("edit_video")) {
+        handleWorkflowSelect("edit_video");
+        return;
+      }
+      const editEntry = videoModelPickerEntries.find((entry) =>
+        entry.variantsByMode.v2v && /edit video|video edit/.test(`${entry.name} ${entry.searchText}`.toLowerCase()),
+      );
+      if (editEntry) handleModelSelect(editEntry, "v2v");
+      else setOpenDropdown("model");
+      return;
+    }
+
+    if (mode === "motion") {
+      const motionWorkflowId = [...(workflowFamily?.workflowById.keys() || [])]
+        .find((workflowId) => /motion/.test(workflowId));
+      if (motionWorkflowId) {
+        handleWorkflowSelect(motionWorkflowId);
+        return;
+      }
+      const motionEntry = videoModelPickerEntries.find((entry) =>
+        entry.variantsByMode.v2v && /motion[ -]?control/.test(`${entry.name} ${entry.searchText}`.toLowerCase()),
+      );
+      if (motionEntry) handleModelSelect(motionEntry, "v2v");
+      else setOpenDropdown("model");
+    }
+  };
+
   // ── render ────────────────────────────────────────────────────────────────
   return (
     <div
       ref={containerRef}
-      className="w-full h-full flex flex-col items-center justify-center bg-app-bg relative overflow-hidden"
+      className="video-studio-workspace relative flex h-full min-h-0 w-full flex-col overflow-x-hidden overflow-y-auto custom-scrollbar bg-[#09090a] text-white xl:flex-row xl:overflow-hidden light:!bg-slate-50 light:!text-zinc-900"
     >
       {/* ── CENTRAL GALLERY AREA ── */}
-      <div className="flex-1 w-full max-w-7xl mx-auto overflow-y-auto custom-scrollbar pb-40 lg:pb-32 px-2">
-        {history.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full pt-4 animate-fade-in-up">
-            {history.map((entry, idx) => {
+      <main className={`${history.length > 0 ? "order-1 min-h-0" : "order-2 min-h-full"} min-w-0 w-full flex-none overflow-y-auto custom-scrollbar bg-[#09090a] xl:order-2 xl:min-h-0 xl:w-auto xl:flex-1 light:!bg-slate-50`}>
+        <div className="mx-auto flex min-h-full w-full max-w-[1600px] flex-col p-4">
+          <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <nav className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#101011] p-1 light:!border-zinc-200 light:!bg-zinc-100" role="tablist" aria-label={copy.workspace.tabs}>
+              {[
+                { id: "history", label: copy.workspace.history, icon: <FiClock aria-hidden="true" />, count: history.length },
+                { id: "library", label: copy.workspace.library, icon: <FiFolder aria-hidden="true" />, count: exampleCards.length },
+                { id: "how", label: copy.workspace.howItWorks, icon: <FiInfo aria-hidden="true" /> },
+              ].map((tab) => {
+                const isActive = workspaceView === tab.id;
+                return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => {
+                    setWorkspaceView(tab.id);
+                    setShowModelExamples(false);
+                  }}
+                  className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition ${
+                    isActive
+                      ? "bg-[#edff52] text-black"
+                      : "text-white/60 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                  }`}
+                >
+                  {tab.icon}<span>{tab.label}</span>
+                  {tab.count !== undefined && (
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                        isActive
+                          ? "bg-black/15 text-black"
+                          : "bg-white/10 text-white/70 light:!bg-zinc-200 light:!text-zinc-700"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  )}
+                </button>
+                );
+              })}
+            </nav>
+          </header>
+
+          {workspaceView === "history" && (!showModelExamples || generating) && (history.length > 0 || generating) && (
+            <section className="mb-4" aria-labelledby="video-history-title">
+              <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h1 id="video-history-title" className="text-xl font-medium tracking-tight">{copy.workspace.historyTitle}</h1>
+                  <p className="mt-1 text-xs leading-5 text-white/50">{copy.workspace.historyDescription}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-white/45">{copy.workspace.resultCount.replace("{count}", String(visibleVideos.length))}</span>
+                  <button type="button" onClick={() => setHistoryLayout((layout) => layout === "grid" ? "list" : "grid")} className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-white/55 transition hover:border-white/25 hover:text-white" aria-label={historyLayout === "grid" ? copy.workspace.showList : copy.workspace.showGrid} title={historyLayout === "grid" ? copy.workspace.showList : copy.workspace.showGrid}>
+                    {historyLayout === "grid" ? <FiList aria-hidden="true" /> : <FiGrid aria-hidden="true" />}
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <label className="relative block w-full sm:max-w-sm">
+                  <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/35" aria-hidden="true" />
+                  <input type="search" value={historyQuery} onChange={(event) => setHistoryQuery(event.target.value)} placeholder={copy.workspace.searchVideos} aria-label={copy.workspace.searchVideos} className="h-9 w-full rounded-lg border border-white/10 bg-[#111112] pl-9 pr-3 text-xs text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-white light:!text-zinc-900 light:placeholder:!text-zinc-400" />
+                </label>
+                <div className="flex gap-1.5 overflow-x-auto pb-1" aria-label={copy.workspace.history}>
+                  {[["all", copy.workspace.allStatuses], ["completed", copy.workspace.completedStatus], ["processing", copy.workspace.processingStatus], ["failed", copy.workspace.failedStatus]].map(([value, label]) => (
+                    <button key={value} type="button" aria-pressed={historyStatusFilter === value} onClick={() => setHistoryStatusFilter(value)} className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${historyStatusFilter === value ? "border-[#edff52] bg-[#edff52] text-black" : "border-white/10 text-white/55 hover:text-white"}`}>{label}</button>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+          {workspaceView === "library" && featuredExample && (
+            <section className="mb-5 grid overflow-hidden rounded-xl border border-white/[0.08] bg-[#111112] light:!border-zinc-200 light:!bg-white lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]" aria-labelledby="video-library-featured-model-title">
+              <div className="flex min-w-0 flex-col justify-center p-5 sm:p-7">
+                <span className="mb-3 w-fit rounded border border-white/10 px-2 py-1 text-[10px] font-medium text-white/50 light:!border-zinc-200 light:!text-zinc-500">{copy.workspace.featuredExample}</span>
+                <h1 id="video-library-featured-model-title" className="max-w-xl text-3xl font-semibold uppercase leading-[1.02] tracking-tight sm:text-5xl">{featuredExample.name}</h1>
+                <p className="mt-3 max-w-xl text-sm leading-6 text-white/55 light:!text-zinc-600">{featuredExample.model.description || copy.workspace.featuredDescription}</p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <button type="button" onClick={() => handleSelectProviderModel(featuredExample)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#edff52] px-3.5 text-xs font-medium text-black transition hover:brightness-95">{copy.workspace.useModel}<FiArrowDown aria-hidden="true" /></button>
+                  <button type="button" onClick={() => setWorkspaceView("how")} className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3.5 text-xs font-medium text-white/75 transition hover:border-white/20 hover:text-white light:!border-zinc-200 light:!text-zinc-700 light:hover:!bg-zinc-50">{copy.workspace.howItWorks}<FiInfo aria-hidden="true" /></button>
+                </div>
+              </div>
+              <div className="relative min-h-[220px] overflow-hidden bg-black/20 sm:min-h-[300px] light:!bg-zinc-100">
+                {renderVideoExamplePreview(featuredExample, "absolute inset-0 h-full w-full object-cover", true)}
+                <span className="absolute left-3 top-3 rounded bg-black/60 px-2 py-1 text-[10px] text-white backdrop-blur-sm light:!text-white">{featuredExample.family.provider_name || featuredExample.family.provider || "OpenGen"}</span>
+              </div>
+            </section>
+          )}
+
+          {workspaceView === "library" && (
+            <section className="mb-5" aria-labelledby="video-library-models-title">
+              <div className="mb-2.5 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h2 id="video-library-models-title" className="text-2xl font-semibold uppercase tracking-tight">{copy.workspace.moreLikeThis}</h2>
+                  <p className="mt-1 text-xs leading-5 text-white/50 light:!text-zinc-600">
+                    {copy.workspace.providerModelsDescription.replace("{provider}", selectedFamily.provider_name || selectedFamily.provider || "Muapi")}
+                  </p>
+                </div>
+                <span className="text-xs text-white/40 light:!text-zinc-500">{copy.workspace.modelCount.replace("{count}", String(exampleCards.length))}</span>
+              </div>
+              <div className="columns-2 gap-2.5 md:columns-3 xl:columns-4">
+                {exampleCards.map((example, index) => {
+                  const isSelected = example.modelId === selectedModel;
+                  return (
+                    <button
+                      key={example.key}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => handleSelectProviderModel(example)}
+                      className={`group relative isolate mb-2.5 inline-block w-full break-inside-avoid overflow-hidden rounded-xl border bg-[#111112] text-left transition [contain:paint] light:!bg-white ${isSelected ? "border-[#edff52] ring-1 ring-[#edff52]/40 light:!border-[#718400] light:!ring-[#718400]/30" : "border-white/[0.08] hover:border-white/20 light:!border-zinc-200 light:hover:!border-zinc-300"}`}
+                    >
+                      <span className={`relative isolate block overflow-hidden bg-black/30 [contain:paint] light:!bg-zinc-100 ${index % 5 === 0 ? "aspect-[4/5]" : index % 5 === 1 ? "aspect-[5/4]" : "aspect-video"}`}>
+                        {renderVideoExamplePreview(example, "absolute inset-0 h-full w-full object-cover")}
+                        <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent opacity-80 transition group-hover:opacity-100" />
+                        <span className="video-model-preview-caption absolute inset-x-0 bottom-0 block truncate px-3 pb-3 pt-8 text-xs font-medium text-white light:[&.video-model-preview-caption]:!text-white">{example.name}</span>
+                        {isSelected && <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#edff52] text-black"><FiCheck size={14} aria-hidden="true" /></span>}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {workspaceView === "history" && showModelExamples && !generating ? (
+            <div className="flex flex-col gap-7 pb-6">
+              {featuredExample && (
+                <section className="grid overflow-hidden rounded-xl border border-white/[0.08] bg-[#111112] light:!border-zinc-200 light:!bg-white lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]" aria-labelledby="video-featured-example-title">
+                  <div className="flex min-w-0 flex-col justify-center p-5 sm:p-7">
+                    <span className="mb-3 w-fit rounded border border-white/10 px-2 py-1 text-[10px] font-medium text-white/50 light:!border-zinc-200 light:!text-zinc-500">{copy.workspace.featuredExample}</span>
+                    <h1 id="video-featured-example-title" className="max-w-xl text-3xl font-semibold uppercase leading-[1.02] tracking-tight sm:text-5xl">{featuredExample.name}</h1>
+                    <p className="mt-3 max-w-xl text-sm leading-6 text-white/55 light:!text-zinc-600">{featuredExample.model.description || copy.workspace.featuredDescription}</p>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      <button type="button" onClick={() => handleLoadVideoExample(featuredExample)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#edff52] px-3.5 text-xs font-medium text-black transition hover:brightness-95">{copy.workspace.useModel}<FiArrowDown aria-hidden="true" /></button>
+                      <button type="button" onClick={() => setWorkspaceView("how")} className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3.5 text-xs font-medium text-white/75 transition hover:border-white/20 hover:text-white light:!border-zinc-200 light:!text-zinc-700 light:hover:!bg-zinc-50">{copy.workspace.howItWorks}<FiInfo aria-hidden="true" /></button>
+                    </div>
+                  </div>
+                  <div className="relative min-h-[220px] overflow-hidden bg-black/20 sm:min-h-[300px] light:!bg-zinc-100">
+                    {renderVideoExamplePreview(featuredExample, "absolute inset-0 h-full w-full object-cover", true)}
+                    <span className="absolute left-3 top-3 rounded bg-black/60 px-2 py-1 text-[10px] text-white backdrop-blur-sm">{featuredExample.family.provider_name || featuredExample.family.provider || "OpenGen"}</span>
+                  </div>
+                </section>
+              )}
+
+              {relatedExamples.length > 0 && (
+                <section aria-labelledby="video-more-examples-title">
+                  <div className="mb-3 flex items-end justify-between gap-3">
+                    <div>
+                      <h2 id="video-more-examples-title" className="text-2xl font-semibold uppercase tracking-tight">{copy.workspace.moreLikeThis}</h2>
+                    </div>
+                    <span className="text-xs text-white/40 light:!text-zinc-500">{relatedExamples.length} {copy.workspace.examples}</span>
+                  </div>
+                  <div className="columns-2 gap-2.5 md:columns-3 xl:columns-4">
+                    {relatedExamples.map((example, index) => (
+                      <button key={example.key} type="button" onClick={() => handleLoadVideoExample(example)} className="group relative isolate mb-2.5 inline-block w-full break-inside-avoid overflow-hidden rounded-xl border border-white/[0.08] bg-[#111112] text-left transition [contain:paint] hover:border-white/20 light:!border-zinc-200 light:!bg-white light:hover:!border-zinc-300">
+                        <span className={`relative isolate block overflow-hidden bg-black/30 [contain:paint] light:!bg-zinc-100 ${index % 5 === 0 ? "aspect-[4/5]" : index % 5 === 1 ? "aspect-[5/4]" : "aspect-video"}`}>
+                          {renderVideoExamplePreview(example, "absolute inset-0 h-full w-full object-cover")}
+                          <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent opacity-80 transition group-hover:opacity-100" />
+                          <span className="video-model-preview-caption absolute inset-x-0 bottom-0 block truncate px-3 pb-3 pt-8 text-xs font-medium text-white light:[&.video-model-preview-caption]:!text-white">{example.name}</span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+          ) : workspaceView === "how" ? (
+            <section className="animate-fade-in-up" aria-labelledby="video-studio-how-title">
+              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-[#edff52]">{copy.workspace.howItWorks}</p>
+              <h2 id="video-studio-how-title" className="text-xl font-medium tracking-tight">{copy.workspace.howTitle}</h2>
+              <p className="mt-1.5 max-w-2xl text-sm leading-5 text-white/50">{copy.workspace.howDescription}</p>
+              <div className="mt-5 grid gap-3 md:grid-cols-3">
+                {copy.workspace.steps.map((step, index) => (
+                  <article key={step.title} className="rounded-xl border border-white/[0.08] bg-[#111112] p-4 light:!border-zinc-200 light:!bg-white">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#edff52] text-sm font-medium text-black">{index + 1}</span>
+                    <h3 className="mt-3 text-sm font-medium">{step.title}</h3>
+                    <p className="mt-1.5 text-xs leading-5 text-white/50">{step.description}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ) : workspaceView === "library" && visibleVideos.length === 0 ? null : (visibleVideos.length > 0 || (workspaceView === "history" && generating && (historyStatusFilter === "all" || historyStatusFilter === "processing"))) ? (
+          <>
+          {workspaceView === "library" && (
+            <section className="mb-3 flex flex-wrap items-end justify-between gap-3" aria-labelledby="video-saved-library-title">
+              <div>
+                <h2 id="video-saved-library-title" className="text-lg font-medium tracking-tight">{copy.workspace.libraryTitle}</h2>
+                <p className="mt-1 text-xs leading-5 text-white/50 light:!text-zinc-600">{copy.workspace.libraryDescription}</p>
+              </div>
+              <span className="text-xs text-white/45 light:!text-zinc-500">{copy.workspace.resultCount.replace("{count}", String(visibleVideos.length))}</span>
+            </section>
+          )}
+          <div className={`grid w-full grid-cols-1 gap-3 animate-fade-in-up ${workspaceView === "library" || historyLayout === "grid" ? "md:grid-cols-2 2xl:grid-cols-3" : ""}`}>
+            {workspaceView === "history" && generating && (historyStatusFilter === "all" || historyStatusFilter === "processing") && (
+              <div
+                role="status"
+                aria-live="polite"
+                className={`flex flex-col overflow-hidden rounded-xl border border-[#edff52]/35 bg-[#101011] light:!border-[#718400]/35 light:!bg-white ${historyLayout === "list" ? "md:flex-row" : ""}`}
+              >
+                <div className={`flex aspect-video w-full flex-col items-center justify-center gap-3 bg-[#0c0c0e] px-4 text-center light:!bg-zinc-50 ${historyLayout === "list" ? "md:w-64 md:shrink-0" : ""}`}>
+                  <div className="relative flex h-12 w-12 items-center justify-center">
+                    <div className="absolute inset-0 animate-spin rounded-full border-2 border-white/10 border-t-[#edff52] light:!border-zinc-300 light:!border-t-[#718400]" />
+                    <FiVideo size={18} className="animate-pulse text-[#edff52] light:!text-[#718400]" aria-hidden="true" />
+                  </div>
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#edff52] light:!text-[#718400]">
+                    {copy.controls.generating}
+                  </div>
+                </div>
+                <div className={`flex flex-1 flex-col justify-between gap-2 border-t border-white/5 bg-black/80 p-3 backdrop-blur-sm light:!border-zinc-100 light:!bg-white ${historyLayout === "list" ? "md:min-w-0 md:border-l md:border-t-0" : ""}`}>
+                  <p className="text-white/70 text-xs line-clamp-3 leading-relaxed light:!text-zinc-700" title={prompt}>
+                    {prompt.trim() || copy.gallery.noPromptProvided}
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="whitespace-nowrap rounded-lg border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-medium capitalize text-primary">
+                        {selectedFamily?.name || selectedModel?.replace("-", " ") || copy.gallery.fallbackTitle}
+                      </span>
+                      {selectedResolution && (
+                        <span className="text-[10px] text-white/40 light:!text-zinc-500">{selectedResolution}</span>
+                      )}
+                      {selectedDuration && (
+                        <span className="text-[10px] text-white/40 light:!text-zinc-500">{selectedDuration}s</span>
+                      )}
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#edff52] light:!text-[#718400]">
+                      <FiLoader size={11} className="animate-spin" aria-hidden="true" />
+                      <span>{copy.workspace.processingStatus}</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+            {visibleVideos.map((entry, idx) => {
               const isSeedance2 = isContinuationSourceModel("seedance-2-extend", entry.model);
+              const isSaved = savedVideoIds.has(String(entry.id || entry.url));
+              const listView = workspaceView === "history" && historyLayout === "list";
               return (
                 <div
                   key={entry.id || idx}
-                  className="relative group rounded-lg overflow-hidden border border-white/10 bg-[#0a0a0a] shadow-xl hover:border-primary/50 transition-all duration-300 flex flex-col cursor-pointer"
+                  className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#101011] transition-colors hover:border-white/20 light:!border-zinc-200 light:!bg-white ${listView ? "md:flex-row" : ""}`}
                   onClick={() => setFullscreenUrl(entry.url)}
                 >
                   <video
                     src={entry.url}
-                    className="w-full aspect-video object-cover bg-black/40 hover:opacity-80 transition-opacity"
+                    className={`aspect-video w-full object-cover bg-black/40 transition-opacity hover:opacity-80 ${listView ? "md:w-64 md:shrink-0" : ""}`}
                     controls={false}
                     loop
                     muted
@@ -2513,7 +3280,7 @@ export default function VideoStudio({
                       e.target.currentTime = 0;
                     }}
                   />
-                  
+
                   {/* Overlay actions */}
                   <div className="absolute top-2 right-2 hidden md:flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                     <GenerationCopyButtons
@@ -2529,9 +3296,7 @@ export default function VideoStudio({
                       }}
                       className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10"
                     >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
-                      </svg>
+                      <FiDownload size={14} aria-hidden="true" />
                     </button>
                     {isSeedance2 && (
                       <button
@@ -2543,12 +3308,10 @@ export default function VideoStudio({
                         }}
                         className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10"
                       >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M5 12h14M12 5l7 7-7 7" />
-                        </svg>
+                        <FiArrowRight size={14} aria-hidden="true" />
                       </button>
                     )}
-                    <button
+                    {workspaceView !== "library" && <button
                       type="button"
                       title={copy.gallery.delete}
                       onClick={(e) => {
@@ -2559,15 +3322,10 @@ export default function VideoStudio({
                           });
                         }
                       }}
-                      className="p-2 bg-black/60 backdrop-blur-md rounded-full text-red-400 hover:bg-red-500 hover:text-white transition-all border border-white/10"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-black/60 text-red-300 transition hover:border-red-400/40 hover:bg-red-500 hover:text-white"
                     >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <polyline points="3 6 5 6 21 6" />
-                        <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
-                        <line x1="10" y1="11" x2="10" y2="17" />
-                        <line x1="14" y1="11" x2="14" y2="17" />
-                      </svg>
-                    </button>
+                      <FiTrash2 size={14} aria-hidden="true" />
+                    </button>}
                   </div>
                   <MobileGenerationActions
                     prompt={entry.prompt}
@@ -2584,7 +3342,7 @@ export default function VideoStudio({
                         label: copy.gallery.extend,
                         onSelect: () => handleExtend(entry.id, entry.model),
                       },
-                      {
+                      workspaceView !== "library" && {
                         kind: "delete",
                         label: copy.gallery.delete,
                         danger: true,
@@ -2600,13 +3358,13 @@ export default function VideoStudio({
                   />
 
                   {/* Prompt & Details */}
-                  <div className="p-3 bg-black/80 backdrop-blur-sm border-t border-white/5 flex-1 flex flex-col justify-between gap-2">
+                  <div className={`flex flex-1 flex-col justify-between gap-2 border-t border-white/5 bg-black/80 p-3 backdrop-blur-sm ${listView ? "md:min-w-0 md:border-l md:border-t-0" : ""}`}>
                     <p className="text-white/70 text-xs line-clamp-3 leading-relaxed" title={entry.prompt}>
                       {entry.prompt || copy.gallery.noPromptProvided}
                     </p>
-                    <div className="flex items-center justify-between mt-1 flex-wrap gap-1">
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-primary px-2 py-0.5 bg-primary/10 rounded border border-primary/20 whitespace-nowrap capitalize">
+                        <span className="whitespace-nowrap rounded-lg border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-medium capitalize text-primary">
                           {entry.model?.replace("-", " ") || copy.gallery.fallbackTitle}
                         </span>
                         <div className="flex gap-2">
@@ -2618,378 +3376,105 @@ export default function VideoStudio({
                           )}
                         </div>
                       </div>
+                      <button
+                        type="button"
+                        onClick={(event) => { event.stopPropagation(); toggleSavedVideo(entry); }}
+                        title={isSaved ? copy.workspace.removeFromLibrary : copy.workspace.saveToLibrary}
+                        aria-label={isSaved ? copy.workspace.removeFromLibrary : copy.workspace.saveToLibrary}
+                        className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2 text-[11px] transition ${isSaved ? "border-[#edff52]/30 bg-[#edff52]/[0.08] text-[#edff52]" : "border-white/10 text-white/55 hover:border-white/20 hover:text-white"}`}
+                      >
+                        {isSaved ? <FiCheck aria-hidden="true" /> : <FiBookmark aria-hidden="true" />}
+                        {isSaved ? copy.workspace.saved : copy.workspace.save}
+                      </button>
                     </div>
                   </div>
                 </div>
               );
             })}
           </div>
+          </>
         ) : (
-          <div className="flex flex-col items-center justify-center h-full animate-fade-in-up transition-all duration-700 min-h-[50vh]">
-            {/* Overlapping floating cards */}
-            <div className="flex items-center justify-center gap-1.5 md:gap-3 mb-10 select-none scale-90 sm:scale-100">
-              <div className="w-18 h-22 sm:w-24 sm:h-28 rounded-2xl border border-white/10 shadow-2xl -rotate-[12deg] transform hover:rotate-0 hover:scale-110 hover:z-20 transition-all duration-300 overflow-hidden bg-white/[0.01] flex-shrink-0">
-                <img
-                  src="https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/sdxl-image.avif"
-                  alt={copy.creativeAssets.asset1}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="w-18 h-22 sm:w-24 sm:h-28 rounded-2xl border border-white/10 shadow-2xl -rotate-[4deg] transform hover:rotate-0 hover:scale-110 hover:z-20 transition-all duration-300 overflow-hidden bg-white/[0.01] -ml-3 sm:-ml-4 flex-shrink-0">
-                <img
-                  src="https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/chroma-image.avif"
-                  alt={copy.creativeAssets.asset2}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="w-18 h-18 sm:w-24 sm:h-24 rounded-full border border-white/10 shadow-2xl rotate-[6deg] transform hover:rotate-0 hover:scale-110 hover:z-20 transition-all duration-300 overflow-hidden bg-white/[0.01] -ml-3 sm:-ml-4 flex-shrink-0">
-                <img
-                  src="https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/neta-lumina.avif"
-                  alt={copy.creativeAssets.asset3}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="w-18 h-22 sm:w-24 sm:h-28 rounded-2xl border border-white/10 shadow-2xl rotate-[12deg] transform hover:rotate-0 hover:scale-110 hover:z-20 transition-all duration-300 overflow-hidden bg-white/[0.01] -ml-3 sm:-ml-4 flex-shrink-0">
-                <img
-                  src="https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/perfect-pony-xl.avif"
-                  alt={copy.creativeAssets.asset4}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-4 text-center px-4 flex flex-col items-center">
-              {!selectedTool && !selectedVeoTool && <span className="text-white font-black uppercase text-xl sm:text-3xl tracking-wide mb-1 opacity-90">{copy.empty.heading}</span>}
-              <span className="text-[#22d3ee] font-black uppercase text-2xl sm:text-4xl sm:mt-1 tracking-tight">
-                {selectedTool || selectedVeoTool || selectedPickerEntry?.groupedVideo ? selectedPickerLabel : selectedFamily.name}
-              </span>
-            </h1>
-            {!selectedTool && !selectedVeoTool && (
-              <p className="text-white/40 text-xs sm:text-sm font-medium tracking-wide text-center max-w-lg leading-relaxed px-4">
-                {groupedConfiguration
-                  ? getVideoModeDescription(selectedVariant.model, selectedWorkflowId, groupCopy)
-                  : copy.empty.subtitle}
-              </p>
-            )}
+          <div className="flex min-h-[200px] flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#101011] px-5 py-7 text-center animate-fade-in-up light:!border-zinc-200 light:!bg-white">
+            <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.05] text-[#edff52]">
+              {sourceVideos.length > 0 ? <FiSearch size={17} aria-hidden="true" /> : workspaceView === "library" ? <FiFolder size={17} aria-hidden="true" /> : <FiClock size={17} aria-hidden="true" />}
+            </span>
+            <h2 className="text-sm font-medium">{sourceVideos.length > 0 ? copy.workspace.noHistoryMatches : workspaceView === "library" ? copy.workspace.libraryEmptyTitle : copy.workspace.historyEmptyTitle}</h2>
+            <p className="mt-1.5 max-w-md text-xs leading-5 text-white/45">{sourceVideos.length > 0 ? copy.workspace.noHistoryMatchesDescription : workspaceView === "library" ? copy.workspace.libraryEmptyDescription : copy.workspace.historyEmptyDescription}</p>
+            {sourceVideos.length > 0 ? (
+              <button type="button" onClick={() => { setHistoryQuery(""); setHistoryStatusFilter("all"); }} className="mt-3 rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-white/65 transition hover:border-white/25 hover:text-white">{copy.workspace.clearFilters}</button>
+            ) : workspaceView === "history" ? (
+              <button type="button" onClick={() => promptDisabled ? setOpenDropdown("model") : textareaRef.current?.focus()} className="mt-3 rounded-lg bg-[#edff52] px-3.5 py-2 text-xs font-medium text-black transition hover:brightness-95">{copy.workspace.startCreating}</button>
+            ) : null}
           </div>
         )}
-      </div>
+        </div>
+      </main>
 
       {/* ── BOTTOM PROMPT BAR ── */}
-      <PromptComposer>
-          <div className="flex flex-col gap-3">
-            {/* Inline list of uploaded media files */}
-            <div className="flex items-start gap-2.5 flex-wrap">
-              {selectedWorkflowId ? (
-                <>
-                  {workflowMediaSlots.flatMap((slot) => {
-                    const values = activeWorkflowMediaDraft?.[slot.id] || [];
-                    return values.map((url, index) => (
-                      <ReferencePreview
-                        copy={copy}
-                        key={`${slot.id}:${index}:${url}`}
-                        type={slot.mediaType}
-                        url={url}
-                        index={index}
-                        onRemove={(itemIndex) =>
-                          removeWorkflowMedia(slot.id, itemIndex)
-                        }
-                        label={
-                          values.length > 1
-                            ? `${slot.label} · ${index + 1}`
-                            : slot.label
-                        }
-                        description={
-                          values.length > 1
-                            ? `${slot.description} ${index + 1}`
-                            : slot.description
-                        }
-                      />
-                    ));
-                  })}
-
-                  {workflowMediaSlots.map((slot) => {
-                    const values = activeWorkflowMediaDraft?.[slot.id] || [];
-                    const remaining = getVideoWorkflowSlotRemaining(
-                      slot,
-                      activeWorkflowMediaDraft,
-                    );
-                    if (remaining <= 0) return null;
-                    const uploadKey = `${workflowMediaDraftKey}:${slot.id}`;
-                    const uploading = workflowUploadSlotId === uploadKey;
-                    const progress = slot.mediaType === "image"
-                      ? imageProgress
-                      : slot.mediaType === "video"
-                        ? videoProgress
-                        : audioProgress;
-                    return (
-                      <ReferenceUploadButton
-                  copy={copy}
-                        key={slot.id}
-                        accept={`${slot.mediaType}/*`}
-                        multiple={remaining > 1}
-                        onChange={async (event) => {
-                          const files = Array.from(event.target.files || []);
-                          event.target.value = "";
-                          await uploadWorkflowSlotFiles(
-                            workflowMediaDraftKey,
-                            slot,
-                            files,
-                          );
-                        }}
-                        title={`${slot.description || slot.label}${slot.required ? " (required)" : " (optional)"}`}
-                        uploading={uploading}
-                        progress={progress}
-                        type={slot.mediaType}
-                        label={slot.label}
-                        required={slot.required}
-                        disabled={Boolean(workflowUploadSlotId)}
-                      />
-                    );
-                  })}
-                </>
-              ) : (
-                <>
-              {uploadedImageUrls.map((url, index) => (
-                <ReferencePreview
-                        copy={copy}
-                  key={url}
-                  type="image"
-                  url={url}
-                  index={index}
-                  onRemove={removeImageAtIndex}
-                  label={
-                    uploadedImageUrls.length > 1
-                      ? `${copy.media.image} · ${index + 1}`
-                      : copy.media.image
-                  }
-                />
-              ))}
-
-              {uploadedEndImageUrl && (
-                <ReferencePreview
-                        copy={copy}
-                  type="image"
-                  url={uploadedEndImageUrl}
-                  index={0}
-                  onRemove={clearEndImage}
-                  label={copy.media.endFrame}
-                />
-              )}
-
-              {uploadedVideoUrls.map((url, index) => (
-                <ReferencePreview
-                        copy={copy}
-                  key={url}
-                  type="video"
-                  url={url}
-                  index={index}
-                  onRemove={removeVideoAtIndex}
-                  label={
-                    uploadedVideoUrls.length > 1
-                      ? `${copy.media.video} · ${index + 1}`
-                      : copy.media.video
-                  }
-                />
-              ))}
-
-              {uploadedAudioUrls.map((url, index) => (
-                <ReferencePreview
-                        copy={copy}
-                  key={url}
-                  type="audio"
-                  url={url}
-                  index={index}
-                  onRemove={removeAudioAtIndex}
-                  label={
-                    uploadedAudioUrls.length > 1
-                      ? `${copy.media.audio} · ${index + 1}`
-                      : copy.media.audio
-                  }
-                />
-              ))}
-
-              {/* Upload trigger buttons */}
-              {canUploadImageReference && uploadedImageUrls.length < imageUploadLimit && (
-                <ReferenceUploadButton
-                  copy={copy}
-                  inputRef={imageFileInputRef}
-                  accept="image/*"
-                  multiple={imageUploadLimit - uploadedImageUrls.length > 1}
-                  onChange={handleImageFileChange}
-                  onClick={() => imageFileInputRef.current?.click()}
-                  title={
-                    selectedWorkflowId === "keyframes"
-                      ? copy.upload.uploadStartFrame
-                      : copy.upload.uploadUpToReferenceImages.replace('{count}', imageUploadLimit)
-                  }
-                  uploading={imageUploading}
-                  progress={imageProgress}
-                  type="image"
-                />
-              )}
-
-              {showEndImageUpload && !uploadedEndImageUrl && (
-                <ReferenceUploadButton
-                  copy={copy}
-                  inputRef={endImageFileInputRef}
-                  accept="image/*"
-                  multiple={false}
-                  onChange={handleEndImageFileChange}
-                  onClick={() => endImageFileInputRef.current?.click()}
-                  title={copy.upload.uploadEndFrame}
-                  uploading={endImageUploading}
-                  progress={endImageProgress}
-                  type="image"
-                />
-              )}
-
-              {videoUploadLimit > 0 && uploadedVideoUrls.length < videoUploadLimit && (
-                <ReferenceUploadButton
-                  copy={copy}
-                  inputRef={videoFileInputRef}
-                  accept="video/*"
-                  multiple={videoUploadLimit - uploadedVideoUrls.length > 1}
-                  onChange={handleVideoFileChange}
-                  onClick={() => videoFileInputRef.current?.click()}
-                  title={`Upload up to ${videoUploadLimit} reference videos`}
-                  uploading={videoUploading}
-                  progress={videoProgress}
-                  type="video"
-                />
-              )}
-
-              {audioUploadLimit > 0 && uploadedAudioUrls.length < audioUploadLimit && (
-                <ReferenceUploadButton
-                  copy={copy}
-                  inputRef={audioFileInputRef}
-                  accept="audio/*"
-                  multiple={audioUploadLimit - uploadedAudioUrls.length > 1}
-                  onChange={handleAudioFileChange}
-                  onClick={() => audioFileInputRef.current?.click()}
-                  title={`Upload up to ${audioUploadLimit} reference audio files`}
-                  uploading={audioUploading}
-                  progress={audioProgress}
-                  type="audio"
-                />
-              )}
-                </>
-              )}
-            </div>
-
-            {/* Prompt textarea */}
-            <div className="flex-1 flex flex-col gap-1">
-              {!(selectedVeoTool && promptDisabled) && (
-              <PromptTextarea
-                ref={textareaRef}
-                value={prompt}
-                onChange={handlePromptInput}
-                placeholder={promptPlaceholder}
-                disabled={promptDisabled}
-              />
-              )}
-            </div>
-          </div>
-
-          {/* Extend banner */}
-          {selectedVeoTool ? (
-            <div className="mx-3 rounded-lg border border-primary/10 bg-primary/5 px-3 py-2">
-              {selectedVeoSource ? (
-                <label className="flex min-w-0 items-center gap-3 text-xs text-white/70">
-                  <span className="shrink-0">{copy.veo.sourceVideo}</span>
-                  <select
-                    className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#17191c] px-2 py-2 text-xs text-white"
-                    value={selectedVeoSource.requestId}
-                    onChange={(event) => setSelectedVeoSourceId(event.target.value)}
-                  >
-                    {veoSources.map((entry, index) => (
-                      <option key={entry.requestId} value={entry.requestId}>{index + 1}. {entry.prompt || "Veo 3.1"}</option>
-                    ))}
-                  </select>
-                </label>
-              ) : (
-                <p className="text-xs text-white/60">{copy.veo.sourceHelp[selectedVeoTool.key]}</p>
-              )}
-            </div>
-          ) : isExtendMode && (
-            <div className="flex items-center gap-2 px-3 py-1.5 mx-3 bg-primary/5 border border-primary/10 rounded-lg text-[10px] text-primary/80 font-medium tracking-tight">
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
+      <aside className={`${history.length > 0 ? "order-2 h-auto" : "order-1 h-full"} relative flex min-h-0 max-h-none w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:order-1 xl:h-full xl:w-[clamp(350px,22vw,425px)] xl:border-b-0 xl:border-r light:!border-zinc-200 light:!bg-white`}>
+          <nav className="scrollbar-none flex h-12 min-w-0 shrink-0 items-stretch gap-3 overflow-x-auto border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200" aria-label={copy.workspace.creatorModes}>
+            {[
+              ["create", copy.workspace.aiModels],
+              ["effects", copy.workspace.effects],
+              ["mixed-media", copy.workspace.mixedMedia || "Mixed Media"],
+              ["lipsync", copy.workspace.lipSync || "Lip Sync"],
+              ["clipping", copy.workspace.clipping || "AI Clipping"],
+              ["motion-control", copy.workspace.motionControl || "Motion Control"],
+              ["vibe-motion", copy.workspace.vibeMotion || "Vibe Motion"],
+              ["marketing", copy.workspace.marketing || "Marketing"],
+              ["body-swap", copy.workspace.bodySwap || "Body Swap"],
+            ].map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={mode === "create" ? creatorModeTab === "create" : false}
+                onClick={() =>
+                  mode === "create"
+                    ? handleCreatorModeChange("create")
+                    : onNavigateTab?.(mode)
+                }
+                className={`relative shrink-0 whitespace-nowrap text-xs font-medium transition-colors ${(mode === "create" && creatorModeTab === "create") ? "text-[#edff52] light:!text-[#718400]" : "text-white/55 hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"}`}
               >
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-              <span>{hasContinuationSource
-                ? copy.extend.continuingGeneration.replace('{family}', selectedFamily.name)
-                : copy.errors.noContinuationSource.replace("{family}", selectedFamily.name)}</span>
-            </div>
-          )}
-
-          {groupedConfiguration && selectedVariant.model.aspectRatioMode === "inherited" && (
-            <p className="px-2 text-[10px] text-white/40">{groupCopy.inheritedFormat}</p>
-          )}
-          {groupedConfiguration && selectedWorkflowId === "extend_uploaded_video" && groupedResolution.options.length === 0 && (
-            <p className="px-2 text-[10px] text-white/40">{groupCopy.inheritedVideoResolution}</p>
-          )}
-          {groupedResolution?.label && (
-            <p className="px-2 text-[10px] text-white/40">{groupCopy.resolutionUnknown}</p>
-          )}
-
-          {/* Bottom row: controls + generate */}
-          <PromptFooter>
-            <PromptControls ref={dropdownRef}>
+                {label}
+                {mode === "create" && creatorModeTab === "create" && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#edff52] light:!bg-[#718400]" />}
+              </button>
+            ))}
+          </nav>
+          <div className="min-h-0 min-w-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto custom-scrollbar p-4">
+          <section className="space-y-2" aria-label={copy.dropdowns.model}>
+            <h3 className="text-xs font-medium text-white/55">{copy.dropdowns.model}</h3>
+            <div className="rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-2 light:!border-zinc-200 light:!bg-zinc-50">
+          <PromptControls ref={dropdownRef}>
               {/* Model btn */}
-              <div className="relative">
+              <div className="relative w-full">
                 <button
                   type="button"
                   onClick={toggleDropdown("model")}
-                  className={promptControlClassName({
-                    active: openDropdown === "model",
-                  })}
+                  aria-haspopup="dialog"
+                  aria-expanded={openDropdown === "model"}
+                  className={`group/model relative block h-[136px] w-full overflow-hidden rounded-lg border text-left transition-colors ${openDropdown === "model" ? "border-[#edff52]/50 light:!border-[#718400]/45" : "border-white/10 hover:border-white/25 light:!border-zinc-200 light:hover:!border-zinc-300"}`}
                 >
-                  <div className="w-4 h-4 rounded overflow-hidden shrink-0 flex items-center justify-center bg-white/5">
-                    {(() => {
-                      const selectedModelProvider = selectedFamily.provider || 'muapi';
-                      return PROVIDER_LOGOS[selectedModelProvider] ? (
-                        <img 
-                          src={PROVIDER_LOGOS[selectedModelProvider]} 
-                          alt="" 
-                          className={`w-full h-full object-contain ${invertLogos.includes(selectedModelProvider) ? "invert" : ""}`} 
-                        />
-                      ) : (
-                        <span className="text-[9px] font-bold text-black uppercase">V</span>
-                      );
-                    })()}
-                </div>
-                <span className={PROMPT_CONTROL_LABEL_CLASS}>
-                    {selectedPickerLabel}
+                  {selectedModelPreviewCard?.previewUrl ? (
+                    renderVideoExamplePreview(selectedModelPreviewCard, "absolute inset-0 h-full w-full object-cover")
+                  ) : (
+                    <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#edff52]/10 via-[#151516] to-[#050505] text-[#edff52] light:from-[#edff52]/25 light:via-zinc-100 light:to-white">
+                      <FiVideo size={28} aria-hidden="true" />
+                    </span>
+                  )}
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10" />
+                  <span className="video-model-card-overlay absolute left-3 top-3 rounded border border-white/15 bg-black/45 px-2 py-1 text-[10px] text-white/80 backdrop-blur-sm">
+                    {selectedFamily.provider_name || selectedFamily.provider || "OpenGen"}
                   </span>
-                  <PromptChevronIcon />
+                  <span className="video-model-card-overlay absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                    {copy.workspace.changeModel}<FiArrowDown className="-rotate-90" aria-hidden="true" />
+                  </span>
+                  <span className="video-model-card-overlay absolute inset-x-3 bottom-3 truncate text-left text-sm font-medium text-white">{selectedPickerLabel}</span>
                 </button>
-                {openDropdown === "model" && (
-                  <PromptPopover
-                    onClick={(e) => e.stopPropagation()}
-                    className="w-[calc(100vw-2rem)] md:w-[480px] max-w-md md:max-w-none max-h-[70vh]"
-                    fitViewport={Boolean(groupedConfiguration)}
-                    solid={Boolean(groupedConfiguration)}
-                  >
-                    <PromptPopoverHeader>{copy.dropdowns.model}</PromptPopoverHeader>
-                    <ModelDropdown
-                      selectedModel={selectedModel}
-                      onSelect={handleModelSelect}
-                      onClose={() => setOpenDropdown(null)}
-                      copy={copy}
-                    />
-                  </PromptPopover>
-                )}
               </div>
 
               {workflowControlState.kind !== "hidden" && (
-                <div className="relative flex items-center gap-1">
+                <div className="relative flex w-full min-w-0 flex-col gap-2">
+                  <span className="text-xs font-medium text-white/65 light:!text-zinc-600">{copy.dropdowns.source}</span>
                   <button
                     type="button"
                     ref={workflowTriggerRef}
@@ -3034,61 +3519,70 @@ export default function VideoStudio({
                         ? handleWorkflowTriggerKeyDown
                         : undefined
                     }
-                    className={promptControlClassName({
-                      active: openDropdown === "workflow",
-                    })}
+                    className={`flex py-2 w-full min-w-0 items-center justify-between gap-3 rounded-lg border px-3 text-left text-sm outline-none transition ${openDropdown === "workflow" ? "border-[#edff52]/55 bg-[#edff52]/[0.06] text-white light:!border-[#718400]/45 light:!bg-[#718400]/[0.06] light:!text-zinc-900" : "border-white/10 bg-[#111] text-white hover:border-white/20 light:!border-zinc-200 light:!bg-white light:!text-zinc-900 light:hover:!border-zinc-300"}`}
                   >
-                    <span className={PROMPT_CONTROL_LABEL_CLASS}>
+                    <span className="min-w-0 truncate">
                       {groupedConfiguration
                         ? groupCopy.modes[selectedWorkflowId || "text"]
                         : getVideoWorkflowControlLabel(selectedWorkflow)}
                     </span>
-                    {workflowControlState.kind === "menu" && <PromptChevronIcon />}
+                    {workflowControlState.kind === "menu" && (
+                      <FiChevronDown
+                        aria-hidden="true"
+                        className={`shrink-0 text-current/50 transition-transform ${openDropdown === "workflow" ? "rotate-180" : ""}`}
+                      />
+                    )}
                   </button>
                   {workflowControlState.kind === "menu" && openDropdown === "workflow" && (
                     <PromptPopover
-                      className={groupedConfiguration ? "w-[300px] max-w-[calc(100vw-32px)]" : "min-w-[210px]"}
-                      fitViewport={Boolean(groupedConfiguration)}
-                      solid={Boolean(groupedConfiguration)}
-                      style={{ maxHeight: groupedConfiguration ? "65vh" : "55vh" }}
+                      positionClassName="absolute bottom-full left-0 z-50 mb-2"
+                      className="w-full !rounded-lg !p-1.5"
+                      fitViewport
+                      solid
+                      style={{ maxHeight: "min(60vh, 360px)" }}
                       onClick={(event) => event.stopPropagation()}
                     >
-                      <PromptPopoverHeader>{copy.dropdowns.source}</PromptPopoverHeader>
                       <div
                         ref={workflowMenuRef}
                         id={workflowMenuId}
                         role="menu"
                         aria-labelledby={workflowControlId}
                         onKeyDown={handleWorkflowMenuKeyDown}
-                        className="flex flex-col gap-1"
+                        className="flex max-h-[min(58vh,340px)] flex-col gap-1 overflow-y-auto custom-scrollbar"
                       >
-                        {(groupedConfiguration ? groupedModes : workflowFamily.workflows).map((workflow) => (
-                          <PromptMenuItem
-                            key={workflow.id || "text"}
-                            selected={selectedWorkflowId === workflow.id}
-                            disabled={workflow.disabled}
-                            wrapDescription={Boolean(groupedConfiguration)}
-                            description={groupedConfiguration && (
-                              <>
-                                {workflow.description}
-                                {workflow.adjustmentDescription && (
-                                  <span className="mt-1 block text-amber-200/85">{workflow.adjustmentDescription}</span>
+                        {(groupedConfiguration ? groupedModes : workflowFamily.workflows).map((workflow) => {
+                          const isSelected = selectedWorkflowId === workflow.id;
+                          return (
+                            <button
+                              key={workflow.id || "text"}
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={isSelected}
+                              disabled={workflow.disabled}
+                              className={`flex min-h-9 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs transition disabled:cursor-not-allowed disabled:opacity-40 ${isSelected ? "bg-[#edff52]/10 text-[#edff52] light:!bg-[#718400]/[0.08] light:!text-[#718400]" : "text-white/75 hover:bg-white/[0.06] hover:text-white light:!text-zinc-700 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"}`}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                if (workflow.id === null) clearWorkflow();
+                                else handleWorkflowSelect(workflow.id);
+                                closeWorkflowMenu(true);
+                              }}
+                            >
+                              <span className="min-w-0">
+                                <span className="block truncate">{workflow.label}</span>
+                                {groupedConfiguration && (workflow.description || workflow.adjustmentDescription) && (
+                                  <span className="mt-0.5 block whitespace-normal text-[10px] leading-relaxed text-white/45 light:!text-zinc-500">
+                                    {workflow.description}
+                                    {workflow.adjustmentDescription && (
+                                      <span className="block text-[#edff52]/75 light:!text-[#718400]">{workflow.adjustmentDescription}</span>
+                                    )}
+                                  </span>
                                 )}
-                              </>
-                            )}
-                            className="disabled:opacity-40 disabled:cursor-not-allowed"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              if (workflow.id === null) clearWorkflow();
-                              else handleWorkflowSelect(workflow.id);
-                              closeWorkflowMenu(true);
-                            }}
-                          >
-                            {workflow.label}
-                          </PromptMenuItem>
-                        ))}
+                              </span>
+                            </button>
+                          );
+                        })}
                         {!groupedConfiguration && selectedWorkflow && workflowFamily?.hasBase && (
-                          <div className="mt-2 border-t border-white/[0.05] pt-2">
+                          <div className="mt-1 border-t border-white/[0.06] pt-1 light:!border-zinc-200">
                             <button
                               type="button"
                               role="menuitemradio"
@@ -3098,22 +3592,9 @@ export default function VideoStudio({
                                 clearWorkflow();
                                 closeWorkflowMenu(true);
                               }}
-                              className="flex min-h-9 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-[11px] font-semibold text-white/40 transition-colors hover:bg-white/[0.04] hover:text-white/70 focus:outline-none focus-visible:bg-white/[0.04] focus-visible:text-white/70"
+                              className="flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-white/55 transition hover:bg-white/[0.06] hover:text-white focus:outline-none focus-visible:bg-white/[0.06] focus-visible:text-white light:!text-zinc-600 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"
                             >
-                              <svg
-                                width="13"
-                                height="13"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                              >
-                                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                                <path d="M3 3v5h5" />
-                              </svg>
+                              <FiRotateCcw size={13} aria-hidden="true" />
                               <span>{copy.dropdowns.baseGeneration}</span>
                             </button>
                           </div>
@@ -3124,280 +3605,395 @@ export default function VideoStudio({
                 </div>
               )}
 
-              <VideoOptionControl
-                label={groupCopy.speed}
-                field={groupedSpeed}
-                open={openDropdown === "generation-speed"}
-                onToggle={toggleDropdown("generation-speed")}
-                onSelect={(option) => {
-                  handleGroupedOptionChange("speed", option.value);
-                  setOpenDropdown(null);
-                }}
-                copy={groupCopy}
-              />
-
-              {groupedConfiguration ? (
-                <VideoSettingsControl
-                  profile={groupedProfile}
-                  onDefaultResolution={groupedConfiguration.profile === "legacy" && groupedConfiguration.resolution !== "default"
-                    ? () => handleGroupedOptionChange("resolution", "default") : undefined}
-                  qualities={commonOptions.qualities}
-                  quality={selectedQuality}
-                  onProfileChange={(value) => handleGroupedOptionChange("profile", value)}
-                  onQualityChange={setSelectedQuality}
-                  inputs={supplementalInputs}
-                  values={modelParameterValues}
-                  onChange={handleModelParameterChange}
-                  open={openDropdown === "parameters"}
-                  onToggle={toggleDropdown("parameters")}
-                  copy={groupCopy}
-                />
-              ) : (
-                <ModelParameterControls
-                  inputs={supplementalInputs}
-                  values={modelParameterValues}
-                  onChange={handleModelParameterChange}
-                  open={openDropdown === "parameters"}
-                  onToggle={toggleDropdown("parameters")}
-                />
+          </PromptControls>
+            </div>
+          </section>
+          <div className="flex flex-col gap-3">
+            {/* Prompt textarea */}
+            <div className="flex flex-col gap-1.5">
+              {!promptDisabled && (
+                <>
+                  <label htmlFor="video-studio-prompt" className="text-xs font-medium text-white/65">
+                    {copy.workspace.promptLabel}{currentModelObj?.promptRequired ? <span className="ml-1 text-[#edff52]">*</span> : null}
+                  </label>
+                  <PromptTextarea
+                    id="video-studio-prompt"
+                    ref={textareaRef}
+                    value={prompt}
+                    onChange={handlePromptInput}
+                    placeholder={promptPlaceholder}
+                    disabled={promptDisabled}
+                    rows={4}
+                    className={`!min-h-[112px] !max-h-56 !resize-y !rounded-lg !border !border-solid !px-3 !py-2.5 !text-xs !leading-5 placeholder:!text-white/35 focus:!border-[#edff52]/60 light:!text-zinc-900 light:placeholder:!text-zinc-400 ${
+                      validationError && !prompt.trim() && (currentModelObj?.promptRequired || (!imageMode && !v2vMode && !selectedWorkflowId))
+                        ? "!border-red-400/70 !bg-red-500/[0.06] light:!border-red-500 light:!bg-red-50"
+                        : "!border-white/10 !bg-[#0d0d0e] light:!border-zinc-200 light:!bg-zinc-50"
+                    }`}
+                  />
+                </>
               )}
+            </div>
 
-              {/* Aspect ratio btn */}
-              {showAr && (
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={toggleDropdown("ar")}
-                    className={promptControlClassName({
-                      active: openDropdown === "ar",
-                    })}
-                  >
-                    <PromptAspectRatioIcon />
-                    <span className={PROMPT_CONTROL_LABEL_CLASS}>
-                      {getVideoAspectRatioLabel(selectedAr, groupCopy)}
-                    </span>
-                  </button>
-                  {openDropdown === "ar" && (
-                    <PromptPopover
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <PromptPopoverHeader>
-                        {copy.dropdowns.aspectRatio}
-                      </PromptPopoverHeader>
-                      {aspectRatioHelp && (
-                        <p className="px-3 pb-2 text-[11px] text-white/45">{aspectRatioHelp}</p>
+            {hasReferenceMedia && (
+              <section className="flex flex-col gap-3" aria-label={copy.workspace.referenceMedia}>
+                <h3 className="text-xs font-medium text-white/55">{copy.workspace.referenceMedia}</h3>
+
+                {hasUploadedReferenceMedia && (
+                  <div className="flex flex-col gap-2">
+                    <h4 className="text-[11px] font-medium text-white/45">{copy.workspace.uploadedMedia}</h4>
+                    <div className="grid grid-cols-[repeat(auto-fit,minmax(136px,1fr))] items-start gap-2.5">
+                      {uploadedReferenceCards}
+                    </div>
+                  </div>
+                )}
+
+                {hasReferenceMediaUploadInputs && (
+                  <div className="flex flex-col gap-2">
+                    <h4 className="text-[11px] font-medium text-white/45">{copy.workspace.addMedia}</h4>
+                    <div className="grid grid-cols-[repeat(auto-fit,minmax(136px,1fr))] items-start gap-2.5">
+                      {referenceUploadCards}
+                    </div>
+                    {canPickImage && (
+                      <UploadedMediaDropdown
+                        label={locale === "zh" ? "已上传图片" : "Uploaded images"}
+                        type="image"
+                        items={libraryImages}
+                        isSelected={(item) =>
+                          selectedWorkflowId
+                            ? workflowMediaSlots.some(
+                                (slot) =>
+                                  slot.mediaType === "image" &&
+                                  (activeWorkflowMediaDraft?.[slot.id] || []).includes(item.url),
+                              )
+                            : uploadedImageUrls.includes(item.url) ||
+                              uploadedEndImageUrl === item.url
+                        }
+                        onSelect={(item) => handleSelectLibraryMedia("image", item.url)}
+                        onDelete={(item) => deleteMedia("images", item.url)}
+                        defaultName={copy.media.image || "Image"}
+                        closeOnSelect={imageUploadLimit <= 1}
+                      />
+                    )}
+                    {canPickVideo && (
+                      <UploadedMediaDropdown
+                        label={locale === "zh" ? "已上传视频" : "Uploaded videos"}
+                        type="video"
+                        items={libraryVideos}
+                        isSelected={(item) => uploadedVideoUrls.includes(item.url)}
+                        onSelect={(item) => handleSelectLibraryMedia("video", item.url)}
+                        onDelete={(item) => deleteMedia("videos", item.url)}
+                        defaultName={copy.media.video || "Video"}
+                        closeOnSelect
+                      />
+                    )}
+                    {canPickAudio && (
+                      <UploadedMediaDropdown
+                        label={locale === "zh" ? "已上传音频" : "Uploaded audio"}
+                        type="audio"
+                        items={libraryAudios}
+                        isSelected={(item) => uploadedAudioUrls.includes(item.url)}
+                        onSelect={(item) => handleSelectLibraryMedia("audio", item.url)}
+                        onDelete={(item) => deleteMedia("audio", item.url)}
+                        defaultName={copy.media.audio || "Audio"}
+                        closeOnSelect
+                      />
+                    )}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {hasAdditionalVideoParameters && (
+              <section ref={parameterDropdownRef} className="flex flex-col gap-2.5">
+                <div className="flex flex-col gap-3">
+                  {groupedSpeed && (
+                    <VideoOptionControl
+                      label={groupCopy.speed}
+                      field={groupedSpeed}
+                      open={openDropdown === "generation-speed"}
+                      onToggle={toggleDropdown("generation-speed")}
+                      onSelect={(option) => {
+                        handleGroupedOptionChange("speed", option.value);
+                        setOpenDropdown(null);
+                      }}
+                      copy={groupCopy}
+                    />
+                  )}
+
+                  {groupedConfiguration ? (
+                    <VideoSettingsControl
+                      profile={groupedProfile}
+                      qualities={commonOptions.qualities}
+                      quality={selectedQuality}
+                      onProfileChange={(value) => handleGroupedOptionChange("profile", value)}
+                      onQualityChange={setSelectedQuality}
+                      inputs={supplementalNonToggleInputs}
+                      values={modelParameterValues}
+                      onChange={handleModelParameterChange}
+                      openProfile={openDropdown === "profile"}
+                      onToggleProfile={toggleDropdown("profile")}
+                      openQuality={openDropdown === "quality"}
+                      onToggleQuality={toggleDropdown("quality")}
+                      copy={groupCopy}
+                    />
+                  ) : (
+                    <ModelParameterControls
+                      inline
+                      inputs={supplementalNonToggleInputs}
+                      values={modelParameterValues}
+                      onChange={handleModelParameterChange}
+                    />
+                  )}
+
+                  {!groupedConfiguration && commonOptions.qualities.length > 0 && (
+                    <VideoOptionControl
+                      label={copy.modelControls.quality}
+                      field={{
+                        key: "quality",
+                        value: selectedQuality,
+                        options: commonOptions.qualities.map((value) => ({ value, label: String(value) })),
+                      }}
+                      open={openDropdown === "quality"}
+                      onToggle={toggleDropdown("quality")}
+                      onSelect={(option) => {
+                        setSelectedQuality(option.value);
+                        setOpenDropdown(null);
+                      }}
+                      copy={groupCopy}
+                    />
+                  )}
+
+                  {commonOptions.aspectRatios.length > 0 && (
+                    <VideoOptionControl
+                      label={copy.dropdowns.aspectRatio}
+                      hint={aspectRatioHelp}
+                      field={{
+                        key: "aspect_ratio",
+                        value: selectedAr,
+                        options: commonOptions.aspectRatios.map((value) => ({
+                          value,
+                          label: getVideoAspectRatioLabel(value, groupCopy),
+                        })),
+                      }}
+                      open={openDropdown === "ar"}
+                      onToggle={toggleDropdown("ar")}
+                      onSelect={(option) => {
+                        setSelectedAr(option.value);
+                        setOpenDropdown(null);
+                      }}
+                      copy={groupCopy}
+                    />
+                  )}
+
+                  {showEffect && (
+                    <VideoOptionControl
+                      label={copy.dropdowns.effectType}
+                      field={{
+                        key: "effect",
+                        value: selectedEffect,
+                        options: getEffectsForI2VModel(selectedModel).map((value) => ({ value, label: value })),
+                      }}
+                      open={openDropdown === "effect"}
+                      onToggle={toggleDropdown("effect")}
+                      onSelect={(option) => {
+                        setSelectedEffect(option.value);
+                        setOpenDropdown(null);
+                      }}
+                      copy={groupCopy}
+                    />
+                  )}
+
+                  {commonOptions.durations.length > 0 && (
+                    <VideoOptionControl
+                      label={selectedWorkflowId === "extend_uploaded_video" ? groupCopy.extensionDuration : copy.dropdowns.duration}
+                      field={{
+                        key: "duration",
+                        value: selectedDuration,
+                        options: commonOptions.durations.map((value) => ({ value, label: getVideoDurationLabel(value, groupCopy) })),
+                      }}
+                      open={openDropdown === "duration"}
+                      onToggle={toggleDropdown("duration")}
+                      onSelect={(option) => {
+                        setSelectedDuration(option.value);
+                        setOpenDropdown(null);
+                      }}
+                      copy={groupCopy}
+                    />
+                  )}
+
+                  {(groupedConfiguration ? Boolean(groupedResolution?.options.length || groupedResolution?.label) : commonOptions.resolutions.length > 0) && (
+                    <div className="flex min-w-0 flex-col gap-2">
+                      <VideoOptionControl
+                        label={copy.dropdowns.resolution}
+                        field={groupedConfiguration ? groupedResolution : {
+                          key: "resolution",
+                          value: selectedResolution,
+                          options: commonOptions.resolutions.map((value) => ({ value, label: String(value) })),
+                        }}
+                        open={openDropdown === "resolution"}
+                        onToggle={toggleDropdown("resolution")}
+                        onSelect={groupedConfiguration ? handleGroupedResolutionChange : (option) => {
+                          setSelectedResolution(option.value);
+                          setOpenDropdown(null);
+                        }}
+                        copy={groupCopy}
+                      />
+                      {groupedConfiguration && groupedConfiguration.profile === "legacy" && groupedConfiguration.resolution !== "default" && (
+                        <button type="button" onClick={() => handleGroupedOptionChange("resolution", "default")} className="self-start text-[11px] text-white/50 underline-offset-2 transition hover:text-white hover:underline light:!text-zinc-500 light:hover:!text-zinc-900">
+                          {groupCopy.restoreDefaultResolution}
+                        </button>
                       )}
-                      <PromptMenuList>
-                        {(groupedConfiguration ? commonOptions.aspectRatios : getCurrentAspectRatios(selectedModel)).map((r) => (
-                          <PromptMenuItem
-                            key={r}
-                            selected={selectedAr === r}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedAr(r);
-                              setOpenDropdown(null);
-                            }}
-                          >
-                            {getVideoAspectRatioLabel(r, groupCopy)}
-                          </PromptMenuItem>
-                        ))}
-                      </PromptMenuList>
-                    </PromptPopover>
+                    </div>
+                  )}
+
+                  {supplementalToggleInputs.length > 0 && (
+                    <ModelParameterControls
+                      inline
+                      inputs={supplementalToggleInputs}
+                      values={modelParameterValues}
+                      onChange={handleModelParameterChange}
+                    />
+                  )}
+
+                  {supplementalAdvancedInputs.length > 0 && (
+                    <ModelParameterControls
+                      inline
+                      inputs={supplementalAdvancedInputs}
+                      values={modelParameterValues}
+                      onChange={handleModelParameterChange}
+                      advancedKeys={["seed"]}
+                      advancedLabel={(groupedConfiguration ? groupCopy.advanced : null) || copy.modelControls.advanced || "Advanced"}
+                    />
+                  )}
+
+                  {canUploadImageReference && (
+                    <div className="flex min-w-0 flex-col justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setIsDrawModalOpen(true)}
+                        className="flex h-11 w-full items-center justify-center rounded-lg border border-white/10 bg-[#111] px-3 text-xs font-medium text-white/70 transition hover:border-white/20 hover:text-white light:!border-zinc-200 light:!bg-white light:!text-zinc-700 light:hover:!border-zinc-300 light:hover:!text-zinc-900"
+                      >
+                        {copy.controls.draw}
+                      </button>
+                    </div>
                   )}
                 </div>
-              )}
+              </section>
+            )}
 
-              {/* Effect btn */}
-              {showEffect && (
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={toggleDropdown("effect")}
-                    className={promptControlClassName({
-                      active: openDropdown === "effect",
-                    })}
-                  >
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      className="opacity-40 text-white"
-                    >
-                      <path d="M5 3l14 9-14 9V3z" />
-                    </svg>
-                    <span className={`${PROMPT_CONTROL_LABEL_CLASS} max-w-[140px] truncate`}>
-                      {selectedEffect || copy.dropdowns.effect}
-                    </span>
-                  </button>
-                  {openDropdown === "effect" && (
-                    <PromptPopover
-                      onClick={(e) => e.stopPropagation()}
-                      className="min-w-[200px]"
-                    >
-                      <PromptPopoverHeader>
-                        {copy.dropdowns.effectType}
-                      </PromptPopoverHeader>
-                      <PromptMenuList>
-                        {getEffectsForI2VModel(selectedModel).map((eff) => (
-                          <PromptMenuItem
-                            key={eff}
-                            selected={selectedEffect === eff}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedEffect(eff);
-                              setOpenDropdown(null);
-                            }}
-                          >
-                            {eff}
-                          </PromptMenuItem>
-                        ))}
-                      </PromptMenuList>
-                    </PromptPopover>
-                  )}
+          </div>
+
+          {/* Extend banner */}
+          {continuationConfig ? (
+            <div className="mx-3 rounded-lg border border-primary/10 bg-primary/5 px-3 py-2">
+              {selectedVeoSource ? (
+                <div className="flex min-w-0 flex-col gap-1.5 text-xs text-white/70">
+                  <span className="font-medium">
+                    {selectedVeoTool ? copy.veo.sourceVideo : continuationConfig.sourceLabel}
+                  </span>
+                  <div className="relative">
+                    <button type="button" aria-haspopup="menu" aria-expanded={openDropdown === "veo-source"} onClick={toggleDropdown("veo-source")} className={`${promptControlClassName({ active: openDropdown === "veo-source", className: "w-full justify-between rounded-lg" })}`}>
+                      <span className="min-w-0 truncate text-left">
+                        {selectedVeoSource.prompt || (selectedVeoTool ? copy.veo.tools : selectedVeoSource.model)}
+                      </span>
+                      <PromptChevronIcon />
+                    </button>
+                    {openDropdown === "veo-source" && (
+                      <PromptPopover fitViewport solid className="w-[min(360px,calc(100vw-2rem))] max-h-56" onClick={(event) => event.stopPropagation()}>
+                        <PromptPopoverHeader>
+                          {selectedVeoTool ? copy.veo.sourceVideo : continuationConfig.sourceLabel}
+                        </PromptPopoverHeader>
+                        <PromptMenuList>
+                          {veoSources.map((entry, index) => (
+                            <PromptMenuItem key={entry.requestId} selected={entry.requestId === selectedVeoSource.requestId} wrapDescription description={entry.prompt || entry.model} onClick={() => { setSelectedVeoSourceId(entry.requestId); setOpenDropdown(null); }}>
+                              {`${index + 1}. ${entry.prompt || entry.model || "Source video"}`}
+                            </PromptMenuItem>
+                          ))}
+                        </PromptMenuList>
+                      </PromptPopover>
+                    )}
+                  </div>
                 </div>
+              ) : (
+                <p className="text-xs text-white/60">
+                  {selectedVeoTool ? copy.veo.sourceHelp[selectedVeoTool.key] : continuationConfig.emptySourceMessage}
+                </p>
               )}
+            </div>
+          ) : isExtendMode && (
+            <div className="flex items-center gap-2 px-3 py-1.5 mx-3 bg-primary/5 border border-primary/10 rounded-lg text-[10px] text-primary/80 font-medium tracking-tight">
+              <FiArrowRight size={13} aria-hidden="true" />
+              <span>{hasContinuationSource
+                ? copy.extend.continuingGeneration.replace('{family}', selectedFamily.name)
+                : copy.errors.noContinuationSource.replace("{family}", selectedFamily.name)}</span>
+            </div>
+          )}
 
-              {/* Duration btn */}
-              {groupedConfiguration && (
-                <VideoOptionControl
-                  label={selectedWorkflowId === "extend_uploaded_video" ? groupCopy.extensionDuration : copy.dropdowns.duration}
-                  field={{
-                    key: "duration",
-                    value: selectedDuration,
-                    options: commonOptions.durations.map((value) => ({ value, label: getVideoDurationLabel(value, groupCopy) })),
-                  }}
-                  icon={<PromptDurationIcon />}
-                  open={openDropdown === "duration"}
-                  onToggle={toggleDropdown("duration")}
-                  onSelect={(option) => {
-                    setSelectedDuration(option.value);
-                    setOpenDropdown(null);
-                  }}
-                  copy={groupCopy}
-                />
-              )}
-              {!groupedConfiguration && showDuration && (
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={toggleDropdown("duration")}
-                    className={promptControlClassName({
-                      active: openDropdown === "duration",
-                    })}
-                  >
-                    <PromptDurationIcon />
-                    <span className={PROMPT_CONTROL_LABEL_CLASS}>
-                      {selectedDuration}s
-                    </span>
-                  </button>
-                  {openDropdown === "duration" && (
-                    <PromptPopover
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <PromptPopoverHeader>
-                        {copy.dropdowns.duration}
-                      </PromptPopoverHeader>
-                      <PromptMenuList>
-                        {getCurrentDurations(selectedModel).map((d) => (
-                          <PromptMenuItem
-                            key={d}
-                            selected={selectedDuration === d}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedDuration(d);
-                              setOpenDropdown(null);
-                            }}
-                          >
-                            {d}s
-                          </PromptMenuItem>
-                        ))}
-                      </PromptMenuList>
-                    </PromptPopover>
-                  )}
-                </div>
-              )}
+          {groupedConfiguration && selectedVariant.model.aspectRatioMode === "inherited" && (
+            <p className="px-2 text-[10px] text-white/40">{groupCopy.inheritedFormat}</p>
+          )}
+          {groupedConfiguration && selectedWorkflowId === "extend_uploaded_video" && groupedResolution.options.length === 0 && (
+            <p className="px-2 text-[10px] text-white/40">{groupCopy.inheritedVideoResolution}</p>
+          )}
+          {groupedResolution?.label && (
+            <p className="px-2 text-[10px] text-white/40">{groupCopy.resolutionUnknown}</p>
+          )}
 
-              {/* Resolution btn */}
-              <VideoOptionControl
-                label={copy.dropdowns.resolution}
-                field={groupedResolution}
-                icon={<PromptQualityIcon />}
-                open={openDropdown === "resolution"}
-                onToggle={toggleDropdown("resolution")}
-                onSelect={handleGroupedResolutionChange}
-                copy={groupCopy}
-              />
-              {!groupedConfiguration && showResolution && (
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={toggleDropdown("resolution")}
-                    className={promptControlClassName({
-                      active: openDropdown === "resolution",
-                    })}
-                  >
-                    <PromptQualityIcon />
-                    <span className={PROMPT_CONTROL_LABEL_CLASS}>
-                      {selectedResolution || "720p"}
-                    </span>
-                  </button>
-                  {openDropdown === "resolution" && (
-                    <PromptPopover
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <PromptPopoverHeader>
-                        {copy.dropdowns.resolution}
-                      </PromptPopoverHeader>
-                      <PromptMenuList>
-                        {getCurrentResolutions(selectedModel).map((r) => (
-                          <PromptMenuItem
-                            key={r}
-                            selected={selectedResolution === r}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedResolution(r);
-                              setOpenDropdown(null);
-                            }}
-                          >
-                            {r}
-                          </PromptMenuItem>
-                        ))}
-                      </PromptMenuList>
-                    </PromptPopover>
-                  )}
-                </div>
-              )}
 
-              {canUploadImageReference && (
+          </div>
+
+          {openDropdown === "model" && (
+            <PromptPopover
+              ref={modelPickerRef}
+              role="dialog"
+              aria-label={copy.dropdowns.model}
+              onClick={(event) => event.stopPropagation()}
+              positionClassName="fixed inset-x-0 top-[112px] bottom-[77px] z-[80] xl:absolute xl:inset-x-0 xl:top-12 xl:bottom-[77px] xl:z-50"
+              className="!flex !min-h-0 !w-auto !max-w-none !max-h-none !flex-col !overflow-hidden !rounded-none !p-4 !shadow-none !backdrop-blur-none !bg-[#0c0c0f] light:!bg-white xl:!w-full"
+              solid
+            >
+              <PromptPopoverHeader className="flex items-center justify-between">
+                <span>{copy.dropdowns.model}</span>
                 <button
                   type="button"
-                  className={promptControlClassName()}
-                  onClick={() => setIsDrawModalOpen(true)}
+                  aria-label="Close model picker"
+                  onClick={() => setOpenDropdown(null)}
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white/55 transition hover:bg-white/5 hover:text-white light:!text-zinc-500 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"
                 >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    className="opacity-40 text-white group-hover:text-[#22d3ee] transition-colors"
-                  >
-                    <path d="M12 20h9" />
-                    <path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
-                  </svg>
-                  <span className={PROMPT_CONTROL_LABEL_CLASS}>{copy.controls.draw}</span>
+                  <FiX size={15} aria-hidden="true" />
                 </button>
-              )}
-            </PromptControls>
+              </PromptPopoverHeader>
+              <ModelDropdown
+                selectedModel={selectedModel}
+                onSelect={handleModelSelect}
+                onClose={() => setOpenDropdown(null)}
+                copy={copy}
+              />
+            </PromptPopover>
+          )}
 
             {/* Generate button */}
-            <PromptAction
+          <div className="shrink-0 border-t border-white/[0.08] bg-[#101011] p-4 light:!border-zinc-200 light:!bg-white">
+          {validationError && (
+            <div
+              role="alert"
+              className="mb-3 flex items-start justify-between gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300 light:!text-red-700"
+            >
+              <span className="min-w-0 flex-1 break-words">{validationError}</span>
+              <button
+                type="button"
+                onClick={() => setValidationError(null)}
+                aria-label="Close"
+                className="shrink-0 opacity-70 hover:opacity-100"
+              >
+                <FiX size={14} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+          <PromptAction
+              className="!h-11 !w-full !transform-none !rounded-lg !border-0 !bg-[#edff52] !px-4 !text-sm !font-medium !text-black !shadow-none hover:!brightness-95 hover:!scale-100 active:!scale-100"
               onClick={handleGenerate}
-              disabled={generating || mediaUploading || (selectedTool?.group === "continueGenerated" && !hasContinuationSource) || (selectedVeoTool && !selectedVeoSource)}
+              disabled={generating || mediaUploading || (selectedTool?.group === "continueGenerated" && !hasContinuationSource) || (Boolean(continuationConfig) && !selectedVeoSource)}
             >
               {generating ? (
                 <>
@@ -3409,11 +4005,12 @@ export default function VideoStudio({
               ) : (
                 <>
                   <span>{copy.controls.generate}</span>
+                  <GenerationCost {...buildCostRequest()} />
                 </>
               )}
             </PromptAction>
-          </PromptFooter>
-      </PromptComposer>
+          </div>
+      </aside>
 
       {/* ── FULLSCREEN VIDEO MODAL ── */}
       {fullscreenUrl && (
@@ -3429,10 +4026,7 @@ export default function VideoStudio({
               setFullscreenUrl(null);
             }}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <FiX size={24} aria-hidden="true" />
           </button>
           <video 
             src={fullscreenUrl} 
@@ -3452,7 +4046,7 @@ export default function VideoStudio({
         batchSize={1}
         onAddHistoryItem={handleDrawReference}
       />
-      <Toaster position="top-right" containerStyle={{ zIndex: 99999 }} toastOptions={{ duration: 5000, style: { background: '#18181b', color: '#ffffff', border: '1px solid rgba(255,255,255,0.15)', fontSize: '13px', borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.6)', maxWidth: '440px', wordBreak: 'break-word', whiteSpace: 'pre-wrap', padding: '12px 16px' } }} />
+      <Toaster toasterId="video-studio" position="top-right" containerStyle={{ zIndex: 99999 }} toastOptions={{ duration: 5000, style: { background: '#18181b', color: '#ffffff', border: '1px solid rgba(255,255,255,0.15)', fontSize: '13px', borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.6)', maxWidth: '440px', wordBreak: 'break-word', whiteSpace: 'pre-wrap', padding: '12px 16px' } }} />
     </div>
   );
 }

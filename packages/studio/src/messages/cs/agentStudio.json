@@ -1,0 +1,57 @@
+{
+  "tabs": {
+    "templates": "Šablony",
+    "my-agents": "Moji agenti",
+    "my-chats": "Moje chaty"
+  },
+  "headings": {
+    "agents": "Agenti",
+    "createAgent": "Vytvořit agenta"
+  },
+  "buttons": {
+    "back": "Agenti",
+    "create": "Vytvořit",
+    "createAgentSubmit": "Vytvořit agenta",
+    "creating": "Vytváření...",
+    "send": "Odeslat",
+    "retry": "Zkusit znovu",
+    "browseTemplates": "Procházet šablony"
+  },
+  "labels": {
+    "name": "Název",
+    "description": "Popis",
+    "systemPrompt": "Systémový pokyn",
+    "welcomeMessage": "Uvítací zpráva (nepovinné)"
+  },
+  "placeholders": {
+    "name": "např. Caption Crafter Pro",
+    "description": "S čím vám tento agent pomůže?",
+    "systemPrompt": "Jste užitečný asistent, který...",
+    "welcomeMessage": "Dobrý den! Jak vám dnes mohu pomoci?",
+    "chatInput": "Napište tomuto agentovi..."
+  },
+  "empty": {
+    "noChats": "Zatím žádné chaty",
+    "noAgents": "Nebyli nalezeni žádní agenti"
+  },
+  "errors": {
+    "loadFailed": "Načtení se nezdařilo.",
+    "loadAgentFailed": "Agenta se nepodařilo načíst",
+    "sendFailed": "Zprávu se nepodařilo odeslat",
+    "createFailed": "Agenta se nepodařilo vytvořit"
+  },
+  "card": {
+    "defaultCategory": "AI asistent",
+    "unnamedAgent": "Agent bez názvu",
+    "byPrefix": "Autor:",
+    "unknownAgent": "Neznámý agent",
+    "newChat": "Nový chat",
+    "msgsSuffix": "zpráv"
+  },
+  "time": {
+    "justNow": "právě teď",
+    "minutesAgo": "před {n} min",
+    "hoursAgo": "před {n} h",
+    "daysAgo": "před {n} d"
+  }
+}

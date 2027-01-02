@@ -7,6 +7,7 @@ function respond(status, body) {
         ok: status >= 200 && status < 300,
         status,
         json: async () => body,
+        text: async () => JSON.stringify(body),
     };
 }
 
@@ -51,6 +52,26 @@ test('5xx responses and network errors are retried until the run completes', asy
     const result = await poll(async () => script[calls++]());
     assert.equal(calls, 4);
     assert.deepEqual(result.outputs, ['x']);
+});
+
+test('a rate-limited poll keeps waiting for the run', async () => {
+    const script = [respond(429, {}), respond(200, { status: 'completed' })];
+    let calls = 0;
+    await poll(async () => script[calls++]);
+    assert.equal(calls, 2);
+});
+
+test('an auth failure notifies the host and carries the status', async () => {
+    const seen = [];
+    await assert.rejects(
+        pollForWorkflowResult({
+            baseUrl: '/api', runId: 'run-1', apiKey: 'key', interval: 0,
+            fetchImpl: async () => respond(401, { detail: 'bad key' }),
+            onAuthRequired: (status) => seen.push(status),
+        }),
+        (error) => error.status === 401 && /bad key/.test(error.message)
+    );
+    assert.deepEqual(seen, [401]);
 });
 
 test('polls the workflow outputs endpoint with the api key', async () => {

@@ -8,8 +8,8 @@
 **Community:** Join [Discord](https://discord.com/invite/zpnuBRXhKg) for discussions and support
 
 
-<p align="center"><a href="https://youtu.be/lHqOBts0HEo"><img src="https://i.ytimg.com/vi/lHqOBts0HEo/maxresdefault.jpg" width="720"></a></p>
-<p align="center"><a href="https://youtu.be/lHqOBts0HEo"><b>▶ Watch: Seedance 3.0 Uncensored (Spicy) API : No restrictions, Real Faces </b></a></p>
+<p align="center"><a href="https://youtu.be/kVqv9pU-5MY"><img src="https://i.ytimg.com/vi/kVqv9pU-5MY/maxresdefault.jpg" width="720"></a></p>
+<p align="center"><a href="https://youtu.be/kVqv9pU-5MY"><b>▶ Watch: How to access Grok 5 API Tutorial: Beta Access, 576K Context & Setup Guide </b></a></p>
 
 <p align="center">
   <a href="https://github.com/Anil-matcha/awesome-generative-ai-apps">
@@ -302,7 +302,7 @@ A healthy run on Apple Silicon prints `total params memory size = 1969.78MB (VRA
 
 ## ✨ Features
 
-- **Image Studio** — Generate images from text prompts (50+ text-to-image models) or transform existing images (55+ image-to-image models). Switches model set automatically based on whether a reference image is provided. Quality and resolution controls visible for models that support them.
+- **Image Studio** — Generate images from text prompts (50+ text-to-image models) or transform existing images (55+ image-to-image models). Switches model set automatically based on whether a reference image is provided. Quality and resolution controls visible for models that support them. In the web app, Params hides Width and Height when the aspect ratio sets both values.
 - **Local Inference** — Two engines: **sd.cpp** (bundled, runs on Mac/Win/Linux with Metal/CUDA/Vulkan/ROCm) for SD 1.5, SDXL, and Z-Image; and **Wan2GP** (your own install — local folder or remote MCP server) for Flux, Qwen-Image, and video models in Video Studio (Wan 2.1/2.2, Hunyuan, LTX-2). Configure both in Settings → Local Models.
 - **Multi-Image Input** — Upload up to 14 reference images for compatible edit models (Nano Banana 2 Edit, Flux Kontext Dev, GPT-4o Edit, and more). Multi-select picker with order badges, batch upload, and a "Use Selected" confirmation flow.
 - **Video Studio** — Generate videos from text prompts (40+ text-to-video models) or animate a start-frame image (60+ image-to-video models). Same intelligent mode switching as Image Studio.
@@ -503,12 +503,57 @@ You'll be prompted to enter your Muapi API key on first use (skip the key if you
 
 > **Troubleshooting — `Couldn't find a 'pages' directory`**: this means Next.js can't see the `app/` folder. Confirm you're running `npm run dev` from the repo root (the directory that contains `app/`, `package.json`, and `next.config.mjs`), and that you cloned with submodules. Re-run `npm run setup` if `packages/Vibe-Workflow` or `packages/agents` are empty.
 
+### Using the Makefile
+
+If you have `make` (included on macOS and most Linux distributions), the `Makefile` in the repo root gives short commands for everything in this section. Each target runs the matching npm script or Docker command, so the two are interchangeable. On Windows, use the npm commands.
+
+```bash
+make               # List all available targets
+make setup         # First-time setup: submodules + npm install + build workspace packages
+
+make electron-dev  # Desktop app (Electron + Vite) — recommended
+make dev           # Hosted web version (Next.js) → http://localhost:3000
+```
+
+Most targets run `npm install` first if `node_modules` is missing, but you still need `make setup` once to fetch the submodules and build the workspace packages.
+
+| Task | Make target | Same as |
+|---|---|---|
+| First-time setup | `make setup` | `npm run setup` |
+| Update submodules | `make submodules` | `git submodule update --init --recursive` |
+| Install dependencies | `make install` | `npm install` |
+| Build workspace packages | `make packages` | `npm run build:packages` |
+| Web dev server | `make dev` | `npm run dev` |
+| Production build / start | `make build` / `make start` | `npm run build` / `npm run start` |
+| Run tests | `make test` | `npm test` |
+| Lint | `make lint` | `npm run lint` |
+| Vite dev server / build | `make vite-dev` / `make vite-build` | `npm run vite:dev` / `npm run vite:build` |
+| Desktop app | `make electron-dev` | `npm run electron:dev` |
+| Desktop build (macOS / Windows / Linux / all) | `make electron-build` / `make electron-build-win` / `make electron-build-linux` / `make electron-build-all` | `npm run electron:build` / `:win` / `:linux` / `:all` |
+| Linux `.deb` package | `make deb` | `npm run package:linux:deb` |
+| Docker: build and start in background | `make docker-up` | `docker compose up --build -d` |
+| Docker: follow logs / stop | `make docker-logs` / `make docker-down` | `docker compose logs -f` / `docker compose down` |
+| Remove build output (`.next`, `dist`, `release`) | `make clean` | — |
+
+If your system has the older standalone Compose binary, override the command: `make docker-up COMPOSE=docker-compose`.
+
+If the Docker build hangs or times out at `npm install`, containers on your machine probably can't reach the internet; some VPNs block Docker's network, for example. Build with the host's network instead:
+
+```bash
+make docker-up DOCKER_NETWORK=host
+# without make: DOCKER_NETWORK=host docker compose up --build -d
+```
+
+This only affects the build. The running container still uses Docker's normal network, and the app's server calls the Muapi API from inside it, so generation won't work until containers can reach the internet.
+
 ### Production Build
 
 ```bash
 npm run build
 npm run start
 ```
+
+Or with make: `make build && make start`.
 
 ### Run with Docker
 
@@ -523,6 +568,8 @@ cd Open-Generative-AI
 
 docker compose up --build
 ```
+
+Or with make, which starts the container in the background: `make docker-up`, then `make docker-logs` to follow the logs and `make docker-down` to stop it.
 
 The app is then at http://localhost:3001. To use another port, change the first number under `ports` in `docker-compose.yml`.
 

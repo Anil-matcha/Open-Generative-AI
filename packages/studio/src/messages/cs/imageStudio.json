@@ -1,0 +1,162 @@
+{
+  "uploadButton": {
+    "faceLabel": "Obličej",
+    "referenceImageLabel": "Referenční obrázek",
+    "addUpToImages": "Přidat až {max} obrázků",
+    "singleSelectedTitle": "Vybrán 1 obrázek — kliknutím přidáte další (nejvýše {max})",
+    "multiSelectedTitle": "Vybráno {count} z {max} obrázků — kliknutím je můžete spravovat",
+    "tooLargeAlert": "Následující obrázky jsou příliš velké (maximum 10 MB): {names}",
+    "uploadFailedAlert": "Nahrání obrázku se nezdařilo: {message}",
+    "headerTitle": "Referenční obrázky",
+    "selectUpTo": "Vyberte až {max} obrázků",
+    "doneButton": "✓ Hotovo ({count})",
+    "uploadFilesButton": "Nahrát soubory",
+    "uploadNewButton": "Nahrát nové",
+    "emptyState": "Zatím nebyly nahrány žádné soubory",
+    "removeFromHistory": "Odebrat z historie",
+    "selectedCount": "Vybráno {count} z {max}",
+    "useSelected": "Použít vybrané",
+    "recentUploads": "Nedávno nahrané"
+  },
+  "upload": {
+    "uploadReference": "Nahrát referenční obrázek",
+    "uploadUpToReferenceImages": "Nahrajte až {count} referenčních obrázků",
+    "uploadSwapFace": "Nahrát obličej k výměně",
+    "dropOrChoose": "Klikněte nebo sem přetáhněte obrázek",
+    "uploadingProgress": "{title}: nahráno {progress} %"
+  },
+  "media": {
+    "image": "Obrázek",
+    "swapFace": "Výměna obličeje",
+    "removePrefix": "Odebrat"
+  },
+  "modelDropdown": {
+    "categoryAll": "Vše",
+    "categoryT2I": "Text na obrázek",
+    "categoryI2I": "Obrázek na obrázek",
+    "allProviders": "Všichni poskytovatelé",
+    "searchPlaceholder": "Hledat modely...",
+    "modelsSuffix": "modelů",
+    "noModelsFound": "Nebyly nalezeny žádné modely"
+  },
+  "gallery": {
+    "generatedImageAlt": "Vygenerovaný obrázek",
+    "download": "Stáhnout",
+    "delete": "Smazat",
+    "deleteConfirm": "Opravdu chcete tuto vygenerovanou položku smazat?",
+    "deleteFailed": "Položku se nepodařilo smazat",
+    "noPrompt": "Nebyl zadán žádný pokyn",
+    "modelFallback": "Image Studio"
+  },
+  "emptyState": {
+    "heading": "ZAČNĚTE TVOŘIT S",
+    "subtitle": "Popište scénu, postavu, náladu nebo styl — a sledujte, jak ožívá"
+  },
+  "promptBar": {
+    "placeholderMultiImage": "Vybráno {count} obrázků — popište požadovanou proměnu (nepovinné)",
+    "placeholderI2I": "Popište, jak chcete tento obrázek upravit (nepovinné)",
+    "placeholderT2I": "Popište obrázek, který chcete vytvořit",
+    "swapFaceLabel": "Výměna obličeje",
+    "effectFallback": "Efekt",
+    "drawButton": "Kreslit",
+    "generating": "Generuji...",
+    "generateButton": "Generovat"
+  },
+  "popovers": {
+    "model": "Model",
+    "mode": "Režim obrázku",
+    "aspectRatio": "Poměr stran",
+    "resolution": "Rozlišení",
+    "effectType": "Typ efektu",
+    "batchSize": "Počet obrázků"
+  },
+  "workspace": {
+    "title": "Image Studio",
+    "creatorModes": "Režimy tvorby obrázků",
+    "aiModels": "Modely AI",
+    "effects": "Efekty",
+    "layers": "Studio vrstev",
+    "cinema": "Filmové studio",
+    "aiInfluencer": "AI influencer",
+    "changeModel": "Změnit",
+    "tabs": "Pracovní plocha obrázků",
+    "history": "Historie",
+    "library": "Knihovna",
+    "howItWorks": "Jak to funguje",
+    "referenceMedia": "Referenční média",
+    "uploadedMedia": "Nahraná média",
+    "addMedia": "Přidat média",
+    "promptLabel": "Pokyn",
+    "historyTitle": "Historie generování",
+    "historyDescription": "Vaše vygenerované obrázky s možnostmi náhledu, stažení, kopírování a uložení.",
+    "libraryTitle": "Uložené obrázky",
+    "libraryDescription": "Obrázky uložené z historie generování.",
+    "resultCount": "{count} obrázků",
+    "searchImages": "Hledat v pokynech nebo modelech",
+    "allStatuses": "Vše",
+    "completedStatus": "Dokončeno",
+    "processingStatus": "Zpracovává se",
+    "failedStatus": "Nezdařilo se",
+    "showGrid": "Zobrazit mřížku",
+    "showList": "Zobrazit seznam",
+    "noHistoryMatches": "Žádné obrázky neodpovídají těmto filtrům.",
+    "noHistoryMatchesDescription": "Zkuste jiné hledání nebo filtr stavu.",
+    "clearFilters": "Vymazat filtry",
+    "startCreating": "Začít tvořit",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "saveToLibrary": "Uložit do knihovny",
+    "removeFromLibrary": "Odebrat z knihovny",
+    "historyEmptyTitle": "Zatím žádné obrázky",
+    "historyEmptyDescription": "Vygenerované obrázky se zobrazí zde. Budete si je moci prohlížet, stahovat, ukládat a odebírat.",
+    "featuredExample": "Doporučený model",
+    "featuredDescription": "Vyberte tento model, zadejte pokyn nebo přidejte referenční obrázky a spusťte generování.",
+    "useModel": "Použít tento model",
+    "moreLikeThis": "Podobné obrázky",
+    "providerModelsDescription": "Procházejte všechny modely poskytovatele {provider}. Výběrem karty načtete model do pracovního prostoru.",
+    "modelCount": "{count} modelů",
+    "examples": "příkladů",
+    "previewUnavailable": "Náhled není k dispozici",
+    "libraryEmptyTitle": "Vaše knihovna je prázdná",
+    "libraryEmptyDescription": "Uložte obrázky z Historie a najdete je zde.",
+    "howTitle": "Vytvořte obrázek v několika krocích",
+    "howDescription": "Vyberte model a režim, případně přidejte referenční obrázky, upravte dostupné možnosti a spusťte generování.",
+    "steps": [
+      {
+        "title": "Vyberte model a režim",
+        "description": "Zvolte model pro obrázky a přepínejte mezi generováním z textu a úpravou obrázku."
+      },
+      {
+        "title": "Zadejte pokyn a přidejte reference",
+        "description": "Popište scénu nebo nahrajte referenční fotografie. Poté upravte poměr stran, rozlišení, počet obrázků a možnosti modelu."
+      },
+      {
+        "title": "Vygenerujte a spravujte výsledky",
+        "description": "Vytvořte až 4 obrázky najednou, prohlédněte si je na celé obrazovce, stáhněte je nebo uložte oblíbené do knihovny."
+      }
+    ]
+  },
+  "modelControls": {
+    "modes": {
+      "t2i": "Z pokynu (text na obrázek)",
+      "i2i": "Úprava / reference (obrázek na obrázek)"
+    },
+    "modeDescriptions": {
+      "t2i": "Vygenerujte z textového popisu zcela nový obrázek.",
+      "i2i": "Upravte, změňte styl nebo zkombinujte nahrané referenční obrázky."
+    },
+    "advanced": "Pokročilé",
+    "incompatibleShort": "Pro tuto verzi není k dispozici"
+  },
+  "errors": {
+    "noImageReferenceSupport": "Model {name} nepodporuje referenční obrázky.",
+    "uploadReferenceFirst": "Nejprve nahrajte referenční obrázek.",
+    "uploadSwapFaceFirst": "Nejprve nahrajte obrázek obličeje k výměně.",
+    "enterPromptFirst": "Nejprve zadejte pokyn pro vytvoření obrázku.",
+    "generationFailed": "Generování obrázku se nezdařilo",
+    "waitForCurrentUpload": "Počkejte na dokončení aktuálního nahrávání a potom tyto soubory přidejte znovu."
+  },
+  "fullscreen": {
+    "previewAlt": "Náhled na celé obrazovce"
+  }
+}

@@ -1,4 +1,79 @@
 {
+  "tabs": {
+    "studioNavigation": "Video studio sections",
+    "aiModels": "AI Models",
+    "effects": "Effects",
+    "lipSync": "Lip Sync",
+    "clipping": "AI Clipping",
+    "motionControl": "Motion Control",
+    "vibeMotion": "Vibe Motion",
+    "marketing": "Marketing",
+    "bodySwap": "Body Swap"
+  },
+  "workspace": {
+    "tabs": "AI Clipping workspace",
+    "history": "History",
+    "results": "Results",
+    "howItWorks": "How it works",
+    "historyTitle": "Clipping runs",
+    "historyDescription": "Extracted highlight reels and timestamped runs ready to inspect or download.",
+    "resultCount": "{count} runs",
+    "allFilter": "All",
+    "savedFilter": "Saved",
+    "searchPlaceholder": "Search video URLs, prompts, or modes",
+    "showGrid": "Show grid",
+    "showList": "Show list",
+    "noMatches": "No clipping runs match this filter.",
+    "noMatchesDescription": "Try another search query or switch back to All.",
+    "clearFilters": "Clear filters",
+    "emptyTitle": "Turn long videos into viral clips.",
+    "emptyDescription": "Upload a source video or paste a direct video URL, choose highlight count and aspect ratio, and extract short clips or exact timeline timestamps.",
+    "save": "Save",
+    "saved": "Saved",
+    "saveToLibrary": "Save run",
+    "removeFromLibrary": "Remove saved run",
+    "generatingTitle": "Analyzing video highlights",
+    "generatingSubtitle": "Detecting key moments and framing {ratio} ({elapsed}s)...",
+    "howTitle": "How AI Clipping works",
+    "howDescription": "Turn long-form footage into crisp short clips or searchable highlight coordinates in three steps.",
+    "steps": [
+      {
+        "title": "Upload or paste a video",
+        "description": "Drag in a video up to 100 MB or paste any direct .mp4/.mov URL right into the prompt box."
+      },
+      {
+        "title": "Configure clips & framing",
+        "description": "Choose target aspect ratio (9:16, 16:9, 1:1, 4:5, 4:3, 3:4), max highlights (1-60), or Coordinates Only timeline mode."
+      },
+      {
+        "title": "Inspect, seek, or download",
+        "description": "Play extracted vertical clips side by side or click extracted timestamps to seek and preview in the original video player."
+      }
+    ]
+  },
+  "fields": {
+    "sourceVideo": "Source Video",
+    "promptOrUrl": "Highlights focus or video URL",
+    "aspectRatio": "Aspect Ratio",
+    "maxHighlights": "Max Highlights",
+    "outputMode": "Output Mode",
+    "uploadHint": "Drop video here or click to browse (max {mb}MB)",
+    "videoReady": "Ready to clip",
+    "coordinatesHint": "Return highlight timestamps without rendering separate video files"
+  },
+  "tooltips": {
+    "sourceVideo": "Upload a video file (up to 100MB) or paste a direct video link below.",
+    "promptOrUrl": "Optionally describe what moments to extract, or paste an https:// video URL directly to load it as the source video.",
+    "aspectRatio": "Reframed output aspect ratio used when rendering extracted clips.",
+    "maxHighlights": "Maximum number of viral highlight segments to detect (1 to 60).",
+    "outputMode": "Toggle Coordinates Only on to receive exact timeline timestamps with instant seek & play, or keep off to render standalone clips."
+  },
+  "actions": {
+    "close": "Close",
+    "confirmDelete": "Confirm",
+    "clear": "Clear",
+    "fullscreen": "Fullscreen preview"
+  },
   "headings": {
     "startCreatingWith": "START CREATING WITH",
     "aiClippingStudio": "AI CLIPPING STUDIO",
@@ -34,12 +109,12 @@
     "download": "Download",
     "clearVideo": "Clear video",
     "uploadSourceVideo": "Upload source video",
-    "generate": "Generate",
+    "generate": "Generate Clips",
     "generating": "Generating...",
     "coordinatesOnly": "Coordinates Only"
   },
   "placeholders": {
-    "promptOrUrl": "Describe prompt / highlights to extract"
+    "promptOrUrl": "Describe highlights to extract, or paste a direct video URL..."
   },
   "popovers": {
     "aspectRatio": "Aspect Ratio",

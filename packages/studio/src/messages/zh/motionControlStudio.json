@@ -1,4 +1,89 @@
 {
+  "tabs": {
+    "studioNavigation": "视频工作室分区",
+    "aiModels": "AI 模型",
+    "effects": "特效",
+    "lipSync": "唇形同步",
+    "clipping": "AI 剪辑",
+    "motionControl": "动作控制",
+    "vibeMotion": "动感运镜",
+    "marketing": "营销广告",
+    "bodySwap": "角色替换"
+  },
+  "workspace": {
+    "tabs": "动作控制工作区",
+    "history": "历史记录",
+    "library": "素材库",
+    "howItWorks": "使用说明",
+    "historyTitle": "动作控制生成记录",
+    "historyDescription": "已生成的动作迁移与主体替换视频，可随时预览、设为参考动作或下载。",
+    "resultCount": "{count} 个视频",
+    "allFilter": "全部",
+    "savedFilter": "已收藏",
+    "searchPlaceholder": "搜索提示词、模型或模式",
+    "showGrid": "网格视图",
+    "showList": "列表视图",
+    "noMatches": "没有符合搜索条件的动作控制视频。",
+    "noMatchesDescription": "请尝试其他关键词或切换回“全部”。",
+    "clearFilters": "清除筛选",
+    "emptyTitle": "用真实视频动作驱动角色表演。",
+    "emptyDescription": "上传参考动作视频与角色图片，选择“动作迁移”或“主体替换”，即可生成高度一致的表演视频。",
+    "save": "收藏",
+    "saved": "已收藏",
+    "saveToLibrary": "收藏视频",
+    "removeFromLibrary": "取消收藏",
+    "generatingTitle": "正在生成动作视频",
+    "generatingSubtitle": "正在迁移动作与画面渲染 {ratio}（已耗时 {elapsed} 秒）...",
+    "featuredModel": "精选模型",
+    "featuredDescription": "将参考视频的动作与运镜迁移至角色图像，或保持场景不变进行主体替换。",
+    "useModel": "使用模型",
+    "moreLikeThis": "更多推荐模型",
+    "exploreModelsDescription": "预览并切换不同的 Seedance 动作控制模型版本。",
+    "modelCount": "{count} 个模型",
+    "libraryTitle": "已收藏视频",
+    "libraryDescription": "您在历史记录中收藏的动作控制视频，方便随时播放与下载。",
+    "libraryEmptyTitle": "暂无收藏视频",
+    "libraryEmptyDescription": "在历史记录中收藏喜欢的视频，即可在此快速查看与下载。",
+    "howTitle": "动作控制使用方法",
+    "howDescription": "通过 Seedance 动作控制模型，迁移参考视频动作或保持场景不变替换角色与服饰。",
+    "steps": [
+      {
+        "title": "上传参考视频与角色图",
+        "description": "添加参考动作视频（最大 100MB）及最多 30 张角色、服饰或道具图片。"
+      },
+      {
+        "title": "选择模式与参数",
+        "description": "切换动作迁移或主体替换，设置 Seedance 模型、画面比例、时长、音频与码率。"
+      },
+      {
+        "title": "预览、复用或下载",
+        "description": "直接预览视频、收藏喜欢的结果，或将任意生成视频设为新的参考动作。"
+      }
+    ]
+  },
+  "tooltips": {
+    "model": "选择 Seedance 2.5（最长 30 秒、支持 30 张图与高码率）或 Seedance 2.0（最长 15 秒、9 张图与画质预设）。",
+    "mode": "动作迁移：提取视频动作并由新角色重新搭建场景；主体替换：保留原始场景，仅替换人物或商品。",
+    "referenceVideo": "上传参考视频（MP4/WebM/MOV，最大 100MB），其中的动作与运镜将驱动生成。",
+    "characterImages": "上传角色肖像、服装或道具图片（当前模型最多支持 {max} 张）。",
+    "prompt": "可选描述光影氛围、环境细节或镜头风格。",
+    "aspectRatio": "当前所选 Seedance 模型支持的目标输出画面比例。",
+    "duration": "输出视频时长（根据模型不同支持 {min}-{max} 秒）。",
+    "generateAudio": "同步合成与动作匹配的背景音与音效。",
+    "highBitrate": "提高视频编码码率以获得更清晰的细节与运动连贯性。",
+    "quality": "基础画质生成更快；高画质提供最佳细节与动作稳定性。",
+    "seed": "固定随机种子以复现结果，-1 表示随机。"
+  },
+  "actions": {
+    "close": "关闭",
+    "clear": "清除",
+    "change": "更换",
+    "selectModel": "选择模型",
+    "confirmDelete": "确认",
+    "fullscreen": "全屏预览",
+    "loadedAsVideo": "已将视频加载为参考动作！",
+    "generatedSuccess": "动作控制视频生成成功！"
+  },
   "labels": {
     "referenceVideo": "参考视频",
     "characterImages": "角色/主体图片",
@@ -11,9 +96,17 @@
     "durationSeconds": "{count}秒",
     "quality": "画质",
     "highBitrate": "高码率",
+    "highBitrateDesc": "增强视频编码清晰度",
     "generateAudio": "生成音频",
     "seed": "随机种子",
-    "randomSeed": "随机 (-1)"
+    "randomSeed": "随机 (-1)",
+    "maxImages": "最多 {max} 张图",
+    "maxDuration": "最长 {max}秒",
+    "promptOptional": "提示词（可选）",
+    "uploadVideoPrompt": "点击或拖放参考视频",
+    "uploadVideoHint": "MP4、WebM、MOV（最大 100MB）",
+    "uploadImagesHint": "PNG、JPEG、WebP（最多 {max} 张）",
+    "ready": "已就绪"
   },
   "buttons": {
     "use": "使用",
@@ -34,16 +127,24 @@
   },
   "assetLibrary": {
     "header": "素材库",
+    "uploadedVideos": "已上传与最近视频",
+    "uploadedImages": "已上传图片",
     "tabs": {
       "videos": "视频",
       "images": "图片",
       "results": "生成结果"
     },
-    "empty": "暂无素材"
+    "empty": "该分类下暂无保存的素材。"
   },
   "dropdowns": {
     "model": "模型",
     "selectModel": "选择模型",
+    "searchModels": "搜索模型...",
+    "noModelsFound": "没有匹配的模型。",
+    "providerName": "ByteDance",
+    "allModels": "全部",
+    "modelsSuffix": "个模型",
+    "modelsCount": "{count} 个模型",
     "aspectRatio": "画面比例",
     "qualityBasic": "基础",
     "qualityHigh": "高画质",
@@ -80,7 +181,8 @@
     "maxImagesExceeded": "该模型最多支持 {max} 张图片。",
     "videoUploadFailed": "视频上传失败: {message}",
     "imageUploadFailed": "图片上传失败: {message}",
-    "generationFailed": "动作控制视频生成失败"
+    "generationFailed": "动作控制视频生成失败",
+    "noOutputUrl": "服务商未返回输出视频链接。"
   },
   "defaults": {
     "selectedVideo": "参考视频",

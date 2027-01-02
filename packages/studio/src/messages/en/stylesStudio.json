@@ -1,0 +1,115 @@
+{
+  "studioNavigation": "Image studio sections",
+  "tabs": {
+    "aiModels": "AI Models",
+    "styles": "Styles",
+    "effects": "Effects",
+    "layers": "Layers Studio",
+    "cinema": "Cinema Studio",
+    "aiInfluencer": "AI Influencer"
+  },
+  "workspace": {
+    "tabs": "Workspace views",
+    "historyTab": "History",
+    "libraryTab": "Library",
+    "howItWorksTab": "How it works",
+    "historyTitle": "Styled image renders",
+    "historySubtitle": "Images generated with Krea 2 style LoRAs and curated Muapi visual styles.",
+    "resultCount": "{count} results",
+    "searchPlaceholder": "Search styles, prompts, or models...",
+    "allFilter": "All",
+    "savedFilter": "Saved",
+    "showGrid": "Grid view",
+    "showList": "List view",
+    "emptyHistoryTitle": "No styled images yet",
+    "emptyHistoryBody": "Pick one of the 9 curated styles, describe what to draw, and generate in seconds.",
+    "createFirst": "Start generating",
+    "noMatches": "No matching images",
+    "noMatchesDescription": "Try clearing your search or filter.",
+    "featuredStyle": "Featured style",
+    "useStyle": "Use style",
+    "moreLikeThis": "More like this",
+    "exploreStylesSubtitle": "Pick one of the 9 Krea 2 visual styles to load its LoRA and trigger phrase into the sidebar.",
+    "generatingCardTitle": "Generating styled image",
+    "generatingHint": "Rendering {style} with {model} ({elapsed}s elapsed).",
+    "reuse": "Reuse"
+  },
+  "controls": {
+    "modelLabel": "Style Model",
+    "selectModel": "Select Style Model",
+    "allModels": "All",
+    "modelsSuffix": "models",
+    "noModelsFound": "No models match your search.",
+    "searchModels": "Search models...",
+    "change": "Change",
+    "styleLabel": "Style",
+    "selectStyle": "Choose Style",
+    "styleBadge": "9 Styles",
+    "styleCount": "{count} styles",
+    "promptLabel": "What to draw",
+    "promptPlaceholder": "Describe what to draw — e.g. 'a fox reading under a tree at dusk'...",
+    "promptHint": "The selected style's trigger phrase and LoRA weight are applied automatically.",
+    "referenceLabel": "Reference Image (optional)",
+    "referenceHint": "Optionally upload a source image to restyle it with Krea 2 instead of generating from text only.",
+    "dropImageTitle": "Click or drop a reference image",
+    "dropImageSub": "PNG, JPEG, WebP (max 10 MB)",
+    "uploadedImages": "Uploaded images",
+    "uploadedImageDefault": "Uploaded image",
+    "removeImage": "Clear",
+    "ready": "Ready",
+    "uploading": "Uploading image...",
+    "styleStrengthLabel": "Style strength",
+    "styleStrengthHelp": "LoRA weight applied during Krea 2 generation (0.3–1.2 recommended).",
+    "imageStrengthLabel": "Restyle strength",
+    "imageStrengthHelp": "How freely Krea 2 repaints your uploaded reference image (0 = close, 1 = full repaint).",
+    "enhancePromptLabel": "Enhance prompt",
+    "enhancePromptHelp": "Automatically expands and refines your description before rendering.",
+    "aspectRatioLabel": "Aspect ratio",
+    "resolutionLabel": "Resolution",
+    "seedLabel": "Seed",
+    "seedHelp": "Use -1 for a random seed on every run.",
+    "seedRandom": "Random",
+    "generateButton": "Generate Style"
+  },
+  "howItWorks": {
+    "title": "How Styles works",
+    "subtitle": "Nine curated Krea 2 Turbo LoRA styles plus prompt-engineered Muapi image models in a single pass.",
+    "steps": [
+      {
+        "title": "1. Pick a visual style",
+        "description": "Choose from 9 signature looks (Soft watercolor, Ink wash, Stippling, Kid's drawing, Neon drip, Rainy window, Retro anime, Sunset blur, or Vintage tarot)."
+      },
+      {
+        "title": "2. Bind trigger phrase + LoRA",
+        "description": "On Krea 2 Turbo LoRA, selecting a style automatically appends its trigger phrase and attaches the corresponding Comfy-Org/Krea-2 LoRA at your chosen strength."
+      },
+      {
+        "title": "3. Generate from text or reference image",
+        "description": "Run pure text-to-image or drop an optional photo to restyle an existing composition while controlling restyle strength."
+      }
+    ],
+    "modelsHeading": "Supported Muapi Models"
+  },
+  "actions": {
+    "download": "Download",
+    "save": "Save",
+    "saved": "Saved",
+    "delete": "Delete",
+    "confirmDelete": "Confirm",
+    "close": "Close"
+  },
+  "errors": {
+    "apiKey": "Please add your Muapi API key in Settings first.",
+    "imageType": "Please choose a valid image file (PNG, JPEG, WebP).",
+    "imageSize": "Image file must be 10 MB or smaller.",
+    "uploadFailed": "Failed to upload reference image.",
+    "promptRequired": "Please enter what you want to draw first.",
+    "generationFailed": "Style image generation failed."
+  },
+  "messages": {
+    "imageUploaded": "Reference image uploaded.",
+    "generationComplete": "Styled image ready!",
+    "deleted": "Removed from history.",
+    "loadedStyle": "Loaded style preset into sidebar."
+  }
+}

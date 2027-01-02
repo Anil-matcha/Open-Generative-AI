@@ -15,7 +15,20 @@
     "emptyState": "No uploads yet",
     "removeFromHistory": "Remove from history",
     "selectedCount": "{count} of {max} selected",
-    "useSelected": "Use Selected"
+    "useSelected": "Use Selected",
+    "recentUploads": "Recent uploads"
+  },
+  "upload": {
+    "uploadReference": "Upload reference image",
+    "uploadUpToReferenceImages": "Upload up to {count} reference images",
+    "uploadSwapFace": "Upload swap face",
+    "dropOrChoose": "Click or drop an image",
+    "uploadingProgress": "{title}: {progress}% uploaded"
+  },
+  "media": {
+    "image": "Image",
+    "swapFace": "Swap Face",
+    "removePrefix": "Remove"
   },
   "modelDropdown": {
     "categoryAll": "All",
@@ -51,16 +64,97 @@
   },
   "popovers": {
     "model": "Model",
+    "mode": "Image mode",
     "aspectRatio": "Aspect Ratio",
     "resolution": "Resolution",
-    "effectType": "Effect Type"
+    "effectType": "Effect Type",
+    "batchSize": "Images"
+  },
+  "workspace": {
+    "title": "Image Studio",
+    "creatorModes": "Image creation modes",
+    "aiModels": "AI Models",
+    "effects": "Effects",
+    "layers": "Layers Studio",
+    "cinema": "Cinema Studio",
+    "aiInfluencer": "AI Influencer",
+    "changeModel": "Change",
+    "tabs": "Image workspace",
+    "history": "History",
+    "library": "Library",
+    "howItWorks": "How it works",
+    "referenceMedia": "Reference media",
+    "uploadedMedia": "Uploaded media",
+    "addMedia": "Add media",
+    "promptLabel": "Prompt",
+    "historyTitle": "Generation history",
+    "historyDescription": "Your image generations, with controls to preview, download, copy, or save them.",
+    "libraryTitle": "Saved images",
+    "libraryDescription": "Images you saved from your generation history.",
+    "resultCount": "{count} images",
+    "searchImages": "Search prompts or models",
+    "allStatuses": "All",
+    "completedStatus": "Completed",
+    "processingStatus": "Processing",
+    "failedStatus": "Failed",
+    "showGrid": "Show grid",
+    "showList": "Show list",
+    "noHistoryMatches": "No images match these filters.",
+    "noHistoryMatchesDescription": "Try a different search or status filter.",
+    "clearFilters": "Clear filters",
+    "startCreating": "Start creating",
+    "save": "Save",
+    "saved": "Saved",
+    "saveToLibrary": "Save to library",
+    "removeFromLibrary": "Remove from library",
+    "historyEmptyTitle": "No images yet",
+    "historyEmptyDescription": "Generated images will appear here with options to inspect, download, save, and remove them.",
+    "featuredExample": "Featured model",
+    "featuredDescription": "Choose this model, write a prompt or add reference images, and generate.",
+    "useModel": "Use this model",
+    "moreLikeThis": "More like this",
+    "providerModelsDescription": "Browse every {provider} model. Select a card to load it in the playground.",
+    "modelCount": "{count} models",
+    "examples": "examples",
+    "previewUnavailable": "Preview unavailable",
+    "libraryEmptyTitle": "Your library is empty",
+    "libraryEmptyDescription": "Save images from History to keep them here.",
+    "howTitle": "Create an image in a few steps",
+    "howDescription": "Choose a model and mode, add optional reference images, adjust the supported options, then generate.",
+    "steps": [
+      {
+        "title": "Choose a model and mode",
+        "description": "Pick an image model and switch between text-to-image generation or image-to-image editing."
+      },
+      {
+        "title": "Write a prompt and add references",
+        "description": "Describe your scene or upload reference photos, then tune aspect ratio, resolution, batch size, and model options."
+      },
+      {
+        "title": "Generate and manage results",
+        "description": "Create up to 4 images at once, inspect them full screen, download, or save favorites to your library."
+      }
+    ]
+  },
+  "modelControls": {
+    "modes": {
+      "t2i": "From prompt (Text to Image)",
+      "i2i": "Edit / Reference (Image to Image)"
+    },
+    "modeDescriptions": {
+      "t2i": "Generate a brand new image from your text description.",
+      "i2i": "Transform, restyle, or combine uploaded reference images."
+    },
+    "advanced": "Advanced",
+    "incompatibleShort": "Unavailable for this version"
   },
   "errors": {
     "noImageReferenceSupport": "{name} does not support image references.",
     "uploadReferenceFirst": "Please upload a reference image first.",
     "uploadSwapFaceFirst": "Please upload a swap face image.",
     "enterPromptFirst": "Please enter a prompt to generate an image.",
-    "generationFailed": "Image generation failed"
+    "generationFailed": "Image generation failed",
+    "waitForCurrentUpload": "Wait for the current upload to finish, then add these files again."
   },
   "fullscreen": {
     "previewAlt": "Fullscreen Preview"

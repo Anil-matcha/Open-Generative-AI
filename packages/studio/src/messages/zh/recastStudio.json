@@ -1,68 +1,140 @@
 {
-  "labels": {
-    "video": "视频",
-    "characterImage": "角色图片",
+  "tabs": {
+    "studioNavigation": "视频工作室分区",
+    "aiModels": "AI 模型",
+    "effects": "特效",
+    "lipSync": "唇形同步",
+    "clipping": "AI 剪辑",
+    "motionControl": "动作控制",
+    "vibeMotion": "动感运镜",
+    "marketing": "营销广告",
+    "bodySwap": "角色替换"
+  },
+  "workspace": {
+    "tabs": "角色替换工作区",
+    "history": "历史记录",
     "library": "素材库",
-    "orientationPrefix": "朝向："
+    "howItWorks": "使用说明",
+    "historyTitle": "角色替换渲染记录",
+    "historyDescription": "已生成的换体与动作驱动视频，可随时预览、复用、收藏或下载。",
+    "resultCount": "{count} 个视频",
+    "allFilter": "全部",
+    "savedFilter": "已收藏",
+    "searchPlaceholder": "搜索提示词、模型或模式",
+    "showGrid": "网格视图",
+    "showList": "列表视图",
+    "noMatches": "没有符合搜索条件的视频记录。",
+    "noMatchesDescription": "请尝试其他关键词或切换回“全部”。",
+    "emptyTitle": "开始制作角色替换视频",
+    "emptyDescription": "上传参考动作视频与目标角色图片，将动作、表情与场景无缝迁移或替换至视频中的人物。",
+    "createFirst": "上传参考素材",
+    "featuredExample": "精选模型",
+    "featuredDescription": "将参考视频的肢体动作、表情与镜头调度迁移至目标角色图片，精准保留原场景与机位。",
+    "useModel": "使用模型",
+    "moreLikeThis": "更多同类模型",
+    "exploreModelsDescription": "对比来自可灵（Kling AI）、Runway 与阿里的角色替换和驱动模型。",
+    "libraryTitle": "已保存视频",
+    "libraryDescription": "从历史记录收藏的成品，方便随时播放与下载。",
+    "saveToLibrary": "收藏",
+    "saved": "已收藏",
+    "removeFromLibrary": "取消收藏",
+    "howTitle": "角色替换工作室使用说明",
+    "howDescription": "只需三步，即可在视频片段中完成人物驱动或角色替换。",
+    "generatingTitle": "正在生成角色替换视频",
+    "generatingSubtitle": "正在迁移动作与人物外观 ({elapsed}秒)...",
+    "steps": [
+      {
+        "title": "1. 上传源视频",
+        "description": "上传提供动作、表演节奏或需要替换人物的原始视频。"
+      },
+      {
+        "title": "2. 上传角色图片",
+        "description": "添加清晰的人物正面或全身参考图，作为最终视频中的目标人物。"
+      },
+      {
+        "title": "3. 配置模型参数",
+        "description": "可选择 Kling 3.0 Pro（朝向与保留原声）、Runway Act Two（画幅比例）或 Wan2.2 Animate（驱动或替换模式）。"
+      }
+    ]
   },
-  "buttons": {
-    "use": "使用",
-    "download": "下载",
-    "delete": "删除",
-    "swapBody": "开始换体",
-    "swapping": "正在换体..."
-  },
-  "titles": {
-    "clickToClear": "{fileName} — 点击清除",
-    "uploadFile": "上传{label}文件，或拖放至此",
-    "enlargePreview": "放大预览",
-    "deleteFromLibrary": "从素材库中删除"
-  },
-  "assetLibrary": {
-    "header": "素材库",
-    "tabs": {
-      "videos": "视频",
-      "images": "图片",
-      "results": "结果"
-    },
-    "empty": "未找到素材"
-  },
-  "dropdowns": {
+  "labels": {
     "model": "模型",
     "selectModel": "选择模型",
-    "aspectRatio": "画面比例",
-    "orientation": "朝向",
-    "orientationImage": "图片",
-    "orientationVideo": "视频",
-    "orientationImageDesc": "使用图片朝向（最长 10 秒视频）",
-    "orientationVideoDesc": "使用视频朝向（最长 30 秒视频）"
+    "allModels": "全部",
+    "change": "更换",
+    "modelsCount": "{count} 个模型",
+    "modelsSuffix": "模型",
+    "searchModels": "搜索模型...",
+    "noModelsFound": "未找到匹配的模型。",
+    "video": "源视频",
+    "addVideo": "上传源视频",
+    "uploadVideoHint": "支持 MP4、WebM、MOV，最大 50MB",
+    "uploadedVideos": "已上传视频",
+    "characterImage": "角色图片",
+    "addImage": "上传角色图片",
+    "uploadImageHint": "支持 PNG、JPEG、WebP，最大 10MB",
+    "uploadedImages": "已上传图片",
+    "prompt": "提示词（可选）",
+    "shortcutHint": "Ctrl+Enter 生成",
+    "orientation": "角色朝向",
+    "orientationImage": "按图片朝向（最长 10秒）",
+    "orientationVideo": "按视频朝向（最长 30秒）",
+    "keepOriginalSound": "保留原始音频",
+    "mode": "替换模式",
+    "modeAnimate": "动作驱动",
+    "modeReplace": "视频替换",
+    "modeAnimateDesc": "用源视频的动作直接驱动目标角色图片。",
+    "modeReplaceDesc": "用目标角色图片替换原视频中的人物。",
+    "resolution": "分辨率",
+    "aspectRatio": "宽高比",
+    "remove": "移除",
+    "enlargePreview": "放大预览"
   },
-  "empty": {
-    "titleLine1": "开始创作，使用",
-    "titleLine2": "换体工作室",
-    "description": "通过选择一段视频片段和一张目标角色图片，动态替换视频中的角色。"
+  "tooltips": {
+    "model": "选择用于角色替换或角色动作驱动的 AI 模型。",
+    "video": "提供人物动作、节奏与表演的参考视频。",
+    "characterImage": "目标人物参考图，将用于驱动或替换原视频中的人物。",
+    "prompt": "可选的辅助说明，用于控制光影、运动细节或画面一致性。",
+    "orientation": "选择按图片方向（最长 10 秒）或按视频方向（最长 30 秒）约束画面。",
+    "keepOriginalSound": "在生成成片中保留源视频自带的原声音频。",
+    "mode": "动作驱动会直接生成新画面；视频替换会在原场景中替换人物主体。",
+    "resolution": "Wan2.2 Animate 的输出分辨率（480p 或 720p）。",
+    "aspectRatio": "Runway Act Two 支持的输出视频画幅比例。"
   },
   "placeholders": {
-    "prompt": "可选 — 描述动作或场景..."
+    "prompt": "可选 — 描述动作细节、光影或场景要求..."
   },
-  "badges": {
-    "bodySwap": "换体"
+  "generateButton": {
+    "swapBody": "开始替换",
+    "swapping": "生成中..."
   },
-  "confirm": {
-    "deleteGenerated": "确定要删除此生成内容吗？"
+  "card": {
+    "badge": "角色替换",
+    "noPrompt": "无提示词",
+    "reuse": "复用",
+    "useAsVideo": "设为源视频",
+    "reusedToast": "已将设置载入左侧面板"
   },
-  "errors": {
-    "videoTooLarge": "视频超过 50MB 限制。",
-    "imageTooLarge": "图片超过 10MB 限制。",
-    "missingVideo": "请先上传源视频。",
-    "missingImage": "请先上传角色图片。",
-    "videoUploadFailed": "视频上传失败：{message}",
-    "imageUploadFailed": "图片上传失败：{message}",
-    "generationFailed": "换体生成失败"
+  "actions": {
+    "download": "下载",
+    "delete": "删除",
+    "confirmDelete": "确认删除？",
+    "close": "关闭"
   },
   "defaults": {
-    "selectedVideo": "已选视频",
-    "selectedImage": "已选图片",
-    "resultVideo": "结果视频"
+    "selectedVideo": "源视频",
+    "selectedImage": "角色图片",
+    "resultVideo": "角色替换结果"
+  },
+  "errors": {
+    "invalidVideoType": "请选择视频文件（MP4、WebM 或 MOV）。",
+    "videoTooLarge": "视频文件大小不能超过 50MB。",
+    "invalidImageType": "请选择图片文件（PNG、JPEG 或 WebP）。",
+    "imageTooLarge": "图片文件大小不能超过 10MB。",
+    "missingVideo": "请先上传或选择一段源视频。",
+    "missingImage": "请先上传或选择一张角色图片。",
+    "videoUploadFailed": "视频上传失败。",
+    "imageUploadFailed": "图片上传失败。",
+    "generationFailed": "角色替换生成失败。"
   }
 }

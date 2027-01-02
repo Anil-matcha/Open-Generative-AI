@@ -1,59 +1,173 @@
 {
-  "loading": {
-    "remixing": "Remixing motion graphics…",
-    "generating": "Generating motion graphics…",
-    "backend": "React/Remotion rendering on Modal"
+  "tabs": {
+    "studioNavigation": "Video studio sections",
+    "aiModels": "AI Models",
+    "effects": "Effects",
+    "lipSync": "Lip Sync",
+    "clipping": "AI Clipping",
+    "motionControl": "Motion Control",
+    "vibeMotion": "Vibe Motion",
+    "marketing": "Marketing",
+    "bodySwap": "Body Swap"
+  },
+  "workspace": {
+    "tabs": "Vibe Motion workspace",
+    "history": "History",
+    "library": "Library",
+    "howItWorks": "How it works",
+    "historyTitle": "Vibe Motion renders",
+    "historyDescription": "AI-generated React/Remotion motion graphics ready to preview, remix, save, or download.",
+    "resultCount": "{count} videos",
+    "allFilter": "All",
+    "savedFilter": "Saved",
+    "searchPlaceholder": "Search prompts, categories, or modes",
+    "showGrid": "Show grid",
+    "showList": "Show list",
+    "noMatches": "No motion graphics match this search.",
+    "noMatchesDescription": "Try another search query or switch back to All.",
+    "clearFilters": "Clear filters",
+    "emptyTitle": "Turn prompts into React/Remotion motion graphics.",
+    "emptyDescription": "Describe animated dashboards, kinetic typography, logo reveals, or slideshows and render MP4 animations or remix prior runs.",
+    "save": "Save",
+    "saved": "Saved",
+    "saveToLibrary": "Save video",
+    "removeFromLibrary": "Remove saved video",
+    "generatingTitle": "Rendering motion graphics",
+    "generatingSubtitle": "Compiling React/Remotion animation ({ratio}, {elapsed}s)...",
+    "remixingTitle": "Remixing motion graphics",
+    "featuredModel": "Featured model",
+    "featuredDescription": "Generate animated motion graphics videos from a prompt with optional images and video clips, or remix existing animations.",
+    "useModel": "Use model",
+    "moreLikeThis": "More like this",
+    "exploreCategoriesDescription": "Pick a motion style category to jump right in.",
+    "libraryTitle": "Saved videos",
+    "libraryDescription": "Bookmarked Vibe Motion renders ready for preview or download.",
+    "howTitle": "How Vibe Motion works",
+    "howDescription": "Create code-driven animations from text, images, and background clips, then refine any generation via Remix mode.",
+    "steps": [
+      {
+        "title": "Describe the animation & style",
+        "description": "Write your scene prompt and pick Auto or a specialized category (Infographics, Text Animation, Logo, Product, Slideshow, etc.)."
+      },
+      {
+        "title": "Attach optional or category media",
+        "description": "Upload up to 6 images (required for Slideshow, Showcase, and Reel) and up to 2 background video clips."
+      },
+      {
+        "title": "Render & remix iterations",
+        "description": "Preview generated videos inline, bookmark favorites, or click Remix on any render to refine colors, timing, or effects."
+      }
+    ]
+  },
+  "tooltips": {
+    "model": "Motion Graphics builds React/Remotion animations from text and media; Motion Graphics Edit remixes an existing generation by request ID.",
+    "mode": "Generate creates a new motion graphic animation. Edit remixes a previously generated render using natural-language changes.",
+    "editSource": "Choose a completed Vibe Motion render to modify. Duration and aspect ratio match the selected source by default.",
+    "prompt": "Describe layout, visual elements, typography, color palette, motion style, and transitions.",
+    "editPrompt": "Describe the changes to apply to the source animation (colors, speed, elements, effects).",
+    "category": "Animation style preset. Slideshow, Showcase, and Reel require at least one uploaded image.",
+    "images": "Optional images to weave into the animation (max {max}). Required for Slideshow, Showcase, and Reel.",
+    "videos": "Optional background or showcase video clips (max {max}).",
+    "aspectRatio": "Target output canvas aspect ratio (16:9, 9:16, or 1:1).",
+    "duration": "Length of the rendered animation ({min}-{max} seconds)."
+  },
+  "actions": {
+    "close": "Close",
+    "clear": "Clear",
+    "download": "Download",
+    "delete": "Delete",
+    "confirmDelete": "Confirm",
+    "fullscreen": "Fullscreen preview",
+    "remixThis": "Remix this generation",
+    "generatedSuccess": "Motion graphic generated successfully!",
+    "remixedSuccess": "Motion graphic remixed successfully!"
+  },
+  "labels": {
+    "model": "Engine",
+    "mode": "Mode",
+    "providerName": "Muapi",
+    "engineGenerate": "Motion Graphics",
+    "engineEdit": "Motion Graphics Edit",
+    "runtimeBadge": "Remotion",
+    "editSource": "Source Generation",
+    "noEditSources": "No remixable generations yet — generate a motion graphic first.",
+    "prompt": "Prompt",
+    "editPrompt": "Edit Instruction",
+    "category": "Category",
+    "images": "Reference Images",
+    "imagesRequiredHint": "Required for selected category",
+    "addImage": "Add Image",
+    "uploadImagesHint": "PNG, JPEG, WebP (up to {max})",
+    "videos": "Video Clips (optional)",
+    "addVideo": "Add Video",
+    "uploadVideoHint": "MP4, WebM, MOV (up to {max}, max 100MB)",
+    "uploadedImages": "Uploaded images",
+    "uploadedVideos": "Uploaded videos",
+    "aspectRatio": "Aspect Ratio",
+    "duration": "Duration",
+    "remove": "Remove"
+  },
+  "categories": {
+    "auto": "Auto (AI Selected)",
+    "infographics": "Infographics",
+    "text-animation": "Text Animation",
+    "social-media": "Social Media",
+    "presentation": "Presentation",
+    "logo": "Logo Reveal",
+    "product": "Product Spotlight",
+    "3d": "3D Motion",
+    "slideshow": "Slideshow (Images Required)",
+    "showcase": "Showcase (Images Required)",
+    "reel": "Reel (Images Required)"
+  },
+  "modeToggle": {
+    "generate": "Generate",
+    "edit": "Edit / Remix"
+  },
+  "placeholder": {
+    "generate": "Describe the motion graphic — e.g. 'Animated sales dashboard with glowing bar charts and rising metrics'...",
+    "edit": "Describe what to change — e.g. 'Change background to deep navy, make chart bars gold, slow animations by 25%'..."
+  },
+  "controls": {
+    "pickSource": "Select source generation...",
+    "sourcePrefix": "Editing:",
+    "shortcutHint": "Ctrl+Enter to generate"
   },
   "card": {
-    "modeEdit": "✏ Edit",
-    "modeGenerated": "✦ Generated",
-    "download": "Download",
-    "remixThis": "Remix this generation",
-    "legacyRemixUnavailable": "Legacy generation — remix not available. Generate a new motion graphic to enable editing.",
-    "delete": "Delete",
-    "confirmDelete": "Are you sure you want to delete this generated item?",
-    "noPrompt": "No prompt",
-    "tag": "Vibe Motion"
-  },
-  "mobileActions": {
-    "download": "Download",
-    "remix": "Remix",
-    "delete": "Delete"
+    "modeEdit": "Edit",
+    "modeGenerated": "Generated",
+    "tag": "Vibe Motion",
+    "noPrompt": "Untitled motion graphic",
+    "legacyRemixUnavailable": "Legacy render — animation code was not saved server-side."
   },
   "empty": {
     "titleLine1": "START CREATING WITH",
     "titleLine2": "VIBE MOTION STUDIO",
     "description": "Generate animated motion graphics from a text prompt — kinetic typography, data charts, logo reveals, and more."
   },
-  "modeToggle": {
-    "generate": "Generate",
-    "edit": "Edit"
-  },
-  "editBanner": {
-    "editingPrefix": "Editing:",
-    "selectSource": "Select a source generation from the gallery",
-    "cancelEdit": "Cancel Edit Mode"
-  },
-  "placeholder": {
-    "edit": "Describe what to change — 'change background to dark navy, make bars gold, add particles…'",
-    "generate": "Describe the motion graphic — 'Animated sales dashboard with glowing bar charts and rising numbers'"
-  },
-  "controls": {
-    "aspectRatio": "Aspect Ratio",
-    "duration": "Duration",
-    "sourcePrefix": "Source:",
-    "pickSource": "Pick source…",
-    "sourceGeneration": "Source Generation",
-    "shortcutHint": "Ctrl+Enter to run"
-  },
   "errors": {
-    "staleEditUnavailable": "This generation can't be remixed — the animation code wasn't saved server-side. Generate a new motion graphic first, then remix that result.",
-    "generationFailed": "Vibe Motion generation failed"
+    "missingPrompt": "Please describe the motion graphic to generate.",
+    "missingEditSource": "Please select a source generation to remix.",
+    "missingEditPrompt": "Please describe what changes to apply in Edit mode.",
+    "missingImagesForCategory": "Selected category ({category}) requires at least one uploaded image.",
+    "maxImagesExceeded": "Maximum {max} images allowed.",
+    "maxVideosExceeded": "Maximum {max} video clips allowed.",
+    "imageTooLarge": "Image exceeds 20MB limit.",
+    "videoTooLarge": "Video exceeds 100MB limit.",
+    "imageUploadFailed": "Image upload failed: {message}",
+    "videoUploadFailed": "Video upload failed: {message}",
+    "staleEditUnavailable": "This generation cannot be remixed — its animation code was not saved server-side. Generate a new animation first, then remix that render.",
+    "generationFailed": "Vibe Motion generation failed",
+    "noOutputUrl": "No output video URL was returned by provider."
   },
   "generateButton": {
     "remixing": "Remixing...",
-    "generating": "Generating...",
-    "remix": "Remix",
-    "generate": "Generate"
+    "generating": "Rendering...",
+    "remix": "Remix Motion",
+    "generate": "Generate Motion"
+  },
+  "defaults": {
+    "selectedImage": "Reference Image",
+    "selectedVideo": "Video Clip"
   }
 }

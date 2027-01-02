@@ -1,0 +1,140 @@
+{
+  "tabs": {
+    "studioNavigation": "Sekce video studia",
+    "aiModels": "Modely AI",
+    "effects": "Efekty",
+    "lipSync": "Synchronizace rtů",
+    "clipping": "AI střih",
+    "motionControl": "Ovládání pohybu",
+    "vibeMotion": "Pohyb podle nálady",
+    "marketing": "Marketing",
+    "bodySwap": "Výměna těla"
+  },
+  "workspace": {
+    "tabs": "Pracovní prostor Marketing Studia",
+    "history": "Historie",
+    "library": "Knihovna",
+    "howItWorks": "Jak to funguje",
+    "historyTitle": "Vykreslené marketingové reklamy",
+    "historyDescription": "Vygenerované produktové reklamy a UGC videa, která si můžete prohlédnout, znovu použít, uložit nebo stáhnout.",
+    "resultCount": "{count} videí",
+    "allFilter": "Vše",
+    "savedFilter": "Uložené",
+    "searchPlaceholder": "Hledat scénáře nebo formáty reklam",
+    "showGrid": "Zobrazit mřížku",
+    "showList": "Zobrazit seznam",
+    "noMatches": "Žádné reklamy neodpovídají hledání.",
+    "noMatchesDescription": "Zkuste jiné klíčové slovo nebo přepněte zpět na Vše.",
+    "emptyTitle": "Připravte reklamu ke spuštění",
+    "emptyDescription": "Popište scénář, přidejte obrázek produktu, vyberte formát nebo moderátora a vygenerujte video reklamu.",
+    "createFirst": "Napsat scénář reklamy",
+    "featuredExample": "Doporučený formát",
+    "featuredDescription": "Vytvářejte působivá UGC videa, rozbalování produktů, návody, recenze i televizní reklamy na míru vašemu produktu a moderátorovi.",
+    "useFormat": "Použít formát",
+    "moreLikeThis": "Podobné",
+    "exploreFormatsDescription": "Vyberte přednastavený formát video reklamy a prohlédněte si jeho styl a tempo.",
+    "avatarsTitle": "Avataři moderátorů",
+    "exploreAvatarsDescription": "Vyberte vestavěného avatara tvůrce nebo kliknutím na ikonu lupy zobrazte náhled přes celou obrazovku.",
+    "libraryTitle": "Uložená videa",
+    "libraryDescription": "Reklamy uložené z Historie pro rychlé přehrání a stažení.",
+    "saveToLibrary": "Uložit",
+    "saved": "Uloženo",
+    "removeFromLibrary": "Odebrat z uložených",
+    "howTitle": "Jak Marketing Studio funguje",
+    "howDescription": "Spojte produktovou fotografii, avatara moderátora a kreativní zadání ve třech rychlých krocích.",
+    "generatingTitle": "Generování video reklamy",
+    "generatingSubtitle": "Vykreslují se scény, tempo a záběry produktu ({elapsed}s)...",
+    "steps": [
+      {
+        "title": "1. Přidejte produkt a scénář",
+        "description": "Nahrajte snímek produktu jako @image1 a popište úvodní motiv, dialogy a přechody mezi scénami."
+      },
+      {
+        "title": "2. Vyberte formát a avatara",
+        "description": "Zvolte styl video formátu (UGC, rozbalování, návod, televizní reklama) a případně avatara moderátora (@image2)."
+      },
+      {
+        "title": "3. Vykreslete a upravujte",
+        "description": "Nastavte poměr stran, rozlišení (720p nebo 1080p) a délku (4–15s), poté video vygenerujte a znovu použijte dřívější nastavení."
+      }
+    ]
+  },
+  "labels": {
+    "format": "Formát reklamy",
+    "selectFormat": "Vybrat formát reklamy",
+    "providerName": "Seedance 2",
+    "change": "Změnit",
+    "formatsCount": "{count} přednastavení",
+    "script": "Scénář reklamy",
+    "shortcutHint": "Ctrl+Enter pro generování",
+    "productImage": "Obrázek produktu",
+    "addProduct": "Přidat obrázek produktu",
+    "uploadProductHint": "PNG, JPEG, WebP do 50MB (@image1)",
+    "avatar": "Avatar moderátora (volitelné)",
+    "avatarPresets": "Přednastavení",
+    "uploadAvatar": "Nahrát vlastního avatara",
+    "uploadAvatarHint": "Volitelný obličej moderátora (@image2)",
+    "selectAvatar": "Vybrat avatara",
+    "customAvatar": "Vlastní avatar",
+    "references": "Referenční obrázky (volitelné)",
+    "addImage": "Přidat obrázek",
+    "uploadReferencesHint": "PNG, JPEG, WebP do {max} (@image3+)",
+    "uploadedImages": "Nahrané obrázky",
+    "aspectRatio": "Poměr stran",
+    "resolution": "Rozlišení",
+    "duration": "Délka",
+    "remove": "Odebrat",
+    "enlargePreview": "Zvětšit náhled"
+  },
+  "tooltips": {
+    "format": "Vyberte referenční video, jehož tempo a styl kamery poslouží jako vodítko pro generování reklamy.",
+    "script": "Popište scénář reklamy a vizuální záběry. V zadání označte produkt pomocí @image1, avatara pomocí @image2 a další reference pomocí @image3+.",
+    "productImage": "Povinná fotografie produktu označená v zadání jako @image1.",
+    "avatar": "Volitelný avatar tvůrce označený jako @image2. Vyberte si z 8 vestavěných avatarů nebo nahrajte vlastního.",
+    "references": "Až {max} dalších referenčních obrázků stylu, balení nebo prostředí označených jako @image3 a vyšší.",
+    "aspectRatio": "Poměr stran výstupního videa (na výšku 9:16 pro Reels/TikTok, 16:9 nebo 21:9 pro širokoúhlé reklamy).",
+    "resolution": "Rozlišení výstupu. 720p se vykreslí pomocí Seedance 2 VIP; 1080p ve Full HD.",
+    "duration": "Celková délka vygenerovaného videa od {min} do {max} sekund."
+  },
+  "prompt": {
+    "placeholder": "Popište scénář reklamy... Pro produkt použijte @image1, pro avatara @image2 a pro další reference @image3+."
+  },
+  "generateButton": {
+    "generate": "Vygenerovat reklamu",
+    "generating": "Generování..."
+  },
+  "card": {
+    "badge": "Marketing Studio",
+    "noPrompt": "Bez scénáře reklamy",
+    "reuse": "Znovu použít",
+    "reusedToast": "Nastavení reklamy bylo načteno do editoru"
+  },
+  "actions": {
+    "download": "Stáhnout",
+    "delete": "Smazat",
+    "confirmDelete": "Potvrdit?",
+    "close": "Zavřít",
+    "selectAvatar": "Vybrat avatara",
+    "previousAvatar": "Předchozí avatar",
+    "nextAvatar": "Další avatar"
+  },
+  "defaults": {
+    "selectedProduct": "Obrázek produktu",
+    "selectedAvatar": "Obrázek avatara",
+    "selectedReference": "Referenční obrázek"
+  },
+  "alt": {
+    "creativeAsset": "Kreativní podklad {index}",
+    "previousAvatar": "Předchozí avatar",
+    "nextAvatar": "Další avatar"
+  },
+  "errors": {
+    "missingScript": "Před generováním zadejte scénář reklamy.",
+    "missingProductImage": "Nahrajte nebo vyberte obrázek produktu.",
+    "invalidImageType": "Vyberte soubor obrázku (PNG, JPEG nebo WebP).",
+    "imageTooLarge": "Soubor obrázku smí mít nejvýše 50MB.",
+    "maxReferencesExceeded": "Můžete připojit nejvýše {max} dalších referenčních obrázků.",
+    "uploadFailed": "Obrázek se nepodařilo nahrát.",
+    "generationFailed": "Generování v Marketing Studiu se nezdařilo."
+  }
+}

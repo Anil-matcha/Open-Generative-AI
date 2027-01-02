@@ -1,7 +1,11 @@
 "use client";
 
 export { default as ImageStudio } from './components/ImageStudio';
+export { default as ImageEffectsStudio } from './components/ImageEffectsStudio';
+export { default as StylesStudio } from './components/StylesStudio';
 export { default as VideoStudio } from './components/VideoStudio';
+export { default as EffectStudio } from './components/EffectStudio';
+export { default as MixedMediaStudio } from './components/MixedMediaStudio';
 export { default as ClippingStudio } from './components/ClippingStudio';
 export { default as VibeMotionStudio } from './components/VibeMotionStudio';
 export { default as LipSyncStudio } from './components/LipSyncStudio';

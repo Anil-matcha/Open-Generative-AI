@@ -192,13 +192,22 @@ const HAPPY_HORSE_EDIT_TOOL_IDS = Object.freeze([
   "happy-horse-1.1-video-edit-720p",
 ]);
 
+const HAPPY_WAN_EDIT_TOOL_IDS = Object.freeze([
+  "happywan-video-edit",
+  "happywan-prime-video-edit",
+  "happywan-spicy-video-edit",
+  "happywan-prime-spicy-video-edit",
+]);
+
 const REQUIRED_EDIT_TOOL_IDS = Object.freeze([
   ...KLING_EDIT_TOOL_IDS,
   "gemini-omni-video-edit",
+  "muse-video-2-video-edit",
   "runway-aleph-v2v",
   "wan2.2-edit-video",
   "wan2.7-video-edit",
   ...HAPPY_HORSE_EDIT_TOOL_IDS,
+  ...HAPPY_WAN_EDIT_TOOL_IDS,
 ]);
 
 const REQUIRED_EXTEND_TOOL_IDS = Object.freeze([
@@ -207,6 +216,14 @@ const REQUIRED_EXTEND_TOOL_IDS = Object.freeze([
   "wan2.2-spicy-video-extend",
   "wan2.7-video-extend",
   "pixverse-v6-extend",
+  "muse-video-2-video-extend",
+]);
+
+const OPTIONAL_EXTEND_TOOL_IDS = Object.freeze([
+  "happywan-extend",
+  "happywan-prime-extend",
+  "happywan-spicy-extend",
+  "happywan-prime-spicy-extend",
 ]);
 
 const KLING_ASPECT_RATIO_TOOL_IDS = new Set([
@@ -241,6 +258,14 @@ for (const id of REQUIRED_EXTEND_TOOL_IDS) {
   VIDEO_TOOL_OVERRIDES[id] = {
     hasPrompt: true,
     promptRequired: true,
+    operation: "extend",
+  };
+}
+
+for (const id of OPTIONAL_EXTEND_TOOL_IDS) {
+  VIDEO_TOOL_OVERRIDES[id] = {
+    hasPrompt: true,
+    promptRequired: false,
     operation: "extend",
   };
 }
@@ -310,6 +335,20 @@ Object.assign(VIDEO_TOOL_OVERRIDES, {
         default: "Hindi",
         configurable: true,
       },
+    },
+  },
+  "seed-audio-1.5-video-translation": {
+    hasPrompt: false,
+    operation: "translate",
+    summary:
+      "Translate and dub Chinese or English speech into 30 target languages (4-360 seconds, up to 200 MB). Supply either a subtitle file or term glossaries, not both.",
+    inputs: {
+      target_language: { configurable: true },
+      subtitle_url: { configurable: true },
+      glossaries: { configurable: true },
+      dialogue_enhancement: { configurable: true },
+      output_format: { configurable: true },
+      sample_rate: { configurable: true },
     },
   },
   "topaz-video-upscale": {
@@ -500,6 +539,18 @@ const CONTINUATION_FAMILIES = Object.freeze({
     emptySourceMessage:
       "Select a completed Grok Imagine video before extending it.",
   },
+  kling45: {
+    sourceModelIds: Object.freeze([
+      "kling-4.5-text-to-video",
+      "kling-4.5-image-to-video",
+      "kling-4.5-reference-to-video",
+    ]),
+    sourceDefaultResolutions: Object.freeze({
+      "kling-4.5-text-to-video": "1080p",
+      "kling-4.5-image-to-video": "1080p",
+      "kling-4.5-reference-to-video": "1080p",
+    }),
+  },
 });
 
 const CONTINUATION_TARGETS = Object.freeze({
@@ -521,6 +572,13 @@ const CONTINUATION_TARGETS = Object.freeze({
       "Select a completed Veo 3.1 or Veo 3.1 Fast video before creating a 4K version.",
   },
   "grok-imagine-extend": { family: "grok" },
+  "kling-4.5-draft-to-video": {
+    family: "kling45",
+    requiredSourceResolution: "480p",
+    sourceLabel: "Kling 4.5 480p draft video",
+    emptySourceMessage:
+      "Select a completed 480p Kling 4.5 draft video to render at 1080p.",
+  },
 });
 
 const continuationSourceModelIds = new Map(

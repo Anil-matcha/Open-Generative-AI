@@ -1,0 +1,130 @@
+{
+  "studioNavigation": "Sekce video studia",
+  "tabs": {
+    "aiModels": "Modely AI",
+    "effects": "Efekty",
+    "mixedMedia": "Kombinovaná média",
+    "lipSync": "Synchronizace rtů",
+    "clipping": "AI střih",
+    "motionControl": "Ovládání pohybu",
+    "vibeMotion": "Pohyb podle nálady",
+    "marketing": "Marketing",
+    "bodySwap": "Výměna těla"
+  },
+  "workspace": {
+    "tabs": "Zobrazení pracovního prostoru",
+    "historyTab": "Historie",
+    "libraryTab": "Knihovna",
+    "howItWorksTab": "Jak to funguje",
+    "historyTitle": "Vyrenderovaná kombinovaná média",
+    "historySubtitle": "Klipy upravené do nového stylu, vytvořené z vašich zdrojových videí a 16 vizuálních stylů.",
+    "resultCount": "Počet výsledků: {count}",
+    "searchPlaceholder": "Hledat styly, zadání nebo modely...",
+    "allFilter": "Vše",
+    "savedFilter": "Uložené",
+    "showGrid": "Zobrazení mřížky",
+    "showList": "Zobrazení seznamu",
+    "emptyHistoryTitle": "Zatím žádná videa s kombinovanými médii",
+    "emptyHistoryBody": "Nahrajte klip, vyberte jeden ze 16 stylů a spusťte generování. Změna se projeví v celém videu.",
+    "createFirst": "Začít měnit styl",
+    "noMatches": "Žádné odpovídající výstupy",
+    "noMatchesDescription": "Zkuste vymazat hledání nebo filtr.",
+    "featuredLook": "Doporučený styl",
+    "useLook": "Použít styl",
+    "moreLikeThis": "Podobné",
+    "exploreLooksSubtitle": "Vyberte jeden ze 16 vizuálních stylů a načtěte ho do postranního panelu.",
+    "savedVideosTitle": "Uložená videa",
+    "savedVideosSubtitle": "Klipy uložené z Historie pro rychlé přehrání a stažení.",
+    "noSavedVideos": "Zatím žádná uložená videa",
+    "noSavedVideosHint": "Uložte si vygenerované klipy z Historie a mějte své oblíbené po ruce.",
+    "frameAnchorPreview": "Náhled kotevního snímku 0",
+    "generatingCardTitle": "Vykreslování videa s kombinovanými médii",
+    "generatingHint": "Probíhá {stage} ({elapsed} s). Během dokončování můžete dál procházet nabídku.",
+    "reuse": "Znovu použít"
+  },
+  "controls": {
+    "modelLabel": "Model V2V",
+    "selectModel": "Vybrat model V2V",
+    "allModels": "Vše",
+    "modelsSuffix": "modely",
+    "noModelsFound": "Vyhledávání neodpovídá žádným modelům.",
+    "searchModels": "Hledat modely...",
+    "change": "Změnit",
+    "sourceClipLabel": "Zdrojové video",
+    "sourceClipHint": "Nahrajte MP4, WebM nebo MOV (max. 100 MB).",
+    "dropVideoTitle": "Klikněte nebo sem přetáhněte videoklip",
+    "dropVideoSub": "MP4, WebM, MOV (max. 100 MB)",
+    "uploadedVideos": "Nahraná videa",
+    "uploadedVideoDefault": "Nahrané video",
+    "removeVideo": "Vymazat",
+    "ready": "Připraveno",
+    "uploading": "Nahrávání klipu...",
+    "lookLabel": "Vizuální styl",
+    "selectLook": "Vybrat styl",
+    "lookBadge": "16 stylů",
+    "lookCount": "Počet stylů: {count}",
+    "firstFrameLockLabel": "Uzamčení stylu snímku 0",
+    "firstFrameLockHelp": "Zachytí snímek 0 vašeho videa, upraví jeho styl pomocí FLUX.2 Klein / Seedream a použije ho jako stylovou kotvu, aby se video nevrátilo k fotorealistickému vzhledu.",
+    "requiredByModel": "Povinné",
+    "anchorModelLabel": "Model kotevního snímku 0",
+    "detailsLabel": "Co je na záběru (volitelné)",
+    "detailsPlaceholder": "Volitelné — popište objekt, děj nebo prostředí, aby detaily zůstaly ostré...",
+    "negativeLabel": "Co se nesmí objevit (volitelné)",
+    "negativePlaceholder": "fotorealistické, rozmazané, zkreslené, blikání",
+    "resolutionLabel": "Rozlišení",
+    "aspectRatioLabel": "Poměr stran",
+    "generateAudioLabel": "Generovat zvuk",
+    "keepOriginalSoundLabel": "Zachovat původní zvuk",
+    "highBitrateLabel": "Vysoký datový tok",
+    "generateButton": "Generovat kombinovaná média",
+    "enlargePreview": "Zvětšit náhled"
+  },
+  "stages": {
+    "uploading_frame": "Nahrávání snímku 0...",
+    "styling_frame": "Úprava stylu snímku 0...",
+    "rendering_video": "Změna stylu videa..."
+  },
+  "howItWorks": {
+    "title": "Jak fungují kombinovaná média",
+    "subtitle": "Ukotvení stylu ve dvou krocích, které nativně využívá modely Muapi pro úpravu obrázků a V2V.",
+    "steps": [
+      {
+        "title": "1. Zachycení snímku 0",
+        "description": "Po výběru místního videoklipu se snímek 0 před nahráním přesně extrahuje přímo v prohlížeči."
+      },
+      {
+        "title": "2. Změna stylu kotevního snímku",
+        "description": "FLUX.2 Klein 9B Turbo Edit (nebo Seedream 5.0 Edit) překreslí snímek 0 ve vybraném stylu a zachová přitom objekt i kompozici."
+      },
+      {
+        "title": "3. Přenos stylu do celého videa",
+        "description": "Seedance 2.5 Flash Edit, Gemini Omni 1.2 Flash, Kling O1 Edit nebo Runway Aleph aplikuje styl na každý snímek a zachová původní pohyb."
+      }
+    ],
+    "modelsHeading": "Podporované modely Muapi"
+  },
+  "actions": {
+    "download": "Stáhnout",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "delete": "Smazat",
+    "confirmDelete": "Potvrdit",
+    "close": "Zavřít"
+  },
+  "errors": {
+    "apiKey": "Nejprve v Nastavení zadejte svůj klíč API Muapi.",
+    "videoType": "Vyberte platný videosoubor (MP4, WebM, MOV).",
+    "videoSize": "Videosoubor může mít maximálně 100 MB.",
+    "uploadFailed": "Nahrání videa se nezdařilo.",
+    "missingVideo": "Nejprve nahrajte nebo vyberte zdrojové video.",
+    "requiresAnchorFrame": "Kling O1 vyžaduje kotevní snímek 0. Nahrajte místní klip znovu nebo přepněte na Seedance 2.5 / Gemini Omni.",
+    "generationFailed": "Generování kombinovaných médií se nezdařilo."
+  },
+  "messages": {
+    "videoUploaded": "Video bylo nahráno a snímek 0 je připraven.",
+    "videoUploadedNoFrame": "Video bylo nahráno (úprava stylu pouze pomocí zadání).",
+    "generationComplete": "Video s kombinovanými médii je připravené!",
+    "deleted": "Odebráno z historie.",
+    "loadedLook": "Styl byl načten do studia."
+  }
+}

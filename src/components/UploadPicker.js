@@ -1,6 +1,6 @@
 import { muapi } from '../lib/muapi.js';
 import { AuthModal } from './AuthModal.js';
-import { getUploadHistory, saveUpload, removeUpload, generateThumbnail } from '../lib/uploadHistory.js';
+import { getUploadHistory, saveUpload, removeUpload, generateThumbnail, isReusableUpload, isUploadUsable } from '../lib/uploadHistory.js';
 
 /**
  * Creates a self-contained upload picker: a trigger button + history panel.
@@ -145,7 +145,7 @@ export function createUploadPicker({ anchorContainer, onSelect, onClear, maxImag
 
     const renderPanel = () => {
         panel.innerHTML = '';
-        const history = getUploadHistory();
+        const history = getUploadHistory().filter(entry => isUploadUsable(entry.uploadedUrl, { local: !needsKey() }));
         const isMulti = maxImages > 1;
 
         // ── Header ──
@@ -343,7 +343,7 @@ export function createUploadPicker({ anchorContainer, onSelect, onClear, maxImag
                 ]);
                 const uploadedUrl = typeof uploadResult === 'string' ? uploadResult : uploadResult?.url;
                 const entry = { id: Date.now().toString(), name: file.name, uploadedUrl, thumbnail, timestamp: new Date().toISOString() };
-                saveUpload(entry);
+                if (isReusableUpload(entry.uploadedUrl)) saveUpload(entry);
                 selectedEntries = [{ url: uploadedUrl, thumbnail }];
                 updateTrigger();
                 fireOnSelect();
@@ -363,7 +363,7 @@ export function createUploadPicker({ anchorContainer, onSelect, onClear, maxImag
                 }));
 
                 results.forEach(entry => {
-                    saveUpload(entry);
+                    if (isReusableUpload(entry.uploadedUrl)) saveUpload(entry);
                     if (selectedEntries.length < maxImages) {
                         selectedEntries.push({ url: entry.uploadedUrl, thumbnail: entry.thumbnail });
                     }

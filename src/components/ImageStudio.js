@@ -1,3 +1,4 @@
+import { saveGenerationHistory } from '../lib/generationHistory.js';
 import { muapi } from '../lib/muapi.js';
 import {
     t2iModels, getAspectRatiosForModel, getResolutionsForModel, getQualityFieldForModel,
@@ -10,10 +11,12 @@ import { ENHANCE_TAGS, QUICK_PROMPTS } from '../lib/promptUtils.js';
 import { AuthModal } from './AuthModal.js';
 import { t } from '../lib/i18n.js';
 import { createUploadPicker } from './UploadPicker.js';
-import { savePendingJob, removePendingJob, getPendingJobs } from '../lib/pendingJobs.js';
+import { savePendingJob, removePendingJob, removePendingJobIfFinished, resumePendingJob, getPendingJobs } from '../lib/pendingJobs.js';
 import { downloadImage } from '../../packages/studio/src/utils/downloadImage.js';
 import { appendGenerationRefundNotice } from '../../packages/studio/src/utils/generationLifecycle.js';
 import { createHistoryMediaWithDownload } from '../lib/historyDom.mjs';
+
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function createInlineInstructions(type) {
     const el = document.createElement('div');
@@ -67,7 +70,9 @@ export function ImageStudio() {
     let showToolsPanel = false;
 
     const getCurrentModels = () => imageMode ? i2iModels : t2iModels;
-    const getCurrentAspectRatios = (id) => imageMode ? getAspectRatiosForI2IModel(id) : getAspectRatiosForModel(id);
+    const getCurrentAspectRatios = (id) => useLocalModel
+        ? getLocalModelById(selectedLocalModel)?.aspectRatios || ['1:1']
+        : imageMode ? getAspectRatiosForI2IModel(id) : getAspectRatiosForModel(id);
     const getCurrentResolutions = (id) => imageMode ? getResolutionsForI2IModel(id) : getResolutionsForModel(id);
     const getCurrentQualityField = (id) => imageMode ? getQualityFieldForI2IModel(id) : getQualityFieldForModel(id);
 
@@ -228,6 +233,12 @@ export function ImageStudio() {
                 applyLocalModelDefaults(lm);
             } else {
                 document.getElementById('model-btn-label').textContent = selectedModelName;
+            }
+            // Local and API models support different ratios
+            const availableArs = getCurrentAspectRatios(selectedModel);
+            if (availableArs.length > 0 && !availableArs.includes(selectedAr)) {
+                selectedAr = availableArs[0];
+                document.getElementById('ar-btn-label').textContent = selectedAr;
             }
         };
         controlsLeft.appendChild(localToggleBtn);
@@ -648,7 +659,10 @@ export function ImageStudio() {
     
     // Seed input
     const seedInput = advancedPanel.querySelector('#seed-input');
-    if (seedInput) seedInput.oninput = (e) => { seed = parseInt(e.target.value) || -1; };
+    if (seedInput) seedInput.oninput = (e) => {
+        const value = parseInt(e.target.value, 10);
+        seed = Number.isNaN(value) ? -1 : value; // 0 is a valid seed
+    };
     
     // Randomize seed button
     const randSeedBtn = advancedPanel.querySelector('#randomize-seed-btn');
@@ -1033,7 +1047,7 @@ export function ImageStudio() {
         generationHistory.unshift(entry);
 
         // Save to localStorage
-        localStorage.setItem('muapi_history', JSON.stringify(generationHistory.slice(0, 50)));
+        saveGenerationHistory('muapi_history', generationHistory, 50);
 
         // Show sidebar
         historySidebar.classList.remove('translate-x-full', 'opacity-0');
@@ -1065,7 +1079,7 @@ export function ImageStudio() {
                 if (e.target.closest('.hist-delete')) {
                     const at = generationHistory.indexOf(entry);
                     if (at !== -1) generationHistory.splice(at, 1);
-                    try { localStorage.setItem('muapi_history', JSON.stringify(generationHistory.slice(0, 50))); } catch (err) { /* ignore */ }
+                    saveGenerationHistory('muapi_history', generationHistory, 50);
                     renderHistory();
                     return;
                 }
@@ -1113,18 +1127,14 @@ export function ImageStudio() {
 
         let remaining = pending.length;
         pending.forEach(async (job) => {
-            const elapsedAttempts = Math.floor((Date.now() - job.submittedAt) / job.interval);
-            const attemptsLeft = Math.max(1, job.maxAttempts - elapsedAttempts);
             try {
-                const result = await muapi.pollForResult(job.requestId, apiKey, attemptsLeft, job.interval);
-                const url = result.outputs?.[0] || result.url || result.output?.url;
-                if (url) {
-                    addToHistory({ id: job.requestId, url, ...job.historyMeta, timestamp: new Date().toISOString() });
-                }
+                await resumePendingJob(job, {
+                    pollForResult: (requestId, attempts, interval) => muapi.pollForResult(requestId, apiKey, attempts, interval),
+                    onResult: (url) => addToHistory({ id: job.requestId, url, ...job.historyMeta, timestamp: new Date().toISOString() }),
+                });
             } catch (e) {
                 console.warn('[ImageStudio] Pending job failed on resume:', job.requestId, e.message);
             } finally {
-                removePendingJob(job.requestId);
                 remaining--;
                 if (remaining === 0) banner.remove();
                 else banner.querySelector('.banner-text').textContent = `Resuming ${remaining} pending generation${remaining > 1 ? 's' : ''}…`;
@@ -1209,7 +1219,7 @@ export function ImageStudio() {
                 const label = message || (status === 'starting' ? 'Starting...' : `${pct}%`);
                 if (progressFill) progressFill.style.width = `${pct}%`;
                 if (progressPct) progressPct.textContent = label;
-                generateBtn.innerHTML = `<span class="animate-spin inline-block mr-2 text-black">◌</span> ${label}`;
+                generateBtn.innerHTML = `<span class="animate-spin inline-block mr-2 text-black">◌</span> ${escapeHtml(label)}`;
             });
 
             let hadError = false;
@@ -1242,11 +1252,12 @@ export function ImageStudio() {
                 });
                 showImageInCanvas(res.url);
             } catch (e) {
-                hadError = true;
                 unsub();
                 progressWrap.classList.add('hidden');
-                console.error('[Local] generation error:', e);
                 hero.classList.remove('opacity-0', 'scale-95', '-translate-y-10', 'pointer-events-none');
+                if (/Generation cancelled/.test(e.message)) return; // the user asked for this
+                hadError = true;
+                console.error('[Local] generation error:', e);
                 console.error('[Local] full error:', e.message);
                 generateBtn.textContent = `Error: ${e.message.slice(0, 120)}`;
                 setTimeout(() => { generateBtn.innerHTML = t('common.generate'); }, 6000);
@@ -1324,7 +1335,7 @@ export function ImageStudio() {
             }
         } catch (e) {
             hadError = true;
-            if (capturedRequestId) removePendingJob(capturedRequestId);
+            if (capturedRequestId) removePendingJobIfFinished(capturedRequestId, e);
             console.error(e);
             // Restore hero so the page doesn't look broken after a failed generation
             hero.classList.remove('opacity-0', 'scale-95', '-translate-y-10', 'pointer-events-none');

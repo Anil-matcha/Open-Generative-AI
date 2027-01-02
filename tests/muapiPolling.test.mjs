@@ -42,6 +42,22 @@ test('5xx responses are retried', async () => {
     assert.equal(calls, 3);
 });
 
+test('429 responses are retried, because the job is still running', async () => {
+    let calls = 0;
+    const result = await poll(async () => {
+        calls++;
+        return calls < 3 ? respond(429, 'slow down') : respond(200, { status: 'completed' });
+    });
+    assert.equal(result.status, 'completed');
+    assert.equal(calls, 3);
+});
+
+test('a 429 on the last attempt surfaces with its status', async () => {
+    let calls = 0;
+    await assert.rejects(poll(async () => { calls++; return respond(429, 'slow down'); }, 3), { status: 429 });
+    assert.equal(calls, 3);
+});
+
 test('pending statuses keep polling until the job completes', async () => {
     let calls = 0;
     const result = await poll(async () => {

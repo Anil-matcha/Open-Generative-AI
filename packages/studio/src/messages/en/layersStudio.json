@@ -1,4 +1,71 @@
 {
+  "tabs": {
+    "studioNavigation": "Image studio sections",
+    "aiModels": "AI Models",
+    "effects": "Effects",
+    "layers": "Layers Studio",
+    "cinema": "Cinema Studio",
+    "aiInfluencer": "AI Influencer"
+  },
+  "workspace": {
+    "tabs": "Layers workspace",
+    "history": "History",
+    "library": "Library",
+    "canvas": "Canvas",
+    "howItWorks": "How it works",
+    "historyTitle": "Layers history",
+    "historyDescription": "Generated layer decompositions, upscales, cutouts, and edits. Open any result back onto the Canvas.",
+    "resultCount": "{count} results",
+    "allFilter": "All",
+    "savedFilter": "Saved",
+    "searchResults": "Search prompts or tools",
+    "showGrid": "Show grid",
+    "showList": "Show list",
+    "noHistoryMatches": "No results match this filter.",
+    "noHistoryMatchesDescription": "Try a different search query or switch back to All.",
+    "clearFilters": "Clear filters",
+    "historyEmptyTitle": "No layer outputs yet",
+    "historyEmptyDescription": "Run Layer Decomposition, Upscale, Color Grading, Remove Background, or Outpaint on the Canvas to build your history.",
+    "openCanvas": "Open Canvas",
+    "loadOnCanvas": "Open in Canvas",
+    "save": "Save",
+    "saved": "Saved",
+    "saveToLibrary": "Bookmark",
+    "removeFromLibrary": "Remove bookmark",
+    "howTitle": "How Layers Studio works",
+    "howDescription": "Combine interactive canvas selection, color grading, and multi-layer AI pipelines in one workspace.",
+    "steps": [
+      {
+        "title": "Pick tool & prepare canvas",
+        "description": "Upload or drag an image onto the Library canvas, or load the 5-layer sample to explore interactive layer stacking."
+      },
+      {
+        "title": "Mark regions or grade live",
+        "description": "Use Lasso, Regional Edit, Marker Pen, Shapes, or live Color Grading sliders with instant vignette and film grain."
+      },
+      {
+        "title": "Separate, upscale & inspect",
+        "description": "Run AI decomposition, super-resolution, background cutout, or outpainting and manage every output in History."
+      }
+    ]
+  },
+  "actions": {
+    "copyImage": "Copy image",
+    "imageCopied": "Image copied",
+    "copyPrompt": "Copy prompt",
+    "promptCopied": "Prompt copied",
+    "download": "Download",
+    "delete": "Delete",
+    "confirmDelete": "Confirm",
+    "close": "Close",
+    "processing": "Processing..."
+  },
+  "toolDescriptions": {
+    "activeTool": "Choose the AI pipeline or non-destructive Color Grading workflow to apply to the active canvas image.",
+    "prompt": "Optional instructions for splitting subjects/backgrounds or guiding AI edits and text changes.",
+    "resolution": "Output resolution tier for Seedream Layer Decomposition (1K, 1.5K, or 2K).",
+    "layers": "Target number of transparent layers to extract from the composition."
+  },
   "common": {
     "model": "Model",
     "reset": "Reset"

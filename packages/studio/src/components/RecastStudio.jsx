@@ -1,482 +1,552 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
+import {
+  FiArrowDown,
+  FiBookmark,
+  FiCheck,
+  FiChevronDown,
+  FiClock,
+  FiDownload,
+  FiFolder,
+  FiGrid,
+  FiImage,
+  FiInfo,
+  FiList,
+  FiLoader,
+  FiMaximize2,
+  FiRepeat,
+  FiSearch,
+  FiSliders,
+  FiTrash2,
+  FiUploadCloud,
+  FiVideo,
+  FiX,
+} from "react-icons/fi";
 import { processRecast, uploadFile } from "../muapi.js";
+import {
+  getAspectRatiosForRecastModel,
+  getRecastModelById,
+  recastModels,
+} from "../models.js";
 import { formatErrorMessage } from "../utils/formatError.js";
 import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
 import MobileGenerationActions, {
   GenerationCopyButtons,
 } from "./MobileGenerationActions.jsx";
+import UploadedMediaDropdown, {
+  useUploadedMediaLibrary,
+} from "./UploadedMediaDropdown.jsx";
+import { GenerationCost } from "../costEstimate.js";
 import {
-  recastModels,
-  getRecastModelById,
-  getAspectRatiosForRecastModel,
-} from "../models.js";
-import {
-  PROMPT_CONTROL_LABEL_CLASS,
-  PromptAspectRatioIcon,
-  PromptAction,
-  PromptChevronIcon,
-  PromptComposer,
-  PromptControls,
-  PromptFooter,
-  PromptMenuItem,
-  PromptMenuList,
-  PromptPopover,
-  PromptPopoverHeader,
-  PromptTextarea,
-  promptControlClassName,
-  promptMediaButtonClassName,
-} from "./prompt/PromptComposer.jsx";
+  MAX_IMAGE_SIZE_BYTES,
+  MAX_VIDEO_SIZE_BYTES,
+  RECAST_MODEL_MEDIA,
+  RECAST_PROVIDER_META,
+  buildRecastPayload,
+  isImageMediaUrl,
+  validateRecastInputs,
+} from "../utils/recastConfig.js";
 import en from "../messages/en/recastStudio.json";
 import zh from "../messages/zh/recastStudio.json";
+import cs from "../messages/cs/recastStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
+const RECAST_TOASTER_ID = "recast-body-swap-studio";
+
+async function downloadFile(url, filename) {
+  try {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(blobUrl);
+  } catch {
+    window.open(url, "_blank");
+  }
+}
+
 // ---------------------------------------------------------------------------
-// Upload button states
+// Viewport-safe 'i' Info Tooltip (inverted contrast per theme)
 // ---------------------------------------------------------------------------
-const UPLOAD_STATE = {
-  IDLE: "idle",
-  UPLOADING: "uploading",
-  READY: "ready",
-};
+function InfoTooltip({ text, label }) {
+  const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState({
+    top: 0,
+    left: 0,
+    below: false,
+    width: 264,
+  });
+  const triggerRef = useRef(null);
+  const tooltipId = useId();
 
-function MediaPickerButton({
-  accept,
-  label,
-  icon,
-  onUpload,
-  onClear,
-  uploadState,
-  progress,
-  fileName,
-  previewUrl,
-  isVideo,
-  copy,
-}) {
-  const inputRef = useRef(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const dragCounterRef = useRef(0);
+  if (!text || String(text).trim() === "") return null;
 
-  const handleClick = (e) => {
-    e.stopPropagation();
-    if (uploadState === UPLOAD_STATE.READY) {
-      onClear();
-      return;
-    }
-    inputRef.current?.click();
-  };
-
-  const fileMatchesAccept = (file) => {
-    if (!accept) return true;
-    const patterns = accept.split(",").map((p) => p.trim()).filter(Boolean);
-    if (patterns.length === 0) return true;
-    return patterns.some((pattern) => {
-      if (pattern === "*" || pattern === "*/*") return true;
-      if (pattern.endsWith("/*")) {
-        return file.type.startsWith(pattern.slice(0, -1));
-      }
-      return file.type === pattern;
-    });
-  };
-
-  const handleFiles = async (files) => {
-    const fileList = Array.from(files || []);
-    const file = fileList.find(fileMatchesAccept) ?? fileList[0];
-    if (!file) return;
-    await onUpload(file);
-  };
-
-  const handleChange = async (e) => {
-    const files = Array.from(e.target.files || []);
-    e.target.value = "";
-    await handleFiles(files);
-  };
-
-  const handleDragEnter = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (uploadState === UPLOAD_STATE.UPLOADING) return;
-    dragCounterRef.current += 1;
-    if (e.dataTransfer?.items && e.dataTransfer.items.length > 0) {
-      setIsDragging(true);
-    }
-  };
-
-  const handleDragLeave = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    dragCounterRef.current -= 1;
-    if (dragCounterRef.current <= 0) {
-      dragCounterRef.current = 0;
-      setIsDragging(false);
-    }
-  };
-
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    dragCounterRef.current = 0;
-    setIsDragging(false);
-    if (uploadState === UPLOAD_STATE.UPLOADING) return;
-    const files = e.dataTransfer?.files;
-    if (files && files.length > 0) {
-      handleFiles(files);
-    }
+  const updateCoords = () => {
+    const el = triggerRef.current;
+    if (!el || typeof window === "undefined") return;
+    const rect = el.getBoundingClientRect();
+    const width = Math.min(264, window.innerWidth - 24);
+    const below = rect.top < 120;
+    const top = below ? rect.bottom + 8 : rect.top - 8;
+    const left = Math.min(
+      Math.max(12, rect.left - 8),
+      window.innerWidth - width - 12,
+    );
+    setCoords({ top, left, below, width });
   };
 
   return (
-    <button
-      type="button"
-      title={
-        uploadState === UPLOAD_STATE.READY
-          ? copy.titles.clickToClear.replace("{fileName}", fileName)
-          : copy.titles.uploadFile.replace("{label}", label.toLowerCase())
-      }
-      onClick={handleClick}
-      onDragEnter={handleDragEnter}
-      onDragLeave={handleDragLeave}
-      onDragOver={handleDragOver}
-      onDrop={handleDrop}
-      className={promptMediaButtonClassName({
-        active: uploadState === UPLOAD_STATE.READY,
-        className: isDragging
-          ? "border-[#22d3ee] bg-[#22d3ee]/10 ring-2 ring-[#22d3ee]/50 scale-105"
-          : "",
-      })}
-    >
-      <input
-        ref={inputRef}
-        type="file"
-        accept={accept}
-        className="hidden"
-        onChange={handleChange}
-      />
-
-      {/* Idle state */}
-      {uploadState === UPLOAD_STATE.IDLE && (
-        <div className="flex flex-col items-center justify-center gap-1 w-full h-full">
-          {icon}
-        </div>
+    <span className="relative inline-flex items-center">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={label || "More info"}
+        aria-describedby={open ? tooltipId : undefined}
+        onMouseEnter={() => {
+          updateCoords();
+          setOpen(true);
+        }}
+        onMouseLeave={() => setOpen(false)}
+        onFocus={() => {
+          updateCoords();
+          setOpen(true);
+        }}
+        onBlur={() => setOpen(false)}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (open) setOpen(false);
+          else {
+            updateCoords();
+            setOpen(true);
+          }
+        }}
+        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-white/40 transition hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#edff52] light:!text-zinc-500 light:hover:!text-zinc-900"
+      >
+        <FiInfo size={12} aria-hidden="true" />
+      </button>
+      {open && (
+        <span
+          id={tooltipId}
+          role="tooltip"
+          style={{
+            top: `${coords.top}px`,
+            left: `${coords.left}px`,
+            width: `${coords.width}px`,
+            transform: coords.below ? "translateY(0)" : "translateY(-100%)",
+          }}
+          className="pointer-events-none fixed z-[140] rounded-lg border border-zinc-200 bg-white px-2.5 py-2 text-[11px] font-normal leading-relaxed text-zinc-900 shadow-xl light:!border-zinc-700 light:!bg-zinc-900 light:!text-white"
+        >
+          {text}
+        </span>
       )}
-
-      {/* Uploading indicator */}
-      {uploadState === UPLOAD_STATE.UPLOADING && (
-        <div className="flex flex-col items-center justify-center w-full h-full absolute inset-0 bg-black/80 z-20 backdrop-blur-[2px]">
-          <svg className="w-8 h-8 -rotate-90">
-            <circle
-              cx="16"
-              cy="16"
-              r="14"
-              stroke="currentColor"
-              strokeWidth="2"
-              fill="transparent"
-              className="text-white/10"
-            />
-            <circle
-              cx="16"
-              cy="16"
-              r="14"
-              stroke="currentColor"
-              strokeWidth="2"
-              fill="transparent"
-              strokeDasharray={88}
-              strokeDashoffset={88 - (88 * progress) / 100}
-              className="text-primary transition-all duration-300"
-            />
-          </svg>
-          <span className="absolute text-[9px] font-black text-primary leading-none">
-            {progress}%
-          </span>
-        </div>
-      )}
-
-      {/* Ready state */}
-      {uploadState === UPLOAD_STATE.READY && (
-        <div className="flex flex-col items-center justify-center gap-1 w-full h-full absolute inset-0 bg-primary/10 rounded-full group-hover:bg-primary/20 transition-all">
-          {previewUrl ? (
-            isVideo ? (
-              <video
-                src={previewUrl}
-                className="w-full h-full object-cover"
-                muted
-              />
-            ) : (
-              <img
-                src={previewUrl}
-                alt=""
-                className="w-full h-full object-cover"
-              />
-            )
-          ) : (
-            icon
-          )}
-        </div>
-      )}
-    </button>
+    </span>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Assets history dropdown
+// Aspect Ratio Proportion Glyph & Minimal Sidebar Select Dropdown
 // ---------------------------------------------------------------------------
-function AssetsDropdown({
-  videos,
-  images,
-  results,
-  onSelectVideo,
-  onSelectImage,
-  onSelectResultAsVideo,
-  onDeleteAsset,
-  setFullscreenUrl,
-  onClose,
-  anchorRef,
-  copy,
-}) {
-  const [activeTab, setActiveTab] = useState("videos"); // 'videos' | 'images' | 'results'
-  const dropRef = useRef(null);
-
-  useEffect(() => {
-    const handler = (e) => {
-      if (
-        !dropRef.current?.contains(e.target) &&
-        !anchorRef?.current?.contains(e.target)
-      ) {
-        onClose();
-      }
-    };
-    window.addEventListener("click", handler);
-    return () => window.removeEventListener("click", handler);
-  }, [onClose, anchorRef]);
-
-  const items = activeTab === "videos" ? videos : activeTab === "images" ? images : results;
+function AspectRatioGlyph({ ratio }) {
+  const dimensions = {
+    "21:9": { w: 14, h: 6 },
+    "16:9": { w: 13, h: 8 },
+    "4:3": { w: 12, h: 9 },
+    "1:1": { w: 11, h: 11 },
+    "3:4": { w: 9, h: 12 },
+    "9:16": { w: 7, h: 12 },
+  }[ratio] || { w: 11, h: 9 };
 
   return (
-    <PromptPopover
-      ref={dropRef}
-      className="w-80 max-h-80 overflow-hidden flex flex-col gap-2"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <PromptPopoverHeader className="mb-0">{copy.assetLibrary.header}</PromptPopoverHeader>
-      {/* Tabs */}
-      <div className="flex border-b border-white/5 pb-1">
-        {["videos", "images", "results"].map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => setActiveTab(tab)}
-            className={`flex-1 text-center py-1 text-xs font-bold capitalize transition-colors ${
-              activeTab === tab
-                ? "text-[#22d3ee] border-b border-[#22d3ee]"
-                : "text-white/40 hover:text-white/80"
+    <span
+      aria-hidden="true"
+      style={{ width: `${dimensions.w}px`, height: `${dimensions.h}px` }}
+      className="inline-block shrink-0 rounded-[2px] border border-current opacity-70"
+    />
+  );
+}
+
+function SidebarSelectDropdown({
+  label,
+  tooltip,
+  value,
+  options,
+  onChange,
+  openUpward = false,
+  showAspectGlyph = false,
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("pointerdown", handleOutside);
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      window.removeEventListener("pointerdown", handleOutside);
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen]);
+
+  const activeOption =
+    options.find((opt) => opt.value === value) || options[0] || { label: value };
+
+  return (
+    <div ref={containerRef} className="space-y-1.5">
+      <div className="flex items-center gap-1.5">
+        <span className="text-xs font-medium text-white/80 light:!text-zinc-700">
+          {label}
+        </span>
+        <InfoTooltip text={tooltip} label={label} />
+      </div>
+
+      <div className="relative">
+        <button
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen((prev) => !prev)}
+          className={`flex h-9 w-full items-center justify-between gap-2 rounded-lg border px-3 text-xs font-medium transition ${
+            isOpen
+              ? "border-[#edff52]/55 bg-[#edff52]/[0.06] text-white light:!border-[#718400]/50 light:!bg-[#718400]/[0.06] light:!text-zinc-900"
+              : "border-white/10 bg-[#111112] text-white/85 hover:border-white/25 light:!border-zinc-200 light:!bg-white light:!text-zinc-800 light:hover:!border-zinc-300"
+          }`}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            {showAspectGlyph && <AspectRatioGlyph ratio={value} />}
+            <span className="truncate">{activeOption.label}</span>
+          </span>
+          <FiChevronDown
+            size={13}
+            aria-hidden="true"
+            className={`shrink-0 text-current/50 transition-transform ${
+              isOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+
+        {isOpen && (
+          <div
+            role="listbox"
+            aria-label={label}
+            className={`audio-dropdown-panel absolute left-0 right-0 z-50 rounded-lg border border-white/10 bg-[#141417] p-1.5 shadow-2xl light:!border-zinc-200 light:!bg-white ${
+              openUpward ? "bottom-full mb-1.5" : "top-full mt-1.5"
             }`}
           >
-            {copy.assetLibrary.tabs[tab]}
-          </button>
-        ))}
-      </div>
-
-      {/* Items list */}
-      <div className="overflow-y-auto custom-scrollbar flex-1 flex flex-col gap-1.5 min-h-[180px] max-h-60">
-        {items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center flex-1 py-10 text-xs text-white/20">
-            {copy.assetLibrary.empty}
-          </div>
-        ) : (
-          items.map((item, idx) => (
-            <div
-              key={idx}
-              onClick={() => {
-                if (activeTab === "videos") {
-                  onSelectVideo(item.url, item.name);
-                } else if (activeTab === "images") {
-                  onSelectImage(item.url, item.name);
-                } else {
-                  onSelectResultAsVideo(item.url, item.name);
-                }
-              }}
-              className="flex items-center justify-between p-2 rounded-xl bg-white/[0.02] border border-white/[0.04] hover:bg-white/5 hover:border-white/10 transition-all gap-2 group/item cursor-pointer"
-            >
-              {/* Media Preview Thumbnail */}
-              <div className="w-10 h-10 rounded-lg overflow-hidden bg-white/5 flex-shrink-0 relative">
-                {activeTab === "images" ? (
-                  <img
-                    src={item.url}
-                    alt=""
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <video
-                    src={item.url}
-                    className="w-full h-full object-cover"
-                    muted
-                    playsInline
-                    loop
-                  />
-                )}
-                {/* Enlarge preview overlay */}
-                <button
-                  type="button"
-                  title={copy.titles.enlargePreview}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setFullscreenUrl(item.url);
-                  }}
-                  className="absolute inset-0 bg-black/60 opacity-0 group-hover/item:opacity-100 flex items-center justify-center transition-opacity text-white hover:text-[#22d3ee]"
-                >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                    <line x1="11" y1="8" x2="11" y2="14" />
-                    <line x1="8" y1="11" x2="14" y2="11" />
-                  </svg>
-                </button>
-              </div>
-
-              {/* Info */}
-              <div className="flex-1 min-w-0 flex flex-col">
-                <span className="text-xs text-white/95 font-semibold truncate" title={item.name}>
-                  {item.name}
-                </span>
-                <span className="text-[9px] text-white/30 truncate mt-0.5">
-                  {new Date(item.timestamp || Date.now()).toLocaleDateString()}
-                </span>
-              </div>
-
-              {/* Actions */}
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  className="text-xs text-black font-black px-2.5 py-1 bg-[#22d3ee] rounded-md hover:bg-[#22d3ee]/90 transition-colors"
-                >
-                  {copy.buttons.use}
-                </button>
-                <button
-                  type="button"
-                  title={copy.titles.deleteFromLibrary}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDeleteAsset(activeTab, item.url);
-                  }}
-                  className="p-1.5 text-white/30 hover:text-red-500 rounded hover:bg-white/5 transition-colors"
-                >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <polyline points="3 6 5 6 21 6" />
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                  </svg>
-                </button>
-              </div>
+            <div className="custom-scrollbar flex max-h-60 flex-col gap-0.5 overflow-y-auto">
+              {options.map((opt) => {
+                const isSelected = opt.value === value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      onChange(opt.value);
+                      setIsOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-xs transition ${
+                      isSelected
+                        ? "bg-[#edff52] font-medium text-black"
+                        : "text-white/75 hover:bg-white/[0.06] hover:text-white light:!text-zinc-700 light:hover:!bg-zinc-100"
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      {showAspectGlyph && <AspectRatioGlyph ratio={opt.value} />}
+                      <span className="truncate">{opt.label}</span>
+                    </span>
+                    {isSelected && <FiCheck size={12} aria-hidden="true" />}
+                  </button>
+                );
+              })}
             </div>
-          ))
+          </div>
         )}
       </div>
-    </PromptPopover>
+    </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Inline dropdown
+// Provider-grouped Model Picker Popover
 // ---------------------------------------------------------------------------
-function Dropdown({
-  isOpen,
-  title,
-  items,
-  selectedId,
+function RecastModelPicker({
+  selectedModelId,
   onSelect,
   onClose,
-  anchorRef,
-  className = "",
+  copy,
 }) {
-  const dropRef = useRef(null);
+  const [query, setQuery] = useState("");
+  const [providerFilter, setProviderFilter] = useState("all");
+  const [collapsedProviders, setCollapsedProviders] = useState({});
 
   useEffect(() => {
-    if (!isOpen) return;
-    const handler = (e) => {
-      if (
-        !dropRef.current?.contains(e.target) &&
-        !anchorRef?.current?.contains(e.target)
-      ) {
-        onClose();
-      }
+    const handleEscape = (e) => {
+      if (e.key === "Escape") onClose();
     };
-    window.addEventListener("click", handler);
-    return () => window.removeEventListener("click", handler);
-  }, [isOpen, onClose, anchorRef]);
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [onClose]);
 
-  if (!isOpen) return null;
+  const providerTabs = [
+    { id: "all", label: copy.labels.allModels || "All" },
+    ...Object.values(RECAST_PROVIDER_META).map((meta) => ({
+      id: meta.key,
+      label: meta.name,
+    })),
+  ];
+  const activeTab =
+    providerTabs.find((t) => t.id === providerFilter) || providerTabs[0];
+
+  const { filteredCount, groups } = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const map = new Map();
+    let total = 0;
+
+    for (const m of recastModels) {
+      const pKey = m.provider || RECAST_MODEL_MEDIA[m.id]?.providerKey || "kling";
+      if (providerFilter !== "all" && pKey !== providerFilter) continue;
+      const meta = RECAST_PROVIDER_META[pKey] || {
+        key: pKey,
+        name: m.provider_name || pKey,
+      };
+      if (
+        q &&
+        !`${m.name} ${m.id} ${meta.name} ${m.description || ""}`
+          .toLowerCase()
+          .includes(q)
+      ) {
+        continue;
+      }
+      if (!map.has(meta.key)) {
+        map.set(meta.key, { meta, items: [] });
+      }
+      map.get(meta.key).items.push(m);
+      total += 1;
+    }
+    return { filteredCount: total, groups: Array.from(map.values()) };
+  }, [providerFilter, query]);
+
+  const modelsSuffix = copy.labels.modelsSuffix || "models";
 
   return (
-    <PromptPopover
-      ref={dropRef}
-      className={className}
+    <div
+      role="dialog"
+      aria-label={copy.labels.selectModel || copy.labels.model}
       onClick={(e) => e.stopPropagation()}
+      className="fixed inset-x-0 top-[112px] bottom-[77px] z-[80] flex min-h-0 flex-col overflow-hidden bg-[#0c0c0f] p-4 xl:absolute xl:inset-x-0 xl:top-12 xl:bottom-[77px] xl:z-50 light:!bg-white"
     >
-      <PromptPopoverHeader>{title}</PromptPopoverHeader>
-      <PromptMenuList>
-      {items.map((item) => (
-        <PromptMenuItem
-          key={item.id}
-          selected={item.id === selectedId}
-          description={item.description?.slice(0, 75)}
-          onClick={() => {
-            onSelect(item);
-            onClose();
-          }}
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-white/65 light:!text-zinc-600">
+          {copy.labels.selectModel || copy.labels.model}
+        </span>
+        <button
+          type="button"
+          aria-label={copy.actions.close}
+          onClick={onClose}
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white/55 transition hover:bg-white/5 hover:text-white light:!text-zinc-500 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"
         >
-          {item.name}
-        </PromptMenuItem>
-      ))}
-      </PromptMenuList>
-    </PromptPopover>
+          <FiX size={15} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="flex min-h-0 min-w-0 max-w-full flex-1 flex-col gap-2 overflow-hidden">
+        <div className="shrink-0 space-y-2 border-b border-white/5 px-1 pb-2 light:!border-zinc-200">
+          <div className="flex min-w-0 gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {providerTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={providerFilter === tab.id}
+                onClick={() => setProviderFilter(tab.id)}
+                className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-[10px] font-medium transition-colors ${
+                  providerFilter === tab.id
+                    ? "border-[#edff52] bg-[#edff52] text-black light:!text-zinc-900"
+                    : "border-white/[0.04] bg-white/[0.02] text-white/50 hover:bg-white/5 hover:text-white light:!border-zinc-200 light:!bg-white light:!text-zinc-500 light:hover:!bg-zinc-50 light:hover:!text-zinc-900"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <label className="flex min-w-0 items-center gap-2 rounded-lg border border-white/5 bg-white/5 px-3 py-2 transition-colors focus-within:border-[#edff52]/50 light:focus-within:!border-[#718400]/50 light:!border-zinc-200 light:!bg-white">
+            <FiSearch
+              className="shrink-0 text-white/40 light:!text-zinc-400"
+              size={14}
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              placeholder={copy.labels.searchModels}
+              aria-label={copy.labels.searchModels}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onClick={(e) => e.stopPropagation()}
+              className="video-model-search-input min-w-0 w-full border-none bg-transparent p-0 text-xs text-white outline-none focus:ring-0 placeholder:text-white/35 light:!text-zinc-900 light:placeholder:!text-zinc-400"
+            />
+          </label>
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between px-2 py-1 text-xs font-medium text-secondary">
+          <span>
+            {activeTab.label} {modelsSuffix}
+          </span>
+          <span className="rounded-full bg-white/[0.06] px-1.5 py-0.5 text-[10px] text-white/50 light:!bg-zinc-100 light:!text-zinc-500">
+            {filteredCount}
+          </span>
+        </div>
+
+        <div className="custom-scrollbar flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden pr-1 pb-2">
+          {groups.length === 0 ? (
+            <div className="py-6 text-center text-xs text-white/40 light:!text-zinc-500">
+              {copy.labels.noModelsFound}
+            </div>
+          ) : (
+            groups.map(({ meta, items }) => {
+              const isExpanded =
+                Boolean(query.trim()) || !collapsedProviders[meta.key];
+              const groupDomId = `recast-model-provider-${meta.key}`;
+              return (
+                <section
+                  key={meta.key}
+                  className="shrink-0 overflow-hidden rounded-lg border border-white/[0.08] bg-[#111112] light:!border-zinc-200 light:!bg-white"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    aria-controls={groupDomId}
+                    aria-label={`${meta.name}, ${items.length} ${modelsSuffix}`}
+                    onClick={() =>
+                      setCollapsedProviders((prev) => ({
+                        ...prev,
+                        [meta.key]: !prev[meta.key],
+                      }))
+                    }
+                    className="flex w-full min-w-0 items-center gap-2.5 px-2.5 py-2 text-left transition-colors hover:bg-white/[0.04] light:hover:!bg-zinc-50"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-sky-500/25 bg-sky-500/10 text-[10px] font-medium text-sky-400 light:!border-zinc-200 light:!bg-zinc-100 light:!text-zinc-700">
+                      {meta.logo ? (
+                        <img
+                          src={meta.logo}
+                          alt=""
+                          aria-hidden="true"
+                          className="h-full w-full object-contain p-1"
+                        />
+                      ) : (
+                        <span>{meta.name.slice(0, 2).toUpperCase()}</span>
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-xs font-medium text-white light:!text-zinc-900">
+                      {meta.name}
+                    </span>
+                    <span className="rounded-full bg-white/[0.06] px-1.5 py-0.5 text-[10px] text-white/50 light:!bg-zinc-100 light:!text-zinc-500">
+                      {items.length}
+                    </span>
+                    <FiChevronDown
+                      className={`shrink-0 text-white/45 transition-transform light:!text-zinc-500 ${
+                        isExpanded ? "rotate-180" : ""
+                      }`}
+                      size={14}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {isExpanded && (
+                    <div
+                      id={groupDomId}
+                      role="group"
+                      aria-label={meta.name}
+                      className="space-y-0.5 border-t border-white/[0.06] p-1 light:!border-zinc-100"
+                    >
+                      {items.map((model) => {
+                        const isSelected = model.id === selectedModelId;
+                        return (
+                          <button
+                            key={model.id}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSelect(model);
+                              onClose();
+                            }}
+                            className={`flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-transparent px-2.5 py-2 text-left transition-colors hover:border-white/10 hover:bg-white/5 light:hover:!border-zinc-200 light:hover:!bg-zinc-50 ${
+                              isSelected
+                                ? "border-[#edff52]/35 bg-[#edff52]/[0.08] light:!border-[#718400]/25 light:!bg-[#718400]/[0.07]"
+                                : ""
+                            }`}
+                          >
+                            <span className="min-w-0 truncate text-xs font-medium tracking-tight text-white light:!text-zinc-900">
+                              {model.name}
+                            </span>
+                            {isSelected && (
+                              <FiCheck
+                                className="ml-2 shrink-0 text-[#edff52] light:!text-[#718400]"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// SVG icons
-// ---------------------------------------------------------------------------
-const VideoIcon = ({
-  className = "text-white/40 group-hover:text-primary transition-colors",
-}) => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    className={className}
-  >
-    <polygon points="23 7 16 12 23 17 23 7" />
-    <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
-  </svg>
-);
+function ModelPreviewMedia({ model, className }) {
+  const media = RECAST_MODEL_MEDIA[model?.id] || {};
+  const videoUrl =
+    media.previewVideoUrl ||
+    (model?.example_url && /\.(mp4|webm|mov)(\?|#|$)/i.test(model.example_url)
+      ? model.example_url
+      : null);
+  const imageUrl = media.previewImageUrl || model?.image_url || model?.example_url;
 
-const ImageIcon = ({
-  className = "text-white/40 group-hover:text-primary transition-colors",
-}) => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    className={className}
-  >
-    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-    <circle cx="8.5" cy="8.5" r="1.5" />
-    <polyline points="21 15 16 10 5 21" />
-  </svg>
-);
+  if (videoUrl) {
+    return (
+      <video
+        src={videoUrl}
+        poster={imageUrl || undefined}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        onMouseOver={(e) => e.currentTarget.play()?.catch(() => {})}
+        onMouseOut={(e) => {
+          e.currentTarget.pause();
+          e.currentTarget.currentTime = 0;
+        }}
+        className={className}
+      />
+    );
+  }
+  return <img src={imageUrl} alt={model?.name || ""} className={className} />;
+}
 
 // ---------------------------------------------------------------------------
-// Main component
+// Main Recast / Body Swap Studio Component
 // ---------------------------------------------------------------------------
 export default function RecastStudio({
   apiKey,
@@ -484,165 +554,149 @@ export default function RecastStudio({
   onGenerationEnd,
   onGenerationComplete,
   onGenerationError,
+  onNavigateTab,
   historyItems,
   droppedFiles,
   onFilesHandled,
   locale = "en",
 }) {
-  const copy = resolveCopy(en, zh, locale);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
   const LEGACY_PERSIST_KEY = "hg_recast_studio_persistent";
   const PERSIST_KEY = scopedPersistKey(LEGACY_PERSIST_KEY, apiKey);
+  const SAVED_PERSIST_KEY = scopedPersistKey("hg_recast_saved_v1", apiKey);
+
   useEffect(() => {
     migrateLegacyPersistKey(LEGACY_PERSIST_KEY, PERSIST_KEY);
   }, [PERSIST_KEY]);
 
-  // ── Model state ───────────────────────────────────────────────────────────
-  const firstModel = recastModels[0];
-  const [selectedModelId, setSelectedModelId] = useState(firstModel?.id ?? "");
-  const [selectedAspectRatio, setSelectedAspectRatio] = useState(
-    firstModel?.inputs?.aspect_ratio?.default ?? "16:9",
+  // ── Model & Parameter State ──────────────────────────────────────────────
+  const defaultModel = recastModels[0];
+  const [selectedModelId, setSelectedModelId] = useState(
+    defaultModel?.id || "kling-v3.0-pro-recast",
   );
-
-  // ── Upload state ──────────────────────────────────────────────────────────
-  const [videoState, setVideoState] = useState(UPLOAD_STATE.IDLE);
-  const [videoName, setVideoName] = useState("");
-  const [videoUrl, setVideoUrl] = useState(null);
-  const [videoProgress, setVideoProgress] = useState(0);
-
-  const [imageState, setImageState] = useState(UPLOAD_STATE.IDLE);
-  const [imageName, setImageName] = useState("");
-  const [imageUrl, setImageUrl] = useState(null);
-  const [imageProgress, setImageProgress] = useState(0);
-
-  // ── Prompt ────────────────────────────────────────────────────────────────
+  const [aspectRatio, setAspectRatio] = useState("16:9");
+  const [characterOrientation, setCharacterOrientation] = useState("image");
+  const [keepOriginalSound, setKeepOriginalSound] = useState(true);
+  const [wanMode, setWanMode] = useState("animate");
+  const [wanResolution, setWanResolution] = useState("480p");
   const [prompt, setPrompt] = useState("");
 
-  // ── Character Orientation ─────────────────────────────────────────────────
-  const [characterOrientation, setCharacterOrientation] = useState("image");
+  // ── Media State ──────────────────────────────────────────────────────────
+  const [videoUrl, setVideoUrl] = useState("");
+  const [videoName, setVideoName] = useState("");
+  const [isVideoUploading, setIsVideoUploading] = useState(false);
+  const [videoProgress, setVideoProgress] = useState(0);
 
-  // ── Assets Library ────────────────────────────────────────────────────────
-  const [assetVideos, setAssetVideos] = useState(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("hg_recast_studio_assets");
-        if (stored) {
-          const data = JSON.parse(stored);
-          return data.videos || [];
-        }
-      } catch (err) {}
-    }
-    return [];
-  });
+  const [imageUrl, setImageUrl] = useState("");
+  const [imageName, setImageName] = useState("");
+  const [isImageUploading, setIsImageUploading] = useState(false);
+  const [imageProgress, setImageProgress] = useState(0);
 
-  const [assetImages, setAssetImages] = useState(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("hg_recast_studio_assets");
-        if (stored) {
-          const data = JSON.parse(stored);
-          return data.images || [];
-        }
-      } catch (err) {}
-    }
-    return [];
-  });
+  const [isVideoDragging, setIsVideoDragging] = useState(false);
+  const [isImageDragging, setIsImageDragging] = useState(false);
+  const videoDragCounterRef = useRef(0);
+  const imageDragCounterRef = useRef(0);
 
-  const [assetResults, setAssetResults] = useState(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("hg_recast_studio_assets");
-        if (stored) {
-          const data = JSON.parse(stored);
-          return data.results || [];
-        }
-      } catch (err) {}
-    }
-    return [];
-  });
+  const videoInputRef = useRef(null);
+  const imageInputRef = useRef(null);
+  const textareaRef = useRef(null);
 
-  // ── Generation / UI state ─────────────────────────────────────────────────
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [generateError, setGenerateError] = useState(null);
-  const [fullscreenUrl, setFullscreenUrl] = useState(null);
+  const {
+    videos: libraryVideos,
+    images: libraryImages,
+    recordMedia,
+    deleteMedia,
+  } = useUploadedMediaLibrary(apiKey);
 
-  // ── History ───────────────────────────────────────────────────────────────
+  // ── Workspace & History State ────────────────────────────────────────────
   const [internalHistory, setInternalHistory] = useState([]);
   const history = historyItems ?? internalHistory;
+  const [savedKeys, setSavedKeys] = useState([]);
+  const [workspaceView, setWorkspaceView] = useState("history");
+  const [historyFilter, setHistoryFilter] = useState("all");
+  const [historyLayout, setHistoryLayout] = useState("grid");
+  const [historyQuery, setHistoryQuery] = useState("");
+  const [modelPickerOpen, setModelPickerOpen] = useState(false);
 
-  // ── Dropdown state ────────────────────────────────────────────────────────
-  const [openDropdown, setOpenDropdown] = useState(null); // 'model' | 'aspect' | 'orientation' | 'assets' | null
-  const modelBtnRef = useRef(null);
-  const aspectBtnRef = useRef(null);
-  const orientationBtnRef = useRef(null);
-  const assetsBtnRef = useRef(null);
-  const textareaRef = useRef(null);
-  const hasRestored = useRef(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [elapsedTime, setElapsedTime] = useState(0);
+  const timerRef = useRef(null);
+  const [validationError, setValidationError] = useState(null);
+  const [armedDeleteId, setArmedDeleteId] = useState(null);
+  const [fullscreenUrl, setFullscreenUrl] = useState(null);
 
-  // ── Persistence: Load ──────────────────────────────────────────────────────
+  const hydratedKeyRef = useRef(null);
+
+  // ── Persistence: Scoped Load & Save ──────────────────────────────────────
   useEffect(() => {
+    hydratedKeyRef.current = null;
     try {
-      const stored = localStorage.getItem(PERSIST_KEY);
-      if (stored) {
-        const data = JSON.parse(stored);
-        if (data.selectedModelId) setSelectedModelId(data.selectedModelId);
-        if (data.selectedAspectRatio) setSelectedAspectRatio(data.selectedAspectRatio);
-        if (data.characterOrientation) setCharacterOrientation(data.characterOrientation);
-        if (data.videoUrl) {
-          setVideoUrl(data.videoUrl);
-          setVideoState(UPLOAD_STATE.READY);
-        }
-        if (data.imageUrl) {
-          setImageUrl(data.imageUrl);
-          setImageState(UPLOAD_STATE.READY);
-        }
-        if (data.videoName) setVideoName(data.videoName);
-        if (data.imageName) setImageName(data.imageName);
-        if (data.prompt) setPrompt(data.prompt);
-        if (data.internalHistory) setInternalHistory(data.internalHistory);
+      const raw = localStorage.getItem(PERSIST_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        const restoredModel = getRecastModelById(data.selectedModelId);
+        setSelectedModelId(restoredModel?.id || defaultModel?.id || "kling-v3.0-pro-recast");
+        setAspectRatio(data.selectedAspectRatio || data.aspectRatio || "16:9");
+        setCharacterOrientation(
+          data.characterOrientation === "video" ? "video" : "image",
+        );
+        setKeepOriginalSound(
+          typeof data.keepOriginalSound === "boolean"
+            ? data.keepOriginalSound
+            : true,
+        );
+        setWanMode(data.wanMode === "replace" ? "replace" : "animate");
+        setWanResolution(data.wanResolution === "720p" ? "720p" : "480p");
+        setVideoUrl(typeof data.videoUrl === "string" ? data.videoUrl : "");
+        setVideoName(typeof data.videoName === "string" ? data.videoName : "");
+        setImageUrl(typeof data.imageUrl === "string" ? data.imageUrl : "");
+        setImageName(typeof data.imageName === "string" ? data.imageName : "");
+        setPrompt(typeof data.prompt === "string" ? data.prompt : "");
+        setInternalHistory(
+          Array.isArray(data.internalHistory) ? data.internalHistory : [],
+        );
+      } else {
+        setSelectedModelId(defaultModel?.id || "kling-v3.0-pro-recast");
+        setAspectRatio("16:9");
+        setCharacterOrientation("image");
+        setKeepOriginalSound(true);
+        setWanMode("animate");
+        setWanResolution("480p");
+        setVideoUrl("");
+        setVideoName("");
+        setImageUrl("");
+        setImageName("");
+        setPrompt("");
+        setInternalHistory([]);
       }
-    } catch (err) {
-      console.warn("Failed to load RecastStudio persistence:", err);
-    } finally {
-      hasRestored.current = true;
+    } catch {
+      // Ignore corrupt storage.
     }
-  }, []);
 
-  // ── Save Assets ────────────────────────────────────────────────────────────
-  useEffect(() => {
     try {
-      localStorage.setItem(
-        "hg_recast_studio_assets",
-        JSON.stringify({
-          videos: assetVideos,
-          images: assetImages,
-          results: assetResults,
-        })
-      );
-    } catch (err) {
-      console.warn("Failed to save RecastStudio assets:", err);
+      const rawSaved = localStorage.getItem(SAVED_PERSIST_KEY);
+      const parsed = rawSaved ? JSON.parse(rawSaved) : [];
+      setSavedKeys(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      setSavedKeys([]);
     }
-  }, [assetVideos, assetImages, assetResults]);
 
-  const handleDeleteAsset = (tab, url) => {
-    if (tab === "videos") {
-      setAssetVideos((prev) => prev.filter((item) => item.url !== url));
-    } else if (tab === "images") {
-      setAssetImages((prev) => prev.filter((item) => item.url !== url));
-    } else {
-      setAssetResults((prev) => prev.filter((item) => item.url !== url));
-    }
-  };
+    hydratedKeyRef.current = PERSIST_KEY;
+  }, [PERSIST_KEY, SAVED_PERSIST_KEY, defaultModel?.id]);
 
-  // ── Persistence: Save ──────────────────────────────────────────────────────
   useEffect(() => {
+    if (hydratedKeyRef.current !== PERSIST_KEY) return undefined;
     const timer = setTimeout(() => {
       try {
         localStorage.setItem(
           PERSIST_KEY,
           JSON.stringify({
             selectedModelId,
-            selectedAspectRatio,
+            selectedAspectRatio: aspectRatio,
             characterOrientation,
+            keepOriginalSound,
+            wanMode,
+            wanResolution,
             videoUrl,
             videoName,
             imageUrl,
@@ -651,15 +705,19 @@ export default function RecastStudio({
             internalHistory,
           }),
         );
-      } catch (err) {
-        console.warn("Failed to save RecastStudio persistence:", err);
+      } catch {
+        // Ignore storage quota errors.
       }
-    }, 500);
+    }, 350);
     return () => clearTimeout(timer);
   }, [
+    PERSIST_KEY,
     selectedModelId,
-    selectedAspectRatio,
+    aspectRatio,
     characterOrientation,
+    keepOriginalSound,
+    wanMode,
+    wanResolution,
     videoUrl,
     videoName,
     imageUrl,
@@ -668,630 +726,1858 @@ export default function RecastStudio({
     internalHistory,
   ]);
 
-  // ── Derived model info ──────────────────────────────────────────────────────
-  const selectedModel = getRecastModelById(selectedModelId);
-  const aspectOptions = getAspectRatiosForRecastModel(selectedModelId);
-  const showAspect = aspectOptions.length > 0;
-  const showPrompt = !!selectedModel?.hasPrompt;
+  const persistSavedKeys = useCallback(
+    (next) => {
+      setSavedKeys(next);
+      try {
+        localStorage.setItem(SAVED_PERSIST_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors.
+      }
+    },
+    [SAVED_PERSIST_KEY],
+  );
 
-  // ── Upload handlers ─────────────────────────────────────────────────────────
-  const handleVideoPick = useCallback(
+  useEffect(() => {
+    if (!armedDeleteId) return undefined;
+    const timer = setTimeout(() => setArmedDeleteId(null), 4000);
+    return () => clearTimeout(timer);
+  }, [armedDeleteId]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!fullscreenUrl) return undefined;
+    const handleEscape = (e) => {
+      if (e.key === "Escape") setFullscreenUrl(null);
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [fullscreenUrl]);
+
+  useEffect(() => {
+    if (validationError) setValidationError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [videoUrl, imageUrl, selectedModelId]);
+
+  // ── Derived Model Capabilities ───────────────────────────────────────────
+  const selectedModel = useMemo(
+    () => getRecastModelById(selectedModelId) || recastModels[0],
+    [selectedModelId],
+  );
+
+  const aspectOptions = useMemo(
+    () => getAspectRatiosForRecastModel(selectedModel?.id),
+    [selectedModel?.id],
+  );
+  const showPrompt = Boolean(selectedModel?.hasPrompt);
+  const showAspect = aspectOptions.length > 0;
+  const showOrientation = Boolean(selectedModel?.inputs?.character_orientation);
+  const showKeepSound = Boolean(selectedModel?.inputs?.keep_original_sound);
+  const showWanMode = Boolean(selectedModel?.inputs?.mode);
+  const showWanResolution = Boolean(selectedModel?.inputs?.resolution);
+
+  const handleModelSelect = useCallback((model) => {
+    if (!model) return;
+    setSelectedModelId(model.id);
+    const ratios = getAspectRatiosForRecastModel(model.id);
+    if (ratios.length > 0) {
+      setAspectRatio(model.inputs?.aspect_ratio?.default ?? ratios[0]);
+    }
+    if (model.inputs?.character_orientation?.default) {
+      setCharacterOrientation(model.inputs.character_orientation.default);
+    }
+    if (typeof model.inputs?.keep_original_sound?.default === "boolean") {
+      setKeepOriginalSound(model.inputs.keep_original_sound.default);
+    }
+    if (model.inputs?.mode?.default) {
+      setWanMode(model.inputs.mode.default);
+    }
+    if (model.inputs?.resolution?.default) {
+      setWanResolution(model.inputs.resolution.default);
+    }
+  }, []);
+
+  // ── Upload Handlers ──────────────────────────────────────────────────────
+  const handleVideoUpload = useCallback(
     async (file) => {
-      if (file.size > 50 * 1024 * 1024) {
-        alert(copy.errors.videoTooLarge);
+      if (!file) return;
+      if (file.type && !file.type.startsWith("video/")) {
+        toast.error(copy.errors.invalidVideoType, {
+          toasterId: RECAST_TOASTER_ID,
+        });
         return;
       }
-      setVideoState(UPLOAD_STATE.UPLOADING);
+      if (file.size > MAX_VIDEO_SIZE_BYTES) {
+        toast.error(copy.errors.videoTooLarge, {
+          toasterId: RECAST_TOASTER_ID,
+        });
+        return;
+      }
+
+      setIsVideoUploading(true);
       setVideoProgress(0);
       try {
         const url = await uploadFile(apiKey, file, (pct) => setVideoProgress(pct));
         setVideoUrl(url);
-        setVideoName(file.name);
-        setVideoState(UPLOAD_STATE.READY);
-
-        // Add to assets
-        setAssetVideos((prev) => {
-          const exists = prev.some((item) => item.url === url);
-          if (exists) return prev;
-          return [{ url, name: file.name, timestamp: new Date().toISOString() }, ...prev].slice(0, 30);
+        setVideoName(file.name || copy.defaults.selectedVideo);
+        recordMedia("videos", {
+          url,
+          name: file.name || copy.defaults.selectedVideo,
         });
       } catch (err) {
-        setVideoState(UPLOAD_STATE.IDLE);
-        alert(copy.errors.videoUploadFailed.replace("{message}", err.message));
+        toast.error(formatErrorMessage(err) || copy.errors.videoUploadFailed, {
+          toasterId: RECAST_TOASTER_ID,
+        });
       } finally {
+        setIsVideoUploading(false);
         setVideoProgress(0);
       }
     },
-    [apiKey],
+    [
+      apiKey,
+      copy.defaults.selectedVideo,
+      copy.errors.invalidVideoType,
+      copy.errors.videoTooLarge,
+      copy.errors.videoUploadFailed,
+      recordMedia,
+    ],
   );
-
-  const handlePromptInput = (e) => {
-    setPrompt(e.target.value);
-  };
 
   const handleImageUpload = useCallback(
     async (file) => {
-      if (file.size > 10 * 1024 * 1024) {
-        alert(copy.errors.imageTooLarge);
+      if (!file) return;
+      if (file.type && !file.type.startsWith("image/")) {
+        toast.error(copy.errors.invalidImageType, {
+          toasterId: RECAST_TOASTER_ID,
+        });
         return;
       }
-      setImageState(UPLOAD_STATE.UPLOADING);
+      if (file.size > MAX_IMAGE_SIZE_BYTES) {
+        toast.error(copy.errors.imageTooLarge, {
+          toasterId: RECAST_TOASTER_ID,
+        });
+        return;
+      }
+
+      setIsImageUploading(true);
       setImageProgress(0);
       try {
         const url = await uploadFile(apiKey, file, (pct) => setImageProgress(pct));
         setImageUrl(url);
-        setImageName(file.name);
-        setImageState(UPLOAD_STATE.READY);
-
-        // Add to assets
-        setAssetImages((prev) => {
-          const exists = prev.some((item) => item.url === url);
-          if (exists) return prev;
-          return [{ url, name: file.name, timestamp: new Date().toISOString() }, ...prev].slice(0, 30);
+        setImageName(file.name || copy.defaults.selectedImage);
+        recordMedia("images", {
+          url,
+          name: file.name || copy.defaults.selectedImage,
         });
       } catch (err) {
-        setImageState(UPLOAD_STATE.IDLE);
-        alert(copy.errors.imageUploadFailed.replace("{message}", err.message));
+        toast.error(formatErrorMessage(err) || copy.errors.imageUploadFailed, {
+          toasterId: RECAST_TOASTER_ID,
+        });
       } finally {
+        setIsImageUploading(false);
         setImageProgress(0);
       }
     },
-    [apiKey],
+    [
+      apiKey,
+      copy.defaults.selectedImage,
+      copy.errors.imageTooLarge,
+      copy.errors.imageUploadFailed,
+      copy.errors.invalidImageType,
+      recordMedia,
+    ],
   );
 
-  // ── Handle Dropped Files ────────────────────────────────────────────────────
+  // Consume dropped files from StandaloneShell
   useEffect(() => {
-    if (droppedFiles && droppedFiles.length > 0) {
-      const imageFiles = droppedFiles.filter((f) => f.type.startsWith("image/"));
-      const videoFiles = droppedFiles.filter((f) => f.type.startsWith("video/"));
-      if (videoFiles.length > 0) handleVideoPick(videoFiles[0]);
-      if (imageFiles.length > 0) handleImageUpload(imageFiles[0]);
+    if (!droppedFiles || droppedFiles.length === 0) return;
+    const files = Array.from(droppedFiles);
+    const videoFile = files.find((f) => f.type?.startsWith("video/"));
+    const imageFile = files.find((f) => f.type?.startsWith("image/"));
+
+    (async () => {
+      if (videoFile) await handleVideoUpload(videoFile);
+      if (imageFile) await handleImageUpload(imageFile);
       onFilesHandled?.();
-    }
-  }, [droppedFiles, onFilesHandled, handleVideoPick, handleImageUpload]);
+    })();
+  }, [droppedFiles, handleImageUpload, handleVideoUpload, onFilesHandled]);
 
-  // ── Model selection ─────────────────────────────────────────────────────────
-  const handleModelSelect = (model) => {
-    setSelectedModelId(model.id);
-    const ratios = getAspectRatiosForRecastModel(model.id);
-    if (ratios.length > 0) {
-      setSelectedAspectRatio(model.inputs?.aspect_ratio?.default ?? ratios[0]);
-    }
-  };
+  // ── Generation ───────────────────────────────────────────────────────────
+  const costParams = useMemo(() => {
+    if (!videoUrl || !imageUrl) return null;
+    return buildRecastPayload({
+      model: selectedModel,
+      videoUrl,
+      imageUrl,
+      prompt,
+      aspectRatio,
+      characterOrientation,
+      keepOriginalSound,
+      mode: wanMode,
+      resolution: wanResolution,
+    });
+  }, [
+    aspectRatio,
+    characterOrientation,
+    imageUrl,
+    keepOriginalSound,
+    prompt,
+    selectedModel,
+    videoUrl,
+    wanMode,
+    wanResolution,
+  ]);
 
-  // ── History helpers ─────────────────────────────────────────────────────────
-  const addToInternalHistory = useCallback((entry) => {
-    setInternalHistory((prev) => [entry, ...prev].slice(0, 30));
-  }, []);
-
-  const downloadFile = async (url, filename) => {
-    try {
-      const response = await fetch(url);
-      const blob = await response.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(blobUrl);
-    } catch {
-      window.open(url, "_blank");
-    }
-  };
-
-  // ── Generation ──────────────────────────────────────────────────────────────
   const handleGenerate = async () => {
-    if (!videoUrl) {
-      alert(copy.errors.missingVideo);
-      return;
-    }
-    if (!imageUrl) {
-      alert(copy.errors.missingImage);
+    if (isGenerating) return;
+    const check = validateRecastInputs({ videoUrl, imageUrl });
+    if (!check.valid) {
+      const msg = copy.errors[check.errorKey] || copy.errors.missingVideo;
+      setValidationError(msg);
+      toast.error(msg, { toasterId: RECAST_TOASTER_ID });
       return;
     }
 
+    setValidationError(null);
     onGenerationStart?.();
     setIsGenerating(true);
-    setGenerateError(null);
+    setElapsedTime(0);
+    setWorkspaceView("history");
+    timerRef.current = setInterval(() => {
+      setElapsedTime((t) => t + 1);
+    }, 1000);
 
     try {
-      const params = {
-        model: selectedModelId,
-        video_url: videoUrl,
-        image_url: imageUrl,
-      };
-      if (showAspect) params.aspect_ratio = selectedAspectRatio;
-      if (prompt && selectedModel?.hasPrompt) params.prompt = prompt;
-      if (selectedModelId === "kling-v3.0-pro-recast") {
-        params.character_orientation = characterOrientation;
-      }
-
-      const res = await processRecast(apiKey, params);
-
-      if (!res?.url) throw new Error("No video URL returned by API");
-
-      const genId = res.id || Date.now().toString();
-      const entry = {
-        id: genId,
-        url: res.url,
+      const payload = buildRecastPayload({
+        model: selectedModel,
+        videoUrl,
+        imageUrl,
         prompt,
-        model: selectedModel?.name || selectedModelId,
+        aspectRatio,
+        characterOrientation,
+        keepOriginalSound,
+        mode: wanMode,
+        resolution: wanResolution,
+      });
+
+      const res = await processRecast(apiKey, payload);
+      if (!res?.url) throw new Error(copy.errors.generationFailed);
+
+      const entry = {
+        id: res.request_id || res.id || String(Date.now()),
+        url: res.url,
+        prompt: payload.prompt || "",
+        modelId: selectedModel.id,
+        model: selectedModel.name,
+        videoUrl,
+        imageUrl,
+        aspectRatio: payload.aspect_ratio,
+        characterOrientation: payload.character_orientation,
+        keepOriginalSound: payload.keep_original_sound,
+        wanMode: payload.mode,
+        wanResolution: payload.resolution,
         timestamp: new Date().toISOString(),
       };
 
-      if (!historyItems) addToInternalHistory(entry);
-
-      // Add to assets
-      setAssetResults((prev) => {
-        const url = res.url;
-        const name = prompt ? (prompt.slice(0, 20) + "...") : `Result ${new Date().toLocaleTimeString()}`;
-        const exists = prev.some((item) => item.url === url);
-        if (exists) return prev;
-        return [{ url, name, timestamp: new Date().toISOString() }, ...prev].slice(0, 30);
-      });
-
-      if (onGenerationComplete) {
-        onGenerationComplete({
-          url: res.url,
-          model: selectedModelId,
-          prompt,
-          type: "recast",
-        });
+      if (!historyItems) {
+        setInternalHistory((prev) => [entry, ...prev].slice(0, 40));
       }
-    } catch (e) {
-      console.error("[RecastStudio]", e);
-      const errMsg = formatErrorMessage(e, copy.errors.generationFailed);
-      if (onGenerationError) onGenerationError(errMsg);
-      else toast.error(errMsg);
+
+      onGenerationComplete?.({
+        url: res.url,
+        model: selectedModel.id,
+        prompt: payload.prompt || "",
+        type: "recast",
+      });
+    } catch (err) {
+      const message =
+        formatErrorMessage(err) || copy.errors.generationFailed;
+      toast.error(message, { toasterId: RECAST_TOASTER_ID });
+      onGenerationError?.(message.slice(0, 120));
     } finally {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
       setIsGenerating(false);
       onGenerationEnd?.();
     }
   };
 
-  // ── Dropdown item lists ─────────────────────────────────────────────────────
-  const aspectDropdownItems = aspectOptions.map((r) => ({ id: r, name: r }));
+  // ── Reuse / Save / Delete Helpers ────────────────────────────────────────
+  const reuseEntry = useCallback(
+    (entry) => {
+      const targetModel =
+        getRecastModelById(entry.modelId) ||
+        recastModels.find((m) => m.name === entry.model);
+      if (targetModel) setSelectedModelId(targetModel.id);
+      if (typeof entry.prompt === "string") setPrompt(entry.prompt);
+      if (entry.videoUrl) {
+        setVideoUrl(entry.videoUrl);
+        setVideoName(copy.defaults.selectedVideo);
+      }
+      if (entry.imageUrl) {
+        setImageUrl(entry.imageUrl);
+        setImageName(copy.defaults.selectedImage);
+      }
+      if (entry.aspectRatio) setAspectRatio(entry.aspectRatio);
+      if (entry.characterOrientation) {
+        setCharacterOrientation(entry.characterOrientation);
+      }
+      if (typeof entry.keepOriginalSound === "boolean") {
+        setKeepOriginalSound(entry.keepOriginalSound);
+      }
+      if (entry.wanMode) setWanMode(entry.wanMode);
+      if (entry.wanResolution) setWanResolution(entry.wanResolution);
 
-  // ── Render ────────────────────────────────────────────────────────────────
-  return (
-    <div className="w-full h-full flex flex-col items-center justify-center bg-app-bg relative overflow-hidden">
+      toast.success(copy.card.reusedToast, {
+        toasterId: RECAST_TOASTER_ID,
+      });
+      if (targetModel?.hasPrompt) {
+        setTimeout(() => textareaRef.current?.focus(), 50);
+      }
+    },
+    [
+      copy.card.reusedToast,
+      copy.defaults.selectedImage,
+      copy.defaults.selectedVideo,
+    ],
+  );
 
-      {/* ── CENTRAL GALLERY AREA ── */}
-      <div className="flex-1 w-full max-w-7xl mx-auto overflow-y-auto custom-scrollbar pb-40 lg:pb-32 px-2">
-        {history.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full pt-4 animate-fade-in-up">
-            {history.map((entry, idx) => (
-              <div
-                key={entry.id || idx}
-                className="relative group rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0a] shadow-xl hover:border-primary/50 transition-all duration-300 flex flex-col cursor-pointer"
-                onClick={() => setFullscreenUrl(entry.url)}
-              >
-                <video
-                  src={entry.url}
-                  className="w-full aspect-video object-cover bg-black/40 hover:opacity-80 transition-opacity"
-                  controls={false}
-                  loop
-                  muted
-                  playsInline
-                  onMouseOver={(e) => e.target.play()}
-                  onMouseOut={(e) => {
-                    e.target.pause();
-                    e.target.currentTime = 0;
-                  }}
-                />
+  const savedKeySet = useMemo(() => new Set(savedKeys), [savedKeys]);
 
-                {/* Overlay actions */}
-                <div className="absolute top-2 right-2 hidden md:flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <GenerationCopyButtons
-                    prompt={entry.prompt}
-                    onCopyError={onGenerationError}
-                  />
-                  <button
-                    type="button"
-                    title={copy.buttons.download}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      downloadFile(entry.url, `bodyswap-${entry.id || idx}.mp4`);
-                    }}
-                    className="p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:bg-primary hover:text-black transition-all border border-white/10"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    title={copy.buttons.delete}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (confirm(copy.confirm.deleteGenerated)) {
-                        setInternalHistory(prev => prev.filter((_, i) => i !== idx));
-                      }
-                    }}
-                    className="p-2 bg-black/60 backdrop-blur-md rounded-full text-red-400 hover:bg-red-500 hover:text-white transition-all border border-white/10"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <polyline points="3 6 5 6 21 6" />
-                      <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
-                      <line x1="10" y1="11" x2="10" y2="17" />
-                      <line x1="14" y1="11" x2="14" y2="17" />
-                    </svg>
-                  </button>
-                </div>
-                <MobileGenerationActions
-                  prompt={entry.prompt}
-                  onCopyError={onGenerationError}
-                  actions={[
-                    {
-                      kind: "download",
-                      label: copy.buttons.download,
-                      onSelect: () =>
-                        downloadFile(entry.url, `bodyswap-${entry.id || idx}.mp4`),
-                    },
-                    {
-                      kind: "delete",
-                      label: copy.buttons.delete,
-                      danger: true,
-                      onSelect: () => {
-                        if (confirm("Are you sure you want to delete this generated item?")) {
-                          setInternalHistory((prev) => prev.filter((_, i) => i !== idx));
-                        }
-                      },
-                    },
-                  ]}
-                />
+  const toggleSaveEntry = (entry, idx) => {
+    const key = String(entry.id || entry.url || idx);
+    if (savedKeySet.has(key)) {
+      persistSavedKeys(savedKeys.filter((k) => k !== key));
+    } else {
+      persistSavedKeys([key, ...savedKeys]);
+    }
+  };
 
-                {/* Details */}
-                <div className="p-3 bg-black/80 backdrop-blur-sm border-t border-white/5 flex-1 flex flex-col justify-between gap-2">
-                  {entry.prompt && (
-                    <p className="text-white/70 text-xs line-clamp-2 leading-relaxed" title={entry.prompt}>
-                      {entry.prompt}
-                    </p>
-                  )}
-                  <div className="flex items-center justify-between flex-wrap gap-1 mt-1">
-                    <span className="text-[10px] font-bold text-primary px-2 py-0.5 bg-primary/10 rounded border border-primary/20 whitespace-nowrap">
-                      {copy.badges.bodySwap}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
+  const handleDeleteEntry = (entry, idx) => {
+    const entryKey = String(entry.id || entry.url || idx);
+    if (armedDeleteId !== entryKey) {
+      setArmedDeleteId(entryKey);
+      return;
+    }
+    setArmedDeleteId(null);
+    if (!historyItems) {
+      setInternalHistory((prev) =>
+        prev.filter((item, i) => String(item.id || item.url || i) !== entryKey),
+      );
+    }
+    if (savedKeySet.has(entryKey)) {
+      persistSavedKeys(savedKeys.filter((k) => k !== entryKey));
+    }
+    if (fullscreenUrl && entry.url === fullscreenUrl) {
+      setFullscreenUrl(null);
+    }
+  };
+
+  // ── Derived Lists & Options ──────────────────────────────────────────────
+  const savedEntries = useMemo(
+    () =>
+      history
+        .map((entry, idx) => ({
+          entry,
+          idx,
+          key: String(entry.id || entry.url || idx),
+        }))
+        .filter(({ key }) => savedKeySet.has(key)),
+    [history, savedKeySet],
+  );
+
+  const filteredHistory = useMemo(() => {
+    const q = historyQuery.trim().toLowerCase();
+    return history
+      .map((entry, idx) => ({
+        entry,
+        idx,
+        key: String(entry.id || entry.url || idx),
+      }))
+      .filter(({ entry, key }) => {
+        if (historyFilter === "saved" && !savedKeySet.has(key)) return false;
+        if (!q) return true;
+        return [
+          entry.prompt,
+          entry.model,
+          entry.wanMode,
+          entry.aspectRatio,
+          entry.characterOrientation,
+        ]
+          .filter(Boolean)
+          .some((field) => String(field).toLowerCase().includes(q));
+      });
+  }, [history, historyFilter, historyQuery, savedKeySet]);
+
+  const aspectDropdownOptions = useMemo(
+    () => aspectOptions.map((r) => ({ value: r, label: r })),
+    [aspectOptions],
+  );
+
+  const orientationOptions = useMemo(
+    () => [
+      { value: "image", label: copy.labels.orientationImage },
+      { value: "video", label: copy.labels.orientationVideo },
+    ],
+    [copy.labels.orientationImage, copy.labels.orientationVideo],
+  );
+
+  const resolutionOptions = useMemo(
+    () =>
+      (selectedModel?.inputs?.resolution?.enum || ["480p", "720p"]).map(
+        (val) => ({ value: val, label: val }),
+      ),
+    [selectedModel?.inputs?.resolution?.enum],
+  );
+
+  const navTabs = [
+    { id: "video", label: copy.tabs?.aiModels || "AI Models" },
+    { id: "effects", label: copy.tabs?.effects || "Effects" },
+    { id: "mixed-media", label: copy.tabs?.mixedMedia || "Mixed Media" },
+    { id: "lipsync", label: copy.tabs?.lipSync || "Lip Sync" },
+    { id: "clipping", label: copy.tabs?.clipping || "AI Clipping" },
+    { id: "motion-control", label: copy.tabs?.motionControl || "Motion Control" },
+    { id: "vibe-motion", label: copy.tabs?.vibeMotion || "Vibe Motion" },
+    { id: "marketing", label: copy.tabs?.marketing || "Marketing" },
+    {
+      id: "body-swap",
+      label: copy.tabs?.bodySwap || "Body Swap",
+      active: true,
+    },
+  ];
+
+  const activeProviderName =
+    selectedModel?.provider_name ||
+    RECAST_PROVIDER_META[RECAST_MODEL_MEDIA[selectedModel?.id]?.providerKey]
+      ?.name ||
+    "Muapi";
+
+  const renderInlineProgressCard = (isList) => (
+    <article
+      className={`overflow-hidden rounded-xl border border-[#edff52]/35 bg-[#101011] light:!border-[#718400]/35 light:!bg-white ${
+        isList ? "flex flex-col sm:flex-row" : "flex flex-col"
+      }`}
+    >
+      <div
+        className={`relative flex items-center justify-center bg-black/50 light:!bg-zinc-100 ${
+          isList ? "aspect-video w-full shrink-0 sm:w-56" : "aspect-video w-full"
+        }`}
+      >
+        <div className="flex flex-col items-center gap-2 px-3 text-center">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#edff52]/40 bg-[#edff52]/10 text-[#edff52] light:!border-[#718400]/40 light:!bg-[#718400]/10 light:!text-[#718400]">
+            <FiLoader size={18} className="animate-spin" aria-hidden="true" />
           </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center h-full animate-fade-in-up transition-all duration-700 min-h-[50vh]">
-            {/* Overlapping floating cards */}
-            <div className="flex items-center justify-center gap-1.5 md:gap-3 mb-10 select-none scale-90 sm:scale-100">
-              <div className="w-18 h-22 sm:w-24 sm:h-28 rounded-2xl border border-white/10 shadow-2xl -rotate-[12deg] transform hover:rotate-0 hover:scale-110 hover:z-20 transition-all duration-300 overflow-hidden bg-white/[0.01] flex-shrink-0">
-                <img
-                  src="https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/sdxl-image.avif"
-                  alt="Creative asset 1"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="w-18 h-22 sm:w-24 sm:h-28 rounded-2xl border border-white/10 shadow-2xl -rotate-[4deg] transform hover:rotate-0 hover:scale-110 hover:z-20 transition-all duration-300 overflow-hidden bg-white/[0.01] -ml-3 sm:-ml-4 flex-shrink-0">
-                <img
-                  src="https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/chroma-image.avif"
-                  alt="Creative asset 2"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="w-18 h-18 sm:w-24 sm:h-24 rounded-full border border-white/10 shadow-2xl rotate-[6deg] transform hover:rotate-0 hover:scale-110 hover:z-20 transition-all duration-300 overflow-hidden bg-white/[0.01] -ml-3 sm:-ml-4 flex-shrink-0">
-                <img
-                  src="https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/neta-lumina.avif"
-                  alt="Creative asset 3"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="w-18 h-22 sm:w-24 sm:h-28 rounded-2xl border border-white/10 shadow-2xl rotate-[12deg] transform hover:rotate-0 hover:scale-110 hover:z-20 transition-all duration-300 overflow-hidden bg-white/[0.01] -ml-3 sm:-ml-4 flex-shrink-0">
-                <img
-                  src="https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/perfect-pony-xl.avif"
-                  alt="Creative asset 4"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-4 text-center px-4 flex flex-col items-center">
-              <span className="text-white font-black uppercase text-xl sm:text-3xl tracking-wide mb-1 opacity-90">{copy.empty.titleLine1}</span>
-              <span className="text-[#22d3ee] font-black uppercase text-2xl sm:text-4xl sm:mt-1 tracking-tight">
-                {copy.empty.titleLine2}
-              </span>
-            </h1>
-            <p className="text-white/40 text-xs sm:text-sm font-medium tracking-wide text-center max-w-lg leading-relaxed px-4">
-              {copy.empty.description}
-            </p>
-          </div>
-        )}
+          <span className="text-[11px] font-medium tabular-nums text-white/80 light:!text-zinc-700">
+            {elapsedTime}s
+          </span>
+        </div>
       </div>
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 p-3">
+        <div>
+          <p className="text-xs font-medium text-white light:!text-zinc-900">
+            {copy.workspace.generatingTitle}
+          </p>
+          <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-white/50 light:!text-zinc-600">
+            {copy.workspace.generatingSubtitle.replace(
+              "{elapsed}",
+              String(elapsedTime),
+            )}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+          <span className="rounded bg-[#edff52]/15 px-1.5 py-0.5 font-medium text-[#edff52] light:!bg-[#718400]/15 light:!text-[#718400]">
+            {selectedModel?.name}
+          </span>
+        </div>
+      </div>
+    </article>
+  );
 
-      {/* ── BOTTOM PROMPT BAR ── */}
-      <PromptComposer>
-          {/* Uploads row */}
-          <div className="flex items-center gap-2 px-1">
-            <div className="flex items-center gap-2">
-              {/* Source video */}
-              <MediaPickerButton
-                accept="video/*"
-                label={copy.labels.video}
-                icon={<VideoIcon className="text-white/40 group-hover:text-[#22d3ee] transition-colors" />}
-                onUpload={handleVideoPick}
-                onClear={() => {
-                  setVideoUrl(null);
-                  setVideoState(UPLOAD_STATE.IDLE);
-                  setVideoName("");
-                }}
-                uploadState={videoState}
-                progress={videoProgress}
-                fileName={videoName}
-                previewUrl={videoUrl}
-                isVideo={true}
-                copy={copy}
-              />
+  return (
+    <div className="video-studio-workspace relative flex h-full min-h-0 w-full flex-col overflow-x-hidden overflow-y-auto custom-scrollbar bg-[#09090a] text-white xl:flex-row xl:overflow-hidden light:!bg-slate-50 light:!text-zinc-900">
+      {/* ================================================================= */}
+      {/* LEFT SIDEBAR: Body Swap Controls                                  */}
+      {/* ================================================================= */}
+      <aside className="relative flex w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:h-full xl:min-h-0 xl:w-[clamp(350px,22vw,425px)] xl:border-b-0 xl:border-r light:!border-zinc-200 light:!bg-white">
+        {/* Top Video Section Nav */}
+        <nav
+          aria-label={copy.tabs?.studioNavigation || "Video studio sections"}
+          className="scrollbar-none flex h-12 min-w-0 shrink-0 items-stretch gap-3 overflow-x-auto border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200"
+        >
+          {navTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              aria-current={tab.active ? "page" : undefined}
+              onClick={() => {
+                if (!tab.active) onNavigateTab?.(tab.id);
+              }}
+              className={`relative shrink-0 whitespace-nowrap text-xs font-medium transition-colors ${
+                tab.active
+                  ? "text-[#edff52] light:!text-[#718400]"
+                  : "text-white/55 hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+              }`}
+            >
+              {tab.label}
+              {tab.active && (
+                <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#edff52] light:!bg-[#718400]" />
+              )}
+            </button>
+          ))}
+        </nav>
 
-              {/* Character image */}
-              <MediaPickerButton
-                accept="image/*"
-                label={copy.labels.characterImage}
-                icon={<ImageIcon className="text-white/40 group-hover:text-[#22d3ee] transition-colors" />}
-                onUpload={handleImageUpload}
-                onClear={() => {
-                  setImageUrl(null);
-                  setImageState(UPLOAD_STATE.IDLE);
-                  setImageName("");
-                }}
-                uploadState={imageState}
-                progress={imageProgress}
-                fileName={imageName}
-                previewUrl={imageUrl}
-                isVideo={false}
-                copy={copy}
+        {/* Scrollable Sidebar Controls */}
+        <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto p-4">
+          {/* Model Hero Card */}
+          <section className="space-y-2" aria-label={copy.labels.model}>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-xs font-medium text-white/55 light:!text-zinc-600">
+                {copy.labels.model}
+              </h3>
+              <InfoTooltip
+                text={selectedModel?.description || copy.tooltips.model}
+                label={selectedModel?.name || copy.labels.model}
               />
             </div>
 
-            {/* Prompt textarea */}
-            <div className="flex-1 flex flex-col">
-              <PromptTextarea
-                ref={textareaRef}
-                value={prompt}
-                onChange={handlePromptInput}
-                placeholder={copy.placeholders.prompt}
-              />
+            <div className="rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-2 light:!border-zinc-200 light:!bg-zinc-50">
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={modelPickerOpen}
+                onClick={() => setModelPickerOpen((prev) => !prev)}
+                className={`group/model relative block h-[136px] w-full overflow-hidden rounded-lg border text-left transition-colors ${
+                  modelPickerOpen
+                    ? "border-[#edff52]/50 light:!border-[#718400]/45"
+                    : "border-white/10 hover:border-white/25 light:!border-zinc-200 light:hover:!border-zinc-300"
+                }`}
+              >
+                <ModelPreviewMedia
+                  model={selectedModel}
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover/model:scale-[1.03]"
+                />
+                <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10" />
+                <span className="video-model-card-overlay absolute left-3 top-3 rounded border border-white/15 bg-black/45 px-2 py-1 text-[10px] text-white/80 backdrop-blur-sm">
+                  {activeProviderName}
+                </span>
+                <span className="video-model-card-overlay absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                  {copy.labels.change}
+                  <FiArrowDown className="-rotate-90" aria-hidden="true" />
+                </span>
+                <span className="video-model-card-overlay absolute inset-x-3 bottom-3 truncate text-left text-sm font-medium text-white">
+                  {selectedModel?.name}
+                </span>
+              </button>
             </div>
-          </div>
+          </section>
 
-          {/* Bottom controls row */}
-          <PromptFooter>
-            <PromptControls>
-              {/* Model selector */}
-              <div className="relative">
-                <button
-                  ref={modelBtnRef}
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setOpenDropdown(openDropdown === "model" ? null : "model");
-                  }}
-                  className={promptControlClassName({
-                    active: openDropdown === "model",
-                  })}
-                >
-                  <div className="w-3.5 h-3.5 bg-[#22d3ee] rounded-sm flex items-center justify-center">
-                    <span className="text-[9px] font-black text-black">R</span>
-                  </div>
-                  <span className={PROMPT_CONTROL_LABEL_CLASS}>
-                    {selectedModel?.name ?? copy.dropdowns.selectModel}
+          {/* Source Video Upload (Required) */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-medium text-white/80 light:!text-zinc-700">
+                  {copy.labels.video}
+                  <span className="ml-0.5 text-[#edff52] light:!text-[#718400]">
+                    *
                   </span>
-                  <PromptChevronIcon />
-                </button>
-                <Dropdown
-                  isOpen={openDropdown === "model"}
-                  title={copy.dropdowns.model}
-                  items={recastModels}
-                  selectedId={selectedModelId}
-                  onSelect={handleModelSelect}
-                  onClose={() => setOpenDropdown(null)}
-                  anchorRef={modelBtnRef}
-                  className="w-80 max-w-[calc(100vw-2rem)]"
+                </span>
+                <InfoTooltip
+                  text={copy.tooltips.video}
+                  label={copy.labels.video}
                 />
               </div>
+              <span className="shrink-0 text-[11px] text-white/45 light:!text-zinc-500">
+                {videoUrl ? "1/1" : "0/1"}
+              </span>
+            </div>
 
-              {/* Aspect ratio selector */}
-              {showAspect && (
-                <div className="relative">
-                  <button
-                    ref={aspectBtnRef}
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setOpenDropdown(openDropdown === "aspect" ? null : "aspect");
-                    }}
-                    className={promptControlClassName({
-                      active: openDropdown === "aspect",
-                    })}
-                  >
-                    <PromptAspectRatioIcon />
-                    <span className={PROMPT_CONTROL_LABEL_CLASS}>
-                      {selectedAspectRatio}
-                    </span>
-                    <PromptChevronIcon />
-                  </button>
-                  <Dropdown
-                    isOpen={openDropdown === "aspect"}
-                    title={copy.dropdowns.aspectRatio}
-                    items={aspectDropdownItems}
-                    selectedId={selectedAspectRatio}
-                    onSelect={(item) => setSelectedAspectRatio(item.id)}
-                    onClose={() => setOpenDropdown(null)}
-                    anchorRef={aspectBtnRef}
-                  />
-                </div>
-              )}
+            <input
+              ref={videoInputRef}
+              type="file"
+              accept="video/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) handleVideoUpload(file);
+              }}
+            />
 
-              {/* Character Orientation selector */}
-              {selectedModelId === "kling-v3.0-pro-recast" && (
-                <div className="relative">
-                  <button
-                    ref={orientationBtnRef}
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setOpenDropdown(openDropdown === "orientation" ? null : "orientation");
-                    }}
-                    className={promptControlClassName({
-                      active: openDropdown === "orientation",
-                    })}
-                  >
-                    <span className="text-xs font-semibold text-current opacity-50 group-hover:opacity-100 transition-opacity">
-                      {copy.labels.orientationPrefix}
-                    </span>
-                    <span className="text-xs font-semibold text-current capitalize">
-                      {characterOrientation}
-                    </span>
-                    <PromptChevronIcon />
-                  </button>
-                  <Dropdown
-                    isOpen={openDropdown === "orientation"}
-                    title={copy.dropdowns.orientation}
-                    items={[
-                      { id: "image", name: copy.dropdowns.orientationImage, description: copy.dropdowns.orientationImageDesc },
-                      { id: "video", name: copy.dropdowns.orientationVideo, description: copy.dropdowns.orientationVideoDesc },
-                    ]}
-                    selectedId={characterOrientation}
-                    onSelect={(item) => setCharacterOrientation(item.id)}
-                    onClose={() => setOpenDropdown(null)}
-                    anchorRef={orientationBtnRef}
-                    className="w-64"
-                  />
-                </div>
-              )}
-
-              {/* Assets Library selector */}
-              <div className="relative">
-                <button
-                  ref={assetsBtnRef}
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setOpenDropdown(openDropdown === "assets" ? null : "assets");
-                  }}
-                  className={promptControlClassName({
-                    active: openDropdown === "assets",
-                  })}
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    className="text-white/50 group-hover:text-[#22d3ee] transition-colors"
-                  >
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                  </svg>
-                  <span className="text-xs font-semibold text-white/70 group-hover:text-[#22d3ee] transition-colors">
-                    {copy.labels.library}
-                  </span>
-                  <PromptChevronIcon />
-                </button>
-                {openDropdown === "assets" && (
-                  <AssetsDropdown
-                    videos={assetVideos}
-                    images={assetImages}
-                    results={assetResults}
-                    onSelectVideo={(url, name) => {
-                      setVideoUrl(url);
-                      setVideoName(name || copy.defaults.selectedVideo);
-                      setVideoState(UPLOAD_STATE.READY);
-                      setOpenDropdown(null);
-                    }}
-                    onSelectImage={(url, name) => {
-                      setImageUrl(url);
-                      setImageName(name || copy.defaults.selectedImage);
-                      setImageState(UPLOAD_STATE.READY);
-                      setOpenDropdown(null);
-                    }}
-                    onSelectResultAsVideo={(url, name) => {
-                      setVideoUrl(url);
-                      setVideoName(name || copy.defaults.resultVideo);
-                      setVideoState(UPLOAD_STATE.READY);
-                      setOpenDropdown(null);
-                    }}
-                    onDeleteAsset={handleDeleteAsset}
-                    setFullscreenUrl={setFullscreenUrl}
-                    onClose={() => setOpenDropdown(null)}
-                    anchorRef={assetsBtnRef}
-                    copy={copy}
-                  />
-                )}
-              </div>
-            </PromptControls>
-
-            {/* Generate button */}
-            <PromptAction
-              onClick={handleGenerate}
-              disabled={isGenerating}
+            <div
+              onDragEnter={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                videoDragCounterRef.current += 1;
+                if (e.dataTransfer?.items?.length) setIsVideoDragging(true);
+              }}
+              onDragLeave={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                videoDragCounterRef.current -= 1;
+                if (videoDragCounterRef.current <= 0) {
+                  videoDragCounterRef.current = 0;
+                  setIsVideoDragging(false);
+                }
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                videoDragCounterRef.current = 0;
+                setIsVideoDragging(false);
+                const file = e.dataTransfer?.files?.[0];
+                if (file) handleVideoUpload(file);
+              }}
+              className={`rounded-lg border p-2.5 transition ${
+                isVideoDragging
+                  ? "border-[#edff52] bg-[#edff52]/10 light:!border-[#718400] light:!bg-[#718400]/10"
+                  : validationError && !videoUrl
+                    ? "border-dashed border-red-400/70 bg-red-500/[0.06] light:!border-red-500 light:!bg-red-50"
+                    : videoUrl
+                      ? "border-white/10 bg-[#0d0d0e] light:!border-zinc-200 light:!bg-zinc-50"
+                      : "border-dashed border-white/15 bg-[#111112] light:!border-zinc-300 light:!bg-zinc-50"
+              }`}
             >
-              {isGenerating ? (
-                <>
-                  <span className="animate-spin inline-block text-black">◌</span>{" "}
-                  {copy.buttons.swapping}
-                </>
+              {!videoUrl ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    !isVideoUploading && videoInputRef.current?.click()
+                  }
+                  className="flex min-h-[72px] w-full flex-col items-center justify-center gap-1.5 text-center"
+                >
+                  {isVideoUploading ? (
+                    <>
+                      <FiLoader
+                        size={18}
+                        className="animate-spin text-[#edff52] light:!text-[#718400]"
+                        aria-hidden="true"
+                      />
+                      <span className="text-xs font-medium text-white/80 light:!text-zinc-700">
+                        {videoProgress}%
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <FiVideo
+                        size={18}
+                        className="text-[#edff52] light:!text-[#718400]"
+                        aria-hidden="true"
+                      />
+                      <span className="text-xs font-medium text-white/80 light:!text-zinc-700">
+                        {copy.labels.addVideo}
+                      </span>
+                      <span className="text-[11px] text-white/45 light:!text-zinc-500">
+                        {copy.labels.uploadVideoHint}
+                      </span>
+                    </>
+                  )}
+                </button>
               ) : (
-                <span>{copy.buttons.swapBody}</span>
+                <div className="flex items-center gap-3">
+                  <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-black light:!border-zinc-200">
+                    <video
+                      src={videoUrl}
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      onMouseOver={(e) =>
+                        e.currentTarget.play()?.catch(() => {})
+                      }
+                      onMouseOut={(e) => {
+                        e.currentTarget.pause();
+                        e.currentTarget.currentTime = 0;
+                      }}
+                      className="h-full w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      title={copy.labels.remove}
+                      aria-label={copy.labels.remove}
+                      onClick={() => {
+                        setVideoUrl("");
+                        setVideoName("");
+                      }}
+                      className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/75 text-white opacity-90 transition hover:bg-red-500 light:!text-white"
+                    >
+                      <FiX size={11} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="truncate text-xs font-medium text-white/85 light:!text-zinc-800">
+                      {videoName || copy.defaults.selectedVideo}
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setFullscreenUrl(videoUrl)}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-white/60 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                      >
+                        <FiMaximize2 size={10} aria-hidden="true" />
+                        <span>{copy.labels.enlargePreview}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          !isVideoUploading && videoInputRef.current?.click()
+                        }
+                        className="text-[11px] font-medium text-[#edff52] hover:underline light:!text-[#718400]"
+                      >
+                        {copy.labels.change}
+                      </button>
+                    </div>
+                  </div>
+                </div>
               )}
-            </PromptAction>
-          </PromptFooter>
-      </PromptComposer>
+            </div>
 
-      {/* ── FULLSCREEN MEDIA MODAL ── */}
+            <UploadedMediaDropdown
+              label={copy.labels.uploadedVideos}
+              type="video"
+              items={libraryVideos}
+              selectedUrl={videoUrl}
+              onSelect={(item) => {
+                setVideoUrl(item.url);
+                setVideoName(item.name || copy.defaults.selectedVideo);
+              }}
+              onDelete={(item) => {
+                if (videoUrl === item.url) {
+                  setVideoUrl("");
+                  setVideoName("");
+                }
+                deleteMedia("videos", item.url);
+              }}
+              deleteTitle={copy.labels.remove}
+              defaultName={copy.defaults.selectedVideo}
+            />
+          </div>
+
+          {/* Character Image Upload (Required) */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-medium text-white/80 light:!text-zinc-700">
+                  {copy.labels.characterImage}
+                  <span className="ml-0.5 text-[#edff52] light:!text-[#718400]">
+                    *
+                  </span>
+                </span>
+                <InfoTooltip
+                  text={copy.tooltips.characterImage}
+                  label={copy.labels.characterImage}
+                />
+              </div>
+              <span className="shrink-0 text-[11px] text-white/45 light:!text-zinc-500">
+                {imageUrl ? "1/1" : "0/1"}
+              </span>
+            </div>
+
+            <input
+              ref={imageInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) handleImageUpload(file);
+              }}
+            />
+
+            <div
+              onDragEnter={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                imageDragCounterRef.current += 1;
+                if (e.dataTransfer?.items?.length) setIsImageDragging(true);
+              }}
+              onDragLeave={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                imageDragCounterRef.current -= 1;
+                if (imageDragCounterRef.current <= 0) {
+                  imageDragCounterRef.current = 0;
+                  setIsImageDragging(false);
+                }
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                imageDragCounterRef.current = 0;
+                setIsImageDragging(false);
+                const file = e.dataTransfer?.files?.[0];
+                if (file) handleImageUpload(file);
+              }}
+              className={`rounded-lg border p-2.5 transition ${
+                isImageDragging
+                  ? "border-[#edff52] bg-[#edff52]/10 light:!border-[#718400] light:!bg-[#718400]/10"
+                  : validationError && !imageUrl
+                    ? "border-dashed border-red-400/70 bg-red-500/[0.06] light:!border-red-500 light:!bg-red-50"
+                    : imageUrl
+                      ? "border-white/10 bg-[#0d0d0e] light:!border-zinc-200 light:!bg-zinc-50"
+                      : "border-dashed border-white/15 bg-[#111112] light:!border-zinc-300 light:!bg-zinc-50"
+              }`}
+            >
+              {!imageUrl ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    !isImageUploading && imageInputRef.current?.click()
+                  }
+                  className="flex min-h-[72px] w-full flex-col items-center justify-center gap-1.5 text-center"
+                >
+                  {isImageUploading ? (
+                    <>
+                      <FiLoader
+                        size={18}
+                        className="animate-spin text-[#edff52] light:!text-[#718400]"
+                        aria-hidden="true"
+                      />
+                      <span className="text-xs font-medium text-white/80 light:!text-zinc-700">
+                        {imageProgress}%
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <FiUploadCloud
+                        size={18}
+                        className="text-[#edff52] light:!text-[#718400]"
+                        aria-hidden="true"
+                      />
+                      <span className="text-xs font-medium text-white/80 light:!text-zinc-700">
+                        {copy.labels.addImage}
+                      </span>
+                      <span className="text-[11px] text-white/45 light:!text-zinc-500">
+                        {copy.labels.uploadImageHint}
+                      </span>
+                    </>
+                  )}
+                </button>
+              ) : (
+                <div className="flex items-center gap-3">
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-black light:!border-zinc-200">
+                    <img
+                      src={imageUrl}
+                      alt={imageName || copy.defaults.selectedImage}
+                      className="h-full w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      title={copy.labels.remove}
+                      aria-label={copy.labels.remove}
+                      onClick={() => {
+                        setImageUrl("");
+                        setImageName("");
+                      }}
+                      className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/75 text-white opacity-90 transition hover:bg-red-500 light:!text-white"
+                    >
+                      <FiX size={11} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="truncate text-xs font-medium text-white/85 light:!text-zinc-800">
+                      {imageName || copy.defaults.selectedImage}
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setFullscreenUrl(imageUrl)}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-white/60 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                      >
+                        <FiMaximize2 size={10} aria-hidden="true" />
+                        <span>{copy.labels.enlargePreview}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          !isImageUploading && imageInputRef.current?.click()
+                        }
+                        className="text-[11px] font-medium text-[#edff52] hover:underline light:!text-[#718400]"
+                      >
+                        {copy.labels.change}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <UploadedMediaDropdown
+              label={copy.labels.uploadedImages}
+              type="image"
+              items={libraryImages}
+              selectedUrl={imageUrl}
+              onSelect={(item) => {
+                setImageUrl(item.url);
+                setImageName(item.name || copy.defaults.selectedImage);
+              }}
+              onDelete={(item) => {
+                if (imageUrl === item.url) {
+                  setImageUrl("");
+                  setImageName("");
+                }
+                deleteMedia("images", item.url);
+              }}
+              deleteTitle={copy.labels.remove}
+              defaultName={copy.defaults.selectedImage}
+            />
+          </div>
+
+          {/* Prompt (Shown only when model.hasPrompt is true) */}
+          {showPrompt && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <label
+                    htmlFor="recast-prompt"
+                    className="text-xs font-medium text-white/80 light:!text-zinc-700"
+                  >
+                    {copy.labels.prompt}
+                  </label>
+                  <InfoTooltip
+                    text={copy.tooltips.prompt}
+                    label={copy.labels.prompt}
+                  />
+                </div>
+                <span className="text-[10px] text-white/35 light:!text-zinc-500">
+                  {copy.labels.shortcutHint}
+                </span>
+              </div>
+
+              <textarea
+                id="recast-prompt"
+                ref={textareaRef}
+                rows={3}
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                onKeyDown={(e) => {
+                  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                    e.preventDefault();
+                    handleGenerate();
+                  }
+                }}
+                placeholder={copy.placeholders.prompt}
+                className="w-full resize-y rounded-lg border border-white/10 bg-[#111112] px-3 py-2 text-xs leading-relaxed text-white outline-none transition placeholder:text-white/30 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-white light:!text-zinc-900 light:placeholder:!text-zinc-400 light:focus:!border-[#718400]"
+              />
+            </div>
+          )}
+
+          {/* Wan2.2 Animate Mode (Animate vs Replace) */}
+          {showWanMode && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-medium text-white/80 light:!text-zinc-700">
+                  {copy.labels.mode}
+                </span>
+                <InfoTooltip
+                  text={copy.tooltips.mode}
+                  label={copy.labels.mode}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-1 rounded-lg border border-white/[0.06] bg-[#141416] p-1 light:!border-zinc-200 light:!bg-white">
+                {[
+                  { id: "animate", label: copy.labels.modeAnimate },
+                  { id: "replace", label: copy.labels.modeReplace },
+                ].map((opt) => {
+                  const active = wanMode === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setWanMode(opt.id)}
+                      className={`flex items-center justify-center rounded-md py-1.5 text-[11px] font-medium transition ${
+                        active
+                          ? "bg-[#edff52] text-black"
+                          : "text-white/60 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] leading-relaxed text-white/45 light:!text-zinc-500">
+                {wanMode === "replace"
+                  ? copy.labels.modeReplaceDesc
+                  : copy.labels.modeAnimateDesc}
+              </p>
+            </div>
+          )}
+
+          {/* Wan2.2 Animate Resolution */}
+          {showWanResolution && (
+            <SidebarSelectDropdown
+              label={copy.labels.resolution}
+              tooltip={copy.tooltips.resolution}
+              value={wanResolution}
+              options={resolutionOptions}
+              onChange={setWanResolution}
+              openUpward
+            />
+          )}
+
+          {/* Runway Act Two Aspect Ratio */}
+          {showAspect && (
+            <SidebarSelectDropdown
+              label={copy.labels.aspectRatio}
+              tooltip={copy.tooltips.aspectRatio}
+              value={aspectRatio}
+              options={aspectDropdownOptions}
+              onChange={setAspectRatio}
+              openUpward
+              showAspectGlyph
+            />
+          )}
+
+          {/* Kling 3.0 Pro Character Orientation */}
+          {showOrientation && (
+            <SidebarSelectDropdown
+              label={copy.labels.orientation}
+              tooltip={copy.tooltips.orientation}
+              value={characterOrientation}
+              options={orientationOptions}
+              onChange={setCharacterOrientation}
+              openUpward
+            />
+          )}
+
+          {/* Kling 3.0 Pro Keep Original Sound Switch */}
+          {showKeepSound && (
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-[#111112] px-3 py-2.5 light:!border-zinc-200 light:!bg-white">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="text-xs font-medium text-white/90 light:!text-zinc-900">
+                  {copy.labels.keepOriginalSound}
+                </span>
+                <InfoTooltip
+                  text={copy.tooltips.keepOriginalSound}
+                  label={copy.labels.keepOriginalSound}
+                />
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={keepOriginalSound}
+                aria-label={copy.labels.keepOriginalSound}
+                onClick={() => setKeepOriginalSound((prev) => !prev)}
+                className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#edff52]/70 ${
+                  keepOriginalSound
+                    ? "border-[#edff52] bg-[#edff52]"
+                    : "border-white/30 bg-white/20 hover:bg-white/25 light:!border-zinc-400 light:!bg-zinc-300"
+                }`}
+              >
+                <span
+                  className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full border transition-transform ${
+                    keepOriginalSound
+                      ? "translate-x-5 border-zinc-900 bg-zinc-900 shadow-sm"
+                      : "translate-x-0 border-white/70 bg-white light:!border-zinc-500"
+                  }`}
+                />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {modelPickerOpen && (
+          <RecastModelPicker
+            selectedModelId={selectedModel?.id}
+            onSelect={handleModelSelect}
+            onClose={() => setModelPickerOpen(false)}
+            copy={copy}
+          />
+        )}
+
+        {/* Sticky Generate Footer */}
+        <div className="shrink-0 border-t border-white/[0.08] bg-[#101011] p-4 light:!border-zinc-200 light:!bg-white">
+          {validationError && (
+            <div
+              role="alert"
+              className="mb-3 flex items-start justify-between gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300 light:!text-red-700"
+            >
+              <span className="min-w-0 flex-1 break-words">
+                {validationError}
+              </span>
+              <button
+                type="button"
+                onClick={() => setValidationError(null)}
+                aria-label={copy.actions.close}
+                className="shrink-0 opacity-70 hover:opacity-100"
+              >
+                <FiX size={14} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={handleGenerate}
+            disabled={isGenerating || isVideoUploading || isImageUploading}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#edff52] px-4 text-sm font-medium text-black transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isGenerating ? (
+              <>
+                <FiLoader className="animate-spin" aria-hidden="true" />
+                <span>{copy.generateButton.swapping}</span>
+              </>
+            ) : (
+              <>
+                <FiSliders aria-hidden="true" />
+                <span>{copy.generateButton.swapBody}</span>
+                {costParams && (
+                  <GenerationCost generate={processRecast} params={costParams} />
+                )}
+              </>
+            )}
+          </button>
+        </div>
+      </aside>
+
+      {/* ================================================================= */}
+      {/* RIGHT WORKSPACE: History / Library / How It Works                 */}
+      {/* ================================================================= */}
+      <main className="flex min-w-0 flex-1 flex-col bg-[#09090a] xl:h-full xl:min-h-0 light:!bg-slate-50">
+        {/* Workspace Switcher Bar */}
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-white/[0.08] px-4 py-3 sm:px-6 light:!border-zinc-200 light:!bg-white/70">
+          <div
+            role="tablist"
+            aria-label={copy.workspace.tabs}
+            className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#101011] p-1 light:!border-zinc-200 light:!bg-zinc-100"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={workspaceView === "history"}
+              onClick={() => setWorkspaceView("history")}
+              className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition ${
+                workspaceView === "history"
+                  ? "bg-[#edff52] text-black"
+                  : "text-white/55 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+              }`}
+            >
+              <FiClock size={12} aria-hidden="true" />
+              <span>{copy.workspace.history}</span>
+              {history.length > 0 && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none ${
+                    workspaceView === "history"
+                      ? "bg-black/15 text-black"
+                      : "bg-white/10 text-white/70 light:!bg-zinc-200 light:!text-zinc-700"
+                  }`}
+                >
+                  {history.length}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={workspaceView === "library"}
+              onClick={() => setWorkspaceView("library")}
+              className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition ${
+                workspaceView === "library"
+                  ? "bg-[#edff52] text-black"
+                  : "text-white/55 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+              }`}
+            >
+              <FiFolder size={12} aria-hidden="true" />
+              <span>{copy.workspace.library}</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={workspaceView === "how"}
+              onClick={() => setWorkspaceView("how")}
+              className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition ${
+                workspaceView === "how"
+                  ? "bg-[#edff52] text-black"
+                  : "text-white/55 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+              }`}
+            >
+              <FiInfo size={12} aria-hidden="true" />
+              <span>{copy.workspace.howItWorks}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Scrollable Right Content */}
+        <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+          {/* --------------------------------------------------------------- */}
+          {/* HISTORY VIEW                                                    */}
+          {/* --------------------------------------------------------------- */}
+          {workspaceView === "history" && (
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-medium tracking-tight">
+                    {copy.workspace.historyTitle}
+                  </h2>
+                  <p className="mt-1 text-xs leading-5 text-white/50 light:!text-zinc-600">
+                    {copy.workspace.historyDescription}
+                  </p>
+                </div>
+                <span className="text-xs text-white/45 light:!text-zinc-500">
+                  {copy.workspace.resultCount.replace(
+                    "{count}",
+                    String(filteredHistory.length),
+                  )}
+                </span>
+              </div>
+
+              {(history.length > 0 || isGenerating) && (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
+                    <FiSearch
+                      size={13}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/35 light:!text-zinc-400"
+                    />
+                    <input
+                      type="text"
+                      value={historyQuery}
+                      onChange={(e) => setHistoryQuery(e.target.value)}
+                      placeholder={copy.workspace.searchPlaceholder}
+                      aria-label={copy.workspace.searchPlaceholder}
+                      className="h-9 w-full rounded-lg border border-white/10 bg-[#111112] pl-8 pr-3 text-xs text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-white light:!text-zinc-900"
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <div className="inline-flex rounded-lg border border-white/10 bg-[#111112] p-0.5 light:!border-zinc-200 light:!bg-white">
+                      {[
+                        ["all", copy.workspace.allFilter],
+                        ["saved", copy.workspace.savedFilter],
+                      ].map(([id, label]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => setHistoryFilter(id)}
+                          className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                            historyFilter === id
+                              ? "bg-[#edff52] text-black"
+                              : "text-white/55 hover:text-white light:!text-zinc-600"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="inline-flex rounded-lg border border-white/10 bg-[#111112] p-0.5 light:!border-zinc-200 light:!bg-white">
+                      <button
+                        type="button"
+                        aria-label={copy.workspace.showGrid}
+                        onClick={() => setHistoryLayout("grid")}
+                        className={`rounded-md p-1.5 transition ${
+                          historyLayout === "grid"
+                            ? "bg-[#edff52] text-black"
+                            : "text-white/50 hover:text-white light:!text-zinc-500"
+                        }`}
+                      >
+                        <FiGrid size={13} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={copy.workspace.showList}
+                        onClick={() => setHistoryLayout("list")}
+                        className={`rounded-md p-1.5 transition ${
+                          historyLayout === "list"
+                            ? "bg-[#edff52] text-black"
+                            : "text-white/50 hover:text-white light:!text-zinc-500"
+                        }`}
+                      >
+                        <FiList size={13} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {history.length === 0 && !isGenerating ? (
+                <div className="flex min-h-[380px] flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#101011] px-6 py-12 text-center light:!border-zinc-200 light:!bg-white">
+                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-[#edff52] light:!border-zinc-200 light:!bg-zinc-50 light:!text-[#718400]">
+                    <FiVideo size={22} aria-hidden="true" />
+                  </div>
+                  <h3 className="text-sm font-medium text-white light:!text-zinc-900">
+                    {copy.workspace.emptyTitle}
+                  </h3>
+                  <p className="mt-1.5 max-w-md text-xs leading-relaxed text-white/50 light:!text-zinc-600">
+                    {copy.workspace.emptyDescription}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => videoInputRef.current?.click()}
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#edff52] px-3.5 py-2 text-xs font-medium text-black transition hover:brightness-95"
+                  >
+                    <FiUploadCloud size={13} aria-hidden="true" />
+                    <span>{copy.workspace.createFirst}</span>
+                  </button>
+                </div>
+              ) : filteredHistory.length === 0 && !isGenerating ? (
+                <div className="flex min-h-[260px] flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#101011] p-8 text-center light:!border-zinc-200 light:!bg-white">
+                  <p className="text-xs font-medium text-white/75 light:!text-zinc-700">
+                    {copy.workspace.noMatches}
+                  </p>
+                  <p className="mt-1 text-[11px] text-white/45 light:!text-zinc-500">
+                    {copy.workspace.noMatchesDescription}
+                  </p>
+                </div>
+              ) : (
+                <div
+                  className={
+                    historyLayout === "list"
+                      ? "space-y-3"
+                      : "grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3"
+                  }
+                >
+                  {isGenerating &&
+                    renderInlineProgressCard(historyLayout === "list")}
+
+                  {filteredHistory.map(({ entry, idx, key }) => {
+                    const isSaved = savedKeySet.has(key);
+                    const isArmed = armedDeleteId === key;
+                    return (
+                      <article
+                        key={key}
+                        onClick={() => setFullscreenUrl(entry.url)}
+                        className={`group relative cursor-pointer overflow-hidden rounded-xl border border-white/[0.08] bg-[#101011] transition hover:border-[#edff52]/40 light:!border-zinc-200 light:!bg-white ${
+                          historyLayout === "list"
+                            ? "flex flex-col sm:flex-row"
+                            : "flex flex-col"
+                        }`}
+                      >
+                        <div
+                          className={`relative bg-black ${
+                            historyLayout === "list"
+                              ? "aspect-video w-full shrink-0 sm:w-56"
+                              : "aspect-video w-full"
+                          }`}
+                        >
+                          <video
+                            src={entry.url}
+                            muted
+                            loop
+                            playsInline
+                            preload="metadata"
+                            onMouseOver={(e) =>
+                              e.currentTarget.play()?.catch(() => {})
+                            }
+                            onMouseOut={(e) => {
+                              e.currentTarget.pause();
+                              e.currentTarget.currentTime = 0;
+                            }}
+                            className="h-full w-full object-cover"
+                          />
+
+                          <div className="absolute right-2 top-2 hidden items-center gap-1 opacity-0 transition group-hover:opacity-100 md:flex">
+                            <GenerationCopyButtons
+                              prompt={entry.prompt}
+                              onCopyError={onGenerationError}
+                            />
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setFullscreenUrl(entry.url);
+                              }}
+                              aria-label={copy.labels.enlargePreview}
+                              className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white transition hover:bg-[#edff52] hover:text-black light:!text-white"
+                            >
+                              <FiMaximize2 size={12} aria-hidden="true" />
+                            </button>
+                          </div>
+
+                          <MobileGenerationActions
+                            prompt={entry.prompt}
+                            onCopyError={onGenerationError}
+                            actions={[
+                              {
+                                kind: "download",
+                                label: copy.actions.download,
+                                onSelect: () =>
+                                  downloadFile(
+                                    entry.url,
+                                    `bodyswap-${entry.id || idx}.mp4`,
+                                  ),
+                              },
+                              {
+                                kind: "delete",
+                                label: copy.actions.delete,
+                                danger: true,
+                                onSelect: () => handleDeleteEntry(entry, idx),
+                              },
+                            ]}
+                          />
+                        </div>
+
+                        <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 p-3">
+                          <div className="space-y-1.5">
+                            <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                              <span className="rounded bg-[#edff52]/15 px-1.5 py-0.5 font-medium text-[#edff52] light:!bg-[#718400]/15 light:!text-[#718400]">
+                                {entry.model || copy.card.badge}
+                              </span>
+                              {(entry.aspectRatio ||
+                                entry.characterOrientation ||
+                                entry.wanMode) && (
+                                <span className="text-white/45 light:!text-zinc-500">
+                                  {[
+                                    entry.aspectRatio,
+                                    entry.characterOrientation,
+                                    entry.wanMode,
+                                    entry.wanResolution,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </span>
+                              )}
+                            </div>
+                            <p className="line-clamp-2 text-xs leading-relaxed text-white/80 light:!text-zinc-700">
+                              {entry.prompt || copy.card.noPrompt}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-white/[0.06] pt-2 light:!border-zinc-100">
+                            <div className="flex flex-wrap items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  reuseEntry(entry);
+                                }}
+                                className="inline-flex h-7 items-center gap-1 rounded-md border border-white/10 px-2 text-[11px] font-medium text-white/75 transition hover:border-[#edff52]/50 hover:text-[#edff52] light:!border-zinc-200 light:!text-zinc-700 light:hover:!border-[#718400]/50 light:hover:!text-[#718400]"
+                              >
+                                <FiRepeat size={11} aria-hidden="true" />
+                                <span>{copy.card.reuse}</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setVideoUrl(entry.url);
+                                  setVideoName(copy.defaults.resultVideo);
+                                }}
+                                className="inline-flex h-7 items-center gap-1 rounded-md border border-white/10 px-2 text-[11px] font-medium text-white/65 transition hover:border-white/25 hover:text-white light:!border-zinc-200 light:!text-zinc-600"
+                              >
+                                <FiVideo size={11} aria-hidden="true" />
+                                <span>{copy.card.useAsVideo}</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleSaveEntry(entry, idx);
+                                }}
+                                className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition ${
+                                  isSaved
+                                    ? "border-[#edff52]/40 bg-[#edff52]/10 text-[#edff52] light:!border-[#718400]/40 light:!bg-[#718400]/10 light:!text-[#718400]"
+                                    : "border-white/10 text-white/65 hover:text-white light:!border-zinc-200 light:!text-zinc-600"
+                                }`}
+                              >
+                                <FiBookmark size={11} aria-hidden="true" />
+                                <span>
+                                  {isSaved
+                                    ? copy.workspace.saved
+                                    : copy.workspace.saveToLibrary}
+                                </span>
+                              </button>
+                            </div>
+
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                aria-label={copy.actions.download}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  downloadFile(
+                                    entry.url,
+                                    `bodyswap-${entry.id || idx}.mp4`,
+                                  );
+                                }}
+                                className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 text-white/65 transition hover:border-white/25 hover:text-white light:!border-zinc-200 light:!text-zinc-600"
+                              >
+                                <FiDownload size={12} aria-hidden="true" />
+                              </button>
+
+                              <button
+                                type="button"
+                                aria-label={copy.actions.delete}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDeleteEntry(entry, idx);
+                                }}
+                                className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition ${
+                                  isArmed
+                                    ? "border-red-500 bg-red-500 text-white light:!text-white"
+                                    : "border-white/10 text-white/55 hover:border-red-400/50 hover:text-red-400 light:!border-zinc-200 light:!text-zinc-500"
+                                }`}
+                              >
+                                <FiTrash2 size={11} aria-hidden="true" />
+                                {isArmed && (
+                                  <span>{copy.actions.confirmDelete}</span>
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* --------------------------------------------------------------- */}
+          {/* LIBRARY VIEW                                                    */}
+          {/* --------------------------------------------------------------- */}
+          {workspaceView === "library" && (
+            <div className="space-y-6 pb-8">
+              {/* Featured Model Hero */}
+              <section
+                className="grid overflow-hidden rounded-xl border border-white/[0.08] bg-[#111112] light:!border-zinc-200 light:!bg-white lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]"
+                aria-labelledby="recast-library-featured-title"
+              >
+                <div className="flex min-w-0 flex-col justify-center p-5 sm:p-7">
+                  <span className="mb-3 w-fit rounded border border-white/10 px-2 py-1 text-[10px] font-medium text-white/50 light:!border-zinc-200 light:!text-zinc-500">
+                    {copy.workspace.featuredExample}
+                  </span>
+                  <h1
+                    id="recast-library-featured-title"
+                    className="max-w-xl text-3xl font-semibold uppercase leading-[1.02] tracking-tight sm:text-5xl"
+                  >
+                    {selectedModel?.name}
+                  </h1>
+                  <p className="mt-3 max-w-xl text-sm leading-6 text-white/55 light:!text-zinc-600">
+                    {selectedModel?.description ||
+                      copy.workspace.featuredDescription}
+                  </p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (selectedModel?.hasPrompt) {
+                          setTimeout(() => textareaRef.current?.focus(), 50);
+                        } else {
+                          videoInputRef.current?.click();
+                        }
+                      }}
+                      className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#edff52] px-3.5 text-xs font-medium text-black transition hover:brightness-95"
+                    >
+                      {copy.workspace.useModel}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setWorkspaceView("how")}
+                      className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3.5 text-xs font-medium text-white/75 transition hover:border-white/20 hover:text-white light:!border-zinc-200 light:!text-zinc-700 light:hover:!bg-zinc-50"
+                    >
+                      {copy.workspace.howItWorks}
+                      <FiInfo aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+                <div className="relative min-h-[220px] overflow-hidden bg-black sm:min-h-[300px]">
+                  <ModelPreviewMedia
+                    model={selectedModel}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                  <span className="video-model-card-overlay absolute left-3 top-3 rounded bg-black/60 px-2 py-1 text-[10px] text-white backdrop-blur-sm light:!text-white">
+                    {activeProviderName}
+                  </span>
+                </div>
+              </section>
+
+              {/* More Like This: Body Swap Engines */}
+              <section aria-labelledby="recast-library-models-title">
+                <div className="mb-2.5 flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <h2
+                      id="recast-library-models-title"
+                      className="text-2xl font-semibold uppercase tracking-tight"
+                    >
+                      {copy.workspace.moreLikeThis}
+                    </h2>
+                    <p className="mt-1 text-xs leading-5 text-white/50 light:!text-zinc-600">
+                      {copy.workspace.exploreModelsDescription}
+                    </p>
+                  </div>
+                  <span className="text-xs text-white/40 light:!text-zinc-500">
+                    {copy.labels.modelsCount.replace(
+                      "{count}",
+                      String(recastModels.length),
+                    )}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {recastModels.map((model) => {
+                    const isSelected = selectedModel?.id === model.id;
+                    const pName =
+                      model.provider_name ||
+                      RECAST_PROVIDER_META[
+                        RECAST_MODEL_MEDIA[model.id]?.providerKey
+                      ]?.name ||
+                      "Muapi";
+                    return (
+                      <button
+                        key={model.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => handleModelSelect(model)}
+                        className={`group relative isolate block w-full overflow-hidden rounded-xl border bg-[#111112] text-left transition [contain:paint] light:!bg-white ${
+                          isSelected
+                            ? "border-[#edff52] ring-1 ring-[#edff52]/40 light:!border-[#718400] light:!ring-[#718400]/30"
+                            : "border-white/[0.08] hover:border-white/20 light:!border-zinc-200 light:hover:!border-zinc-300"
+                        }`}
+                      >
+                        <span className="relative isolate block aspect-[4/3] overflow-hidden bg-black [contain:paint]">
+                          <ModelPreviewMedia
+                            model={model}
+                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          />
+                          <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-85 transition group-hover:opacity-100" />
+                          <span className="video-model-card-overlay absolute left-2.5 top-2.5 rounded bg-black/60 px-2 py-0.5 text-[10px] text-white backdrop-blur-sm light:!text-white">
+                            {pName}
+                          </span>
+                          <span className="video-model-preview-caption absolute inset-x-0 bottom-0 block truncate px-3 pb-3 pt-8 text-xs font-medium text-white light:[&.video-model-preview-caption]:!text-white">
+                            {model.name}
+                          </span>
+                          {isSelected && (
+                            <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#edff52] text-black">
+                              <FiCheck size={14} aria-hidden="true" />
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Saved Body Swap Videos */}
+              {savedEntries.length > 0 && (
+                <section
+                  aria-labelledby="recast-saved-library-title"
+                  className="pt-2"
+                >
+                  <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <h2
+                        id="recast-saved-library-title"
+                        className="text-lg font-medium tracking-tight"
+                      >
+                        {copy.workspace.libraryTitle}
+                      </h2>
+                      <p className="mt-1 text-xs leading-5 text-white/50 light:!text-zinc-600">
+                        {copy.workspace.libraryDescription}
+                      </p>
+                    </div>
+                    <span className="text-xs text-white/45 light:!text-zinc-500">
+                      {copy.workspace.resultCount.replace(
+                        "{count}",
+                        String(savedEntries.length),
+                      )}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
+                    {savedEntries.map(({ entry, idx, key }) => (
+                      <div
+                        key={key}
+                        onClick={() => setFullscreenUrl(entry.url)}
+                        className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#101011] transition-colors hover:border-white/20 light:!border-zinc-200 light:!bg-white"
+                      >
+                        <video
+                          src={entry.url}
+                          className="aspect-video w-full bg-black/40 object-cover transition-opacity hover:opacity-85"
+                          controls={false}
+                          loop
+                          muted
+                          playsInline
+                          onMouseOver={(e) =>
+                            e.currentTarget.play()?.catch(() => {})
+                          }
+                          onMouseOut={(e) => {
+                            e.currentTarget.pause();
+                            e.currentTarget.currentTime = 0;
+                          }}
+                        />
+                        <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] p-3 light:!border-zinc-100">
+                          <span className="truncate text-xs font-medium text-white light:!text-zinc-900">
+                            {entry.prompt || entry.model || copy.card.noPrompt}
+                          </span>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                downloadFile(
+                                  entry.url,
+                                  `bodyswap-${entry.id || idx}.mp4`,
+                                );
+                              }}
+                              aria-label={copy.actions.download}
+                              className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 text-white/60 transition hover:border-white/25 hover:text-white light:!border-zinc-200 light:!text-zinc-600"
+                            >
+                              <FiDownload size={12} aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleSaveEntry(entry, idx);
+                              }}
+                              aria-label={copy.workspace.removeFromLibrary}
+                              className="flex h-7 items-center gap-1 rounded-md border border-[#edff52]/30 bg-[#edff52]/10 px-2 text-[11px] text-[#edff52] light:!border-[#718400]/30 light:!bg-[#718400]/10 light:!text-[#718400]"
+                            >
+                              <FiCheck size={11} aria-hidden="true" />
+                              {copy.workspace.saved}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+          )}
+
+          {/* --------------------------------------------------------------- */}
+          {/* HOW IT WORKS VIEW                                               */}
+          {/* --------------------------------------------------------------- */}
+          {workspaceView === "how" && (
+            <section
+              className="animate-fade-in-up pb-6"
+              aria-labelledby="recast-how-title"
+            >
+              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-[#edff52] light:!text-[#718400]">
+                {copy.workspace.howItWorks}
+              </p>
+              <h2
+                id="recast-how-title"
+                className="text-xl font-medium tracking-tight"
+              >
+                {copy.workspace.howTitle}
+              </h2>
+              <p className="mt-1.5 max-w-2xl text-sm leading-5 text-white/50 light:!text-zinc-600">
+                {copy.workspace.howDescription}
+              </p>
+              <div className="mt-5 grid gap-3 md:grid-cols-3">
+                {copy.workspace.steps.map((step, index) => (
+                  <article
+                    key={step.title}
+                    className="rounded-xl border border-white/[0.08] bg-[#111112] p-4 light:!border-zinc-200 light:!bg-white"
+                  >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#edff52] text-sm font-medium text-black">
+                      {index + 1}
+                    </span>
+                    <h3 className="mt-3 text-sm font-medium">{step.title}</h3>
+                    <p className="mt-1.5 text-xs leading-5 text-white/50 light:!text-zinc-600">
+                      {step.description}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </main>
+
+      {/* ================================================================= */}
+      {/* FULLSCREEN MEDIA MODAL                                            */}
+      {/* ================================================================= */}
       {fullscreenUrl && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 backdrop-blur-sm animate-fade-in light:!bg-black/90"
           onClick={() => setFullscreenUrl(null)}
         >
           <button
             type="button"
-            className="absolute top-6 right-6 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors border border-white/10"
-            onClick={(e) => {
-              e.stopPropagation();
-              setFullscreenUrl(null);
-            }}
+            onClick={() => setFullscreenUrl(null)}
+            aria-label={copy.actions.close}
+            className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-all hover:bg-white/20 light:!text-white"
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <FiX size={20} aria-hidden="true" />
           </button>
-          {(() => {
-            const isImg = fullscreenUrl.match(/\.(jpeg|jpg|gif|png|webp|avif)/i) || 
-                          fullscreenUrl.includes("/ai-images/") || 
-                          fullscreenUrl.includes("image") || 
-                          fullscreenUrl.startsWith("data:image");
-            return isImg ? (
+
+          <div
+            className="flex max-h-[90vh] max-w-4xl flex-col items-center gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {isImageMediaUrl(fullscreenUrl) ? (
               <img
                 src={fullscreenUrl}
-                alt="Fullscreen Preview"
-                className="max-w-[95vw] max-h-[95vh] rounded-2xl shadow-2xl object-contain animate-scale-up"
-                onClick={(e) => e.stopPropagation()}
+                alt={copy.defaults.selectedImage}
+                className="max-h-[76vh] w-auto max-w-full rounded-xl border border-white/10 bg-black object-contain shadow-2xl"
               />
             ) : (
               <video
                 src={fullscreenUrl}
                 controls
                 autoPlay
-                loop
-                className="max-w-[95vw] max-h-[95vh] rounded-2xl shadow-2xl object-contain animate-scale-up"
-                onClick={(e) => e.stopPropagation()}
+                playsInline
+                className="max-h-[76vh] w-auto max-w-full rounded-xl border border-white/10 bg-black shadow-2xl"
               />
-            );
-          })()}
+            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  downloadFile(
+                    fullscreenUrl,
+                    isImageMediaUrl(fullscreenUrl)
+                      ? `character-${Date.now()}.png`
+                      : `bodyswap-${Date.now()}.mp4`,
+                  )
+                }
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 text-xs font-medium text-white transition hover:bg-[#edff52] hover:text-black light:!text-white light:hover:!text-black"
+              >
+                <FiDownload size={13} aria-hidden="true" />
+                <span>{copy.actions.download}</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
-      <Toaster position="top-right" containerStyle={{ zIndex: 99999 }} toastOptions={{ duration: 5000, style: { background: '#18181b', color: '#ffffff', border: '1px solid rgba(255,255,255,0.15)', fontSize: '13px', borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.6)', maxWidth: '440px', wordBreak: 'break-word', whiteSpace: 'pre-wrap', padding: '12px 16px' } }} />
+
+      <Toaster
+        toasterId={RECAST_TOASTER_ID}
+        position="top-right"
+        containerStyle={{ zIndex: 99999 }}
+        toastOptions={{
+          duration: 5000,
+          style: {
+            background: "#18181b",
+            color: "#ffffff",
+            border: "1px solid rgba(255,255,255,0.15)",
+            fontSize: "13px",
+            borderRadius: "12px",
+            boxShadow: "0 10px 30px rgba(0,0,0,0.6)",
+            maxWidth: "440px",
+            wordBreak: "break-word",
+            whiteSpace: "pre-wrap",
+            padding: "12px 16px",
+          },
+        }}
+      />
     </div>
   );
 }

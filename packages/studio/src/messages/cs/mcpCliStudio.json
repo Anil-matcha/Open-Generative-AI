@@ -1,0 +1,35 @@
+{
+  "hero": {
+    "badge": "Pro vývojáře a AI agenty",
+    "title": "MCP & CLI",
+    "description": "Používejte Open Generative AI z terminálu, IDE nebo libovolného asistenta kompatibilního s MCP. Generujte filmové obrázky, videa a audio ve více než 100 modelech, aniž byste opustili svůj pracovní postup."
+  },
+  "quickStart": {
+    "sectionLabel": "Rychlý start",
+    "steps": {
+      "installCli": "Nainstalujte CLI",
+      "signIn": "Přihlaste se",
+      "addSkills": "Přidejte dovednosti"
+    }
+  },
+  "features": {
+    "cli": {
+      "description": "Generujte obrázky, videa a audio z terminálu pomocí více než 14 AI modelů. Dvojí rozhraní — barevný výstup pro uživatele a JSON pro agenty (--output-json, filtrování --jq). Asynchronní pracovní postupy, nahrávání souborů a sledování kreditů."
+    },
+    "mcp": {
+      "description": "Propojte Claude, Cursor, Windsurf i libovolného asistenta kompatibilního s MCP s více než 100 generativními modely. Hostovaný endpoint — bez instalace. 19 strukturovaných nástrojů se schématy vstupů a výstupů, asynchronním dotazováním a správou účtu."
+    },
+    "skills": {
+      "description": "Multimodální sada nástrojů pro Claude Code, Cursor a Gemini CLI. Předvolby Cinema Director, Nano-Banana, UI Designer, Logo Creator, Seedance 2, AI Clipping a YouTube Shorts. Navrženo pro agenty, s výstupy JSON a sémantickými návratovými kódy."
+    }
+  },
+  "viewOnGithub": "Zobrazit na GitHubu",
+  "examples": {
+    "sectionLabel": "Příklady",
+    "imageGeneration": "Generování obrázků",
+    "textToVideo": "Text na video",
+    "audioCreation": "Tvorba audia",
+    "runSkill": "Spustit dovednost"
+  },
+  "footer": "Open source · Licence MIT · Funguje s Claude, Cursor, Windsurf a Gemini CLI"
+}

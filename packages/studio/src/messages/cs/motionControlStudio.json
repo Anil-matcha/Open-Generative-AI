@@ -1,0 +1,192 @@
+{
+  "tabs": {
+    "studioNavigation": "Sekce video studia",
+    "aiModels": "Modely AI",
+    "effects": "Efekty",
+    "lipSync": "Synchronizace rtů",
+    "clipping": "AI střih",
+    "motionControl": "Řízení pohybu",
+    "vibeMotion": "Pohyb podle nálady",
+    "marketing": "Marketing",
+    "bodySwap": "Výměna těla"
+  },
+  "workspace": {
+    "tabs": "Pracovní prostor pro řízení pohybu",
+    "history": "Historie",
+    "library": "Knihovna",
+    "howItWorks": "Jak to funguje",
+    "historyTitle": "Vykreslená videa s řízením pohybu",
+    "historyDescription": "Přenesené choreografie a záměny objektů připravené k náhledu, opětovnému použití jako referenční pohyb nebo ke stažení.",
+    "resultCount": "{count} videí",
+    "allFilter": "Vše",
+    "savedFilter": "Uložené",
+    "searchPlaceholder": "Hledat zadání, modely nebo režimy",
+    "showGrid": "Zobrazit mřížku",
+    "showList": "Zobrazit seznam",
+    "noMatches": "Žádná videa s řízením pohybu tomuto hledání neodpovídají.",
+    "noMatchesDescription": "Zkuste jiné hledání nebo přepněte zpět na Vše.",
+    "clearFilters": "Vymazat filtry",
+    "emptyTitle": "Rozhýbejte postavy podle skutečného videa.",
+    "emptyDescription": "Nahrajte referenční video pohybu a obrázky postav, zvolte Motion Transfer nebo Objects Swap a vytvořte jednotnou choreografii.",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "saveToLibrary": "Uložit video",
+    "removeFromLibrary": "Odebrat uložené video",
+    "generatingTitle": "Generování videa s pohybem",
+    "generatingSubtitle": "Přenášíme choreografii a vykreslujeme {ratio} ({elapsed}s)...",
+    "featuredModel": "Doporučený model",
+    "featuredDescription": "Přeneste choreografii nebo vyměňte objekty v referenčním videu při zachování jednotného osvětlení a fyziky.",
+    "useModel": "Použít model",
+    "moreLikeThis": "Podobné",
+    "exploreModelsDescription": "Prohlédněte si varianty Seedance Motion Control a přepínejte mezi nimi.",
+    "modelCount": "{count} modelů",
+    "libraryTitle": "Uložená videa",
+    "libraryDescription": "Videa z Historie uložená pro rychlé přehrání a stažení.",
+    "libraryEmptyTitle": "Zatím nemáte uložená videa",
+    "libraryEmptyDescription": "Uložte si vygenerovaná videa z Historie a mějte oblíbené přehledně na jednom místě.",
+    "howTitle": "Jak funguje Motion Control",
+    "howDescription": "Pomocí Seedance Motion Control přenášejte pohyb a práci kamery nebo měňte postavy a oblečení.",
+    "steps": [
+      {
+        "title": "Nahrajte referenční video a obrázky",
+        "description": "Přidejte referenční video pohybu (max. 100MB) a až 30 obrázků postav, oblečení nebo rekvizit."
+      },
+      {
+        "title": "Zvolte režim a nastavení modelu",
+        "description": "Vyberte Motion Transfer nebo Objects Swap, variantu Seedance, poměr stran, délku, zvuk nebo datový tok."
+      },
+      {
+        "title": "Prohlédněte si, znovu použijte nebo stáhněte výsledek",
+        "description": "Sledujte výsledky přímo zde, ukládejte oblíbené, načtěte vygenerovaný klip jako referenční pohyb nebo si stáhněte MP4."
+      }
+    ]
+  },
+  "tooltips": {
+    "model": "Vyberte Seedance 2.5 (až 30s, 30 obrázků, vysoký datový tok) nebo Seedance 2.0 (až 15s, 9 obrázků, předvolby kvality).",
+    "mode": "Motion Transfer znovu vytvoří scénu, ve které vaše postavy předvádějí pohyby z videa. Objects Swap zachová natočenou scénu a vymění postavy nebo předměty.",
+    "referenceVideo": "Nahrajte referenční video (MP4/WebM/MOV až do 100MB), jehož choreografie nebo pohyb kamery bude určovat generování.",
+    "characterImages": "Nahrajte portréty účinkujících, oblečení nebo rekvizity (pro tento model max. {max} obrázků).",
+    "prompt": "Volitelné kreativní pokyny k osvětlení, detailům prostředí nebo stylu kamery.",
+    "aspectRatio": "Cílový poměr stran podporovaný vybraným modelem Seedance.",
+    "duration": "Délka vykresleného klipu ({min}–{max}s podle modelu).",
+    "generateAudio": "Společně s videem vytvořit odpovídající zvuk prostředí a zvukové efekty.",
+    "highBitrate": "Zvyšte datový tok kódování pro ostřejší detaily a věrnější pohyb.",
+    "quality": "Základní nastavení upřednostňuje rychlost; Vysoká kvalita maximalizuje detaily a časovou konzistenci.",
+    "seed": "Pevné celočíselné semeno pro opakovatelné generování, nebo -1 pro náhodné."
+  },
+  "actions": {
+    "close": "Zavřít",
+    "clear": "Vymazat",
+    "change": "Změnit",
+    "selectModel": "Vybrat model",
+    "confirmDelete": "Potvrdit",
+    "fullscreen": "Náhled na celou obrazovku",
+    "loadedAsVideo": "Video bylo načteno jako referenční pohyb!",
+    "generatedSuccess": "Video s řízením pohybu bylo úspěšně vygenerováno!"
+  },
+  "labels": {
+    "referenceVideo": "Referenční video",
+    "characterImages": "Obrázky účinkujících / postav",
+    "addImage": "Přidat obrázek",
+    "library": "Knihovna",
+    "mode": "Režim",
+    "motionTransfer": "Motion Transfer",
+    "objectsSwap": "Objects Swap",
+    "duration": "Délka",
+    "durationSeconds": "{count}s",
+    "quality": "Kvalita",
+    "highBitrate": "Vysoký datový tok",
+    "highBitrateDesc": "Vyšší věrnost kódování videa",
+    "generateAudio": "Generovat zvuk",
+    "seed": "Semeno",
+    "randomSeed": "Náhodné (-1)",
+    "maxImages": "Až {max} obrázků",
+    "maxDuration": "Až {max}s",
+    "promptOptional": "Zadání (volitelné)",
+    "uploadVideoPrompt": "Klikněte nebo přetáhněte referenční video",
+    "uploadVideoHint": "MP4, WebM, MOV (max. 100MB)",
+    "uploadImagesHint": "PNG, JPEG, WebP (až {max})",
+    "ready": "Připraveno"
+  },
+  "buttons": {
+    "use": "Použít",
+    "useAsVideo": "Použít jako video",
+    "useAsImage": "Přidat jako obrázek",
+    "download": "Stáhnout",
+    "delete": "Smazat",
+    "generate": "Generovat pohyb",
+    "generating": "Generuje se..."
+  },
+  "titles": {
+    "clickToClear": "{fileName} — kliknutím vymažete",
+    "uploadVideo": "Nahrajte referenční video (MP4/WebM/MOV) nebo ho přetáhněte sem",
+    "uploadImage": "Nahrajte obrázky postav nebo účinkujících (PNG/JPEG/WebP)",
+    "enlargePreview": "Zvětšit náhled",
+    "deleteFromLibrary": "Smazat z knihovny",
+    "removeImage": "Odebrat obrázek"
+  },
+  "assetLibrary": {
+    "header": "Knihovna souborů",
+    "uploadedVideos": "Nahraná a nedávná videa",
+    "uploadedImages": "Nahrané obrázky",
+    "tabs": {
+      "videos": "Videa",
+      "images": "Obrázky",
+      "results": "Výsledky"
+    },
+    "empty": "V této kategorii zatím nejsou uložené žádné soubory."
+  },
+  "dropdowns": {
+    "model": "Model",
+    "selectModel": "Vybrat model",
+    "searchModels": "Hledat modely...",
+    "noModelsFound": "Žádný model neodpovídá hledání.",
+    "providerName": "ByteDance",
+    "allModels": "Vše",
+    "modelsSuffix": "modely",
+    "modelsCount": "{count} modelů",
+    "aspectRatio": "Poměr stran",
+    "qualityBasic": "Základní",
+    "qualityHigh": "Vysoká",
+    "qualityBasicDesc": "Rychlejší generování, standardní rozlišení",
+    "qualityHighDesc": "Maximální filmové detaily a konzistentní pohyb"
+  },
+  "modes": {
+    "motionTransfer": "Motion Transfer",
+    "motionTransferDesc": "Extrahujte pohyb a choreografii z videa a znovu vytvořte scénu se svou postavou",
+    "objectsSwap": "Objects Swap",
+    "objectsSwapDesc": "Zachovejte scénu videa a vyměňte oblečení, postavy nebo produkty"
+  },
+  "empty": {
+    "titleLine1": "ZAČNĚTE TVOŘIT S",
+    "titleLine2": "MOTION CONTROL STUDIO",
+    "description": "Rozhýbejte obrázky postav podle pohybu, choreografie a pohybu kamery v referenčním videu pomocí Seedance Motion Control."
+  },
+  "placeholders": {
+    "prompt": "Volitelné — popište další detaily scény, osvětlení nebo jemné nuance pohybu..."
+  },
+  "badges": {
+    "motionControl": "Řízení pohybu",
+    "motionTransfer": "Motion Transfer",
+    "objectsSwap": "Objects Swap"
+  },
+  "confirm": {
+    "deleteGenerated": "Opravdu chcete tuto vygenerovanou položku smazat?"
+  },
+  "errors": {
+    "videoTooLarge": "Video překračuje limit 100MB.",
+    "imageTooLarge": "Obrázek překračuje limit 20MB.",
+    "missingVideo": "Nejprve nahrajte nebo vyberte referenční video.",
+    "missingImages": "Nahrajte nebo vyberte alespoň jeden obrázek postavy/účinkujícího.",
+    "maxImagesExceeded": "Pro tento model je povoleno maximálně {max} obrázků.",
+    "videoUploadFailed": "Nahrávání videa se nezdařilo: {message}",
+    "imageUploadFailed": "Nahrávání obrázku se nezdařilo: {message}",
+    "generationFailed": "Generování videa s řízením pohybu se nezdařilo",
+    "noOutputUrl": "Poskytovatel nevrátil adresu URL výstupního videa."
+  },
+  "defaults": {
+    "selectedVideo": "Referenční video",
+    "selectedImage": "Obrázek postavy",
+    "resultVideo": "Video s řízením pohybu"
+  }
+}

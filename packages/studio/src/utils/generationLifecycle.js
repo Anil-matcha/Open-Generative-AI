@@ -56,8 +56,11 @@ export async function pollForGenerationResult({
       const detail = await response.text();
       const error = new Error(`Poll Failed: ${response.status} - ${detail.slice(0, 100)}`);
       error.requestId = requestId;
+      error.status = response.status;
 
-      if (response.status >= 500 && attempt < maxAttempts) continue;
+      // A rate limit or server error says nothing about the job itself: keep waiting.
+      const isTemporary = response.status === 429 || response.status >= 500;
+      if (isTemporary && attempt < maxAttempts) continue;
       onAuthRequired?.(response.status, detail);
       throw error;
     }
@@ -80,15 +83,17 @@ export async function pollForGenerationResult({
   throw error;
 }
 
-// Polls a workflow run until it finishes. Only network errors, 5xx responses
-// and unreadable bodies are retried; a failed run or a 4xx response is final
-// and is reported right away instead of being retried until the timeout.
+// Polls a workflow run until it finishes. Only network errors, rate limits,
+// 5xx responses and unreadable bodies are retried; a failed run or any other
+// 4xx response is final and is reported right away instead of being retried
+// until the timeout.
 export async function pollForWorkflowResult({
   baseUrl,
   runId,
   apiKey,
   maxAttempts = 900,
   interval = 2000,
+  onAuthRequired,
   fetchImpl = fetch,
 }) {
   const pollUrl = `${baseUrl}/workflow/run/${runId}/api-outputs`;
@@ -107,8 +112,14 @@ export async function pollForWorkflowResult({
     }
 
     if (!response.ok) {
-      if (response.status >= 500 && attempt < maxAttempts) continue;
-      throw new Error(`Poll Failed: ${response.status}`);
+      // A rate limit or server error says nothing about the run itself: keep waiting.
+      const isTemporary = response.status === 429 || response.status >= 500;
+      if (isTemporary && attempt < maxAttempts) continue;
+      const detail = await response.text().catch(() => "");
+      onAuthRequired?.(response.status, detail);
+      const error = new Error(`Poll Failed: ${response.status} - ${detail.slice(0, 100)}`);
+      error.status = response.status;
+      throw error;
     }
 
     let data;

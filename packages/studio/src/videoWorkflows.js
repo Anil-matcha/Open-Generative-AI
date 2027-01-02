@@ -19,6 +19,12 @@ export const VIDEO_WORKFLOW_IDS = Object.freeze([
   "motion_transfer",
 ]);
 
+const EXTEND_END_FRAME_FAMILIES = new Set(["seedance-2.5", "seedance-2.6"]);
+
+function supportsExtendEndFrame(familyId) {
+  return EXTEND_END_FRAME_FAMILIES.has(familyId);
+}
+
 const WORKFLOW_DEFINITIONS = Object.freeze({
   animate_image: { id: "animate_image", label: "Animate Image" },
   keyframes: { id: "keyframes", label: "Start & End Frames" },
@@ -41,6 +47,7 @@ const WORKFLOW_REQUIRED_MEDIA = Object.freeze({
   }),
   edit_video: Object.freeze({
     sourceVideo: "Please upload a source video.",
+    referenceVideo: "Please upload a reference video.",
   }),
   extend_uploaded_video: Object.freeze({
     sourceVideo: "Please upload a source video.",
@@ -57,6 +64,12 @@ export const VIDEO_WORKFLOW_VARIANTS = Object.freeze({
     animate_image: ["gemini-omni-image-to-video"],
     references: ["gemini-omni-image-to-video"],
     edit_video: ["gemini-omni-video-edit"],
+  },
+  "kling-4": {
+    keyframes: ["kling-4.0-keyframe-to-video"],
+  },
+  runway: {
+    edit_video: ["runway-act-two-v2v"],
   },
   ...GROUPED_VIDEO_WORKFLOW_VARIANTS,
 });
@@ -359,40 +372,22 @@ export function inferVideoWorkflowId(
   return ids[0] || null;
 }
 
+const LEGACY_RESOLUTION_SUFFIX_RE = /^((?:happy-horse-(?:1(?:\.1)?)-(?:text-to-video|image-to-video|reference-to-video|video-edit))|(?:seedance-2\.5(?:-(?:intl|spicy))?-(?:text-to-video|image-to-video|first-last-frame|omni-reference|video-edit|video-extend))|(?:seedance-2-vip-(?:text-to-video|image-to-video|first-last-frame|omni-reference)(?:-fast)?)|(?:seedance-2-vip-extend)|(?:seedance-2-(?:t2v|i2v|omni-reference)))-(?:480p|720p|1080p|4k)$/i;
+
+export function normalizeLegacyVideoVariantId(variantId) {
+  if (typeof variantId !== "string") return variantId;
+  const match = variantId.match(LEGACY_RESOLUTION_SUFFIX_RE);
+  return match ? match[1] : variantId;
+}
+
 export function resolvePersistedVideoWorkflowSelection(
   variantId,
-  storedWorkflowId = null,
-  { hasEndFrame = false } = {},
+  _storedWorkflowId = null,
 ) {
-  const family = videoModelCatalog.familyByVariantId.get(variantId) || null;
-  const variant = videoModelCatalog.variantById.get(variantId) || null;
-  const workflowFamily = family ? getVideoWorkflowFamily(family.id) : null;
-  if (!family || !variant || !workflowFamily || variant.model.requiresRequestId) {
-    return { family, variant, workflowId: null };
-  }
-
-  const storedWorkflow = workflowFamily.workflowById.get(storedWorkflowId);
-  const workflowId = storedWorkflow?.variantIds.has(variantId)
-    ? storedWorkflowId
-    : inferVideoWorkflowId(family.id, variantId, { hasEndFrame });
-  if (!workflowId) {
-    if (workflowFamily.unmanagedVariantIds.has(variantId)) {
-      return { family, variant, workflowId: null };
-    }
-    const baseVariant = resolveVideoBaseVariant(family.id, variantId);
-    return {
-      family,
-      variant: baseVariant || variant,
-      workflowId: null,
-    };
-  }
-
-  const resolved = resolveVideoWorkflowVariant(family.id, workflowId, variantId);
-  return {
-    family,
-    variant: resolved || variant,
-    workflowId: resolved ? workflowId : null,
-  };
+  const normalizedVariantId = normalizeLegacyVideoVariantId(variantId);
+  const family = videoModelCatalog.familyByVariantId.get(normalizedVariantId) || null;
+  const variant = videoModelCatalog.variantById.get(normalizedVariantId) || null;
+  return { family, variant, workflowId: null };
 }
 
 export function getVideoWorkflowMediaConfig(model, workflowId) {
@@ -432,7 +427,7 @@ export function getVideoWorkflowMediaConfig(model, workflowId) {
     return {
       ...config,
       imageLimit: workflowId === "extend_uploaded_video" &&
-        getSeedanceConfiguration(model?.id)?.familyId === "seedance-2.5"
+        supportsExtendEndFrame(getSeedanceConfiguration(model?.id)?.familyId)
         ? Math.min(config.imageLimit, 1)
         : config.imageLimit,
       videoLimit: Math.min(config.videoLimit, 1),
@@ -542,6 +537,8 @@ export function getVideoWorkflowMediaSlots(model, workflowId) {
     if (!imageField) return [];
     const sharedArrayField = capabilities.image.isArray &&
       (!lastImageField || lastImageField === imageField);
+    const declaredRequired = Array.isArray(model.required) ? model.required : null;
+    const middleFrameField = model.inputs?.keyframe_urls ? "keyframe_urls" : null;
     return [
       createMediaSlot(
         "startFrame",
@@ -550,9 +547,12 @@ export function getVideoWorkflowMediaSlots(model, workflowId) {
         "Start",
         "Start frame",
         1,
-        sharedArrayField
-          ? { index: 0, isArray: true }
-          : { isArray: capabilities.image.isArray },
+        {
+          ...(sharedArrayField
+            ? { index: 0, isArray: true }
+            : { isArray: capabilities.image.isArray }),
+          ...(declaredRequired ? { required: declaredRequired.includes(imageField) } : {}),
+        },
       ),
       createMediaSlot(
         "endFrame",
@@ -561,7 +561,19 @@ export function getVideoWorkflowMediaSlots(model, workflowId) {
         "End",
         "End frame",
         1,
-        sharedArrayField ? { index: 1, isArray: true } : {},
+        {
+          ...(sharedArrayField ? { index: 1, isArray: true } : {}),
+          ...(declaredRequired && lastImageField ? { required: declaredRequired.includes(lastImageField) } : {}),
+        },
+      ),
+      middleFrameField && createMediaSlot(
+        "middleFrames",
+        "image",
+        middleFrameField,
+        "Keyframes",
+        "Middle keyframes",
+        model.inputs[middleFrameField].maxItems || model.inputs[middleFrameField].max_items || 8,
+        { isArray: true, required: false },
       ),
       audioField && createMediaSlot(
         "referenceAudios",
@@ -677,6 +689,15 @@ export function getVideoWorkflowMediaSlots(model, workflowId) {
         1,
         { isArray: capabilities.video.isArray },
       ),
+      model.inputs?.reference_video_url && createMediaSlot(
+        "referenceVideo",
+        "video",
+        "reference_video_url",
+        "Reference video",
+        "Performance reference",
+        model.inputs.reference_video_url.maxItems || 1,
+        { isArray: model.inputs.reference_video_url.type === "array" },
+      ),
       imageField && createMediaSlot(
         "referenceImages",
         "image",
@@ -708,7 +729,7 @@ export function getVideoWorkflowMediaSlots(model, workflowId) {
         1,
         { isArray: capabilities.video.isArray },
       ),
-      familyId === "seedance-2.5" && lastImageField && createMediaSlot(
+      supportsExtendEndFrame(familyId) && lastImageField && createMediaSlot(
         "endFrame",
         "image",
         lastImageField,
@@ -893,11 +914,12 @@ export function validateVideoWorkflowMedia(workflowId, media = {}, model = null)
   const activeMedia = model
     ? projectVideoWorkflowMedia(model, workflowId, media)
     : media;
-  for (const [slotId, message] of Object.entries(
-    WORKFLOW_REQUIRED_MEDIA[workflowId] || {},
-  )) {
-    if (mediaCount(activeMedia, slotId) === 0) {
-      return { valid: false, message };
+  for (const slot of slots) {
+    if (slot.required && mediaCount(activeMedia, slot.id) === 0) {
+      return {
+        valid: false,
+        message: WORKFLOW_REQUIRED_MEDIA[workflowId]?.[slot.id] || `Please upload ${slot.description.toLowerCase()}.`,
+      };
     }
   }
   for (const slot of slots) {

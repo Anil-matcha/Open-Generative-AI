@@ -1,59 +1,173 @@
 {
-  "loading": {
-    "remixing": "正在混剪动态图形…",
-    "generating": "正在生成动态图形…",
-    "backend": "基于 Modal 的 React/Remotion 渲染"
+  "tabs": {
+    "studioNavigation": "视频工作室分区",
+    "aiModels": "AI 模型",
+    "effects": "特效",
+    "lipSync": "唇形同步",
+    "clipping": "AI 剪辑",
+    "motionControl": "动作控制",
+    "vibeMotion": "动感运镜",
+    "marketing": "营销广告",
+    "bodySwap": "角色替换"
+  },
+  "workspace": {
+    "tabs": "动感运镜工作区",
+    "history": "历史记录",
+    "library": "图库",
+    "howItWorks": "使用说明",
+    "historyTitle": "动感运镜渲染记录",
+    "historyDescription": "由 React/Remotion 驱动生成的动态图形动画，可随时预览、混剪、收藏或下载。",
+    "resultCount": "{count} 个视频",
+    "allFilter": "全部",
+    "savedFilter": "已收藏",
+    "searchPlaceholder": "搜索提示词、分类或模式",
+    "showGrid": "网格视图",
+    "showList": "列表视图",
+    "noMatches": "没有符合搜索条件的动态图形。",
+    "noMatchesDescription": "请尝试其他关键词或切换回“全部”。",
+    "clearFilters": "清除筛选",
+    "emptyTitle": "将提示词转化为动态图形动画。",
+    "emptyDescription": "描述动态数据看板、文字动画、Logo 展示或图集轮播，快速渲染 MP4 动画或对已有作品进行混剪修改。",
+    "save": "收藏",
+    "saved": "已收藏",
+    "saveToLibrary": "收藏视频",
+    "removeFromLibrary": "取消收藏",
+    "generatingTitle": "正在渲染动态图形",
+    "generatingSubtitle": "正在编译 React/Remotion 动画（{ratio}，已耗时 {elapsed} 秒）...",
+    "remixingTitle": "正在混剪动态图形",
+    "featuredModel": "精选引擎",
+    "featuredDescription": "结合文本提示与可选图片/视频素材生成动态图形，或通过编辑模式对历史动画进行精细迭代。",
+    "useModel": "立即使用",
+    "moreLikeThis": "常用分类样式",
+    "exploreCategoriesDescription": "选择常见动画风格分类，快速开始创作。",
+    "libraryTitle": "已收藏视频",
+    "libraryDescription": "您在历史记录中收藏的动感运镜视频，方便随时查看与下载。",
+    "howTitle": "动感运镜使用方法",
+    "howDescription": "通过文本、图片和背景视频生成代码驱动的动态图形，并使用混剪模式反复微调细节。",
+    "steps": [
+      {
+        "title": "输入提示词与选择分类",
+        "description": "描述动画内容并选择“自动”或特定分类（信息图表、文字动画、Logo、幻灯片等）。"
+      },
+      {
+        "title": "添加可选或必填素材",
+        "description": "上传最多 6 张图片（幻灯片、展示橱窗与短片分类必填）和最多 2 段背景视频。"
+      },
+      {
+        "title": "渲染并随时混剪迭代",
+        "description": "直接播放预览、收藏作品，或点击“混剪”按钮通过自然语言调整配色、节奏和特效。"
+      }
+    ]
+  },
+  "tooltips": {
+    "model": "生成引擎可根据提示词与素材生成 React/Remotion 动画；编辑模式可通过请求 ID 混剪历史作品。",
+    "mode": "“生成”从零创建新动画；“编辑/混剪”在已有生成结果的基础上进行局部或全局修改。",
+    "editSource": "选择要修改的历史生成结果，画面比例与时长默认继承源作品。",
+    "prompt": "描述画面布局、文字排版、配色方案、运动节奏与转场风格。",
+    "editPrompt": "描述希望在源动画上修改的内容（颜色、动画速度、粒子特效等）。",
+    "category": "动画风格分类；幻灯片、展示橱窗与短片分类需要至少上传一张图片。",
+    "images": "可选参考或展示图片（最多 {max} 张）；选择幻灯片、展示橱窗或短片分类时为必填。",
+    "videos": "可选用作背景或展示镜头的视频片段（最多 {max} 段）。",
+    "aspectRatio": "目标画布比例（16:9、9:16 或 1:1）。",
+    "duration": "生成动画时长（{min}-{max} 秒）。"
+  },
+  "actions": {
+    "close": "关闭",
+    "clear": "清除",
+    "download": "下载",
+    "delete": "删除",
+    "confirmDelete": "确认",
+    "fullscreen": "全屏预览",
+    "remixThis": "混剪此生成结果",
+    "generatedSuccess": "动态图形生成成功！",
+    "remixedSuccess": "动态图形混剪成功！"
+  },
+  "labels": {
+    "model": "引擎",
+    "mode": "模式",
+    "providerName": "Muapi",
+    "engineGenerate": "动态图形生成",
+    "engineEdit": "动态图形编辑",
+    "runtimeBadge": "Remotion",
+    "editSource": "源生成结果",
+    "noEditSources": "暂无可混剪的结果 — 请先生成一段动态图形。",
+    "prompt": "提示词",
+    "editPrompt": "修改指令",
+    "category": "分类",
+    "images": "参考图片",
+    "imagesRequiredHint": "当前分类必须上传图片",
+    "addImage": "添加图片",
+    "uploadImagesHint": "PNG、JPEG、WebP（最多 {max} 张）",
+    "videos": "背景视频（可选）",
+    "addVideo": "添加视频",
+    "uploadVideoHint": "MP4、WebM、MOV（最多 {max} 段，单文件不超过 100MB）",
+    "uploadedImages": "已上传图片",
+    "uploadedVideos": "已上传视频",
+    "aspectRatio": "画面比例",
+    "duration": "时长",
+    "remove": "移除"
+  },
+  "categories": {
+    "auto": "自动检测",
+    "infographics": "数据图表",
+    "text-animation": "文字动画",
+    "social-media": "社交媒体",
+    "presentation": "演示文稿",
+    "logo": "Logo 演绎",
+    "product": "产品展示",
+    "3d": "3D 动效",
+    "slideshow": "幻灯片轮播（需图片）",
+    "showcase": "展示橱窗（需图片）",
+    "reel": "动感短片（需图片）"
+  },
+  "modeToggle": {
+    "generate": "生成",
+    "edit": "编辑 / 混剪"
+  },
+  "placeholder": {
+    "generate": "描述动态图形 — 例如：“带有发光柱状图和上升数字的动态销售仪表盘”...",
+    "edit": "描述修改内容 — 例如：“背景改为深海军蓝，柱状图改为金色，动画放慢 25%”..."
+  },
+  "controls": {
+    "pickSource": "选择要混剪的源视频...",
+    "sourcePrefix": "正在编辑：",
+    "shortcutHint": "Ctrl+Enter 运行"
   },
   "card": {
-    "modeEdit": "✏ 编辑",
-    "modeGenerated": "✦ 已生成",
-    "download": "下载",
-    "remixThis": "混剪此生成结果",
-    "legacyRemixUnavailable": "旧版生成结果 — 暂不支持混剪。请先生成一个新的动态图形以启用编辑功能。",
-    "delete": "删除",
-    "confirmDelete": "确定要删除此生成项吗？",
-    "noPrompt": "无提示词",
-    "tag": "动感运镜"
-  },
-  "mobileActions": {
-    "download": "下载",
-    "remix": "混剪",
-    "delete": "删除"
+    "modeEdit": "编辑",
+    "modeGenerated": "生成",
+    "tag": "动感运镜",
+    "noPrompt": "未命名动态图形",
+    "legacyRemixUnavailable": "旧版生成结果 — 服务器未保存动画代码。"
   },
   "empty": {
     "titleLine1": "开始使用",
     "titleLine2": "动感运镜工作室",
-    "description": "根据文本提示生成动态图形动画 — 动态排版、数据图表、Logo 展示等。"
-  },
-  "modeToggle": {
-    "generate": "生成",
-    "edit": "编辑"
-  },
-  "editBanner": {
-    "editingPrefix": "正在编辑：",
-    "selectSource": "从图库中选择一个源生成结果",
-    "cancelEdit": "取消编辑模式"
-  },
-  "placeholder": {
-    "edit": "描述要更改的内容 — “将背景改为深藏青色，柱状图改为金色，添加粒子效果……”",
-    "generate": "描述该动态图形 — “带有发光柱状图和上升数字的动态销售仪表盘”"
-  },
-  "controls": {
-    "aspectRatio": "宽高比",
-    "duration": "时长",
-    "sourcePrefix": "来源：",
-    "pickSource": "选择来源…",
-    "sourceGeneration": "源生成结果",
-    "shortcutHint": "Ctrl+Enter 运行"
+    "description": "根据文本提示与素材生成动态图形动画 — 动态排版、数据图表、Logo 展示等。"
   },
   "errors": {
-    "staleEditUnavailable": "此生成结果无法混剪 — 服务器未保存动画代码。请先生成一个新的动态图形，然后再对该结果进行混剪。",
-    "generationFailed": "动感运镜生成失败"
+    "missingPrompt": "请先输入动态图形提示词。",
+    "missingEditSource": "请先选择要混剪的源生成结果。",
+    "missingEditPrompt": "请描述希望在编辑模式修改的内容。",
+    "missingImagesForCategory": "分类 ({category}) 至少需要上传一张图片。",
+    "maxImagesExceeded": "最多允许上传 {max} 张图片。",
+    "maxVideosExceeded": "最多允许上传 {max} 段视频。",
+    "imageTooLarge": "图片大小超过 20MB 限制。",
+    "videoTooLarge": "视频大小超过 100MB 限制。",
+    "imageUploadFailed": "图片上传失败: {message}",
+    "videoUploadFailed": "视频上传失败: {message}",
+    "staleEditUnavailable": "此生成结果无法混剪 — 服务器未保存动画代码。请先生成新的动态图形，再对其混剪。",
+    "generationFailed": "动感运镜生成失败",
+    "noOutputUrl": "服务商未返回输出视频链接。"
   },
   "generateButton": {
     "remixing": "混剪中...",
     "generating": "生成中...",
-    "remix": "混剪",
-    "generate": "生成"
+    "remix": "开始混剪",
+    "generate": "生成动态图形"
+  },
+  "defaults": {
+    "selectedImage": "参考图片",
+    "selectedVideo": "视频片段"
   }
 }

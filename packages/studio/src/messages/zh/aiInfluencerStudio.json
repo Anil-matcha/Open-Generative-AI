@@ -1,4 +1,70 @@
 {
+  "tabs": {
+    "studioNavigation": "图像工作室分区",
+    "aiModels": "AI 模型",
+    "effects": "特效",
+    "layers": "图层工作室",
+    "cinema": "影院工作室",
+    "aiInfluencer": "AI 网红工作室"
+  },
+  "workspace": {
+    "tabs": "AI 网红工作区",
+    "history": "历史记录",
+    "builder": "构建器",
+    "howItWorks": "使用说明",
+    "historyTitle": "已生成角色",
+    "historyDescription": "使用您自定义的面部、身体与风格特征生成的 AI 网红人像。",
+    "resultCount": "{count} 个角色",
+    "allFilter": "全部",
+    "savedFilter": "已收藏",
+    "searchResults": "搜索特征或提示词",
+    "searchCharacters": "搜索特征或提示词",
+    "searchTraits": "搜索特征（如 精灵、赛博、假肢）",
+    "showGrid": "网格视图",
+    "showList": "列表视图",
+    "noHistoryMatches": "没有匹配的角色。",
+    "noHistoryMatchesDescription": "请尝试其他搜索词或切回全部。",
+    "clearFilters": "清除筛选",
+    "startCreating": "打开构建器",
+    "save": "收藏",
+    "saved": "已收藏",
+    "saveToLibrary": "收藏角色",
+    "removeFromLibrary": "取消收藏",
+    "builderHeading": "角色特征工作台",
+    "builderSubheading": "跨面部、身体与风格自由搭配视觉特征，所有选择都会实时拼入生成提示词。",
+    "previewBadge": "角色配置",
+    "howTitle": "AI 网红工作室使用说明",
+    "howDescription": "通过可视化特征控制器组合一致的原创角色，并生成高清人像。",
+    "steps": [
+      {
+        "title": "自定义面部、身体与风格",
+        "description": "搭配角色种族、眼部细节、皮肤纹理、肢体、发型、配饰以及渲染风格。"
+      },
+      {
+        "title": "微调或随机组合",
+        "description": "使用随机按钮快速探索灵感，点击已选标签可立即定位对应特征并补充自定义提示词。"
+      },
+      {
+        "title": "生成并收藏作品",
+        "description": "支持 3:4、1:1、9:16、16:9 画幅渲染、大图查看、收藏管理及一键复用提示词。"
+      }
+    ]
+  },
+  "tooltips": {
+    "characterRig": "当前生效的面部、身体与风格特征总览。支持一键随机搭配或重置默认。",
+    "selectedTraits": "已选中的特征标签，悬停可预览缩略图，点击可直接跳转到对应特征分类。",
+    "aspectRatio": "生成角色的画面比例（竖屏 3:4、方形 1:1、9:16 或横屏 16:9）。",
+    "customPrompt": "可选补充光线、服饰、姿势或场景细节的自定义提示词。"
+  },
+  "actions": {
+    "copyPrompt": "复制提示词",
+    "promptCopied": "提示词已复制",
+    "copyImage": "复制图片",
+    "imageCopied": "图片已复制",
+    "close": "关闭",
+    "delete": "删除",
+    "confirmDelete": "确认"
+  },
   "builder": {
     "title": "构建器",
     "reset": "重置"
@@ -48,6 +114,7 @@
     "hide": "收起"
   },
   "customPrompt": {
+    "label": "额外细节",
     "placeholder": "添加更多细节…例如霓虹赛博朋克灯光、戏剧性阴影"
   },
   "gallery": {

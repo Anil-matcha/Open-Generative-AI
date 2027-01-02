@@ -1,0 +1,129 @@
+{
+  "tabs": {
+    "studioNavigation": "Sekce obrazového studia",
+    "aiModels": "Modely AI",
+    "effects": "Efekty",
+    "layers": "Studio vrstev",
+    "cinema": "Filmové studio",
+    "aiInfluencer": "AI influencer"
+  },
+  "workspace": {
+    "tabs": "Pracovní prostor influencera",
+    "history": "Historie",
+    "builder": "Tvorba",
+    "howItWorks": "Jak to funguje",
+    "historyTitle": "Vygenerované postavy",
+    "historyDescription": "Portréty AI influencerů vytvořené podle vámi zadaných rysů obličeje, těla a stylu.",
+    "resultCount": "{count} postav",
+    "allFilter": "Vše",
+    "savedFilter": "Uložené",
+    "searchCharacters": "Hledat rysy nebo zadání",
+    "searchTraits": "Hledat rysy (např. elf, neon, protéza)",
+    "showGrid": "Zobrazit mřížku",
+    "showList": "Zobrazit seznam",
+    "noHistoryMatches": "Žádné postavy neodpovídají tomuto hledání.",
+    "noHistoryMatchesDescription": "Zkuste jiné hledání nebo přepněte zpět na Vše.",
+    "clearFilters": "Vymazat filtry",
+    "startCreating": "Otevřít tvorbu",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "saveToLibrary": "Uložit postavu",
+    "removeFromLibrary": "Odebrat uloženou postavu",
+    "builderHeading": "Studio rysů postavy",
+    "builderSubheading": "Vyberte vizuální možnosti pro obličej, tělo a styl — každá volba upraví zadání postavy.",
+    "previewBadge": "Kostra postavy",
+    "howTitle": "Jak funguje AI Influencer Studio",
+    "howDescription": "Navrhněte originální postavy s jednotným vzhledem pomocí ovládání vizuálních rysů ještě před vykreslením portrétů ve vysokém rozlišení.",
+    "steps": [
+      {
+        "title": "Upravte obličej, tělo a styl",
+        "description": "Kombinujte lidské i sci-fi typy postav, oči, vzory kůže, končetiny, vlasy, doplňky a styly vykreslení."
+      },
+      {
+        "title": "Dolaďte a zamíchejte",
+        "description": "Použijte Zamíchat pro okamžitou inspiraci, kliknutím na vybraný štítek přejděte k danému rysu nebo doplňte vlastní podrobnosti zadání."
+      },
+      {
+        "title": "Vygenerujte a uložte vzhledy",
+        "description": "Vykreslete v poměru 3:4, 1:1, 9:16 nebo 16:9, prohlédněte si obrázek v plném rozlišení, uložte oblíbené a zadání kdykoli znovu použijte."
+      }
+    ]
+  },
+  "tooltips": {
+    "characterRig": "Průběžný souhrn aktivních rysů obličeje, těla a stylu. Kliknutím na Zamíchat je náhodně změníte, volbou Obnovit vrátíte výchozí nastavení.",
+    "selectedTraits": "Aktuálně aktivní rysy použité při generování. Najeďte na štítek pro náhled miniatury nebo na něj klikněte a přejděte k danému rysu.",
+    "aspectRatio": "Portrétní nebo širokoúhlé ohraničení generované postavy.",
+    "customPrompt": "Volitelné podrobnosti o osvětlení, oblečení, póze nebo prostředí, které se přidají k zadání rysů."
+  },
+  "actions": {
+    "copyPrompt": "Kopírovat zadání",
+    "promptCopied": "Zadání zkopírováno",
+    "copyImage": "Kopírovat obrázek",
+    "imageCopied": "Obrázek zkopírován",
+    "close": "Zavřít",
+    "delete": "Smazat",
+    "confirmDelete": "Potvrdit"
+  },
+  "builder": {
+    "title": "Tvorba",
+    "reset": "Obnovit"
+  },
+  "categoryTabs": {
+    "face": "Obličej",
+    "body": "Tělo",
+    "style": "Styl"
+  },
+  "subcategories": {
+    "character_type": "Typ postavy",
+    "gender": "Pohlaví",
+    "ethnicity_origin_base": "Etnický původ",
+    "eye_color": "Barva očí",
+    "eyes_type": "Typ očí",
+    "eyes_details": "Detaily očí",
+    "mouth": "Ústa a zuby",
+    "ears": "Uši",
+    "horns": "Rohy",
+    "skin_conditions": "Stav kůže",
+    "face_skin_material": "Materiál pokožky obličeje",
+    "face_surface_pattern": "Vzor pokožky",
+    "body_type": "Typ postavy",
+    "left_arm": "Levá paže",
+    "right_arm": "Pravá paže",
+    "left_leg": "Levá noha",
+    "right_leg": "Pravá noha",
+    "hair": "Vlasy a porost hlavy",
+    "accessories": "Doplňky a značky",
+    "rendering_style": "Styl vykreslení"
+  },
+  "toolbar": {
+    "shuffle": "Zamíchat",
+    "generate": "Vygenerovat postavu",
+    "generating": "Generuji…"
+  },
+  "preview": {
+    "generating": "Generuji vašeho AI influencera…",
+    "emptyTitle": "Váš AI influencer se zobrazí zde.",
+    "emptySubtitleLine1": "Navrhněte a vytvořte svého AI influencera",
+    "emptySubtitleLine2": "od začátku",
+    "save": "Uložit",
+    "altGenerated": "Vygenerovaná postava AI"
+  },
+  "tags": {
+    "showMore": "zobrazit více",
+    "hide": "skrýt"
+  },
+  "customPrompt": {
+    "label": "Další podrobnosti",
+    "placeholder": "Doplňte podrobnosti… např. neonové kyberpunkové osvětlení, dramatické stíny"
+  },
+  "gallery": {
+    "title": "Vygenerované",
+    "countSuffix": "postav",
+    "emptyText": "Vygenerované postavy\nse zobrazí zde",
+    "altPrefix": "Postava",
+    "download": "Stáhnout"
+  },
+  "errors": {
+    "generationFailed": "Generování se nezdařilo. Zkuste to prosím znovu."
+  }
+}

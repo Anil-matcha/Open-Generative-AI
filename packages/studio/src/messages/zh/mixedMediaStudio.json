@@ -1,0 +1,130 @@
+{
+  "studioNavigation": "视频工作室导航",
+  "tabs": {
+    "aiModels": "AI 模型",
+    "effects": "视频特效",
+    "mixedMedia": "混合媒介",
+    "lipSync": "口型同步",
+    "clipping": "AI 剪辑",
+    "motionControl": "动作控制",
+    "vibeMotion": "动态图形",
+    "marketing": "营销视频",
+    "bodySwap": "角色替换"
+  },
+  "workspace": {
+    "tabs": "工作区视图",
+    "historyTab": "历史记录",
+    "libraryTab": "素材库",
+    "howItWorksTab": "工作原理",
+    "historyTitle": "混合媒介成片",
+    "historySubtitle": "基于您的源视频与 16 种视觉风格重绘的视频片段。",
+    "resultCount": "共 {count} 条结果",
+    "searchPlaceholder": "搜索风格、提示词或模型...",
+    "allFilter": "全部",
+    "savedFilter": "已收藏",
+    "showGrid": "网格视图",
+    "showList": "列表视图",
+    "emptyHistoryTitle": "暂无混合媒介视频",
+    "emptyHistoryBody": "上传视频片段，选择 16 种风格之一即可生成。",
+    "createFirst": "开始风格重绘",
+    "noMatches": "无匹配结果",
+    "noMatchesDescription": "请尝试清空搜索关键词或切换筛选条件。",
+    "featuredLook": "精选风格",
+    "useLook": "使用风格",
+    "moreLikeThis": "更多风格",
+    "exploreLooksSubtitle": "点击任意视觉风格即可载入左侧面板。",
+    "savedVideosTitle": "已收藏视频",
+    "savedVideosSubtitle": "从历史记录收藏的片段，方便快速回放与下载。",
+    "noSavedVideos": "暂无收藏视频",
+    "noSavedVideosHint": "在历史记录中收藏喜欢的视频以便随时查看。",
+    "frameAnchorPreview": "首帧风格锚点",
+    "generatingCardTitle": "正在生成混合媒介视频",
+    "generatingHint": "正在执行 {stage}（已耗时 {elapsed} 秒），您可以继续浏览。",
+    "reuse": "复用设置"
+  },
+  "controls": {
+    "modelLabel": "视频重绘模型",
+    "selectModel": "选择视频重绘模型",
+    "allModels": "全部",
+    "modelsSuffix": "个模型",
+    "noModelsFound": "没有匹配的模型。",
+    "searchModels": "搜索模型...",
+    "change": "切换",
+    "sourceClipLabel": "源视频",
+    "sourceClipHint": "上传 MP4、MOV 或 WebM（最大 100 MB）。",
+    "dropVideoTitle": "点击或拖放视频片段",
+    "dropVideoSub": "MP4、WebM、MOV（最大 100 MB）",
+    "uploadedVideos": "已上传视频",
+    "uploadedVideoDefault": "已上传视频",
+    "removeVideo": "清除",
+    "ready": "就绪",
+    "uploading": "正在上传视频...",
+    "lookLabel": "视觉风格",
+    "selectLook": "选择风格",
+    "lookBadge": "16 种风格",
+    "lookCount": "{count} 种风格",
+    "firstFrameLockLabel": "首帧风格锁定",
+    "firstFrameLockHelp": "提取源视频第 0 帧并用 FLUX.2 Klein / Seedream 重绘，作为参考帧防止风格在后续画面褪回实拍。",
+    "requiredByModel": "此模型必需",
+    "anchorModelLabel": "首帧重绘模型",
+    "detailsLabel": "画面内容补充（可选）",
+    "detailsPlaceholder": "可选 — 描述主体、动作或场景以保持细节稳定...",
+    "negativeLabel": "避免出现（可选）",
+    "negativePlaceholder": "photorealistic, blurry, distorted, flicker",
+    "resolutionLabel": "分辨率",
+    "aspectRatioLabel": "画面比例",
+    "generateAudioLabel": "生成音频",
+    "keepOriginalSoundLabel": "保留原声",
+    "highBitrateLabel": "高码率",
+    "generateButton": "生成混合媒介视频",
+    "enlargePreview": "放大预览"
+  },
+  "stages": {
+    "uploading_frame": "正在上传第 0 帧...",
+    "styling_frame": "正在重绘第 0 帧...",
+    "rendering_video": "正在重绘全片..."
+  },
+  "howItWorks": {
+    "title": "混合媒介工作原理",
+    "subtitle": "两阶段首帧风格锁定方案，原生调用 Muapi 图像编辑与视频编辑模型。",
+    "steps": [
+      {
+        "title": "1. 提取第 0 帧",
+        "description": "上传本地视频时，在浏览器端自动截取源视频第 0 帧。"
+      },
+      {
+        "title": "2. 重绘首帧风格",
+        "description": "使用 FLUX.2 Klein 9B Turbo Edit（或 Seedream 5.0 Edit）按所选风格重绘第 0 帧，保留人物与构图。"
+      },
+      {
+        "title": "3. 全片风格迁移",
+        "description": "由 Seedance 2.5 Flash Edit、Gemini Omni 1.2 Flash、Kling O1 Edit 或 Runway Aleph 将该风格迁移至全片并保留原有运动。"
+      }
+    ],
+    "modelsHeading": "支持的 Muapi 模型"
+  },
+  "actions": {
+    "download": "下载",
+    "save": "收藏",
+    "saved": "已收藏",
+    "delete": "删除",
+    "confirmDelete": "确认",
+    "close": "关闭"
+  },
+  "errors": {
+    "apiKey": "请先在设置中填写您的 Muapi API 密钥。",
+    "videoType": "请选择有效的视频文件（MP4、WebM、MOV）。",
+    "videoSize": "视频大小不能超过 100 MB。",
+    "uploadFailed": "视频上传失败。",
+    "missingVideo": "请先上传或选择一个源视频。",
+    "requiresAnchorFrame": "Kling O1 需要首帧风格参考图，请重新上传本地视频或切换为 Seedance 2.5 / Gemini Omni。",
+    "generationFailed": "混合媒介视频生成失败。"
+  },
+  "messages": {
+    "videoUploaded": "视频已上传，第 0 帧已就绪。",
+    "videoUploadedNoFrame": "视频已上传（将使用纯提示词风格迁移）。",
+    "generationComplete": "混合媒介视频已生成！",
+    "deleted": "已从历史记录中删除。",
+    "loadedLook": "已载入该风格。"
+  }
+}

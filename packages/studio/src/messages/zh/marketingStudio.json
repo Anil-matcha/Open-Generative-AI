@@ -1,37 +1,127 @@
 {
-  "empty": {
-    "titleLine1": "开始使用",
-    "titleLine2": "营销工作室创作",
-    "subtitle": "描述您的场景，上传您的产品，观看高转化率的 AI 视频广告瞬间生成。"
+  "tabs": {
+    "studioNavigation": "视频工作室分区",
+    "aiModels": "AI 模型",
+    "effects": "特效",
+    "lipSync": "唇形同步",
+    "clipping": "AI 剪辑",
+    "motionControl": "动作控制",
+    "vibeMotion": "动感运镜",
+    "marketing": "营销广告",
+    "bodySwap": "角色替换"
   },
-  "uploadSlots": {
-    "product": "产品",
-    "avatar": "形象",
-    "references": "参考图",
-    "uploadPrefix": "上传"
+  "workspace": {
+    "tabs": "营销广告工作区",
+    "history": "历史记录",
+    "library": "素材库",
+    "howItWorks": "使用说明",
+    "historyTitle": "营销广告渲染记录",
+    "historyDescription": "已生成的商品推广与 UGC 广告视频，可随时预览、复用、收藏或下载。",
+    "resultCount": "{count} 个视频",
+    "allFilter": "全部",
+    "savedFilter": "已收藏",
+    "searchPlaceholder": "搜索脚本或广告格式",
+    "showGrid": "网格视图",
+    "showList": "列表视图",
+    "noMatches": "没有符合当前筛选条件的广告视频。",
+    "noMatchesDescription": "请尝试其他关键词或切换回“全部”。",
+    "emptyTitle": "开始创作高转化广告",
+    "emptyDescription": "输入广告脚本、添加产品图片，选择广告形式或出镜形象，即可生成营销视频。",
+    "createFirst": "编写广告脚本",
+    "featuredExample": "精选广告格式",
+    "featuredDescription": "结合产品图与虚拟出镜人，快速生成 UGC 种草、开箱评测、教程演示及品牌电视广告风格视频。",
+    "useFormat": "使用此格式",
+    "moreLikeThis": "更多同类格式",
+    "exploreFormatsDescription": "点击选择一种广告风格预设，预览镜头节奏与表现形式。",
+    "avatarsTitle": "出镜形象库",
+    "exploreAvatarsDescription": "选择内置出镜达人，或点击放大图标全屏查看细节。",
+    "libraryTitle": "已保存视频",
+    "libraryDescription": "从历史记录收藏的广告成品，方便快速回放与下载。",
+    "saveToLibrary": "收藏",
+    "saved": "已收藏",
+    "removeFromLibrary": "取消收藏",
+    "howTitle": "营销广告工作室使用说明",
+    "howDescription": "只需三步，即可将产品图片、达人形象与营销脚本合成为成片视频。",
+    "generatingTitle": "正在生成广告视频",
+    "generatingSubtitle": "正在渲染画面节奏与产品镜头 ({elapsed}秒)...",
+    "steps": [
+      {
+        "title": "1. 添加产品与脚本",
+        "description": "上传产品图（对应 @image1），并编写卖点口播、分镜与场景转场。"
+      },
+      {
+        "title": "2. 选择格式与形象",
+        "description": "挑选 UGC、开箱、教程或 TV 广告预设风格，并按需搭配出镜形象（@image2）。"
+      },
+      {
+        "title": "3. 生成与复用",
+        "description": "设置画幅比例、分辨率（720p / 1080p）和时长（4–15秒），一键生成或复用历史方案。"
+      }
+    ]
   },
-  "prompt": {
-    "placeholder": "描述您的广告脚本... 使用 @image1 表示产品，@image2 表示形象。"
-  },
-  "dropdowns": {
-    "videoFormatPresets": "视频格式预设",
+  "labels": {
+    "format": "广告格式",
+    "selectFormat": "选择广告格式",
+    "providerName": "Seedance 2",
+    "change": "更换",
+    "formatsCount": "{count} 种预设",
+    "script": "广告脚本",
+    "shortcutHint": "Ctrl+Enter 生成",
+    "productImage": "产品图片",
+    "addProduct": "添加产品图片",
+    "uploadProductHint": "支持 PNG、JPEG、WebP，最大 50MB (@image1)",
+    "avatar": "出镜形象（可选）",
     "avatarPresets": "形象预设",
+    "uploadAvatar": "上传自定义形象",
+    "uploadAvatarHint": "可选出镜人物 (@image2)",
+    "selectAvatar": "选择形象",
+    "customAvatar": "自定义形象",
+    "references": "附加参考图（可选）",
+    "addImage": "添加图片",
+    "uploadReferencesHint": "支持 PNG、JPEG、WebP，最多 {max} 张 (@image3+)",
+    "uploadedImages": "已上传图片",
     "aspectRatio": "宽高比",
     "resolution": "分辨率",
     "duration": "时长",
-    "selectAvatarFallback": "选择形象"
+    "remove": "移除",
+    "enlargePreview": "放大预览"
   },
-  "buttons": {
-    "generating": "生成中...",
-    "launch": "生成",
-    "enlargePreview": "放大预览",
-    "enlargeSelectedAvatar": "放大已选形象",
-    "selectAvatar": "选择形象",
+  "tooltips": {
+    "format": "选择一种广告风格参考视频，用于引导画面节奏与运镜。",
+    "script": "描述广告脚本与镜头内容。提示词中可用 @image1 代表产品、@image2 代表出镜人、@image3+ 代表参考图。",
+    "productImage": "必填产品图，在提示词中映射为 @image1。",
+    "avatar": "可选出镜形象（映射为 @image2），可从 8 位内置形象选择或自行上传。",
+    "references": "最多添加 {max} 张补充场景、包装或细节参考图，依次对应 @image3 及之后编号。",
+    "aspectRatio": "输出视频画幅比例（竖屏 9:16 适合短视频，16:9 或 21:9 适合横屏广告）。",
+    "resolution": "输出清晰度。720p 使用标准模式，1080p 输出全高清成片。",
+    "duration": "视频总时长，范围为 {min} 至 {max} 秒。"
+  },
+  "prompt": {
+    "placeholder": "描述您的广告脚本... 使用 @image1 表示产品，@image2 表示形象，@image3+ 表示附加参考图。"
+  },
+  "generateButton": {
+    "generate": "生成广告",
+    "generating": "生成中..."
+  },
+  "card": {
+    "badge": "营销广告",
+    "noPrompt": "暂无广告脚本",
+    "reuse": "复用",
+    "reusedToast": "已将广告设置载入编辑区"
+  },
+  "actions": {
     "download": "下载",
-    "delete": "删除"
+    "delete": "删除",
+    "confirmDelete": "确认删除？",
+    "close": "关闭",
+    "selectAvatar": "选择形象",
+    "previousAvatar": "上一个形象",
+    "nextAvatar": "下一个形象"
   },
-  "history": {
-    "badge": "营销工作室"
+  "defaults": {
+    "selectedProduct": "产品图片",
+    "selectedAvatar": "形象图片",
+    "selectedReference": "参考图片"
   },
   "alt": {
     "creativeAsset": "创意素材 {index}",
@@ -39,11 +129,12 @@
     "nextAvatar": "下一个形象"
   },
   "errors": {
-    "missingScript": "请输入广告脚本。",
-    "missingProductImage": "请上传产品图片。",
-    "generationFailed": "营销广告生成失败"
-  },
-  "confirm": {
-    "deleteItem": "确定要删除此生成内容吗？"
+    "missingScript": "生成前请输入广告脚本。",
+    "missingProductImage": "请上传或选择一张产品图片。",
+    "invalidImageType": "请选择图片文件（PNG、JPEG 或 WebP）。",
+    "imageTooLarge": "图片文件大小不能超过 50MB。",
+    "maxReferencesExceeded": "最多只能添加 {max} 张附加参考图。",
+    "uploadFailed": "图片上传失败。",
+    "generationFailed": "营销广告生成失败。"
   }
 }

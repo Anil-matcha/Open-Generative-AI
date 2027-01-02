@@ -16,12 +16,15 @@
     "video": "Video",
     "audio": "Audio",
     "endFrame": "End frame",
-    "removePrefix": "Remove"
+    "removePrefix": "Remove",
+    "playAudio": "Play audio",
+    "pauseAudio": "Pause audio"
   },
   "upload": {
     "uploadStartFrame": "Upload start frame",
     "uploadEndFrame": "Upload end frame",
     "uploadUpToReferenceImages": "Upload up to {count} reference images",
+    "dropOrChoose": "Click or drop a file",
     "uploadingProgress": "{title}: {progress}% uploaded"
   },
   "placeholders": {
@@ -62,6 +65,81 @@
     "noPromptProvided": "No prompt provided",
     "fallbackTitle": "Video Studio"
   },
+  "workspace": {
+    "title": "Video Studio",
+    "creatorTitle": "Create video",
+    "creatorModes": "Video creation modes",
+    "aiModels": "AI Models",
+    "effects": "Effects",
+    "lipSync": "Lip Sync",
+    "clipping": "AI Clipping",
+    "editVideo": "Edit video",
+    "motionControl": "Motion Control",
+    "vibeMotion": "Vibe Motion",
+    "marketing": "Marketing",
+    "bodySwap": "Body Swap",
+    "templates": "Templates",
+    "changeModel": "Change",
+    "tabs": "Video workspace",
+    "history": "History",
+    "library": "Library",
+    "howItWorks": "How it works",
+    "modelAndSettings": "Model and settings",
+    "referenceMedia": "Reference media",
+    "uploadedMedia": "Uploaded media",
+    "addMedia": "Add media",
+    "promptLabel": "Prompt",
+    "historyTitle": "Generation history",
+    "historyDescription": "Your video generations, with controls to play, download, continue, or save them.",
+    "libraryTitle": "Saved videos",
+    "libraryDescription": "Videos you saved from your generation history.",
+    "resultCount": "{count} videos",
+    "searchVideos": "Search prompts or models",
+    "allStatuses": "All",
+    "completedStatus": "Completed",
+    "processingStatus": "Processing",
+    "failedStatus": "Failed",
+    "showGrid": "Show grid",
+    "showList": "Show list",
+    "noHistoryMatches": "No videos match these filters.",
+    "noHistoryMatchesDescription": "Try a different search or status filter.",
+    "clearFilters": "Clear filters",
+    "startCreating": "Start creating",
+    "save": "Save",
+    "saved": "Saved",
+    "saveToLibrary": "Save to library",
+    "removeFromLibrary": "Remove from library",
+    "historyEmptyTitle": "No videos yet",
+    "historyEmptyDescription": "Generated videos will appear here with options to play, download, extend, and remove them.",
+    "featuredExample": "Featured model",
+    "featuredDescription": "Choose this model, add your own prompt or media, and make a video.",
+    "useModel": "Use this model",
+    "moreLikeThis": "More like this",
+    "providerModelsDescription": "Browse every {provider} model. Select a card to load it in the playground.",
+    "modelCount": "{count} models",
+    "exampleModelsDescription": "Explore video examples from the models available in OpenGen.",
+    "examples": "examples",
+    "examplePreview": "example preview",
+    "previewUnavailable": "Preview unavailable",
+    "libraryEmptyTitle": "Your library is empty",
+    "libraryEmptyDescription": "Save videos from History to keep them here.",
+    "howTitle": "Create a video in a few steps",
+    "howDescription": "Choose a model and workflow, add the media it needs, adjust the available options, then generate.",
+    "steps": [
+      {
+        "title": "Choose a model and workflow",
+        "description": "Pick a video model and select a mode such as text to video, image animation, keyframes, or editing."
+      },
+      {
+        "title": "Add media and set options",
+        "description": "Upload the required images, videos, or audio. Each model displays the options it supports."
+      },
+      {
+        "title": "Generate and manage results",
+        "description": "Create the video, then play, download, extend compatible results, or save them to your library."
+      }
+    ]
+  },
   "empty": {
     "heading": "START CREATING WITH",
     "subtitle": "Animate images into stunning AI videos with motion effects"
@@ -73,6 +151,7 @@
     "asset4": "Creative asset 4"
   },
   "errors": {
+    "audioPlaybackFailed": "Could not load or play this audio.",
     "modelChangedDuringUpload": "The model changed during upload. Please add the file again.",
     "modelDoesNotSupportReference": "{family} does not support {mediaType} references.",
     "sourceDoesNotAcceptImages": "The selected source does not accept images.",
@@ -102,6 +181,7 @@
     },
     "settings": "Settings",
     "quality": "Quality",
+    "matchSourceRatio": "Match source",
     "extensionDuration": "Extension duration",
     "defaultResolution": "Service default",
     "incompatible": "This choice is unavailable for this model version.",
@@ -326,12 +406,24 @@
       "spicy": {
         "label": "Spicy",
         "description": ""
+      },
+      "prime_spicy": {
+        "label": "Prime Spicy",
+        "description": ""
       }
     },
     "durationLabels": {
       "0": "Source length (up to 10s)"
     },
     "fields": {
+      "dynamic_range": {
+        "title": "Dynamic range",
+        "description": "SDR (default) or HDR. HDR is only available at 4K and outputs 10-bit H.265 MP4.",
+        "optionLabels": {
+          "sdr": "SDR",
+          "hdr": "HDR"
+        }
+      },
       "enable_audio": {
         "title": "Generate audio",
         "description": ""

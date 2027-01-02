@@ -9,6 +9,7 @@ const modelIds = new Set(
 const configurations = new Map();
 
 export const SEEDANCE_FAMILY_NAMES = Object.freeze({
+  "seedance-2.6": "Seedance 2.6",
   "seedance-2.5": "Seedance 2.5",
   "seedance-2": "Seedance 2.0",
   "seedance-1.5": "Seedance 1.5 Pro",
@@ -62,6 +63,22 @@ const MODERN_WORKFLOWS = Object.freeze({
   edit: { stem: "video-edit", workflowId: "edit_video" },
   extend: { stem: "video-extend", workflowId: "extend_uploaded_video" },
 });
+
+for (const profile of ["standard", "intl", "spicy"]) {
+  for (const speed of ["standard", "fast"]) {
+    const speedSlug = speed === "fast" ? "-flash" : "";
+    const profileSlug = profile === "standard" ? "" : `-${profile}`;
+    for (const { stem, workflowId } of Object.values(MODERN_WORKFLOWS)) {
+      const endpointStem = stem === "omni-reference" ? "reference-to-video" : stem;
+      register(
+        `seedance-2.6${speedSlug}${profileSlug}-${endpointStem}`,
+        "seedance-2.6",
+        [workflowId],
+        { profile, speed, resolution: "default", usesNativeResolution: true },
+      );
+    }
+  }
+}
 
 for (const profile of ["standard", "intl", "spicy"]) {
   for (const { stem, workflowId } of Object.values(MODERN_WORKFLOWS)) {

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { validateUploadProxyTarget, getApiKeyFromRequest, isBlockedFileType } from '../../../src/lib/uploadProxyTarget';
+import { validateUploadProxyTarget, getApiKeyFromRequest, isBlockedFileType, forwardUpload } from '../../../src/lib/uploadProxyTarget';
 
 export async function POST(request) {
     try {
@@ -58,19 +58,16 @@ export async function POST(request) {
             }
         }
 
-        // Perform the server-to-server POST to S3
-        const s3Response = await fetch(validatedTarget.url, {
-            method: 'POST',
-            body: s3FormData,
-        });
-
-        if (s3Response.ok || s3Response.status === 204) {
+        // Perform the server-to-server POST to S3; redirects are not followed
+        const result = await forwardUpload(validatedTarget.url, s3FormData);
+        if (result.status === 204) {
             return new Response(null, { status: 204 });
-        } else {
-            const errorText = await s3Response.text();
-            console.error('S3 Proxy Error:', errorText);
-            return new Response(errorText, { status: s3Response.status });
         }
+        if (result.reason) {
+            return NextResponse.json({ error: result.error, reason: result.reason }, { status: result.status });
+        }
+        console.error('S3 Proxy Error:', result.text);
+        return new Response(result.text, { status: result.status });
     } catch (error) {
         console.error('Upload Proxy Exception:', error);
         return NextResponse.json({ error: error.message }, { status: 500 });

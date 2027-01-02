@@ -8,9 +8,11 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
+import { FiCheck, FiChevronDown, FiClock } from "react-icons/fi";
+import { LuGem, LuRectangleHorizontal } from "react-icons/lu";
 
 const DEFAULT_POSITION_CLASS =
-  "absolute bottom-4 w-full max-w-[95%] lg:max-w-4xl z-30 animate-fade-in-up";
+  "relative shrink-0 w-full z-30 px-2 pb-2 md:absolute md:bottom-4 md:px-0 md:pb-0 md:max-w-[95%] lg:max-w-4xl animate-fade-in-up";
 
 const DEFAULT_PANEL_CLASS =
   "w-full prompt-composer-panel bg-gradient-to-b from-[#18181c]/90 via-[#0f0f12]/90 to-[#0c0c0e]/95 backdrop-blur-2xl rounded-[2rem] border border-white/[0.08] p-4 flex flex-col gap-3 shadow-[0_15px_50px_rgba(0,0,0,0.8)]";
@@ -82,82 +84,44 @@ export const PROMPT_CONTROL_LABEL_CLASS =
 
 export function PromptChevronIcon({ className = "" }) {
   return (
-    <svg
-      width="10"
-      height="10"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <FiChevronDown
+      size={10}
       className={joinClasses(
         "text-current opacity-[0.45] group-hover:opacity-100 flex-shrink-0 transition-opacity",
         className,
       )}
       aria-hidden="true"
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
+    />
   );
 }
 
 export function PromptAspectRatioIcon({ className = "" }) {
   return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
+    <LuRectangleHorizontal
+      size={16}
       className={joinClasses("text-current opacity-[0.45] flex-shrink-0", className)}
       aria-hidden="true"
-    >
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-    </svg>
+    />
   );
 }
 
 export function PromptDurationIcon({ className = "" }) {
   return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <FiClock
+      size={16}
       className={joinClasses("text-current opacity-[0.45] flex-shrink-0", className)}
       aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </svg>
+    />
   );
 }
 
 export function PromptQualityIcon({ className = "" }) {
   return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <LuGem
+      size={18}
       className={joinClasses("text-current opacity-70 flex-shrink-0", className)}
       aria-hidden="true"
-    >
-      <path d="M6.5 3.5h11L22 9 12 21 2 9l4.5-5.5Z" />
-      <path d="M2 9h20" />
-      <path d="m6.5 3.5 3 5.5L12 21" />
-      <path d="m17.5 3.5-3 5.5L12 21" />
-    </svg>
+    />
   );
 }
 
@@ -180,9 +144,11 @@ export const PromptPopover = forwardRef(function PromptPopover(
       const popover = popoverRef.current;
       popover.style.translate = "";
       popover.style.height = "";
+      if (getComputedStyle(popover).position === "fixed") return;
       let left = 16;
       let right = window.innerWidth - 16;
       let top = 16;
+      let bottom = window.innerHeight - 16;
       for (let parent = popover.parentElement; parent; parent = parent.parentElement) {
         const style = getComputedStyle(parent);
         const clipsX = /auto|scroll|hidden|clip/.test(style.overflowX);
@@ -193,20 +159,32 @@ export const PromptPopover = forwardRef(function PromptPopover(
           left = Math.max(left, bounds.left + 16);
           right = Math.min(right, bounds.right - 16);
         }
-        if (clipsY) top = Math.max(top, bounds.top + 16);
+        if (clipsY) {
+          top = Math.max(top, bounds.top + 16);
+          bottom = Math.min(bottom, bounds.bottom - 16);
+        }
       }
       const bounds = popover.getBoundingClientRect();
-      const shift = Math.max(left - bounds.left, Math.min(0, right - bounds.right));
-      popover.style.translate = `${shift}px 0`;
-      if (bounds.top < top) popover.style.height = `${Math.max(0, bounds.bottom - top)}px`;
+      const shiftX = Math.max(left - bounds.left, Math.min(0, right - bounds.right));
+      let shiftY = 0;
+      const availableHeight = Math.max(0, bottom - top);
+      if (bounds.height > availableHeight) {
+        popover.style.height = `${availableHeight}px`;
+        shiftY = top - bounds.top;
+      } else {
+        shiftY = Math.max(top - bounds.top, Math.min(0, bottom - bounds.bottom));
+      }
+      popover.style.translate = `${shiftX}px ${shiftY}px`;
     };
     position();
     const popover = popoverRef.current;
     popover.addEventListener("toggle", position, true);
     window.addEventListener("resize", position);
+    window.addEventListener("scroll", position, true);
     return () => {
       popover.removeEventListener("toggle", position, true);
       window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", position, true);
     };
   }, [fitViewport, children]);
   return (
@@ -281,18 +259,11 @@ export function PromptMenuItem({
         )}
       </span>
       {selected && (
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#22d3ee"
-          strokeWidth="4.5"
-          className="flex-shrink-0"
+        <FiCheck
+          size={12}
+          className="text-[#22d3ee] flex-shrink-0"
           aria-hidden="true"
-        >
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
+        />
       )}
     </button>
   );

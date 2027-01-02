@@ -1,4 +1,89 @@
 {
+  "tabs": {
+    "studioNavigation": "Video studio sections",
+    "aiModels": "AI Models",
+    "effects": "Effects",
+    "lipSync": "Lip Sync",
+    "clipping": "AI Clipping",
+    "motionControl": "Motion Control",
+    "vibeMotion": "Vibe Motion",
+    "marketing": "Marketing",
+    "bodySwap": "Body Swap"
+  },
+  "workspace": {
+    "tabs": "Motion Control workspace",
+    "history": "History",
+    "library": "Library",
+    "howItWorks": "How it works",
+    "historyTitle": "Motion control renders",
+    "historyDescription": "Generated choreography transfers and object swaps ready to preview, reuse as reference motion, or download.",
+    "resultCount": "{count} videos",
+    "allFilter": "All",
+    "savedFilter": "Saved",
+    "searchPlaceholder": "Search prompts, models, or modes",
+    "showGrid": "Show grid",
+    "showList": "Show list",
+    "noMatches": "No motion control videos match this search.",
+    "noMatchesDescription": "Try another search query or switch back to All.",
+    "clearFilters": "Clear filters",
+    "emptyTitle": "Drive characters with real video motion.",
+    "emptyDescription": "Upload a reference motion video and performer images, select Motion Transfer or Objects Swap, and generate consistent choreography.",
+    "save": "Save",
+    "saved": "Saved",
+    "saveToLibrary": "Save video",
+    "removeFromLibrary": "Remove saved video",
+    "generatingTitle": "Generating motion video",
+    "generatingSubtitle": "Transferring choreography and rendering {ratio} ({elapsed}s)...",
+    "featuredModel": "Featured model",
+    "featuredDescription": "Transfer choreography or swap subjects in reference videos with consistent lighting and physics.",
+    "useModel": "Use model",
+    "moreLikeThis": "More like this",
+    "exploreModelsDescription": "Preview and switch Seedance Motion Control variants.",
+    "modelCount": "{count} models",
+    "libraryTitle": "Saved videos",
+    "libraryDescription": "Videos you bookmarked from History for quick playback and download.",
+    "libraryEmptyTitle": "No saved videos yet",
+    "libraryEmptyDescription": "Bookmark generated videos from History to keep your favorites organized here.",
+    "howTitle": "How Motion Control works",
+    "howDescription": "Transfer motion, camera choreography, or swap characters and outfits using Seedance Motion Control.",
+    "steps": [
+      {
+        "title": "Upload reference video & images",
+        "description": "Add a reference motion video (up to 100MB) and up to 30 character, outfit, or prop images."
+      },
+      {
+        "title": "Choose mode & model settings",
+        "description": "Switch between Motion Transfer and Objects Swap, pick a Seedance variant, aspect ratio, duration, audio, or bitrate."
+      },
+      {
+        "title": "Preview, reuse, or download",
+        "description": "Watch results inline, save favorites, load any generated clip back as reference motion, or download MP4."
+      }
+    ]
+  },
+  "tooltips": {
+    "model": "Choose between Seedance 2.5 (up to 30s, 30 images, high bitrate) and Seedance 2.0 (up to 15s, 9 images, quality presets).",
+    "mode": "Motion Transfer rebuilds the scene with your characters performing the video's motion. Objects Swap keeps the filmed scene and swaps characters or items.",
+    "referenceVideo": "Upload a reference video (MP4/WebM/MOV up to 100MB) whose choreography or camera movement will drive generation.",
+    "characterImages": "Upload performer portraits, outfits, or props (max {max} images for this model).",
+    "prompt": "Optional creative direction describing lighting, environment nuances, or camera style.",
+    "aspectRatio": "Target framing aspect ratio supported by the selected Seedance model.",
+    "duration": "Length of the rendered clip ({min}-{max}s depending on model).",
+    "generateAudio": "Synthesize matching ambient audio and sound effects alongside video.",
+    "highBitrate": "Increase encoding bitrate for sharper details and motion fidelity.",
+    "quality": "Basic optimizes speed; High maximizes detail and temporal consistency.",
+    "seed": "Fixed integer seed for reproducible generations, or -1 for random."
+  },
+  "actions": {
+    "close": "Close",
+    "clear": "Clear",
+    "change": "Change",
+    "selectModel": "Select model",
+    "confirmDelete": "Confirm",
+    "fullscreen": "Fullscreen preview",
+    "loadedAsVideo": "Loaded video as reference motion!",
+    "generatedSuccess": "Motion control video generated successfully!"
+  },
   "labels": {
     "referenceVideo": "Reference Video",
     "characterImages": "Performer / Character Images",
@@ -11,9 +96,17 @@
     "durationSeconds": "{count}s",
     "quality": "Quality",
     "highBitrate": "High Bitrate",
+    "highBitrateDesc": "Enhanced video encoding fidelity",
     "generateAudio": "Generate Audio",
     "seed": "Seed",
-    "randomSeed": "Random (-1)"
+    "randomSeed": "Random (-1)",
+    "maxImages": "Up to {max} images",
+    "maxDuration": "Up to {max}s",
+    "promptOptional": "Prompt (optional)",
+    "uploadVideoPrompt": "Click or drop reference video",
+    "uploadVideoHint": "MP4, WebM, MOV (max 100MB)",
+    "uploadImagesHint": "PNG, JPEG, WebP (up to {max})",
+    "ready": "Ready"
   },
   "buttons": {
     "use": "Use",
@@ -34,16 +127,24 @@
   },
   "assetLibrary": {
     "header": "Asset Library",
+    "uploadedVideos": "Uploaded & recent videos",
+    "uploadedImages": "Uploaded images",
     "tabs": {
       "videos": "Videos",
       "images": "Images",
       "results": "Results"
     },
-    "empty": "No assets found"
+    "empty": "No assets saved in this category yet."
   },
   "dropdowns": {
     "model": "Model",
     "selectModel": "Select model",
+    "searchModels": "Search models...",
+    "noModelsFound": "No models match your search.",
+    "providerName": "ByteDance",
+    "allModels": "All",
+    "modelsSuffix": "models",
+    "modelsCount": "{count} models",
     "aspectRatio": "Aspect Ratio",
     "qualityBasic": "Basic",
     "qualityHigh": "High",
@@ -80,7 +181,8 @@
     "maxImagesExceeded": "Maximum {max} images allowed for this model.",
     "videoUploadFailed": "Video upload failed: {message}",
     "imageUploadFailed": "Image upload failed: {message}",
-    "generationFailed": "Motion control video generation failed"
+    "generationFailed": "Motion control video generation failed",
+    "noOutputUrl": "No output video URL was returned by provider."
   },
   "defaults": {
     "selectedVideo": "Reference Video",

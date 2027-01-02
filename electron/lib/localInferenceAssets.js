@@ -44,7 +44,78 @@ function describeExitCode(code, platform = process.platform) {
     }
 }
 
-function pickBinaryAssetForPlatform({ platform, arch, zipNames, gpu = null }) {
+// glibc version shipped by each Ubuntu release upstream builds the Linux engine
+// assets on. Asset names carry the Ubuntu tag (e.g. Ubuntu-24.04); a build
+// tagged with a newer Ubuntu than the host's glibc cannot start on the host
+// ("GLIBC_2.43 not found", #437).
+const UBUNTU_GLIBC_VERSIONS = {
+    '18.04': [2, 27],
+    '20.04': [2, 31],
+    '22.04': [2, 35],
+    '24.04': [2, 39],
+    '26.04': [2, 43],
+};
+
+function parseGlibcVersion(value) {
+    const match = /^(\d+)\.(\d+)/.exec(String(value || '').trim());
+    return match ? [Number(match[1]), Number(match[2])] : null;
+}
+
+function compareGlibcVersions(a, b) {
+    return a[0] - b[0] || a[1] - b[1];
+}
+
+// Minimum glibc an asset needs, derived from its Ubuntu tag; null when unknown.
+function assetGlibcRequirement(name) {
+    const match = /Ubuntu-(\d+\.\d+)/i.exec(name);
+    if (!match) return null;
+    return UBUNTU_GLIBC_VERSIONS[match[1]] || null;
+}
+
+function isAssetCompatibleWithGlibc(name, hostGlibc) {
+    // Fail open: when the host glibc is unknown or the asset has no mapped
+    // Ubuntu tag, keep the asset rather than hiding builds we cannot judge.
+    if (!hostGlibc) return true;
+    const required = assetGlibcRequirement(name);
+    if (!required) return true;
+    return compareGlibcVersions(hostGlibc, required) >= 0;
+}
+
+// Ordered Linux candidates, best first. The plain CPU build is the default:
+// unlike Windows, the installer does not validate GPU builds and fall back on
+// this platform, so a GPU-specific build is only used when the plain build is
+// missing and the matching GPU is present (a cuda build is never mistaken for
+// the plain one).
+function rankLinuxAssets({ zipNames, arch = 'x64', gpu = null, glibcVersion = null }) {
+    const hostGlibc = parseGlibcVersion(glibcVersion);
+    const isSdCliZip = (name) => name.startsWith('sd-master-') || name.includes('-bin-');
+    const matchesArch = (name) => arch === 'arm64'
+        ? (name.includes('aarch64') || name.includes('arm64'))
+        : name.includes('x86_64');
+    const candidates = zipNames.filter((name) =>
+        isSdCliZip(name) &&
+        name.includes('Linux') &&
+        matchesArch(name) &&
+        isAssetCompatibleWithGlibc(name, hostGlibc)
+    );
+
+    const hasTag = (name, tag) => name.toLowerCase().includes(tag);
+    const variants = [
+        (name) => !hasTag(name, 'cuda') && !hasTag(name, 'rocm') && !hasTag(name, 'vulkan'),
+        ...(gpu === 'nvidia' ? [(name) => hasTag(name, 'cuda')] : []),
+        ...(gpu === 'amd' ? [(name) => hasTag(name, 'rocm')] : []),
+        ...(gpu ? [(name) => hasTag(name, 'vulkan')] : []),
+    ];
+    const ranked = [];
+    for (const matches of variants) {
+        for (const name of candidates) {
+            if (matches(name) && !ranked.includes(name)) ranked.push(name);
+        }
+    }
+    return ranked;
+}
+
+function pickBinaryAssetForPlatform({ platform, arch, zipNames, gpu = null, glibcVersion = null }) {
     const isSdCliZip = (name) => name.startsWith('sd-master-') || name.includes('-bin-');
     const candidates = zipNames.filter(isSdCliZip);
 
@@ -57,23 +128,11 @@ function pickBinaryAssetForPlatform({ platform, arch, zipNames, gpu = null }) {
         return rankWindowsAssets({ zipNames, gpu })[0] || null;
     }
 
-    if (platform === 'linux' && arch === 'arm64') {
-        const linuxArmCandidates = candidates.filter((name) =>
-            name.includes('Linux') && (name.includes('aarch64') || name.includes('arm64'))
-        );
-        const plain = linuxArmCandidates.find((name) => !name.includes('rocm') && !name.includes('vulkan'));
-        return plain
-            || linuxArmCandidates.find((name) => name.includes('vulkan'))
-            || linuxArmCandidates.find((name) => name.includes('rocm'))
-            || null;
+    if (platform === 'linux') {
+        return rankLinuxAssets({ zipNames, arch, gpu, glibcVersion })[0] || null;
     }
 
-    const linuxCandidates = candidates.filter((name) => name.includes('Linux') && name.includes('x86_64'));
-    const plain = linuxCandidates.find((name) => !name.includes('rocm') && !name.includes('vulkan'));
-    return plain
-        || linuxCandidates.find((name) => name.includes('vulkan'))
-        || linuxCandidates.find((name) => name.includes('rocm'))
-        || null;
+    return null;
 }
 
 function getBundledBinaryResourceDir({ resourcesPath, platform, arch }) {
@@ -90,7 +149,9 @@ function resolveRedirectUrl(location, requestUrl) {
 module.exports = {
     getBundledBinaryResourceDir,
     pickBinaryAssetForPlatform,
+    rankLinuxAssets,
     rankWindowsAssets,
+    parseGlibcVersion,
     describeExitCode,
     resolveRedirectUrl,
 };

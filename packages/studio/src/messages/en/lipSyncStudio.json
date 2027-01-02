@@ -2,16 +2,29 @@
   "hero": {
     "titleLine1": "START CREATING WITH",
     "titleLine2": "LIP SYNC STUDIO",
-    "subtitle": "Sync any voice with any face video to create premium talking avatars and videos."
+    "subtitle": "Sync any voice with any face portrait or video to create expressive talking avatars."
   },
   "modes": {
+    "all": "All",
     "portraitImage": "Portrait Image",
-    "video": "Video"
+    "video": "Video to Video"
   },
   "media": {
-    "imageLabel": "Image",
-    "videoLabel": "Video",
-    "audioLabel": "Audio",
+    "imageLabel": "Portrait Image",
+    "videoLabel": "Source Video",
+    "audioLabel": "Audio Track",
+    "referenceMedia": "Reference media",
+    "uploadImagePrompt": "Upload portrait image",
+    "uploadImageHint": "PNG, JPG, WEBP up to 10MB",
+    "uploadVideoPrompt": "Upload source video",
+    "uploadVideoHint": "MP4, MOV, WEBM up to 50MB",
+    "uploadAudioPrompt": "Upload audio file",
+    "uploadAudioHint": "MP3, WAV, M4A up to 10MB",
+    "uploading": "Uploading...",
+    "ready": "Ready to sync",
+    "clear": "Clear",
+    "play": "Play",
+    "pause": "Pause",
     "uploadFilePrefix": "Upload",
     "uploadFileSuffix": "file",
     "clickToClear": "click to clear",
@@ -20,24 +33,103 @@
     "noAudio": "No audio"
   },
   "prompt": {
-    "placeholder": "Describe speech style..."
+    "label": "Prompt",
+    "placeholder": "Describe speaking style, expressions, or scene motion..."
   },
   "model": {
+    "aiModelsTab": "AI Models",
+    "effectsTab": "Effects",
+    "lipSyncTab": "Lip Sync",
+    "clippingTab": "AI Clipping",
+    "motionControlTab": "Motion Control",
+    "vibeMotionTab": "Vibe Motion",
+    "marketingTab": "Marketing",
+    "bodySwapTab": "Body Swap",
+    "studioNavigation": "Video studio sections",
+    "label": "Model",
+    "change": "Change",
     "selectModel": "Select model",
     "dropdownTitle": "Model",
-    "resolutionDropdownTitle": "Resolution"
+    "resolutionDropdownTitle": "Resolution",
+    "searchModels": "Search models...",
+    "modelsSuffix": "models",
+    "noModelsFound": "No models found",
+    "searchOptions": "Search options...",
+    "noOptions": "No matching options",
+    "selectOption": "Select option",
+    "close": "Close"
   },
   "actions": {
     "generate": "Sync Lip",
-    "generating": "Generating...",
+    "generating": "Syncing...",
     "download": "Download",
-    "delete": "Delete"
+    "delete": "Delete",
+    "confirmDelete": "Confirm",
+    "newGeneration": "New Generation",
+    "fullscreen": "Fullscreen",
+    "close": "Close"
   },
   "confirm": {
     "deleteItem": "Are you sure you want to delete this generated item?"
   },
   "badges": {
-    "lipSync": "Lip Sync"
+    "lipSync": "Lip Sync",
+    "portraitMode": "Image + Audio",
+    "videoMode": "Video + Audio"
+  },
+  "result": {
+    "errorHeading": "Generation Error",
+    "loadingHeading": "Syncing Lip Movements",
+    "loadingSubtext": "Matching audio phonemes to facial expressions and motion...",
+    "success": "Success"
+  },
+  "workspace": {
+    "tabs": "Lip sync workspace",
+    "history": "History",
+    "library": "Library",
+    "howItWorks": "How it works",
+    "historyTitle": "Generation history",
+    "historyDescription": "Your lip-synced videos, with controls to preview, download, save, or remove them.",
+    "libraryTitle": "Saved videos",
+    "libraryDescription": "Talking avatars and lip-sync clips you saved from History.",
+    "resultCount": "{count} videos",
+    "searchVideos": "Search prompts or models",
+    "showGrid": "Show grid",
+    "showList": "Show list",
+    "noHistoryMatches": "No videos match this search.",
+    "noHistoryMatchesDescription": "Try a different search query.",
+    "clearFilters": "Clear search",
+    "startCreating": "Start creating",
+    "save": "Save",
+    "saved": "Saved",
+    "saveToLibrary": "Save to library",
+    "removeFromLibrary": "Remove from library",
+    "historyEmptyTitle": "No lip-sync videos yet",
+    "historyEmptyDescription": "Generated talking avatars and lip-synced clips will appear here to preview, download, or save.",
+    "featuredModel": "Featured model",
+    "featuredDescription": "Upload a portrait image or source video along with an audio track, then click Sync Lip.",
+    "useModel": "Use this model",
+    "moreLikeThis": "More like this",
+    "exploreModelsDescription": "Browse lip-sync models by preview. Select a card to load its inputs on the left.",
+    "modelCount": "{count} models",
+    "libraryEmptyTitle": "Your library is empty",
+    "libraryEmptyDescription": "Save generated videos from History to keep them here.",
+    "howTitle": "Create lip-sync videos in a few steps",
+    "howDescription": "Pick a portrait animation or video-to-video lip-sync model, upload your face media and audio track, then generate.",
+    "steps": [
+      {
+        "title": "Choose a lip-sync model",
+        "description": "Select a Portrait Image + Audio avatar model or a Video-to-Video lip-sync model grouped by provider."
+      },
+      {
+        "title": "Upload media and tune options",
+        "description": "Add your portrait image or source video, attach the audio track, and optionally set style prompt, resolution, or mode."
+      },
+      {
+        "title": "Generate, preview, and save",
+        "description": "Watch the synced result right in the workspace, open fullscreen, download MP4, or bookmark to your Library."
+      }
+    ]
   },
   "errors": {
     "imageTooLarge": "Image exceeds 10MB limit.",
@@ -49,6 +141,8 @@
     "needAudio": "Please upload an audio file first.",
     "needImage": "Please upload a portrait image first.",
     "needVideo": "Please upload a source video first.",
-    "generationFailed": "Lip sync generation failed"
+    "needPrompt": "Please enter a prompt for this model.",
+    "generationFailed": "Lip sync generation failed",
+    "noUrlError": "No video URL returned by API"
   }
 }
