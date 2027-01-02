@@ -31,6 +31,9 @@ const BASE_URL = (typeof window !== 'undefined' && /^(https?|app):$/.test(window
     ? '/api'
     : 'https://api.muapi.ai';
 const PROXY_WF_BASE = '/api/workflow';
+// Every 2 seconds for 30 minutes. A job that is already paid for must not be
+// reported as failed while it is still running.
+const DEFAULT_MAX_POLLS = 900;
 const FILE_UPLOAD_TIMEOUT_MS = 300_000;
 const FILE_UPLOAD_PENDING_PROGRESS = 99;
 
@@ -55,7 +58,7 @@ function includeRequiredArrayDefaults(model, payload) {
     return Object.keys(defaults).length > 0 ? { ...defaults, ...payload } : payload;
 }
 
-async function pollForResult(requestId, key, maxAttempts = 900, interval = 2000) {
+async function pollForResult(requestId, key, maxAttempts = DEFAULT_MAX_POLLS, interval = 2000) {
     return pollForGenerationResult({
         baseUrl: BASE_URL,
         requestId,
@@ -75,7 +78,7 @@ function normalizePredictionResult(submitData, result, outputUrl) {
     };
 }
 
-async function submitAndPoll(endpoint, payload, key, onRequestId, maxAttempts = 60) {
+async function submitAndPoll(endpoint, payload, key, onRequestId, maxAttempts = DEFAULT_MAX_POLLS) {
     if (key === QUOTE_KEY) return { quote: { endpoint, payload } };
     const url = `${BASE_URL}/api/v1/${endpoint}`;
     const response = await fetch(url, {
@@ -115,7 +118,7 @@ async function submitAndPoll(endpoint, payload, key, onRequestId, maxAttempts = 
 }
 
 // Waits for an already submitted job. Only checks status, so it never bills.
-export async function fetchGenerationResult(apiKey, requestId, maxAttempts = 60) {
+export async function fetchGenerationResult(apiKey, requestId, maxAttempts = DEFAULT_MAX_POLLS) {
     const result = await pollForResult(requestId, apiKey, maxAttempts);
     const outputUrl = result.outputs?.[0] || result.url || result.output?.url;
     return normalizePredictionResult({ request_id: requestId }, result, outputUrl);
@@ -141,7 +144,7 @@ export async function generateImage(apiKey, params) {
         payload.image_url = null;
     }
     if (params.seed && params.seed !== -1) payload.seed = params.seed;
-    return submitAndPoll(endpoint, payload, apiKey, params.onRequestId, 60);
+    return submitAndPoll(endpoint, payload, apiKey, params.onRequestId);
 }
 
 export async function generateI2I(apiKey, params) {
@@ -171,7 +174,7 @@ export async function generateI2I(apiKey, params) {
     if (modelInfo?.inputs?.name) {
         payload.name = params.name || modelInfo.inputs.name.default;
     }
-    return submitAndPoll(endpoint, payload, apiKey, params.onRequestId, 60);
+    return submitAndPoll(endpoint, payload, apiKey, params.onRequestId);
 }
 
 export async function decomposeLayers(apiKey, params) {
@@ -1139,19 +1142,19 @@ export async function upscaleImage(apiKey, { model, image_url, resolution, upsca
     } else if (model === "ai-image-upscaler") {
         endpoint = "ai-image-upscale";
     }
-    return submitAndPoll(endpoint, payload, apiKey, onRequestId, 90);
+    return submitAndPoll(endpoint, payload, apiKey, onRequestId);
 }
 
 export async function removeBackground(apiKey, { image_url, onRequestId }) {
     const endpoint = "ai-background-remover";
     const payload = { image_url };
-    return submitAndPoll(endpoint, payload, apiKey, onRequestId, 90);
+    return submitAndPoll(endpoint, payload, apiKey, onRequestId);
 }
 
 export async function expandImage(apiKey, { image_url, onRequestId }) {
     const endpoint = "ai-image-extension";
     const payload = { image_url };
-    return submitAndPoll(endpoint, payload, apiKey, onRequestId, 90);
+    return submitAndPoll(endpoint, payload, apiKey, onRequestId);
 }
 
 export async function generateImageStyle(apiKey, params = {}) {
@@ -1163,7 +1166,7 @@ export async function generateImageStyle(apiKey, params = {}) {
         buildStyleGenerationPayload(params);
     const modelInfo = getModelById(resolvedModelId) || getStyleModelById(resolvedModelId);
     const endpoint = resolvedEndpoint || modelInfo?.endpoint || resolvedModelId;
-    const result = await submitAndPoll(endpoint, payload, apiKey, params.onRequestId, 90);
+    const result = await submitAndPoll(endpoint, payload, apiKey, params.onRequestId);
     return {
         ...result,
         styledPrompt: payload.prompt,
