@@ -93,3 +93,12 @@ test('a process killed by the system still gets the out-of-memory hint', posixOn
     const { generate } = setup(t, 'kill -9 $$');
     assert.match(await generate(), /often OOM/);
 });
+
+test('a second run is refused while one is running, which stays cancellable', posixOnly, async (t) => {
+    const { generate, cancel, waitForStarts } = setup(t, 'exec sleep 10');
+    const first = generate();
+    await waitForStarts(1);
+    assert.equal(await generate(), 'A local generation is already running.');
+    cancel();
+    assert.equal(await first, 'Generation cancelled');
+});
