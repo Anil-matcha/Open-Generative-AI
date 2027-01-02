@@ -1,3 +1,4 @@
+import { saveGenerationHistory } from '../lib/generationHistory.js';
 import { muapi } from '../lib/muapi.js';
 import {
     t2iModels, getAspectRatiosForModel, getResolutionsForModel, getQualityFieldForModel,
@@ -1046,7 +1047,7 @@ export function ImageStudio() {
         generationHistory.unshift(entry);
 
         // Save to localStorage
-        localStorage.setItem('muapi_history', JSON.stringify(generationHistory.slice(0, 50)));
+        saveGenerationHistory('muapi_history', generationHistory, 50);
 
         // Show sidebar
         historySidebar.classList.remove('translate-x-full', 'opacity-0');
@@ -1078,7 +1079,7 @@ export function ImageStudio() {
                 if (e.target.closest('.hist-delete')) {
                     const at = generationHistory.indexOf(entry);
                     if (at !== -1) generationHistory.splice(at, 1);
-                    try { localStorage.setItem('muapi_history', JSON.stringify(generationHistory.slice(0, 50))); } catch (err) { /* ignore */ }
+                    saveGenerationHistory('muapi_history', generationHistory, 50);
                     renderHistory();
                     return;
                 }
