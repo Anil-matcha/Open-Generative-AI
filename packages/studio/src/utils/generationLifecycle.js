@@ -58,7 +58,9 @@ export async function pollForGenerationResult({
       error.requestId = requestId;
       error.status = response.status;
 
-      if (response.status >= 500 && attempt < maxAttempts) continue;
+      // A rate limit or server error says nothing about the job itself: keep waiting.
+      const isTemporary = response.status === 429 || response.status >= 500;
+      if (isTemporary && attempt < maxAttempts) continue;
       onAuthRequired?.(response.status, detail);
       throw error;
     }
