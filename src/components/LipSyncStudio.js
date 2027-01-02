@@ -6,6 +6,7 @@ import { t } from '../lib/i18n.js';
 import { createUploadPicker } from './UploadPicker.js';
 import { savePendingJob, removePendingJob, removePendingJobIfFinished, resumePendingJob, getPendingJobs } from '../lib/pendingJobs.js';
 import { createHistoryMediaWithDownload } from '../lib/historyDom.mjs';
+import { downloadFile } from '../../packages/studio/src/utils/downloadFile.js';
 
 export function LipSyncStudio() {
     const container = document.createElement('div');
@@ -569,19 +570,6 @@ export function LipSyncStudio() {
             };
             historyList.appendChild(thumb);
         });
-    };
-
-    const downloadFile = async (url, filename) => {
-        try {
-            const response = await fetch(url);
-            const blob = await response.blob();
-            const blobUrl = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = blobUrl; a.download = filename;
-            document.body.appendChild(a); a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(blobUrl);
-        } catch { window.open(url, '_blank'); }
     };
 
     // Load history

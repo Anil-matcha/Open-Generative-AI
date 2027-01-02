@@ -50,6 +50,7 @@ import en from "../messages/en/motionControlStudio.json";
 import zh from "../messages/zh/motionControlStudio.json";
 import cs from "../messages/cs/motionControlStudio.json";
 import { resolveCopy } from "../i18nUtils";
+import { downloadFile } from "../utils/downloadFile.js";
 
 const MOTION_TOASTER_ID = "motion-control-studio";
 
@@ -58,23 +59,6 @@ const UPLOAD_STATE = {
   UPLOADING: "uploading",
   READY: "ready",
 };
-
-async function downloadFile(url, filename) {
-  try {
-    const res = await fetch(url);
-    const blob = await res.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = blobUrl;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(blobUrl);
-  } catch {
-    window.open(url, "_blank");
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Viewport-safe 'i' Info Tooltip (inverted contrast per theme)

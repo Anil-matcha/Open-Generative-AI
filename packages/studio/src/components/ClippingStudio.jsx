@@ -49,6 +49,7 @@ import {
   formatSeconds,
   getAspectClass,
 } from "../utils/clippingConfig.js";
+import { downloadFile } from "../utils/downloadFile.js";
 
 const CLIPPING_TOASTER_ID = "clipping-studio";
 const MAX_VISIBLE_ERROR_TOASTS = 3;
@@ -147,21 +148,8 @@ const showVideoUploadError = (error, copy = en) => {
   showErrorToast(formatErrorMessage(error, copy.errors.uploadFailed), copy);
 };
 
-async function downloadVideoFile(url, title = "clipped_video") {
-  try {
-    const response = await fetch(url);
-    const blob = await response.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = blobUrl;
-    link.download = `${title.replace(/\s+/g, "_")}.mp4`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(blobUrl);
-  } catch {
-    window.open(url, "_blank");
-  }
+function downloadVideoFile(url, title = "clipped_video") {
+  return downloadFile(url, `${title.replace(/\s+/g, "_")}.mp4`);
 }
 
 // ---------------------------------------------------------------------------

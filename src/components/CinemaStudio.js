@@ -6,6 +6,7 @@ import { buildNanoBananaPrompt, CAMERA_MAP, LENS_MAP, FOCAL_PERSPECTIVE, APERTUR
 import { AuthModal } from './AuthModal.js';
 import { t } from '../lib/i18n.js';
 import { createHistoryImageWithLabel } from '../lib/historyDom.mjs';
+import { downloadImage } from '../../packages/studio/src/utils/downloadImage.js';
 
 export function CinemaStudio() {
     const container = document.createElement('div');
@@ -520,22 +521,7 @@ export function CinemaStudio() {
         }, 300);
     };
 
-    downloadBtn.onclick = async () => {
-        try {
-            const response = await fetch(resultImg.src);
-            const blob = await response.blob();
-            const blobUrl = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = blobUrl;
-            a.download = `cinema-shot-${Date.now()}.jpg`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(blobUrl);
-        } catch (err) {
-            window.open(resultImg.src, '_blank');
-        }
-    };
+    downloadBtn.onclick = () => downloadImage(resultImg.src, `cinema-shot-${Date.now()}.jpg`);
 
     // ==========================================
     // 5. GENERATION LOGIC UPDATE

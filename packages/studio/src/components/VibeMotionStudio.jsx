@@ -59,25 +59,9 @@ import en from "../messages/en/vibeMotionStudio.json";
 import zh from "../messages/zh/vibeMotionStudio.json";
 import cs from "../messages/cs/vibeMotionStudio.json";
 import { resolveCopy } from "../i18nUtils";
+import { downloadFile } from "../utils/downloadFile.js";
 
 const VIBE_TOASTER_ID = "vibe-motion-studio";
-
-async function downloadFile(url, filename) {
-  try {
-    const res = await fetch(url);
-    const blob = await res.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = blobUrl;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(blobUrl);
-  } catch {
-    window.open(url, "_blank");
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Viewport-safe 'i' Info Tooltip (inverted contrast per theme)

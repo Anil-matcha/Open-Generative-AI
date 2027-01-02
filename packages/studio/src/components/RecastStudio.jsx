@@ -52,25 +52,9 @@ import en from "../messages/en/recastStudio.json";
 import zh from "../messages/zh/recastStudio.json";
 import cs from "../messages/cs/recastStudio.json";
 import { resolveCopy } from "../i18nUtils";
+import { downloadFile } from "../utils/downloadFile.js";
 
 const RECAST_TOASTER_ID = "recast-body-swap-studio";
-
-async function downloadFile(url, filename) {
-  try {
-    const response = await fetch(url);
-    const blob = await response.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = blobUrl;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(blobUrl);
-  } catch {
-    window.open(url, "_blank");
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Viewport-safe 'i' Info Tooltip (inverted contrast per theme)

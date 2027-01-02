@@ -40,6 +40,7 @@ import {
   createDefaultSelections,
   shuffleSelections,
 } from "../utils/aiInfluencerConfig.js";
+import { downloadImage as downloadCharacterUrl } from "../utils/downloadImage.js";
 
 const TAGS_VISIBLE = 7;
 const FALLBACK_IMG = `${CDN}/character_type_human.webp`;
@@ -52,23 +53,6 @@ const TABS_LIST = Object.entries(TABS_CONFIG).map(([id, tab]) => ({
 // ---------------------------------------------------------------------------
 // Download Utility
 // ---------------------------------------------------------------------------
-
-async function downloadCharacterUrl(url, filename) {
-  try {
-    const response = await fetch(url);
-    const blob = await response.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = blobUrl;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(blobUrl);
-  } catch {
-    window.open(url, "_blank");
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Viewport-safe 'i' Info Tooltip (inverted contrast per theme)
