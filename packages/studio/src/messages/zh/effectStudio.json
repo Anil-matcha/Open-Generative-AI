@@ -126,6 +126,7 @@
   "resultsEyebrow": "生成结果",
   "resultsTitle": "生成的视频",
   "downloadVideo": "下载视频",
+  "copyPrompt": "复制提示词",
   "catalogFootnote": "特效名称和选项与 MuAPI 模型架构一致。",
   "onlyMuapi": "仅 MuAPI 特效",
   "errors": {

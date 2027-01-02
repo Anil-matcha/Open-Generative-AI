@@ -2268,7 +2268,7 @@ export default function LipSyncStudio({
                           </span>
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#edff52] light:!text-[#718400]">
                             <FiLoader size={11} className="animate-spin" aria-hidden="true" />
-                            <span>{copy.prompt.generating}</span>
+                            <span>{copy.actions.generating}</span>
                           </span>
                         </div>
                       </div>
