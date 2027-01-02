@@ -40,6 +40,28 @@ function notifyAuthRequired(status, detail) {
     window.dispatchEvent(new CustomEvent('muapi:auth-required', { detail: { status, message: detail } }));
 }
 
+// The readable reason in an error reply. FastAPI sends `detail` as a string, an
+// object, or a list of validation errors.
+function readErrorDetail(text, fallback) {
+    let body;
+    try {
+        body = JSON.parse(text);
+    } catch {
+        return fallback; // plain text or an HTML page
+    }
+    const detail = body?.detail;
+    if (Array.isArray(detail)) {
+        return detail.map((item) => {
+            const path = Array.isArray(item.loc) ? item.loc.slice(1).join('.') : '';
+            const message = item.msg || item.message || JSON.stringify(item);
+            return path ? `${path}: ${message}` : message;
+        }).join('; ');
+    }
+    if (typeof detail === 'string') return detail;
+    if (detail && typeof detail === 'object') return detail.message || detail.error || JSON.stringify(detail);
+    return body?.message || body?.error || fallback;
+}
+
 function assertRequiredPrompt(model, params) {
     if (model?.promptRequired && !String(params.prompt || '').trim()) {
         throw new Error('Prompt is required for this model.');
@@ -85,25 +107,7 @@ async function submitAndPoll(endpoint, payload, key, onRequestId, maxAttempts = 
     });
     if (!response.ok) {
         const errText = await response.text();
-        let detail = errText;
-        try {
-            const body = JSON.parse(errText);
-            if (Array.isArray(body.detail)) {
-                detail = body.detail.map((item) => {
-                    const path = Array.isArray(item.loc) ? item.loc.slice(1).join('.') : '';
-                    const message = item.msg || item.message || JSON.stringify(item);
-                    return path ? `${path}: ${message}` : message;
-                }).join('; ');
-            } else if (typeof body.detail === 'string') {
-                detail = body.detail;
-            } else if (body.detail && typeof body.detail === 'object') {
-                detail = body.detail.message || body.detail.error || JSON.stringify(body.detail);
-            } else {
-                detail = body.message || body.error || errText;
-            }
-        } catch {
-            // Keep plain-text upstream errors readable as-is.
-        }
+        const detail = readErrorDetail(errText, errText);
         notifyAuthRequired(response.status, detail);
         throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${detail}`);
     }
@@ -515,13 +519,7 @@ export function uploadFile(apiKey, file, onProgress) {
                     reject(new Error('Failed to parse upload response'));
                 }
             } else {
-                let detail = xhr.statusText;
-                try {
-                    const errObj = JSON.parse(xhr.responseText);
-                    detail = errObj.detail || detail;
-                } catch (e) {
-                    // fallback to statusText
-                }
+                const detail = readErrorDetail(xhr.responseText, xhr.statusText);
                 notifyAuthRequired(xhr.status, detail);
                 reject(new Error(`File upload failed: ${xhr.status} - ${detail}`));
             }
