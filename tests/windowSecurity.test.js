@@ -9,17 +9,16 @@ const {
     hardenWindow,
     restrictIpcToApp,
 } = require('../electron/lib/windowSecurity');
+const { localMediaUrl } = require('../electron/lib/appUrls');
 
-const APP_DIR = path.resolve(__dirname, 'fixtures', 'app-dist');
-const INDEX_URL = pathToFileURL(path.join(APP_DIR, 'index.html')).href;
+const INDEX_URL = 'app://studio/studio/image';
 
-test('only file URLs inside the app bundle count as the app', () => {
-    assert.equal(isAppUrl(INDEX_URL, APP_DIR), true);
-    assert.equal(isAppUrl(`${INDEX_URL}#/studio/video`, APP_DIR), true);
-    assert.equal(isAppUrl('https://evil.example/', APP_DIR), false);
-    assert.equal(isAppUrl(pathToFileURL(path.join(APP_DIR, '..', 'other.html')).href, APP_DIR), false);
-    assert.equal(isAppUrl(pathToFileURL(`${APP_DIR}-evil/index.html`).href, APP_DIR), false);
-    assert.equal(isAppUrl(undefined, APP_DIR), false);
+test('only pages served by this app count as the app', () => {
+    assert.equal(isAppUrl(INDEX_URL), true);
+    assert.equal(isAppUrl('app://studio/local/video'), true);
+    for (const url of ['https://evil.example/', 'https://studio/', 'app://other/index.html', 'app://studio.evil.example/', 'file:///tmp/index.html', undefined]) {
+        assert.equal(isAppUrl(url), false, String(url));
+    }
 });
 
 test('only web and mail links are opened externally', () => {
@@ -34,6 +33,12 @@ test('local output files are revealed, never executed', () => {
     const file = path.resolve('/tmp/out/video.mp4');
     const decision = classifyExternalUrl(pathToFileURL(file).href);
     assert.deepEqual(decision, { action: 'reveal', filePath: file });
+});
+
+test('generated media served by the app is revealed in its folder', () => {
+    const file = path.resolve('/tmp/out/video.mp4');
+    assert.deepEqual(classifyExternalUrl(localMediaUrl(file)), { action: 'reveal', filePath: file });
+    assert.equal(classifyExternalUrl('app://studio/studio/image').action, 'ignore');
 });
 
 function fakeWindow() {
@@ -58,7 +63,7 @@ function navEvent() {
 test('the window cannot be navigated away from the app bundle', () => {
     const win = fakeWindow();
     const shell = fakeShell();
-    hardenWindow(win, { appDir: APP_DIR, shell });
+    hardenWindow(win, { shell });
 
     const inside = navEvent();
     win.webContents.emit('will-navigate', inside, INDEX_URL);
@@ -77,7 +82,7 @@ test('the window cannot be navigated away from the app bundle', () => {
 test('window.open is denied and unsafe schemes never reach the OS', () => {
     const win = fakeWindow();
     const shell = fakeShell();
-    hardenWindow(win, { appDir: APP_DIR, shell });
+    hardenWindow(win, { shell });
 
     assert.deepEqual(win.webContents.openHandler({ url: 'smb://host/x.exe' }), { action: 'deny' });
     assert.deepEqual(win.webContents.openHandler({ url: 'https://muapi.ai' }), { action: 'deny' });
@@ -87,8 +92,8 @@ test('window.open is denied and unsafe schemes never reach the OS', () => {
 test('IPC handlers registered after restrictIpcToApp reject untrusted senders', async () => {
     const handlers = new Map();
     const ipcMain = { handle: (channel, fn) => handlers.set(channel, fn) };
-    restrictIpcToApp(ipcMain, APP_DIR);
-    restrictIpcToApp(ipcMain, APP_DIR); // idempotent
+    restrictIpcToApp(ipcMain);
+    restrictIpcToApp(ipcMain); // idempotent
     ipcMain.handle('wan2gp:set-config', (_event, cfg) => ({ ok: true, cfg }));
 
     const handler = handlers.get('wan2gp:set-config');

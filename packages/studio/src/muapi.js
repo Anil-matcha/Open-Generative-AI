@@ -25,8 +25,9 @@ import {
 
 // In an http(s) browser we route through the host app's proxy (Next.js routes
 // under /api/* re-issue the call server-side) so api.muapi.ai CORS is bypassed.
-// SSR (no window) and Electron's file:// renderer call the upstream directly.
-const BASE_URL = (typeof window !== 'undefined' && window.location?.protocol?.startsWith('http'))
+// The desktop app (app://) serves the same /api/* routes from its main process.
+// SSR (no window) calls the upstream directly.
+const BASE_URL = (typeof window !== 'undefined' && /^(https?|app):$/.test(window.location?.protocol || ''))
     ? '/api'
     : 'https://api.muapi.ai';
 const PROXY_WF_BASE = '/api/workflow';

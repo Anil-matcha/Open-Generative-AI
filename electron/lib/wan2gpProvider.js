@@ -13,7 +13,7 @@
 const { ipcMain, app, BrowserWindow, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const { pathToFileURL } = require('url');
+const { localMediaUrl } = require('./appUrls');
 const { resolveLocalAiPaths } = require('./localInferencePaths');
 const { withWan2gpAvailability } = require('./wan2gpModelAvailability');
 const { WAN2GP_CATALOG, getModelById, buildWan2gpSettings } = require('./wan2gpCatalog');
@@ -141,7 +141,7 @@ function saveInput({ name, type, bytes }) {
     const ext = path.extname(name || '') || (type === 'image/jpeg' ? '.jpg' : '.png');
     const filePath = path.join(INPUTS_DIR, `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext.toLowerCase()}`);
     fs.writeFileSync(filePath, Buffer.from(bytes));
-    return { url: pathToFileURL(filePath).href, path: filePath };
+    return { url: localMediaUrl(filePath), path: filePath };
 }
 
 function inputPath(image) {
@@ -153,7 +153,7 @@ let active = null; // { cancel: () => void, cancelled: boolean }
 
 function mediaResult(filePath, seed) {
     const mediaType = VIDEO_EXTENSIONS.has(path.extname(filePath).toLowerCase()) ? 'video' : 'image';
-    return { url: pathToFileURL(filePath).href, mediaType, seed, path: filePath };
+    return { url: localMediaUrl(filePath), mediaType, seed, path: filePath };
 }
 
 async function generate(params, mainWindow) {
