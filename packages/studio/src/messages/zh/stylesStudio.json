@@ -1,0 +1,115 @@
+{
+  "studioNavigation": "图像工作室分区",
+  "tabs": {
+    "aiModels": "AI 模型",
+    "styles": "风格",
+    "effects": "特效",
+    "layers": "图层工作室",
+    "cinema": "影院工作室",
+    "aiInfluencer": "AI 网红"
+  },
+  "workspace": {
+    "tabs": "工作区视图",
+    "historyTab": "历史",
+    "libraryTab": "素材库",
+    "howItWorksTab": "工作原理",
+    "historyTitle": "风格化生成记录",
+    "historySubtitle": "使用 Krea 2 风格 LoRA 与 Muapi 预设模型生成的图像。",
+    "resultCount": "{count} 张结果",
+    "searchPlaceholder": "搜索风格、提示词或模型...",
+    "allFilter": "全部",
+    "savedFilter": "已收藏",
+    "showGrid": "网格视图",
+    "showList": "列表视图",
+    "emptyHistoryTitle": "暂无风格化作品",
+    "emptyHistoryBody": "选择 9 种精选视觉风格之一，输入你想绘制的内容即可快速出图。",
+    "createFirst": "开始创作",
+    "noMatches": "无匹配作品",
+    "noMatchesDescription": "请尝试清空搜索词或切换筛选条件。",
+    "featuredStyle": "精选风格",
+    "useStyle": "使用该风格",
+    "moreLikeThis": "更多同类风格",
+    "exploreStylesSubtitle": "点击任意一种 Krea 2 视觉风格，将其 LoRA 与触发词加载到左侧面板。",
+    "generatingCardTitle": "正在生成风格化图像",
+    "generatingHint": "正在使用 {model} 渲染「{style}」（已用时 {elapsed}s）。",
+    "reuse": "复用参数"
+  },
+  "controls": {
+    "modelLabel": "风格模型",
+    "selectModel": "选择风格模型",
+    "allModels": "全部",
+    "modelsSuffix": "个模型",
+    "noModelsFound": "未找到匹配的模型。",
+    "searchModels": "搜索模型...",
+    "change": "切换",
+    "styleLabel": "视觉风格",
+    "selectStyle": "选择风格",
+    "styleBadge": "9 种风格",
+    "styleCount": "{count} 种风格",
+    "promptLabel": "绘制内容",
+    "promptPlaceholder": "描述你想绘制的画面 — 例如「黄昏时树下看书的狐狸」...",
+    "promptHint": "系统会自动附加所选风格的触发词与 LoRA 权重。",
+    "referenceLabel": "参考图（可选）",
+    "referenceHint": "可选择上传一张参考图，使用 Krea 2 对原图进行风格重绘。",
+    "dropImageTitle": "点击或拖放参考图片",
+    "dropImageSub": "PNG、JPEG、WebP（最大 10 MB）",
+    "uploadedImages": "已上传图片",
+    "uploadedImageDefault": "已上传图片",
+    "removeImage": "清除",
+    "ready": "就绪",
+    "uploading": "正在上传图片...",
+    "styleStrengthLabel": "风格强度",
+    "styleStrengthHelp": "Krea 2 生成时应用的 LoRA 权重（建议 0.3–1.2）。",
+    "imageStrengthLabel": "重绘强度",
+    "imageStrengthHelp": "控制参考图重绘自由度（0 接近原图，1 完全重绘）。",
+    "enhancePromptLabel": "增强提示词",
+    "enhancePromptHelp": "生成前自动润色并扩展描述细节。",
+    "aspectRatioLabel": "画面比例",
+    "resolutionLabel": "分辨率",
+    "seedLabel": "随机种子",
+    "seedHelp": "-1 表示每次使用随机种子。",
+    "seedRandom": "随机",
+    "generateButton": "生成风格图像"
+  },
+  "howItWorks": {
+    "title": "风格工作室工作原理",
+    "subtitle": "9 款精选 Krea 2 Turbo LoRA 风格搭配 Muapi 图像模型，一步直出。",
+    "steps": [
+      {
+        "title": "1. 选择视觉风格",
+        "description": "从柔和木彩、水墨晕染、点画、儿童画、霓虹滴彩、雨窗、复古动漫、日落柔焦与复古塔罗 9 种风格中选择。"
+      },
+      {
+        "title": "2. 自动绑定触发词与 LoRA",
+        "description": "使用 Krea 2 Turbo LoRA 时，系统会自动追加对应触发词并按设定强度加载 Comfy-Org/Krea-2 LoRA 权重。"
+      },
+      {
+        "title": "3. 文生图或参考图重绘",
+        "description": "支持纯文本出图，或上传可选参考图按重绘强度重新演绎画面风格。"
+      }
+    ],
+    "modelsHeading": "支持的 Muapi 模型"
+  },
+  "actions": {
+    "download": "下载",
+    "save": "收藏",
+    "saved": "已收藏",
+    "delete": "删除",
+    "confirmDelete": "确认",
+    "close": "关闭"
+  },
+  "errors": {
+    "apiKey": "请先在设置中填写您的 Muapi API 密钥。",
+    "imageType": "请选择有效的图片文件（PNG、JPEG、WebP）。",
+    "imageSize": "图片文件不能超过 10 MB。",
+    "uploadFailed": "参考图片上传失败。",
+    "promptRequired": "请先输入您想绘制的画面描述。",
+    "generationFailed": "风格图像生成失败。"
+  },
+  "messages": {
+    "imageUploaded": "参考图片已上传。",
+    "generationComplete": "风格图像已就绪！",
+    "deleted": "已从历史记录移除。",
+    "loadedStyle": "已将该风格加载至控制面板。"
+  }
+}

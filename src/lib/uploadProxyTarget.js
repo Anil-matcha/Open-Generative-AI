@@ -168,3 +168,24 @@ export function validateUploadProxyTarget(rawTarget, { env = process.env } = {})
     return { ok: true, url: url.toString() };
 }
 
+/**
+ * POSTs the upload to a target that validateUploadProxyTarget accepted. Redirects are not
+ * followed: the allow-list only covers the first host, so a 3xx from the target is reported
+ * as a failed upload instead of sending the server on to an internal or other address.
+ */
+export async function forwardUpload(targetUrl, body, fetchImpl = fetch) {
+    const response = await fetchImpl(targetUrl, { method: 'POST', body, redirect: 'manual' });
+    if (response.status >= 300 && response.status < 400) {
+        await response.body?.cancel();
+        return {
+            status: 502,
+            error: 'Upload target answered with a redirect, which is not followed',
+            reason: 'redirect_not_followed',
+        };
+    }
+    if (response.ok) {
+        await response.body?.cancel();
+        return { status: 204 };
+    }
+    return { status: response.status, text: await response.text() };
+}

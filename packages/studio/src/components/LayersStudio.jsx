@@ -1,7 +1,39 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, useId } from "react";
 import toast, { Toaster } from "react-hot-toast";
+import {
+  FiArrowUpRight,
+  FiBookmark,
+  FiCheck,
+  FiChevronDown,
+  FiCircle,
+  FiClock,
+  FiCopy,
+  FiCrop,
+  FiDownload,
+  FiEdit2,
+  FiGrid,
+  FiImage,
+  FiInfo,
+  FiLayers,
+  FiList,
+  FiLoader,
+  FiMinus,
+  FiMousePointer,
+  FiMove,
+  FiPlus,
+  FiRotateCcw,
+  FiRotateCw,
+  FiSearch,
+  FiSliders,
+  FiSquare,
+  FiTrash2,
+  FiUploadCloud,
+  FiX,
+  FiZap,
+} from "react-icons/fi";
+import { LuEraser, LuLasso } from "react-icons/lu";
 import {
   decomposeLayers,
   uploadFile,
@@ -11,11 +43,16 @@ import {
   expandImage,
 } from "../muapi.js";
 import { formatErrorMessage } from "../utils/formatError.js";
+import UploadedMediaDropdown, {
+  useUploadedMediaLibrary,
+} from "./UploadedMediaDropdown.jsx";
+import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
+import MobileGenerationActions from "./MobileGenerationActions.jsx";
 import en from "../messages/en/layersStudio.json";
 import zh from "../messages/zh/layersStudio.json";
+import cs from "../messages/cs/layersStudio.json";
 import { resolveCopy } from "../i18nUtils";
 
-// Upscale Models Definition from schema_data.json
 const UPSCALE_MODELS = [
   {
     id: "topaz-image-upscale",
@@ -34,28 +71,18 @@ const UPSCALE_MODELS = [
   },
 ];
 
-// Sample initial image & decomposed layers for demonstration (Seedream Wild Beauty via CDN)
 const DEFAULT_SAMPLE_IMAGE =
   "https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/sdxl-image.avif";
 
-const DEFAULT_SAMPLE_LAYERS = [
-  "https://cdn.muapi.ai/assets/1786021161819_iOe80bNR.webp",
-  "https://cdn.muapi.ai/assets/1786020452731_mB4m6NFR.webp",
-  "https://cdn.muapi.ai/assets/1786021169234_iyVccSAA.webp",
-  "https://cdn.muapi.ai/assets/1786021154170_Dx9snemT.webp",
-  "https://cdn.muapi.ai/assets/1786021150882_p9lgz4lY.webp",
-];
-
-// Preset colors for Marker & Shapes tool
 const PRESET_COLORS = [
-  "#ffffff", // White
-  "#22c55e", // Green
-  "#eab308", // Yellow
-  "#ef4444", // Red
-  "#14b8a6", // Turquoise
-  "#38bdf8", // Sky Blue
-  "#ec4899", // Pink
-  "#000000", // Black
+  "#ffffff",
+  "#22c55e",
+  "#eab308",
+  "#ef4444",
+  "#14b8a6",
+  "#38bdf8",
+  "#ec4899",
+  "#000000",
 ];
 
 const DEFAULT_COLOR_GRADING = {
@@ -79,39 +106,267 @@ const DEFAULT_COLOR_GRADING = {
   filmGrain: { strength: 0.0, bias: 0.0, size: "16mm" },
 };
 
+const COLOR_GRADING_SECTIONS = [
+  {
+    key: "colorCorrect",
+    title: "Color Correct",
+    sliders: [
+      { key: "temp", label: "Temp", min: -100, max: 100, step: 1, decimals: 0 },
+      { key: "hue", label: "Hue", min: -180, max: 180, step: 0.5, decimals: 1 },
+      { key: "saturation", label: "Saturation", min: -100, max: 100, step: 1, decimals: 0 },
+      { key: "contrast", label: "Contrast", min: -100, max: 100, step: 1, decimals: 0 },
+      { key: "splitTone", label: "Split Tone", min: 0, max: 1, step: 0.05, decimals: 1 },
+    ],
+  },
+  {
+    key: "softenDetails",
+    title: "Soften Details",
+    sliders: [
+      { key: "radius", label: "Radius", min: 0, max: 50, step: 1, decimals: 0 },
+      { key: "detail", label: "Detail", min: 0, max: 1, step: 0.05, decimals: 2 },
+    ],
+  },
+  {
+    key: "bloom",
+    title: "Bloom",
+    sliders: [
+      { key: "radius", label: "Radius", min: 0, max: 50, step: 1, decimals: 0 },
+      { key: "bright", label: "Bright", min: 0, max: 10, step: 0.5, decimals: 1 },
+      { key: "fade", label: "Fade", min: 0, max: 1, step: 0.05, decimals: 2 },
+    ],
+    toggle: { key: "blend", label: "Blend", options: ["Screen", "Soft Light"] },
+  },
+  {
+    key: "halation",
+    title: "Halation",
+    sliders: [
+      { key: "strength", label: "Strength", min: 0, max: 1, step: 0.05, decimals: 2 },
+      { key: "threshold", label: "Threshold", min: 0, max: 1, step: 0.05, decimals: 2 },
+      { key: "radius", label: "Radius", min: 0, max: 50, step: 1, decimals: 0 },
+    ],
+  },
+  {
+    key: "lensInstructions",
+    title: "Lens Instructions",
+    sliders: [
+      { key: "strength", label: "Strength", min: 0, max: 1, step: 0.01, decimals: 3 },
+      { key: "radius", label: "Radius", min: 0, max: 50, step: 1, decimals: 0 },
+      { key: "vignette", label: "Vignette", min: 0, max: 1, step: 0.05, decimals: 2 },
+      { key: "distortion", label: "Distortion", min: -1, max: 1, step: 0.05, decimals: 2 },
+    ],
+  },
+  {
+    key: "exposure",
+    title: "Exposure",
+    sliders: [
+      { key: "stops", label: "Stops", min: -5, max: 5, step: 0.1, decimals: 2 },
+    ],
+  },
+  {
+    key: "filmGrain",
+    title: "Film Grain",
+    sliders: [
+      { key: "strength", label: "Strength", min: 0, max: 1, step: 0.05, decimals: 2 },
+      { key: "bias", label: "Bias", min: 0, max: 1, step: 0.05, decimals: 2 },
+    ],
+    toggle: { key: "size", label: "Size", options: ["35mm", "16mm", "8mm"] },
+  },
+];
+
+const CHECKERBOARD_STYLE = {
+  backgroundImage:
+    "linear-gradient(45deg, rgba(128,128,128,0.16) 25%, transparent 25%), linear-gradient(-45deg, rgba(128,128,128,0.16) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.16) 75%), linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.16) 75%)",
+  backgroundSize: "14px 14px",
+  backgroundPosition: "0 0, 0 7px, 7px -7px, -7px 0px",
+};
+
+async function fetchImageAsPngBlob(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Image request failed with status ${response.status}.`);
+  }
+  const sourceBlob = await response.blob();
+  if (sourceBlob.type === "image/png") return sourceBlob;
+
+  const objectUrl = URL.createObjectURL(sourceBlob);
+  try {
+    const image = await new Promise((resolve, reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () => reject(new Error("Could not decode the image."));
+      element.src = objectUrl;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Could not create an image clipboard canvas.");
+    context.drawImage(image, 0, 0);
+    return await new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (blob) =>
+          blob ? resolve(blob) : reject(new Error("Could not convert image to PNG.")),
+        "image/png",
+      );
+    });
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Viewport-safe 'i' Info Tooltip (inverted contrast per theme)
+// ---------------------------------------------------------------------------
+function InfoTooltip({ text, label }) {
+  const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState({ top: 0, left: 0, below: false, width: 256 });
+  const triggerRef = useRef(null);
+  const tooltipId = useId();
+
+  if (!text || String(text).trim() === "") return null;
+
+  const updateCoords = () => {
+    const el = triggerRef.current;
+    if (!el || typeof window === "undefined") return;
+    const rect = el.getBoundingClientRect();
+    const width = Math.min(264, window.innerWidth - 24);
+    const below = rect.top < 120;
+    const top = below ? rect.bottom + 8 : rect.top - 8;
+    const left = Math.min(Math.max(12, rect.left - 8), window.innerWidth - width - 12);
+    setCoords({ top, left, below, width });
+  };
+
+  const show = () => {
+    updateCoords();
+    setOpen(true);
+  };
+  const hide = () => setOpen(false);
+
+  return (
+    <span className="relative inline-flex items-center">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={label ? `${label}: ${text}` : text}
+        aria-describedby={open ? tooltipId : undefined}
+        onMouseEnter={show}
+        onMouseLeave={hide}
+        onFocus={show}
+        onBlur={hide}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (open) hide();
+          else show();
+        }}
+        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-white/40 transition-colors hover:bg-white/[0.08] hover:text-[#edff52] focus-visible:text-[#edff52] focus-visible:outline-none light:!text-zinc-400 light:hover:!bg-zinc-200/70 light:hover:!text-[#718400]"
+      >
+        <FiInfo size={12} aria-hidden="true" />
+      </button>
+      {open && (
+        <span
+          id={tooltipId}
+          role="tooltip"
+          style={{
+            position: "fixed",
+            top: coords.top,
+            left: coords.left,
+            width: coords.width,
+            transform: coords.below ? "translateY(0)" : "translateY(-100%)",
+          }}
+          className="pointer-events-none z-[120] rounded-lg border border-zinc-200 bg-white px-3 py-2 text-[11px] font-normal normal-case tracking-normal leading-relaxed text-zinc-900 shadow-2xl light:!border-zinc-700 light:!bg-zinc-900 light:!text-white"
+        >
+          {text}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function FieldLabel({ label, description, compact = false, htmlFor }) {
+  return (
+    <div className="flex min-w-0 items-center gap-1.5">
+      <label
+        htmlFor={htmlFor}
+        className={`${compact ? "text-[11px]" : "text-xs"} truncate font-medium text-white/65 light:!text-zinc-600`}
+      >
+        {label}
+      </label>
+      <InfoTooltip text={description} label={label} />
+    </div>
+  );
+}
+
+function LassoIcon() {
+  return <LuLasso size={14} aria-hidden="true" />;
+}
+
+function EraserIcon() {
+  return <LuEraser size={14} aria-hidden="true" />;
+}
+
 export default function LayersStudio({
   apiKey,
   droppedFiles,
   onFilesHandled,
+  onNavigateTab,
   onGenerationStart,
   onGenerationEnd,
   onGenerationComplete,
   onGenerationError,
+  historyItems,
   locale = "en",
 }) {
-  const copy = resolveCopy(en, zh, locale);
+  const copy = useMemo(() => resolveCopy(en, { zh, cs }[locale], locale), [locale]);
+  const LEGACY_HISTORY_KEY = "hg_layers_studio_history_v1";
+  const HISTORY_PERSIST_KEY = scopedPersistKey(LEGACY_HISTORY_KEY, apiKey);
+  const LIBRARY_PERSIST_KEY = scopedPersistKey("hg_layers_studio_library_v1", apiKey);
+
+  useEffect(() => {
+    migrateLegacyPersistKey(LEGACY_HISTORY_KEY, HISTORY_PERSIST_KEY);
+  }, [HISTORY_PERSIST_KEY]);
+
+  // Workspace view: default 'library' keeps the Interactive Canvas visible immediately
+  const [workspaceView, setWorkspaceView] = useState("library"); // 'history' | 'library' | 'how'
+  const [historyFilter, setHistoryFilter] = useState("all"); // 'all' | 'saved'
+  const [historyQuery, setHistoryQuery] = useState("");
+  const [historyLayout, setHistoryLayout] = useState("grid");
+  const [internalHistory, setInternalHistory] = useState([]);
+  const [restoredHistoryKey, setRestoredHistoryKey] = useState(null);
+  const [savedLibrary, setSavedLibrary] = useState([]);
+  const [restoredLibraryKey, setRestoredLibraryKey] = useState(null);
+  const [armedDeleteId, setArmedDeleteId] = useState(null);
+  const [copiedPromptIndex, setCopiedPromptIndex] = useState(null);
+  const [copiedImageIndex, setCopiedImageIndex] = useState(null);
+  const [fullscreenUrl, setFullscreenUrl] = useState(null);
 
   // Main canvas & image state
   const [currentImageUrl, setCurrentImageUrl] = useState(DEFAULT_SAMPLE_IMAGE);
   const [prompt, setPrompt] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [validationError, setValidationError] = useState(null);
+  const [generateError, setGenerateError] = useState(null);
 
-  // Layer Decomposition Sidebar Settings
-  const [resolution, setResolution] = useState("1K"); // '1K' | '1.5K' | '2K'
+  // Active tool mode inside sidebar
+  const [activeSideTab, setActiveSideTab] = useState("layer-decomposition");
+  const [isToolMenuOpen, setIsToolMenuOpen] = useState(false);
+  const toolMenuRef = useRef(null);
+
+  // Layer Decomposition Settings
+  const [resolution, setResolution] = useState("1K");
   const [layerCount, setLayerCount] = useState(8);
-  const [outputFormat, setOutputFormat] = useState("png");
+  const outputFormat = "png";
 
-  // Upscale Clean Panel State
+  // Upscale Panel State
   const [upscaleModel, setUpscaleModel] = useState("topaz-image-upscale");
   const [isModelDropdownOpen, setIsModelDropdownOpen] = useState(false);
   const [topazFactor, setTopazFactor] = useState(1);
   const [seedvrResolution, setSeedvrResolution] = useState("4k");
+  const upscaleDropdownRef = useRef(null);
 
-  // Color Grading State (Individual Category Resets, No Toggles)
+  // Color Grading State
   const [colorGrading, setColorGrading] = useState(DEFAULT_COLOR_GRADING);
-
-  // Accordion open/close state for Color Grading sections
   const [openSections, setOpenSections] = useState({
     colorCorrect: true,
     softenDetails: true,
@@ -122,51 +377,34 @@ export default function LayersStudio({
     filmGrain: true,
   });
 
-  // Active Tool state: 'pointer' | 'hand' | 'lasso' | 'regional-edit' | 'draw' | 'eraser' | 'shapes'
+  // Canvas Tools State
   const [activeTool, setActiveTool] = useState("pointer");
-
-  // Viewport Zoom & Pan
   const [zoomLevel, setZoomLevel] = useState(100);
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState(false);
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
 
-  // 1. FREEHAND LASSO EDIT STATE
+  // Lasso / Regional / Marked Regions
   const [lassoPoints, setLassoPoints] = useState([]);
   const [isDraggingLasso, setIsDraggingLasso] = useState(false);
-
-  // 2. RECTANGULAR REGIONAL EDIT BOX STATE
-  const [regionalBox, setRegionalBox] = useState({
-    x: 25,
-    y: 35,
-    width: 50,
-    height: 30,
-  });
+  const [regionalBox, setRegionalBox] = useState({ x: 25, y: 35, width: 50, height: 30 });
   const [isSelectingRegion, setIsSelectingRegion] = useState(false);
   const [dragStartRegion, setDragStartRegion] = useState(null);
-
-  // Floating Regional/Lasso Prompt State
   const [regionalPrompt, setRegionalPrompt] = useState("");
-
-  // 3. MARKED REGIONS STACK FOR SEEDREAM 5 PRO BBOX LAYER PROMPTING
   const [markedRegions, setMarkedRegions] = useState([]);
 
-  // 4. SHAPES (R) TOOL STATE
+  // Shapes & Drawing State
   const [activeShape, setActiveShape] = useState("rect");
   const [shapeColor, setShapeColor] = useState("#ffffff");
-  const [shapeSize, setShapeSize] = useState(3);
+  const shapeSize = 3;
   const [isDrawingShape, setIsDrawingShape] = useState(false);
   const [shapeStart, setShapeStart] = useState({ x: 0, y: 0 });
   const tempCanvasImageData = useRef(null);
-
-  // 5. DRAWING / MARKER PEN STATE
   const [brushColor, setBrushColor] = useState("#ef4444");
   const [brushSize, setBrushSize] = useState(8);
   const [isDrawing, setIsDrawing] = useState(false);
-
-  // Right Inspector Panel State: 'layer-decomposition' | 'upscale' | 'color-grading' | 'remove-bg' | 'expand-crop' | 'menu' | etc.
-  const [activeSideTab, setActiveSideTab] = useState("layer-decomposition");
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [historyStack, setHistoryStack] = useState([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
 
   // Tool Specific Inputs
   const [textEditPrompt, setTextEditPrompt] = useState("");
@@ -179,33 +417,95 @@ export default function LayersStudio({
   const [visibleLayers, setVisibleLayers] = useState({});
   const [isSoloMode, setIsSoloMode] = useState(false);
 
-  // Canvas Refs
+  // Refs & Dropzone
   const fileInputRef = useRef(null);
   const drawingCanvasRef = useRef(null);
   const imageRef = useRef(null);
   const imageWrapperRef = useRef(null);
   const canvasContainerRef = useRef(null);
-
-  // Drag & Drop Upload State
   const [isDropzoneDragging, setIsDropzoneDragging] = useState(false);
   const dropzoneDragCounterRef = useRef(0);
 
-  // Drawing History Stack
-  const [historyStack, setHistoryStack] = useState([]);
-  const [historyIndex, setHistoryIndex] = useState(-1);
+  const history = historyItems != null ? historyItems : internalHistory;
 
-  // Handle external dropped files passed from parent shell
+  // ── Persistence: History & Library ───────────────────────────────────────
   useEffect(() => {
-    if (droppedFiles && droppedFiles.length > 0) {
-      const file = droppedFiles[0];
-      if (file.type.startsWith("image/")) {
-        handleUploadFile(file);
-        if (onFilesHandled) onFilesHandled();
-      }
+    try {
+      const stored = JSON.parse(localStorage.getItem(HISTORY_PERSIST_KEY) || "[]");
+      setInternalHistory(Array.isArray(stored) ? stored.slice(0, 50) : []);
+    } catch {
+      setInternalHistory([]);
     }
-  }, [droppedFiles, onFilesHandled]);
+    setRestoredHistoryKey(HISTORY_PERSIST_KEY);
+  }, [HISTORY_PERSIST_KEY]);
 
-  // Sync drawing canvas overlay resolution with displayed image
+  useEffect(() => {
+    if (restoredHistoryKey !== HISTORY_PERSIST_KEY) return;
+    try {
+      localStorage.setItem(HISTORY_PERSIST_KEY, JSON.stringify(internalHistory.slice(0, 50)));
+    } catch (err) {
+      console.warn("Failed to save LayersStudio history:", err);
+    }
+  }, [HISTORY_PERSIST_KEY, internalHistory, restoredHistoryKey]);
+
+  useEffect(() => {
+    try {
+      const storedLib = JSON.parse(localStorage.getItem(LIBRARY_PERSIST_KEY) || "[]");
+      setSavedLibrary(Array.isArray(storedLib) ? storedLib.slice(0, 60) : []);
+    } catch {
+      setSavedLibrary([]);
+    }
+    setRestoredLibraryKey(LIBRARY_PERSIST_KEY);
+  }, [LIBRARY_PERSIST_KEY]);
+
+  useEffect(() => {
+    if (restoredLibraryKey !== LIBRARY_PERSIST_KEY) return;
+    try {
+      localStorage.setItem(LIBRARY_PERSIST_KEY, JSON.stringify(savedLibrary.slice(0, 60)));
+    } catch (err) {
+      console.warn("Failed to save LayersStudio library:", err);
+    }
+  }, [LIBRARY_PERSIST_KEY, savedLibrary, restoredLibraryKey]);
+
+  // Outside-click / Escape handlers
+  useEffect(() => {
+    if (!isToolMenuOpen && !isModelDropdownOpen) return undefined;
+    const handlePointer = (e) => {
+      if (isToolMenuOpen && toolMenuRef.current && !toolMenuRef.current.contains(e.target)) {
+        setIsToolMenuOpen(false);
+      }
+      if (
+        isModelDropdownOpen &&
+        upscaleDropdownRef.current &&
+        !upscaleDropdownRef.current.contains(e.target)
+      ) {
+        setIsModelDropdownOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === "Escape") {
+        setIsToolMenuOpen(false);
+        setIsModelDropdownOpen(false);
+      }
+    };
+    window.addEventListener("pointerdown", handlePointer);
+    window.addEventListener("keydown", handleEsc);
+    return () => {
+      window.removeEventListener("pointerdown", handlePointer);
+      window.removeEventListener("keydown", handleEsc);
+    };
+  }, [isToolMenuOpen, isModelDropdownOpen]);
+
+  useEffect(() => {
+    if (!fullscreenUrl) return undefined;
+    const handleEsc = (e) => {
+      if (e.key === "Escape") setFullscreenUrl(null);
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [fullscreenUrl]);
+
+  // ── Canvas helpers ───────────────────────────────────────────────────────
   const syncCanvasDimensions = useCallback(() => {
     const canvas = drawingCanvasRef.current;
     const img = imageRef.current;
@@ -217,106 +517,91 @@ export default function LayersStudio({
 
   useEffect(() => {
     syncCanvasDimensions();
-  }, [currentImageUrl, syncCanvasDimensions]);
+  }, [currentImageUrl, syncCanvasDimensions, workspaceView]);
 
-  // Live CSS Filter computation from Color Grading settings
-  const getColorGradingCSSFilter = () => {
-    let filterStr = "";
-    const { colorCorrect, exposure, softenDetails, bloom, halation } =
-      colorGrading;
+  const clearDrawingCanvas = useCallback(() => {
+    const canvas = drawingCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    setMarkedRegions([]);
+    const dataUrl = canvas.toDataURL();
+    setHistoryStack((prev) => {
+      const next = [...prev.slice(0, historyIndex + 1), dataUrl];
+      setHistoryIndex(next.length - 1);
+      return next;
+    });
+  }, [historyIndex]);
 
-    // Exposure (stops: -5..5 -> brightness multiplier 2^stops)
-    if (exposure.stops !== 0) {
-      const expBrightness = Math.max(0, Math.pow(2, exposure.stops) * 100);
-      filterStr += `brightness(${expBrightness}%) `;
-    }
-
-    // Color Correct (contrast, saturation, hue, temp, splitTone)
-    if (colorCorrect.contrast !== 0) {
-      filterStr += `contrast(${100 + colorCorrect.contrast}%) `;
-    }
-    if (colorCorrect.saturation !== 0) {
-      filterStr += `saturate(${100 + colorCorrect.saturation}%) `;
-    }
-    if (colorCorrect.hue !== 0) {
-      filterStr += `hue-rotate(${colorCorrect.hue}deg) `;
-    }
-    if (colorCorrect.temp !== 0) {
-      if (colorCorrect.temp > 0) {
-        filterStr += `sepia(${colorCorrect.temp * 0.45}%) saturate(${100 + colorCorrect.temp * 0.3}%) `;
-      } else {
-        filterStr += `hue-rotate(${colorCorrect.temp * 0.5}deg) saturate(${100 + Math.abs(colorCorrect.temp) * 0.2}%) `;
-      }
-    }
-    if (colorCorrect.splitTone > 0) {
-      filterStr += `saturate(${100 + colorCorrect.splitTone * 40}%) contrast(${100 + colorCorrect.splitTone * 20}%) `;
-    }
-
-    // Soften Details (blur)
-    if (softenDetails.radius > 0) {
-      filterStr += `blur(${softenDetails.radius * 0.25}px) `;
-    }
-
-    // Bloom (glow / brightness halo)
-    if (bloom.radius > 0 || bloom.bright !== 4.0) {
-      const bloomOpacity = (bloom.bright / 10) * (1 - bloom.fade) * 0.45;
-      if (bloomOpacity > 0) {
-        filterStr += `drop-shadow(0 0 ${bloom.radius || 8}px rgba(255,255,255,${bloomOpacity})) `;
-      }
-    }
-
-    // Halation (red edge glow around highlights)
-    if (halation.strength > 0) {
-      filterStr += `drop-shadow(0 0 ${halation.radius || 6}px rgba(255, 45, 30, ${halation.strength * 0.85})) `;
-    }
-
-    return filterStr.trim() || "none";
+  const saveCanvasState = () => {
+    const canvas = drawingCanvasRef.current;
+    if (!canvas) return;
+    const dataUrl = canvas.toDataURL();
+    const newStack = historyStack.slice(0, historyIndex + 1);
+    newStack.push(dataUrl);
+    setHistoryStack(newStack);
+    setHistoryIndex(newStack.length - 1);
   };
 
-  // Upload File Helper
-  const handleUploadFile = async (file) => {
-    if (!apiKey) {
-      toast.error(copy.toasts.enterApiKeyUpload);
-      return;
-    }
-    setUploading(true);
-    setUploadProgress(0);
-    try {
-      const uploadedUrl = await uploadFile(apiKey, file, (pct) =>
-        setUploadProgress(pct),
-      );
-      setCurrentImageUrl(uploadedUrl);
-      setDecomposedLayers([]);
-      setMarkedRegions([]);
-      setCarouselIndex(0);
-      setLassoPoints([]);
-      clearDrawingCanvas();
-      toast.success(copy.toasts.imageUploaded);
-    } catch (err) {
-      toast.error(copy.toasts.uploadFailed.replace('{error}', formatErrorMessage(err)));
-    } finally {
-      setUploading(false);
-    }
-  };
+  const {
+    images: uploadedImages,
+    recordMedia,
+    deleteMedia,
+  } = useUploadedMediaLibrary(apiKey);
 
-  // Shared entry point for both click-to-browse and drag-and-drop uploads
+  const handleUploadFile = useCallback(
+    async (file) => {
+      if (!apiKey) {
+        toast.error(copy.toasts.enterApiKeyUpload, { toasterId: "layers-studio" });
+        return;
+      }
+      setUploading(true);
+      setUploadProgress(0);
+      try {
+        const uploadedUrl = await uploadFile(apiKey, file, (pct) =>
+          setUploadProgress(pct),
+        );
+        setCurrentImageUrl(uploadedUrl);
+        recordMedia("images", uploadedUrl, file.name);
+        setDecomposedLayers([]);
+        setMarkedRegions([]);
+        setCarouselIndex(0);
+        setLassoPoints([]);
+        setWorkspaceView("library");
+        toast.success(copy.toasts.imageUploaded, { toasterId: "layers-studio" });
+      } catch (err) {
+        toast.error(copy.toasts.uploadFailed.replace("{error}", formatErrorMessage(err)), { toasterId: "layers-studio" });
+      } finally {
+        setUploading(false);
+      }
+    },
+    [apiKey, copy, recordMedia],
+  );
+
+  useEffect(() => {
+    if (droppedFiles && droppedFiles.length > 0) {
+      const file = droppedFiles.find((f) => f.type?.startsWith("image/")) || droppedFiles[0];
+      if (file?.type?.startsWith("image/")) {
+        handleUploadFile(file);
+        onFilesHandled?.();
+      }
+    }
+  }, [droppedFiles, onFilesHandled, handleUploadFile]);
+
   const handleFiles = (files) => {
     const fileList = Array.from(files || []);
     if (fileList.length === 0) return;
-
-    const MAX_IMAGE_SIZE = 20 * 1024 * 1024; // 20MB
+    const MAX_IMAGE_SIZE = 20 * 1024 * 1024;
     const file = fileList.find((f) => f.type.startsWith("image/")) || fileList[0];
     if (!file) return;
-
     if (!file.type.startsWith("image/")) {
-      toast.error(copy.toasts.uploadImageFileOnly);
+      toast.error(copy.toasts.uploadImageFileOnly, { toasterId: "layers-studio" });
       return;
     }
     if (file.size > MAX_IMAGE_SIZE) {
-      toast.error(copy.toasts.fileTooLarge.replace('{name}', file.name));
+      toast.error(copy.toasts.fileTooLarge.replace("{name}", file.name), { toasterId: "layers-studio" });
       return;
     }
-
     handleUploadFile(file);
   };
 
@@ -329,9 +614,7 @@ export default function LayersStudio({
     e.preventDefault();
     e.stopPropagation();
     dropzoneDragCounterRef.current += 1;
-    if (e.dataTransfer?.items && e.dataTransfer.items.length > 0) {
-      setIsDropzoneDragging(true);
-    }
+    if (e.dataTransfer?.items?.length) setIsDropzoneDragging(true);
   };
 
   const handleDropzoneDragLeave = (e) => {
@@ -354,23 +637,52 @@ export default function LayersStudio({
     e.stopPropagation();
     dropzoneDragCounterRef.current = 0;
     setIsDropzoneDragging(false);
-    const files = e.dataTransfer?.files;
-    if (files && files.length > 0) {
-      handleFiles(files);
-    }
+    if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
   };
 
-  // Helper to convert mouse/touch events to normalized coordinates (0 to 1000) & percentages
+  // Live CSS Color Grading Filter
+  const getColorGradingCSSFilter = () => {
+    let filterStr = "";
+    const { colorCorrect, exposure, softenDetails, bloom, halation } = colorGrading;
+    if (exposure.stops !== 0) {
+      const expBrightness = Math.max(0, Math.pow(2, exposure.stops) * 100);
+      filterStr += `brightness(${expBrightness}%) `;
+    }
+    if (colorCorrect.contrast !== 0) filterStr += `contrast(${100 + colorCorrect.contrast}%) `;
+    if (colorCorrect.saturation !== 0) filterStr += `saturate(${100 + colorCorrect.saturation}%) `;
+    if (colorCorrect.hue !== 0) filterStr += `hue-rotate(${colorCorrect.hue}deg) `;
+    if (colorCorrect.temp !== 0) {
+      if (colorCorrect.temp > 0) {
+        filterStr += `sepia(${colorCorrect.temp * 0.45}%) saturate(${100 + colorCorrect.temp * 0.3}%) `;
+      } else {
+        filterStr += `hue-rotate(${colorCorrect.temp * 0.5}deg) saturate(${100 + Math.abs(colorCorrect.temp) * 0.2}%) `;
+      }
+    }
+    if (colorCorrect.splitTone > 0) {
+      filterStr += `saturate(${100 + colorCorrect.splitTone * 40}%) contrast(${100 + colorCorrect.splitTone * 20}%) `;
+    }
+    if (softenDetails.radius > 0) filterStr += `blur(${softenDetails.radius * 0.25}px) `;
+    if (bloom.radius > 0 || bloom.bright !== 4.0) {
+      const bloomOpacity = (bloom.bright / 10) * (1 - bloom.fade) * 0.45;
+      if (bloomOpacity > 0) {
+        filterStr += `drop-shadow(0 0 ${bloom.radius || 8}px rgba(255,255,255,${bloomOpacity})) `;
+      }
+    }
+    if (halation.strength > 0) {
+      filterStr += `drop-shadow(0 0 ${halation.radius || 6}px rgba(255, 45, 30, ${halation.strength * 0.85})) `;
+    }
+    return filterStr.trim() || "none";
+  };
+
+  // Coordinates & drawing
   const getImageNormalizedCoords = (e) => {
     const wrapper = imageWrapperRef.current || imageRef.current;
     if (!wrapper) return { x: 0, y: 0, xPct: 0, yPct: 0 };
     const rect = wrapper.getBoundingClientRect();
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
     const xPx = Math.max(0, Math.min(rect.width, clientX - rect.left));
     const yPx = Math.max(0, Math.min(rect.height, clientY - rect.top));
-
     return {
       x: (xPx / rect.width) * 1000,
       y: (yPx / rect.height) * 1000,
@@ -379,76 +691,22 @@ export default function LayersStudio({
     };
   };
 
-  // --- LASSO, REGIONAL & REAL-TIME SHAPE SELECTION DRAG LOGIC ---
-  const handleImageMouseDown = (e) => {
-    const coords = getImageNormalizedCoords(e);
-
-    if (activeTool === "lasso") {
-      e.stopPropagation();
-      setIsDraggingLasso(true);
-      setLassoPoints([{ x: coords.x, y: coords.y }]);
-    } else if (activeTool === "regional-edit") {
-      e.stopPropagation();
-      setDragStartRegion(coords);
-      setIsSelectingRegion(true);
-      setRegionalBox({ x: coords.xPct, y: coords.yPct, width: 0, height: 0 });
-    } else if (activeTool === "shapes") {
-      e.stopPropagation();
-      setIsDrawingShape(true);
-      const canvasCoords = getCanvasCoords(e);
-      setShapeStart(canvasCoords);
-
-      const canvas = drawingCanvasRef.current;
-      if (canvas) {
-        const ctx = canvas.getContext("2d");
-        tempCanvasImageData.current = ctx.getImageData(
-          0,
-          0,
-          canvas.width,
-          canvas.height,
-        );
-      }
-    }
-  };
-
-  const handleImageMouseMove = (e) => {
-    const coords = getImageNormalizedCoords(e);
-
-    if (activeTool === "lasso" && isDraggingLasso) {
-      e.stopPropagation();
-      setLassoPoints((prev) => [...prev, { x: coords.x, y: coords.y }]);
-    } else if (
-      activeTool === "regional-edit" &&
-      isSelectingRegion &&
-      dragStartRegion
-    ) {
-      e.stopPropagation();
-      const minX = Math.min(dragStartRegion.xPct, coords.xPct);
-      const minY = Math.min(dragStartRegion.yPct, coords.yPct);
-      const width = Math.abs(coords.xPct - dragStartRegion.xPct);
-      const height = Math.abs(coords.yPct - dragStartRegion.yPct);
-
-      setRegionalBox({
-        x: minX,
-        y: minY,
-        width: Math.max(2, width),
-        height: Math.max(2, height),
-      });
-    } else if (activeTool === "shapes" && isDrawingShape) {
-      e.stopPropagation();
-      const endCoords = getCanvasCoords(e);
-      drawLiveShapePreview(shapeStart, endCoords);
-    }
+  const getCanvasCoords = (e) => {
+    const canvas = drawingCanvasRef.current;
+    if (!canvas) return { x: 0, y: 0 };
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
   };
 
   const drawLiveShapePreview = (start, end) => {
     const canvas = drawingCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-
-    if (tempCanvasImageData.current) {
-      ctx.putImageData(tempCanvasImageData.current, 0, 0);
-    }
+    if (tempCanvasImageData.current) ctx.putImageData(tempCanvasImageData.current, 0, 0);
 
     ctx.beginPath();
     ctx.strokeStyle = shapeColor;
@@ -479,17 +737,67 @@ export default function LayersStudio({
       ctx.closePath();
       ctx.fill();
     } else if (activeShape === "rect") {
-      const w = end.x - start.x;
-      const h = end.y - start.y;
-      ctx.strokeRect(start.x, start.y, w, h);
+      ctx.strokeRect(start.x, start.y, end.x - start.x, end.y - start.y);
     } else if (activeShape === "circle") {
       const rx = Math.abs(end.x - start.x) / 2;
       const ry = Math.abs(end.y - start.y) / 2;
-      const cx = Math.min(start.x, end.x) + rx;
-      const cy = Math.min(start.y, end.y) + ry;
       ctx.beginPath();
-      ctx.ellipse(cx, cy, rx, ry, 0, 0, 2 * Math.PI);
+      ctx.ellipse(
+        Math.min(start.x, end.x) + rx,
+        Math.min(start.y, end.y) + ry,
+        rx,
+        ry,
+        0,
+        0,
+        2 * Math.PI,
+      );
       ctx.stroke();
+    }
+  };
+
+  const handleImageMouseDown = (e) => {
+    const coords = getImageNormalizedCoords(e);
+    if (activeTool === "lasso") {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDraggingLasso(true);
+      setLassoPoints([{ x: coords.x, y: coords.y }]);
+    } else if (activeTool === "regional-edit") {
+      e.preventDefault();
+      e.stopPropagation();
+      setDragStartRegion(coords);
+      setIsSelectingRegion(true);
+      setRegionalBox({ x: coords.xPct, y: coords.yPct, width: 0, height: 0 });
+    } else if (activeTool === "shapes") {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDrawingShape(true);
+      setShapeStart(getCanvasCoords(e));
+      const canvas = drawingCanvasRef.current;
+      if (canvas) {
+        tempCanvasImageData.current = canvas
+          .getContext("2d")
+          .getImageData(0, 0, canvas.width, canvas.height);
+      }
+    }
+  };
+
+  const handleImageMouseMove = (e) => {
+    const coords = getImageNormalizedCoords(e);
+    if (activeTool === "lasso" && isDraggingLasso) {
+      e.stopPropagation();
+      setLassoPoints((prev) => [...prev, { x: coords.x, y: coords.y }]);
+    } else if (activeTool === "regional-edit" && isSelectingRegion && dragStartRegion) {
+      e.stopPropagation();
+      setRegionalBox({
+        x: Math.min(dragStartRegion.xPct, coords.xPct),
+        y: Math.min(dragStartRegion.yPct, coords.yPct),
+        width: Math.max(2, Math.abs(coords.xPct - dragStartRegion.xPct)),
+        height: Math.max(2, Math.abs(coords.yPct - dragStartRegion.yPct)),
+      });
+    } else if (activeTool === "shapes" && isDrawingShape) {
+      e.stopPropagation();
+      drawLiveShapePreview(shapeStart, getCanvasCoords(e));
     }
   };
 
@@ -500,17 +808,18 @@ export default function LayersStudio({
       if (lassoPoints.length > 5) {
         const xs = lassoPoints.map((p) => p.x);
         const ys = lassoPoints.map((p) => p.y);
-        const minX = Math.round(Math.min(...xs));
-        const minY = Math.round(Math.min(...ys));
-        const maxX = Math.round(Math.max(...xs));
-        const maxY = Math.round(Math.max(...ys));
         setMarkedRegions((prev) => [
           ...prev,
           {
             id: Date.now(),
             type: "lasso",
             label: `Layer ${prev.length + 1}`,
-            bbox: { xmin: minX, ymin: minY, xmax: maxX, ymax: maxY },
+            bbox: {
+              xmin: Math.round(Math.min(...xs)),
+              ymin: Math.round(Math.min(...ys)),
+              xmax: Math.round(Math.max(...xs)),
+              ymax: Math.round(Math.max(...ys)),
+            },
           },
         ]);
       }
@@ -519,17 +828,18 @@ export default function LayersStudio({
       if (e) e.stopPropagation();
       setIsSelectingRegion(false);
       if (regionalBox.width > 2 && regionalBox.height > 2) {
-        const xmin = Math.round(regionalBox.x * 10);
-        const ymin = Math.round(regionalBox.y * 10);
-        const xmax = Math.round((regionalBox.x + regionalBox.width) * 10);
-        const ymax = Math.round((regionalBox.y + regionalBox.height) * 10);
         setMarkedRegions((prev) => [
           ...prev,
           {
             id: Date.now(),
             type: "region",
             label: `Layer ${prev.length + 1}`,
-            bbox: { xmin, ymin, xmax, ymax },
+            bbox: {
+              xmin: Math.round(regionalBox.x * 10),
+              ymin: Math.round(regionalBox.y * 10),
+              xmax: Math.round((regionalBox.x + regionalBox.width) * 10),
+              ymax: Math.round((regionalBox.y + regionalBox.height) * 10),
+            },
           },
         ]);
       }
@@ -541,59 +851,32 @@ export default function LayersStudio({
       drawLiveShapePreview(shapeStart, endCoords);
       tempCanvasImageData.current = null;
       saveCanvasState();
-
       const canvas = drawingCanvasRef.current;
-      if (canvas && canvas.width && canvas.height) {
-        const xmin = Math.round(
-          (Math.min(shapeStart.x, endCoords.x) / canvas.width) * 1000,
-        );
-        const ymin = Math.round(
-          (Math.min(shapeStart.y, endCoords.y) / canvas.height) * 1000,
-        );
-        const xmax = Math.round(
-          (Math.max(shapeStart.x, endCoords.x) / canvas.width) * 1000,
-        );
-        const ymax = Math.round(
-          (Math.max(shapeStart.y, endCoords.y) / canvas.height) * 1000,
-        );
+      if (canvas?.width && canvas?.height) {
         setMarkedRegions((prev) => [
           ...prev,
           {
             id: Date.now(),
             type: activeShape,
             label: `Layer ${prev.length + 1}`,
-            bbox: { xmin, ymin, xmax, ymax },
+            bbox: {
+              xmin: Math.round((Math.min(shapeStart.x, endCoords.x) / canvas.width) * 1000),
+              ymin: Math.round((Math.min(shapeStart.y, endCoords.y) / canvas.height) * 1000),
+              xmax: Math.round((Math.max(shapeStart.x, endCoords.x) / canvas.width) * 1000),
+              ymax: Math.round((Math.max(shapeStart.y, endCoords.y) / canvas.height) * 1000),
+            },
           },
         ]);
       }
     }
   };
 
-  // --- DRAWING CANVAS LOGIC ---
-  const saveCanvasState = () => {
-    const canvas = drawingCanvasRef.current;
-    if (!canvas) return;
-    const dataUrl = canvas.toDataURL();
-    const newStack = historyStack.slice(0, historyIndex + 1);
-    newStack.push(dataUrl);
-    setHistoryStack(newStack);
-    setHistoryIndex(newStack.length - 1);
-  };
-
-  const clearDrawingCanvas = () => {
+  const handleUndo = () => {
     const canvas = drawingCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    setMarkedRegions([]);
-    saveCanvasState();
-  };
-
-  const handleUndo = () => {
     if (historyIndex > 0) {
       const prevIndex = historyIndex - 1;
-      const canvas = drawingCanvasRef.current;
-      const ctx = canvas.getContext("2d");
       const img = new Image();
       img.src = historyStack[prevIndex];
       img.onload = () => {
@@ -602,41 +885,22 @@ export default function LayersStudio({
         setHistoryIndex(prevIndex);
       };
     } else if (historyIndex === 0) {
-      const canvas = drawingCanvasRef.current;
-      const ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       setHistoryIndex(-1);
     }
   };
 
   const handleRedo = () => {
-    if (historyIndex < historyStack.length - 1) {
-      const nextIndex = historyIndex + 1;
-      const canvas = drawingCanvasRef.current;
-      const ctx = canvas.getContext("2d");
-      const img = new Image();
-      img.src = historyStack[nextIndex];
-      img.onload = () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0);
-        setHistoryIndex(nextIndex);
-      };
-    }
-  };
-
-  const getCanvasCoords = (e) => {
     const canvas = drawingCanvasRef.current;
-    if (!canvas) return { x: 0, y: 0 };
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
-    return {
-      x: (clientX - rect.left) * scaleX,
-      y: (clientY - rect.top) * scaleY,
+    if (!canvas || historyIndex >= historyStack.length - 1) return;
+    const nextIndex = historyIndex + 1;
+    const ctx = canvas.getContext("2d");
+    const img = new Image();
+    img.src = historyStack[nextIndex];
+    img.onload = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      setHistoryIndex(nextIndex);
     };
   };
 
@@ -649,13 +913,11 @@ export default function LayersStudio({
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     const { x, y } = getCanvasCoords(e);
-
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.lineWidth = brushSize;
-
     if (activeTool === "eraser") {
       ctx.globalCompositeOperation = "destination-out";
       ctx.strokeStyle = "rgba(0,0,0,1)";
@@ -666,15 +928,13 @@ export default function LayersStudio({
   };
 
   const drawStroke = (e) => {
-    if (!isDrawing || (activeTool !== "draw" && activeTool !== "eraser"))
-      return;
+    if (!isDrawing || (activeTool !== "draw" && activeTool !== "eraser")) return;
     e.preventDefault();
     e.stopPropagation();
     const canvas = drawingCanvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
     const { x, y } = getCanvasCoords(e);
-
+    const ctx = canvas.getContext("2d");
     ctx.lineTo(x, y);
     ctx.stroke();
   };
@@ -687,43 +947,79 @@ export default function LayersStudio({
     }
   };
 
-  // --- PAN / HAND TOOL LOGIC ---
   const startPan = (e) => {
     if (activeTool !== "hand") return;
+    e.preventDefault();
     setIsPanning(true);
     setPanStart({ x: e.clientX - panOffset.x, y: e.clientY - panOffset.y });
   };
-
   const doPan = (e) => {
     if (!isPanning || activeTool !== "hand") return;
-    setPanOffset({
-      x: e.clientX - panStart.x,
-      y: e.clientY - panStart.y,
-    });
+    setPanOffset({ x: e.clientX - panStart.x, y: e.clientY - panStart.y });
   };
-
-  const stopPan = () => {
-    setIsPanning(false);
-  };
+  const stopPan = () => setIsPanning(false);
 
   const resetView = () => {
     setZoomLevel(100);
     setPanOffset({ x: 0, y: 0 });
-    toast(copy.toasts.viewReset);
+    toast(copy.toasts.viewReset, { toasterId: "layers-studio" });
   };
 
-  // --- REGIONAL & LASSO EDIT AI SUBMIT WITH <bbox> BBOX TAGS ---
+  // ── History Recording Helper ─────────────────────────────────────────────
+  const recordLayerHistory = useCallback(
+    ({ url, urls = [], tool, prompt: entryPrompt }) => {
+      if (!url && urls.length === 0) return;
+      if (historyItems == null) {
+        const entry = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          url: url || urls[0],
+          urls: urls.length > 0 ? urls : [url],
+          tool,
+          prompt: entryPrompt || "",
+          timestamp: Date.now(),
+        };
+        setInternalHistory((prev) => [entry, ...prev].slice(0, 50));
+      }
+    },
+    [historyItems],
+  );
+
+  // ── AI Operations ────────────────────────────────────────────────────────
+  const buildSeedreamLayerPrompt = (rawPrompt) => {
+    if (
+      rawPrompt &&
+      (rawPrompt.includes("<bbox>") ||
+        rawPrompt.toLowerCase().includes("split the content"))
+    ) {
+      return rawPrompt;
+    }
+    if (markedRegions.length > 0) {
+      const numLayers = Math.max(markedRegions.length, layerCount);
+      const lines = [`Split the content in the image into ${numLayers} layers:`];
+      markedRegions.forEach((item, idx) => {
+        const { xmin, ymin, xmax, ymax } = item.bbox;
+        const tag = rawPrompt || `Element ${idx + 1}`;
+        lines.push(`Layer ${idx + 1}: ${tag} <bbox>${xmin} ${ymin} ${xmax} ${ymax}</bbox>`);
+      });
+      return lines.join("\n");
+    }
+    return (
+      rawPrompt ||
+      `Split the content in the image into ${layerCount} transparent layers by separating foreground subjects, texts, and background elements cleanly.`
+    );
+  };
+
   const handleRunRegionalEdit = async () => {
     if (!apiKey) {
-      toast.error(copy.toasts.enterApiKey);
+      toast.error(copy.toasts.enterApiKey, { toasterId: "layers-studio" });
       return;
     }
     if (!regionalPrompt) {
-      toast.error(copy.toasts.enterRegionPrompt);
+      toast.error(copy.toasts.enterRegionPrompt, { toasterId: "layers-studio" });
       return;
     }
-
     setIsProcessing(true);
+    setGenerateError(null);
     setProgress(20);
     onGenerationStart?.();
 
@@ -732,27 +1028,16 @@ export default function LayersStudio({
       if (activeTool === "lasso" && lassoPoints.length > 0) {
         const xs = lassoPoints.map((p) => p.x);
         const ys = lassoPoints.map((p) => p.y);
-        const minX = Math.round(Math.min(...xs));
-        const minY = Math.round(Math.min(...ys));
-        const maxX = Math.round(Math.max(...xs));
-        const maxY = Math.round(Math.max(...ys));
-        bboxTag = `<bbox>${minY} ${minX} ${maxY} ${maxX}</bbox>`;
+        bboxTag = `<bbox>${Math.round(Math.min(...ys))} ${Math.round(Math.min(...xs))} ${Math.round(Math.max(...ys))} ${Math.round(Math.max(...xs))}</bbox>`;
       } else if (activeTool === "regional-edit") {
-        const minX = Math.round(regionalBox.x * 10);
-        const minY = Math.round(regionalBox.y * 10);
-        const maxX = Math.round((regionalBox.x + regionalBox.width) * 10);
-        const maxY = Math.round((regionalBox.y + regionalBox.height) * 10);
-        bboxTag = `<bbox>${minY} ${minX} ${maxY} ${maxX}</bbox>`;
+        bboxTag = `<bbox>${Math.round(regionalBox.y * 10)} ${Math.round(regionalBox.x * 10)} ${Math.round((regionalBox.y + regionalBox.height) * 10)} ${Math.round((regionalBox.x + regionalBox.width) * 10)}</bbox>`;
       }
 
-      const formattedPrompt = bboxTag
-        ? `Modify ${bboxTag}: ${regionalPrompt}`
-        : regionalPrompt;
-
+      const formattedPrompt = bboxTag ? `Modify ${bboxTag}: ${regionalPrompt}` : regionalPrompt;
       const result = await decomposeLayers(apiKey, {
         image_url: currentImageUrl,
         prompt: formattedPrompt,
-        resolution: resolution,
+        resolution,
         output_format: outputFormat,
       });
 
@@ -762,7 +1047,7 @@ export default function LayersStudio({
         result.output?.images ||
         result.outputs ||
         (result.url ? [result.url] : []);
-      const layerUrls = Array.isArray(rawImages) ? rawImages : [rawImages];
+      const layerUrls = (Array.isArray(rawImages) ? rawImages : [rawImages]).filter(Boolean);
 
       if (layerUrls.length > 0) {
         setDecomposedLayers(layerUrls);
@@ -772,14 +1057,19 @@ export default function LayersStudio({
           initialVis[idx] = true;
         });
         setVisibleLayers(initialVis);
-        toast.success(
-          `Generated ${layerUrls.length} layer(s) with Seedream 5 Pro!`,
-        );
-        onGenerationComplete?.(result);
+        recordLayerHistory({
+          url: layerUrls[0],
+          urls: layerUrls,
+          tool: activeTool,
+          prompt: regionalPrompt,
+        });
+        toast.success(`Generated ${layerUrls.length} layer(s) with Seedream 5 Pro!`, { toasterId: "layers-studio" });
+        onGenerationComplete?.({ url: layerUrls[0], prompt: regionalPrompt, type: "layers" });
       }
     } catch (err) {
       const errorMsg = formatErrorMessage(err);
-      toast.error(copy.toasts.editFailed.replace('{error}', errorMsg));
+      setGenerateError(errorMsg);
+      toast.error(copy.toasts.editFailed.replace("{error}", errorMsg), { toasterId: "layers-studio" });
       onGenerationError?.(errorMsg);
     } finally {
       setIsProcessing(false);
@@ -787,64 +1077,46 @@ export default function LayersStudio({
     }
   };
 
-  // --- HELPER TO CONSTRUCT SEEDREAM 5.0 PRO LAYER DECOMPOSITION PROMPT WITH BBOX ---
-  const buildSeedreamLayerPrompt = (rawPrompt) => {
-    if (
-      rawPrompt &&
-      (rawPrompt.includes("<bbox>") ||
-        rawPrompt.toLowerCase().includes("split the content"))
-    ) {
-      return rawPrompt;
-    }
+  useEffect(() => {
+    if (validationError) setValidationError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiKey, currentImageUrl, regionalPrompt, activeSideTab]);
 
-    if (markedRegions.length > 0) {
-      const numLayers = Math.max(markedRegions.length, layerCount);
-      let promptLines = [
-        `Split the content in the image into ${numLayers} layers:`,
-      ];
-      markedRegions.forEach((item, idx) => {
-        const { xmin, ymin, xmax, ymax } = item.bbox;
-        const tag = rawPrompt || `Element ${idx + 1}`;
-        promptLines.push(
-          `Layer ${idx + 1}: ${tag} <bbox>${xmin} ${ymin} ${xmax} ${ymax}</bbox>`,
-        );
-      });
-      return promptLines.join("\n");
-    }
-
-    return (
-      rawPrompt ||
-      `Split the content in the image into ${layerCount} transparent layers by separating foreground subjects, texts, and background elements cleanly.`
-    );
+  const failValidation = (msg) => {
+    setValidationError(msg);
+    toast.error(msg, { id: "layers-validation", toasterId: "layers-studio" });
   };
 
-  // --- API CALL: SEEDREAM 5.0 PRO LAYER DECOMPOSITION ---
   const handleDecompose = async (overridePrompt) => {
     const rawPrompt = overridePrompt !== undefined ? overridePrompt : prompt;
     const finalSeedreamPrompt = buildSeedreamLayerPrompt(rawPrompt);
 
     if (!apiKey) {
-      toast.error(copy.toasts.apiKeyMissingSet);
+      failValidation(copy.toasts.apiKeyMissingSet);
       return;
     }
     if (!currentImageUrl) {
-      toast.error(copy.toasts.uploadOrSelectDecompose);
+      failValidation(copy.toasts.uploadOrSelectDecompose);
       return;
     }
 
+    setValidationError(null);
+
     setIsProcessing(true);
+    setGenerateError(null);
     setProgress(15);
     onGenerationStart?.();
 
+    let progressInterval;
     try {
-      const progressInterval = setInterval(() => {
+      progressInterval = setInterval(() => {
         setProgress((prev) => (prev < 90 ? prev + 5 : prev));
       }, 800);
 
       const result = await decomposeLayers(apiKey, {
         image_url: currentImageUrl,
         prompt: finalSeedreamPrompt,
-        resolution: resolution,
+        resolution,
         output_format: outputFormat,
       });
 
@@ -856,22 +1128,32 @@ export default function LayersStudio({
         result.output?.images ||
         result.outputs ||
         (result.url ? [result.url] : []);
-      const layerUrls = Array.isArray(rawImages) ? rawImages : [rawImages];
+      const layerUrls = (Array.isArray(rawImages) ? rawImages : [rawImages]).filter(Boolean);
 
       setDecomposedLayers(layerUrls);
       setCarouselIndex(0);
-
       const initialVis = {};
       layerUrls.forEach((_, idx) => {
         initialVis[idx] = true;
       });
       setVisibleLayers(initialVis);
 
-      toast.success(copy.toasts.decomposedInto.replace('{count}', layerUrls.length));
-      onGenerationComplete?.(result);
+      if (layerUrls.length > 0) {
+        recordLayerHistory({
+          url: layerUrls[0],
+          urls: layerUrls,
+          tool: "layer-decomposition",
+          prompt: rawPrompt || `Layer decomposition (${layerUrls.length} layers)`,
+        });
+      }
+
+      toast.success(copy.toasts.decomposedInto.replace("{count}", layerUrls.length), { toasterId: "layers-studio" });
+      onGenerationComplete?.({ url: layerUrls[0], prompt: finalSeedreamPrompt, type: "layers" });
     } catch (err) {
+      if (progressInterval) clearInterval(progressInterval);
       const errorMsg = formatErrorMessage(err);
-      toast.error(copy.toasts.decompositionFailed.replace('{error}', errorMsg));
+      setGenerateError(errorMsg);
+      toast.error(copy.toasts.decompositionFailed.replace("{error}", errorMsg), { toasterId: "layers-studio" });
       onGenerationError?.(errorMsg);
     } finally {
       setIsProcessing(false);
@@ -879,23 +1161,26 @@ export default function LayersStudio({
     }
   };
 
-  // --- API CALL: UPSCALE IMAGE (seedvr2-image-upscale, topaz-image-upscale, ai-image-upscaler) ---
   const handleRunUpscale = async () => {
     if (!apiKey) {
-      toast.error(copy.toasts.enterApiKey);
+      failValidation(copy.toasts.enterApiKey);
       return;
     }
     if (!currentImageUrl) {
-      toast.error(copy.toasts.uploadOrSelectUpscale);
+      failValidation(copy.toasts.uploadOrSelectUpscale);
       return;
     }
 
+    setValidationError(null);
+
     setIsProcessing(true);
+    setGenerateError(null);
     setProgress(15);
     onGenerationStart?.();
 
+    let progressInterval;
     try {
-      const progressInterval = setInterval(() => {
+      progressInterval = setInterval(() => {
         setProgress((prev) => (prev < 90 ? prev + 5 : prev));
       }, 700);
 
@@ -918,19 +1203,25 @@ export default function LayersStudio({
 
       if (outputUrl) {
         setCurrentImageUrl(outputUrl);
-        const selectedModelObj = UPSCALE_MODELS.find(
-          (m) => m.id === upscaleModel,
-        );
+        const selectedModelObj = UPSCALE_MODELS.find((m) => m.id === upscaleModel);
+        recordLayerHistory({
+          url: outputUrl,
+          tool: "upscale",
+          prompt: `${selectedModelObj?.name || upscaleModel} upscale`,
+        });
         toast.success(
-          copy.toasts.upscaleSuccess.replace('{model}', selectedModelObj?.name || "AI Upscaler"),
+          copy.toasts.upscaleSuccess.replace("{model}", selectedModelObj?.name || "AI Upscaler"),
+          { toasterId: "layers-studio" },
         );
-        onGenerationComplete?.(result);
+        onGenerationComplete?.({ url: outputUrl, model: upscaleModel, type: "layers" });
       } else {
-        toast.error(copy.toasts.upscaleNoOutput);
+        toast.error(copy.toasts.upscaleNoOutput, { toasterId: "layers-studio" });
       }
     } catch (err) {
+      if (progressInterval) clearInterval(progressInterval);
       const errorMsg = formatErrorMessage(err);
-      toast.error(copy.toasts.upscaleFailed.replace('{error}', errorMsg));
+      setGenerateError(errorMsg);
+      toast.error(copy.toasts.upscaleFailed.replace("{error}", errorMsg), { toasterId: "layers-studio" });
       onGenerationError?.(errorMsg);
     } finally {
       setIsProcessing(false);
@@ -938,30 +1229,30 @@ export default function LayersStudio({
     }
   };
 
-  // --- API CALL: REMOVE BACKGROUND (ai-background-remover) ---
   const handleRunRemoveBg = async () => {
     if (!apiKey) {
-      toast.error(copy.toasts.enterApiKey);
+      failValidation(copy.toasts.enterApiKey);
       return;
     }
     if (!currentImageUrl) {
-      toast.error(copy.toasts.uploadOrSelectRemoveBg);
+      failValidation(copy.toasts.uploadOrSelectRemoveBg);
       return;
     }
 
+    setValidationError(null);
+
     setIsProcessing(true);
+    setGenerateError(null);
     setProgress(15);
     onGenerationStart?.();
 
+    let progressInterval;
     try {
-      const progressInterval = setInterval(() => {
+      progressInterval = setInterval(() => {
         setProgress((prev) => (prev < 90 ? prev + 5 : prev));
       }, 700);
 
-      const result = await removeBackground(apiKey, {
-        image_url: currentImageUrl,
-      });
-
+      const result = await removeBackground(apiKey, { image_url: currentImageUrl });
       clearInterval(progressInterval);
       setProgress(100);
 
@@ -974,19 +1265,23 @@ export default function LayersStudio({
 
       if (outputUrl) {
         setCurrentImageUrl(outputUrl);
-        setDecomposedLayers((prev) => [
-          outputUrl,
-          ...prev.filter((u) => u !== outputUrl),
-        ]);
+        setDecomposedLayers((prev) => [outputUrl, ...prev.filter((u) => u !== outputUrl)]);
         setCarouselIndex(0);
-        toast.success(copy.toasts.removeBgSuccess);
-        onGenerationComplete?.(result);
+        recordLayerHistory({
+          url: outputUrl,
+          tool: "remove-bg",
+          prompt: copy.panels["remove-bg"],
+        });
+        toast.success(copy.toasts.removeBgSuccess, { toasterId: "layers-studio" });
+        onGenerationComplete?.({ url: outputUrl, model: "ai-background-remover", type: "layers" });
       } else {
-        toast.error(copy.toasts.removeBgNoOutput);
+        toast.error(copy.toasts.removeBgNoOutput, { toasterId: "layers-studio" });
       }
     } catch (err) {
+      if (progressInterval) clearInterval(progressInterval);
       const errorMsg = formatErrorMessage(err);
-      toast.error(copy.toasts.removeBgFailed.replace('{error}', errorMsg));
+      setGenerateError(errorMsg);
+      toast.error(copy.toasts.removeBgFailed.replace("{error}", errorMsg), { toasterId: "layers-studio" });
       onGenerationError?.(errorMsg);
     } finally {
       setIsProcessing(false);
@@ -994,30 +1289,30 @@ export default function LayersStudio({
     }
   };
 
-  // --- API CALL: EXPAND / OUTPAINT IMAGE (ai-image-extension) ---
   const handleRunExpand = async () => {
     if (!apiKey) {
-      toast.error(copy.toasts.enterApiKey);
+      failValidation(copy.toasts.enterApiKey);
       return;
     }
     if (!currentImageUrl) {
-      toast.error(copy.toasts.uploadOrSelectExpand);
+      failValidation(copy.toasts.uploadOrSelectExpand);
       return;
     }
 
+    setValidationError(null);
+
     setIsProcessing(true);
+    setGenerateError(null);
     setProgress(15);
     onGenerationStart?.();
 
+    let progressInterval;
     try {
-      const progressInterval = setInterval(() => {
+      progressInterval = setInterval(() => {
         setProgress((prev) => (prev < 90 ? prev + 5 : prev));
       }, 700);
 
-      const result = await expandImage(apiKey, {
-        image_url: currentImageUrl,
-      });
-
+      const result = await expandImage(apiKey, { image_url: currentImageUrl });
       clearInterval(progressInterval);
       setProgress(100);
 
@@ -1030,14 +1325,21 @@ export default function LayersStudio({
 
       if (outputUrl) {
         setCurrentImageUrl(outputUrl);
-        toast.success(copy.toasts.expandSuccess);
-        onGenerationComplete?.(result);
+        recordLayerHistory({
+          url: outputUrl,
+          tool: "expand-crop",
+          prompt: copy.panels["expand-crop"],
+        });
+        toast.success(copy.toasts.expandSuccess, { toasterId: "layers-studio" });
+        onGenerationComplete?.({ url: outputUrl, model: "ai-image-extension", type: "layers" });
       } else {
-        toast.error(copy.toasts.expandNoOutput);
+        toast.error(copy.toasts.expandNoOutput, { toasterId: "layers-studio" });
       }
     } catch (err) {
+      if (progressInterval) clearInterval(progressInterval);
       const errorMsg = formatErrorMessage(err);
-      toast.error(copy.toasts.expandFailed.replace('{error}', errorMsg));
+      setGenerateError(errorMsg);
+      toast.error(copy.toasts.expandFailed.replace("{error}", errorMsg), { toasterId: "layers-studio" });
       onGenerationError?.(errorMsg);
     } finally {
       setIsProcessing(false);
@@ -1045,30 +1347,73 @@ export default function LayersStudio({
     }
   };
 
-  // Reset Upscale parameters to default
+  const handleExecuteSideTool = async (toolId) => {
+    if (!apiKey) {
+      failValidation(copy.toasts.apiKeyMissing);
+      return;
+    }
+    if (!currentImageUrl) {
+      failValidation(copy.toasts.uploadImageFirst);
+      return;
+    }
+    setValidationError(null);
+    if (toolId === "remove-bg") return handleRunRemoveBg();
+    if (toolId === "expand-crop") return handleRunExpand();
+
+    setIsProcessing(true);
+    setGenerateError(null);
+    setProgress(20);
+    onGenerationStart?.();
+
+    try {
+      const toolPrompt =
+        toolId === "enhancer"
+          ? "Enhance image contrast, color balance, exposure, and sharpness."
+          : toolId === "edit-text"
+            ? textEditPrompt || prompt || "Edit and sharpen text overlay on the image cleanly."
+            : prompt || `Apply ${toolId} image transformation.`;
+
+      const result = await generateI2I(apiKey, {
+        model: "nano-banana-pro-edit",
+        prompt: toolPrompt,
+        image_url: currentImageUrl,
+      });
+
+      setProgress(100);
+      if (result?.url) {
+        setCurrentImageUrl(result.url);
+        recordLayerHistory({ url: result.url, tool: toolId, prompt: toolPrompt });
+        toast.success(copy.toasts.toolCompleted.replace("{tool}", toolId), { toasterId: "layers-studio" });
+        onGenerationComplete?.({ url: result.url, prompt: toolPrompt, type: "layers" });
+      }
+    } catch (err) {
+      const errorMsg = formatErrorMessage(err);
+      setGenerateError(errorMsg);
+      toast.error(copy.toasts.operationFailed.replace("{error}", errorMsg), { toasterId: "layers-studio" });
+      onGenerationError?.(errorMsg);
+    } finally {
+      setIsProcessing(false);
+      onGenerationEnd?.();
+    }
+  };
+
   const handleResetUpscale = () => {
     setUpscaleModel("topaz-image-upscale");
     setTopazFactor(1);
     setSeedvrResolution("4k");
-    toast(copy.toasts.upscaleSettingsReset);
+    toast(copy.toasts.upscaleSettingsReset, { toasterId: "layers-studio" });
   };
 
-  // Reset individual Color Grading category
   const resetCategory = (catKey) => {
-    setColorGrading((prev) => ({
-      ...prev,
-      [catKey]: { ...DEFAULT_COLOR_GRADING[catKey] },
-    }));
-    toast(copy.toasts.resetCategory.replace('{category}', catKey));
+    setColorGrading((prev) => ({ ...prev, [catKey]: { ...DEFAULT_COLOR_GRADING[catKey] } }));
+    toast(copy.toasts.resetCategory.replace("{category}", catKey), { toasterId: "layers-studio" });
   };
 
-  // Reset all Color Grading parameters
   const handleResetAllColorGrading = () => {
     setColorGrading(DEFAULT_COLOR_GRADING);
-    toast(copy.toasts.colorGradingReset);
+    toast(copy.toasts.colorGradingReset, { toasterId: "layers-studio" });
   };
 
-  // Download Color Graded Image (Includes live filters, vignette, halation, and film grain)
   const handleDownloadGradedImage = async () => {
     if (!currentImageUrl) return;
     try {
@@ -1079,18 +1424,14 @@ export default function LayersStudio({
         img.onload = resolve;
         img.onerror = reject;
       });
-
       const canvas = document.createElement("canvas");
       canvas.width = img.naturalWidth || 1024;
       canvas.height = img.naturalHeight || 1024;
       const ctx = canvas.getContext("2d");
-
-      // 1. Draw filtered base image
       ctx.filter = getColorGradingCSSFilter();
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       ctx.filter = "none";
 
-      // 2. Add Vignette if configured
       if (colorGrading.lensInstructions.vignette > 0) {
         const vRadius = Math.max(canvas.width, canvas.height) * 0.7;
         const grad = ctx.createRadialGradient(
@@ -1102,15 +1443,11 @@ export default function LayersStudio({
           vRadius,
         );
         grad.addColorStop(0, "rgba(0,0,0,0)");
-        grad.addColorStop(
-          1,
-          `rgba(0,0,0,${colorGrading.lensInstructions.vignette * 0.95})`,
-        );
+        grad.addColorStop(1, `rgba(0,0,0,${colorGrading.lensInstructions.vignette * 0.95})`);
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
-      // 3. Add Film Grain if configured
       if (colorGrading.filmGrain.strength > 0) {
         const grainCanvas = document.createElement("canvas");
         grainCanvas.width = 128;
@@ -1127,11 +1464,9 @@ export default function LayersStudio({
           data[i + 3] = 40;
         }
         gCtx.putImageData(gImgData, 0, 0);
-
         ctx.globalAlpha = colorGrading.filmGrain.strength * 0.5;
         ctx.globalCompositeOperation = "overlay";
-        const pat = ctx.createPattern(grainCanvas, "repeat");
-        ctx.fillStyle = pat;
+        ctx.fillStyle = ctx.createPattern(grainCanvas, "repeat");
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.globalAlpha = 1.0;
         ctx.globalCompositeOperation = "source-over";
@@ -1144,99 +1479,14 @@ export default function LayersStudio({
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      toast.success(copy.toasts.downloadedGraded);
+      toast.success(copy.toasts.downloadedGraded, { toasterId: "layers-studio" });
     } catch {
       handleDownloadSingle(currentImageUrl, "color_graded_image.png");
     }
   };
 
-  // Load Seedream Wild Beauty 5-Layer Decomposition Example via CDN
-  const handleLoadSampleLayers = () => {
-    setCurrentImageUrl(
-      "https://cdn.muapi.ai/assets/1786019968051_cKRYLHHu.png",
-    );
-    setDecomposedLayers(DEFAULT_SAMPLE_LAYERS);
-    setCarouselIndex(0);
-    const initialVis = {};
-    DEFAULT_SAMPLE_LAYERS.forEach((_, idx) => {
-      initialVis[idx] = true;
-    });
-    setVisibleLayers(initialVis);
-    clearDrawingCanvas();
-    setMarkedRegions([]);
-    toast.success(copy.toasts.loadedSample);
-  };
-
-  // Explicit Side Tool Execution Handler
-  const handleExecuteSideTool = async (toolId) => {
-    if (!apiKey) {
-      toast.error(copy.toasts.apiKeyMissing);
-      return;
-    }
-    if (!currentImageUrl) {
-      toast.error(copy.toasts.uploadImageFirst);
-      return;
-    }
-
-    if (toolId === "remove-bg") {
-      return handleRunRemoveBg();
-    }
-    if (toolId === "expand-crop") {
-      return handleRunExpand();
-    }
-
-    setIsProcessing(true);
-    setProgress(20);
-    onGenerationStart?.();
-
-    try {
-      let result;
-      if (toolId === "enhancer") {
-        result = await generateI2I(apiKey, {
-          model: "nano-banana-pro-edit",
-          prompt:
-            "Enhance image contrast, color balance, exposure, and sharpness.",
-          image_url: currentImageUrl,
-        });
-      } else if (toolId === "edit-text") {
-        const textPrompt =
-          textEditPrompt ||
-          prompt ||
-          "Edit and sharpen text overlay on the image cleanly.";
-        result = await generateI2I(apiKey, {
-          model: "nano-banana-pro-edit",
-          prompt: textPrompt,
-          image_url: currentImageUrl,
-        });
-      } else {
-        result = await generateI2I(apiKey, {
-          model: "nano-banana-pro-edit",
-          prompt: prompt || `Apply ${toolId} image transformation.`,
-          image_url: currentImageUrl,
-        });
-      }
-
-      setProgress(100);
-      if (result?.url) {
-        setCurrentImageUrl(result.url);
-        toast.success(copy.toasts.toolCompleted.replace('{tool}', toolId));
-        onGenerationComplete?.(result);
-      }
-    } catch (err) {
-      const errorMsg = formatErrorMessage(err);
-      toast.error(copy.toasts.operationFailed.replace('{error}', errorMsg));
-      onGenerationError?.(errorMsg);
-    } finally {
-      setIsProcessing(false);
-      onGenerationEnd?.();
-    }
-  };
-
   const toggleLayerVisibility = (idx) => {
-    setVisibleLayers((prev) => ({
-      ...prev,
-      [idx]: !prev[idx],
-    }));
+    setVisibleLayers((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
   const handleDownloadSingle = async (url, filename) => {
@@ -1258,52 +1508,141 @@ export default function LayersStudio({
 
   const handleDownloadAll = () => {
     if (decomposedLayers.length === 0) {
-      if (currentImageUrl) {
-        handleDownloadSingle(currentImageUrl, `image.${outputFormat}`);
-      }
+      if (currentImageUrl) handleDownloadSingle(currentImageUrl, `image.${outputFormat}`);
       return;
     }
     decomposedLayers.forEach((url, i) => {
-      setTimeout(() => {
-        handleDownloadSingle(url, `layer_${i + 1}.${outputFormat}`);
-      }, i * 300);
+      setTimeout(() => handleDownloadSingle(url, `layer_${i + 1}.${outputFormat}`), i * 300);
     });
-    toast.success(copy.toasts.downloadingAll);
+    toast.success(copy.toasts.downloadingAll, { toasterId: "layers-studio" });
   };
 
-  const sideMenuItems = [
-    { id: "layer-decomposition", label: copy.menuItems["layer-decomposition"], isNew: true },
-    { id: "upscale", label: copy.menuItems.upscale, isNew: true },
-    { id: "color-grading", label: copy.menuItems["color-grading"], isNew: true },
-    { id: "remove-bg", label: copy.menuItems["remove-bg"], isNew: true },
-    { id: "expand-crop", label: copy.menuItems["expand-crop"], isNew: true },
-    { id: "edit-text", label: copy.menuItems["edit-text"], isNew: false },
-    { id: "enhancer", label: copy.menuItems.enhancer, isNew: false },
-    { id: "relight", label: copy.menuItems.relight, isNew: false },
-    { id: "angles", label: copy.menuItems.angles, isNew: false },
-  ];
+  // History actions
+  const savedEntryKeys = useMemo(
+    () => new Set(savedLibrary.map((item) => String(item.id || item.url))),
+    [savedLibrary],
+  );
+
+  const toggleSavedItem = useCallback((entry) => {
+    const key = String(entry.id || entry.url);
+    setSavedLibrary((prev) => {
+      const exists = prev.some((item) => String(item.id || item.url) === key);
+      return exists
+        ? prev.filter((item) => String(item.id || item.url) !== key)
+        : [entry, ...prev].slice(0, 60);
+    });
+  }, []);
+
+  const handleDeleteHistory = (entryKey) => {
+    if (armedDeleteId !== entryKey) {
+      setArmedDeleteId(entryKey);
+      return;
+    }
+    setArmedDeleteId(null);
+    setInternalHistory((prev) =>
+      prev.filter((item, idx) => String(item.id || item.url || idx) !== entryKey),
+    );
+  };
+
+  const handleCopyPrompt = useCallback(async (text, index) => {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedPromptIndex(index);
+      window.setTimeout(() => setCopiedPromptIndex((c) => (c === index ? null : c)), 1600);
+    } catch {
+      toast.error("Could not copy the prompt.", { toasterId: "layers-studio" });
+    }
+  }, []);
+
+  const handleCopyImage = useCallback(async (url, index) => {
+    if (!url) return;
+    try {
+      if (
+        !window.isSecureContext ||
+        !navigator.clipboard?.write ||
+        typeof window.ClipboardItem === "undefined"
+      ) {
+        throw new Error("Image clipboard access requires HTTPS or localhost.");
+      }
+      await navigator.clipboard.write([
+        new window.ClipboardItem({ "image/png": fetchImageAsPngBlob(url) }),
+      ]);
+      setCopiedImageIndex(index);
+      window.setTimeout(() => setCopiedImageIndex((c) => (c === index ? null : c)), 1600);
+    } catch {
+      toast.error("Could not copy the image. Requires HTTPS or localhost.", { toasterId: "layers-studio" });
+    }
+  }, []);
+
+  const handleOpenEntryInCanvas = (entry) => {
+    const entryUrls = Array.isArray(entry.urls) && entry.urls.length > 0 ? entry.urls : [entry.url];
+    if (entryUrls.length > 1) {
+      setDecomposedLayers(entryUrls);
+      setCarouselIndex(0);
+      const initialVis = {};
+      entryUrls.forEach((_, idx) => {
+        initialVis[idx] = true;
+      });
+      setVisibleLayers(initialVis);
+    } else if (entry.url) {
+      setCurrentImageUrl(entry.url);
+      setDecomposedLayers([]);
+    }
+    setWorkspaceView("library");
+  };
+
+  const sideMenuItems = useMemo(
+    () => [
+      { id: "layer-decomposition", label: copy.menuItems["layer-decomposition"], isNew: true },
+      { id: "upscale", label: copy.menuItems.upscale, isNew: true },
+      { id: "color-grading", label: copy.menuItems["color-grading"], isNew: true },
+      { id: "remove-bg", label: copy.menuItems["remove-bg"], isNew: true },
+      { id: "expand-crop", label: copy.menuItems["expand-crop"], isNew: true },
+      { id: "edit-text", label: copy.menuItems["edit-text"], isNew: false },
+      { id: "enhancer", label: copy.menuItems.enhancer, isNew: false },
+      { id: "relight", label: copy.menuItems.relight, isNew: false },
+      { id: "angles", label: copy.menuItems.angles, isNew: false },
+    ],
+    [copy],
+  );
+
+  const visibleHistory = useMemo(() => {
+    const base = historyFilter === "saved" ? savedLibrary : history;
+    const q = historyQuery.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter((entry) =>
+      [entry.prompt, entry.tool, copy.menuItems[entry.tool]]
+        .some((v) => String(v || "").toLowerCase().includes(q)),
+    );
+  }, [history, savedLibrary, historyFilter, historyQuery, copy]);
 
   const getLassoPathString = () => {
     if (lassoPoints.length < 2) return "";
     return (
-      lassoPoints
-        .map(
-          (p, i) =>
-            `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`,
-        )
-        .join(" ") + " Z"
+      lassoPoints.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ") +
+      " Z"
     );
   };
 
+  const activeToolLabel =
+    sideMenuItems.find((item) => item.id === activeSideTab)?.label || copy.panels.tools;
+
   return (
-    <div className="relative w-full h-full bg-[#121318] text-white flex overflow-hidden font-sans select-none">
+    <div className="video-studio-workspace relative flex h-full min-h-0 w-full flex-col overflow-x-hidden overflow-y-auto custom-scrollbar bg-[#09090a] text-white xl:flex-row xl:overflow-hidden light:!bg-slate-50 light:!text-zinc-900">
       <Toaster
-        position="top-center"
+        toasterId="layers-studio"
+        position="top-right"
+        containerStyle={{ zIndex: 99999 }}
         toastOptions={{
+          duration: 5000,
           style: {
-            background: "#1c1e24",
-            color: "#fff",
-            border: "1px solid rgba(255,255,255,0.1)",
+            background: "#18181b",
+            color: "#ffffff",
+            border: "1px solid rgba(255,255,255,0.15)",
+            fontSize: "13px",
+            borderRadius: "12px",
+            boxShadow: "0 10px 30px rgba(0,0,0,0.6)",
           },
         }}
       />
@@ -1317,2786 +1656,1782 @@ export default function LayersStudio({
         className="hidden"
       />
 
-      {/* Left Thumbnail Pill Strip */}
-      <div className="absolute left-6 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-3">
-        <button
-          onClick={() => fileInputRef.current?.click()}
-          title={copy.tools.uploadOrChangeImage}
-          className="group relative w-12 h-14 rounded-2xl overflow-hidden bg-[#1a1c23] border border-white/10 flex items-center justify-center transition-all duration-200 hover:scale-105 shadow-[0_0_20px_rgba(0,0,0,0.5)] ring-2 ring-[#84cc16]/80"
-        >
-          {currentImageUrl ? (
-            <img
-              src={currentImageUrl}
-              alt="Input thumb"
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-          )}
-          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[10px] font-bold tracking-tighter text-white">
-            CHANGE
-          </div>
-        </button>
-
-        {markedRegions.length > 0 && (
-          <button
-            onClick={() => setMarkedRegions([])}
-            className="px-2 py-1 bg-red-500/20 hover:bg-red-500/40 text-red-300 text-[10px] font-black rounded-lg border border-red-500/40 shadow-sm"
-            title={copy.tools.clearMarkedRegions}
-          >
-            Clear ({markedRegions.length})
-          </button>
-        )}
-      </div>
-
-      {/* Main Canvas Area with Live Color Grading Filter & Realtime Vignette / Grain */}
-      <div
-        ref={canvasContainerRef}
-        onMouseDown={startPan}
-        onMouseMove={doPan}
-        onMouseUp={stopPan}
-        onMouseLeave={stopPan}
-        className={`flex-1 relative h-full flex flex-col items-center justify-center p-4 pb-28 overflow-hidden bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#1d2029] via-[#0f1015] to-[#08090c] ${
-          activeTool === "hand" ? "cursor-grab active:cursor-grabbing" : ""
-        }`}
+      {/* ─── LEFT SIDEBAR CONTROLS (matches Image, Effects & Cinema Studios) ─── */}
+      <aside
+        className={`${history.length > 0 ? "order-2 h-auto" : "order-2 h-auto"} relative flex min-h-0 max-h-none w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#101011] xl:order-1 xl:h-full xl:w-[clamp(350px,22vw,425px)] xl:border-b-0 xl:border-r light:!border-zinc-200 light:!bg-white`}
       >
-        <div className="absolute w-[700px] h-[700px] bg-[#84cc16]/5 rounded-full blur-[160px] pointer-events-none" />
-
-        {/* Central Display Viewport Container */}
-        <div
-          className="relative max-w-[90%] max-h-[78vh] flex items-center justify-center transition-transform duration-100 ease-out"
-          style={{
-            transform: `translate(${panOffset.x}px, ${panOffset.y}px) scale(${zoomLevel / 100})`,
-            filter: getColorGradingCSSFilter(),
-          }}
+        <nav
+          className="scrollbar-none flex h-12 min-w-0 shrink-0 items-stretch gap-3 overflow-x-auto border-b border-white/[0.08] px-3 sm:gap-4 sm:px-4 light:!border-zinc-200"
+          aria-label={copy.tabs.studioNavigation}
         >
-          {uploading ? (
-            <div className="flex flex-col items-center justify-center p-12 bg-[#1a1c23]/80 backdrop-blur-md rounded-3xl border border-white/10">
-              <div className="w-12 h-12 border-4 border-[#84cc16]/20 border-t-[#84cc16] rounded-full animate-spin mb-4" />
-              <p className="text-sm font-semibold text-white/80">
-                Uploading image... {uploadProgress}%
-              </p>
-            </div>
-          ) : currentImageUrl ? (
-            <div
-              ref={imageWrapperRef}
-              onMouseDown={handleImageMouseDown}
-              onMouseMove={handleImageMouseMove}
-              onMouseUp={handleImageMouseUp}
-              onTouchStart={handleImageMouseDown}
-              onTouchMove={handleImageMouseMove}
-              onTouchEnd={handleImageMouseUp}
-              className={`relative group rounded-2xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.8)] border border-white/10 ${
-                activeTool === "lasso" ||
-                activeTool === "regional-edit" ||
-                activeTool === "shapes"
-                  ? "cursor-crosshair"
-                  : ""
-              }`}
-              style={{
-                transform:
-                  colorGrading.lensInstructions.distortion !== 0
-                    ? `scale(${1 + Math.abs(colorGrading.lensInstructions.distortion) * 0.08})`
-                    : undefined,
-              }}
-            >
-              <img
-                ref={imageRef}
-                src={currentImageUrl}
-                alt="Main canvas"
-                onLoad={syncCanvasDimensions}
-                className={`max-h-[72vh] max-w-[70vw] object-contain transition-opacity duration-300 pointer-events-none ${
-                  decomposedLayers.length > 0
-                    ? "opacity-30 blur-[1px]"
-                    : "opacity-100"
-                }`}
-              />
+          <button
+            type="button"
+            aria-pressed="false"
+            onClick={() => onNavigateTab?.("image")}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+          >
+            {copy.tabs.aiModels}
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            onClick={() => onNavigateTab?.("styles")}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+          >
+            {copy.tabs.styles || (locale === "zh" ? "风格" : "Styles")}
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            onClick={() => onNavigateTab?.("image-effects")}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+          >
+            {copy.tabs.effects}
+          </button>
+          <button
+            type="button"
+            aria-pressed="true"
+            onClick={() => setWorkspaceView("library")}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-[#edff52] transition-colors light:!text-[#718400]"
+          >
+            {copy.tabs.layers}
+            <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#edff52] light:!bg-[#718400]" />
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            onClick={() => onNavigateTab?.("cinema")}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+          >
+            {copy.tabs.cinema}
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            onClick={() => onNavigateTab?.("ai-influencer")}
+            className="relative shrink-0 whitespace-nowrap text-xs font-medium text-white/55 transition-colors hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+          >
+            {copy.tabs.aiInfluencer || "AI Influencer"}
+          </button>
+        </nav>
 
-              {/* Realtime Vignette Layer Overlay */}
-              {colorGrading.lensInstructions.vignette > 0 && (
-                <div
-                  className="absolute inset-0 pointer-events-none rounded-2xl z-20 transition-opacity duration-150"
-                  style={{
-                    background: `radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,${colorGrading.lensInstructions.vignette * 0.95}) 100%)`,
-                  }}
-                />
-              )}
-
-              {/* Realtime Film Grain SVG Noise Layer Overlay */}
-              {colorGrading.filmGrain.strength > 0 && (
-                <div
-                  className="absolute inset-0 pointer-events-none rounded-2xl z-20 mix-blend-overlay transition-opacity duration-150"
-                  style={{
-                    opacity: colorGrading.filmGrain.strength,
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='${
-                      colorGrading.filmGrain.size === "35mm"
-                        ? "0.85"
-                        : colorGrading.filmGrain.size === "16mm"
-                          ? "0.65"
-                          : "0.45"
-                    }' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='${
-                      0.35 + colorGrading.filmGrain.bias * 0.45
-                    }'/%3E%3C/svg%3E")`,
-                  }}
-                />
-              )}
-
-              {/* 1. FREEHAND LASSO EDIT OVERLAY */}
-              {activeTool === "lasso" && lassoPoints.length > 1 && (
-                <svg
-                  viewBox="0 0 1000 1000"
-                  preserveAspectRatio="none"
-                  className="absolute inset-0 w-full h-full pointer-events-none z-30"
-                >
-                  <path
-                    d={getLassoPathString()}
-                    fill="rgba(56, 189, 248, 0.18)"
-                    stroke="#38bdf8"
-                    strokeWidth="4"
-                    strokeDasharray="8 8"
-                    className="drop-shadow-[0_0_15px_rgba(56,189,248,0.8)]"
+        <div className="min-h-0 min-w-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto custom-scrollbar p-4">
+          {/* Active Tool Visual Preview + Selector Card (matches Image / Video / Cinema Studios) */}
+          <section ref={toolMenuRef} className="space-y-2" aria-label={copy.panels.tools}>
+            <FieldLabel
+              label={copy.panels.tools}
+              description={copy.toolDescriptions.activeTool}
+            />
+            <div className="relative space-y-2 rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-2 light:!border-zinc-200 light:!bg-zinc-50">
+              <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={isToolMenuOpen}
+                onClick={() => setIsToolMenuOpen((prev) => !prev)}
+                className="group/tool relative flex h-[136px] w-full items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-gradient-to-br from-[#17181d] via-[#101014] to-[#08080a] text-left transition-colors hover:border-[#edff52]/45 light:!border-zinc-200 light:!from-zinc-100 light:!via-zinc-50 light:!to-white light:hover:!border-[#718400]/45"
+              >
+                {currentImageUrl ? (
+                  <img
+                    src={currentImageUrl}
+                    alt={activeToolLabel}
+                    className="h-full w-full object-cover opacity-80 transition-transform duration-300 group-hover/tool:scale-105"
                   />
-                </svg>
-              )}
-
-              {/* 2. RECTANGULAR REGIONAL EDIT BOX OVERLAY */}
-              {activeTool === "regional-edit" &&
-                regionalBox.width > 0 &&
-                regionalBox.height > 0 && (
-                  <div
-                    className="absolute border-2 border-dashed border-[#38bdf8] bg-[#38bdf8]/10 rounded-lg pointer-events-auto shadow-[0_0_25px_rgba(56,189,248,0.5)] z-30"
-                    style={{
-                      left: `${regionalBox.x}%`,
-                      top: `${regionalBox.y}%`,
-                      width: `${regionalBox.width}%`,
-                      height: `${regionalBox.height}%`,
-                    }}
-                  >
-                    <div className="absolute -top-1.5 -left-1.5 w-3 h-3 bg-[#38bdf8] border border-white rounded-full" />
-                    <div className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-[#38bdf8] border border-white rounded-full" />
-                    <div className="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-[#38bdf8] border border-white rounded-full" />
-                    <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-[#38bdf8] border border-white rounded-full" />
-                  </div>
+                ) : (
+                  <FiLayers size={28} className="text-[#edff52] light:!text-[#718400]" />
                 )}
-
-              {/* FLOATING REGIONAL / LASSO PROMPT BAR */}
-              {((activeTool === "lasso" &&
-                lassoPoints.length > 2 &&
-                !isDraggingLasso) ||
-                (activeTool === "regional-edit" &&
-                  regionalBox.width > 2 &&
-                  !isSelectingRegion)) && (
-                <div
-                  onMouseDown={(e) => e.stopPropagation()}
-                  className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[280px] sm:w-[340px] bg-[#161822]/95 backdrop-blur-2xl border border-white/20 rounded-full px-3.5 py-2 flex items-center gap-2 shadow-[0_20px_40px_rgba(0,0,0,0.9)] z-50 animate-fade-in"
-                >
-                  <span className="text-white/40 font-semibold text-sm ml-1">
-                    +
-                  </span>
-                  <input
-                    type="text"
-                    value={regionalPrompt}
-                    onChange={(e) => setRegionalPrompt(e.target.value)}
-                    onKeyDown={(e) =>
-                      e.key === "Enter" && handleRunRegionalEdit()
-                    }
-                    placeholder={copy.tools.regionalPromptPlaceholder}
-                    className="flex-1 bg-transparent text-xs text-white placeholder-white/40 focus:outline-none min-w-0 font-medium"
+                <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent light:!from-zinc-100/95 light:!via-zinc-50/45 light:!to-transparent" />
+                <span className="absolute left-3 top-3 rounded border border-white/15 bg-zinc-950/75 px-2 py-1 text-[10px] font-medium text-white backdrop-blur-sm light:!border-zinc-200 light:!bg-white/90 light:!text-zinc-800 light:shadow-sm">
+                  {copy.tabs.layers}
+                </span>
+                <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-zinc-950/75 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm light:!border-zinc-200 light:!bg-white/90 light:!text-zinc-900 light:shadow-sm">
+                  <FiSliders size={11} aria-hidden="true" />
+                  <span>{activeToolLabel}</span>
+                  <FiChevronDown
+                    size={11}
+                    className={`transition-transform ${isToolMenuOpen ? "rotate-180" : ""}`}
+                    aria-hidden="true"
                   />
-                  <button
-                    onClick={handleRunRegionalEdit}
-                    disabled={isProcessing}
-                    className="w-7 h-7 rounded-full bg-[#84cc16] hover:bg-[#a3e635] text-black flex items-center justify-center shadow-[0_0_12px_rgba(132,204,22,0.6)] transition-all hover:scale-105 active:scale-95 flex-shrink-0"
-                    title={copy.tools.runSelectionEdit}
-                  >
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                    </svg>
-                  </button>
-                </div>
-              )}
+                </span>
+                <span className="absolute inset-x-3 bottom-2.5 truncate text-left text-xs font-medium text-white light:!text-zinc-900">
+                  {activeSideTab === "layer-decomposition"
+                    ? `${activeToolLabel} · ${resolution} · ${layerCount} layers`
+                    : activeToolLabel}
+                </span>
+              </button>
 
-              {/* Interactive HTML5 Drawing & Shapes Overlay Canvas */}
-              <canvas
-                ref={drawingCanvasRef}
-                onMouseDown={startDrawing}
-                onMouseMove={drawStroke}
-                onMouseUp={stopDrawing}
-                onMouseLeave={stopDrawing}
-                onTouchStart={startDrawing}
-                onTouchMove={drawStroke}
-                onTouchEnd={stopDrawing}
-                className={`absolute inset-0 w-full h-full touch-none ${
-                  activeTool === "draw" ||
-                  activeTool === "eraser" ||
-                  activeTool === "shapes"
-                    ? "cursor-crosshair z-30 pointer-events-auto"
-                    : "pointer-events-none z-10"
-                }`}
-              />
-
-              {/* Decomposed Layer Overlay Stack on Canvas */}
-              {decomposedLayers.length > 0 && (
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  {decomposedLayers.map((layerUrl, idx) => {
-                    const isVisible = isSoloMode
-                      ? carouselIndex === idx
-                      : visibleLayers[idx];
-                    if (!isVisible) return null;
-                    const isSelected = carouselIndex === idx;
-                    return (
-                      <img
-                        key={idx}
-                        src={layerUrl}
-                        alt={`Layer ${idx + 1}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setCarouselIndex(idx);
-                        }}
-                        className={`absolute inset-0 w-full h-full object-contain transition-all duration-200 cursor-pointer pointer-events-auto ${
-                          isSelected
-                            ? "ring-2 ring-[#84cc16] drop-shadow-[0_0_20px_rgba(132,204,22,0.6)]"
-                            : "hover:opacity-90"
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Loading Overlay */}
-              {isProcessing && (
-                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center p-6 z-40">
-                  <div className="relative w-16 h-16 mb-4">
-                    <div className="absolute inset-0 border-4 border-[#84cc16]/20 rounded-full" />
-                    <div className="absolute inset-0 border-4 border-[#84cc16] border-t-transparent rounded-full animate-spin" />
-                  </div>
-                  <p className="text-sm font-bold tracking-wide text-white">
-                    Processing Image...
-                  </p>
-                  <p className="text-xs text-white/50 mt-1">
-                    Open Generative AI Studio
-                  </p>
-
-                  <div className="w-48 bg-white/10 h-1.5 rounded-full overflow-hidden mt-4">
-                    <div
-                      className="bg-gradient-to-r from-[#84cc16] to-[#a3e635] h-full transition-all duration-300"
-                      style={{ width: `${progress}%` }}
-                    />
+              {isToolMenuOpen && (
+                <div className="audio-dropdown-panel absolute left-2 right-2 top-[148px] z-50 rounded-lg border border-white/10 bg-[#141417] p-1.5 shadow-2xl light:!border-zinc-200 light:!bg-white">
+                  <div className="flex max-h-72 flex-col gap-0.5 overflow-y-auto custom-scrollbar">
+                    {sideMenuItems.map((item) => {
+                      const selected = item.id === activeSideTab;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveSideTab(item.id);
+                            setIsToolMenuOpen(false);
+                          }}
+                          className={`flex min-h-8 w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition ${
+                            selected
+                              ? "bg-[#edff52]/10 text-[#edff52] light:!bg-[#718400]/[0.08] light:!text-[#718400]"
+                              : "text-white/75 hover:bg-white/[0.06] hover:text-white light:!text-zinc-700 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"
+                          }`}
+                        >
+                          <span className="truncate">{item.label}</span>
+                          <span className="flex items-center gap-1.5">
+                            {item.isNew && (
+                              <span className="rounded bg-[#edff52] px-1.5 py-0.5 text-[9px] font-bold uppercase text-black">
+                                {copy.menuItems.new}
+                              </span>
+                            )}
+                            {selected && <FiCheck size={12} aria-hidden="true" />}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
             </div>
-          ) : (
+          </section>
+
+          {/* Canvas Input Dropzone (matches ReferenceFrameDropzone) */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <FieldLabel label={copy.tools.uploadOrChangeImage} />
+              {markedRegions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setMarkedRegions([])}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-red-400 hover:text-red-300 light:!text-red-600"
+                >
+                  <FiTrash2 size={11} aria-hidden="true" />
+                  <span>Clear ({markedRegions.length})</span>
+                </button>
+              )}
+            </div>
             <div
+              role="button"
+              tabIndex={0}
               onClick={() => fileInputRef.current?.click()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
               onDragEnter={handleDropzoneDragEnter}
               onDragLeave={handleDropzoneDragLeave}
               onDragOver={handleDropzoneDragOver}
               onDrop={handleDropzoneDrop}
-              className={`flex flex-col items-center justify-center p-16 border-2 border-dashed rounded-3xl cursor-pointer transition-all duration-200 ${
+              className={`group flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors ${
                 isDropzoneDragging
-                  ? "border-[#84cc16] bg-[#84cc16]/10 scale-[1.02]"
-                  : "border-white/20 hover:border-[#84cc16]/60 bg-[#16181f]/50 hover:bg-[#16181f]/80"
+                  ? "border-[#edff52] bg-[#edff52]/10"
+                  : currentImageUrl
+                    ? "border-[#edff52]/40 bg-[#edff52]/[0.06] light:!border-[#718400]/40 light:!bg-[#718400]/[0.06]"
+                    : "border-dashed border-white/15 bg-white/[0.02] hover:border-[#edff52]/45 light:!border-zinc-300 light:!bg-zinc-50"
               }`}
             >
-              <div className="w-16 h-16 rounded-2xl bg-[#84cc16]/10 text-[#84cc16] flex items-center justify-center mb-4">
-                <svg
-                  width="32"
-                  height="32"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="17 8 12 3 7 8" />
-                  <line x1="12" y1="3" x2="12" y2="15" />
-                </svg>
-              </div>
-              <p className="text-base font-bold text-white mb-1">
-                Click or Drop Image Here
-              </p>
-              <p className="text-xs text-white/50">
-                Supports PNG, JPEG, WEBP up to 20MB
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Floating Canvas Controls & Prompt Composer */}
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2.5 w-full max-w-xl px-4">
-          {/* SHAPES (R) POPOVER TOOLBAR */}
-          {activeTool === "shapes" && (
-            <div className="flex items-center gap-3 px-4 py-2 bg-[#1b1e26]/95 backdrop-blur-xl border border-[#84cc16]/40 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.6)] animate-fade-in">
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => setActiveShape("line")}
-                  className={`p-1.5 rounded-lg border transition-all ${
-                    activeShape === "line"
-                      ? "bg-[#84cc16] text-black border-[#84cc16]"
-                      : "text-white/70 hover:text-white border-transparent"
-                  }`}
-                  title={copy.tools.line}
-                >
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <line x1="5" y1="19" x2="19" y2="5" />
-                  </svg>
-                </button>
-
-                <button
-                  onClick={() => setActiveShape("arrow")}
-                  className={`p-1.5 rounded-lg border transition-all ${
-                    activeShape === "arrow"
-                      ? "bg-[#84cc16] text-black border-[#84cc16]"
-                      : "text-white/70 hover:text-white border-transparent"
-                  }`}
-                  title={copy.tools.arrow}
-                >
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <line x1="5" y1="19" x2="19" y2="5" />
-                    <polyline points="12 5 19 5 19 12" />
-                  </svg>
-                </button>
-
-                <button
-                  onClick={() => setActiveShape("rect")}
-                  className={`p-1.5 rounded-lg border transition-all ${
-                    activeShape === "rect"
-                      ? "bg-[#84cc16] text-black border-[#84cc16]"
-                      : "text-white/70 hover:text-white border-transparent"
-                  }`}
-                  title={copy.tools.rectangle}
-                >
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                  </svg>
-                </button>
-
-                <button
-                  onClick={() => setActiveShape("circle")}
-                  className={`p-1.5 rounded-lg border transition-all ${
-                    activeShape === "circle"
-                      ? "bg-[#84cc16] text-black border-[#84cc16]"
-                      : "text-white/70 hover:text-white border-transparent"
-                  }`}
-                  title={copy.tools.circle}
-                >
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <circle cx="12" cy="12" r="9" />
-                  </svg>
-                </button>
-              </div>
-
-              <div className="w-[1px] h-4 bg-white/10" />
-
-              <div className="flex items-center gap-1.5">
-                {PRESET_COLORS.map((c) => (
-                  <button
-                    key={c}
-                    onClick={() => setShapeColor(c)}
-                    className={`w-4 h-4 rounded-full border border-white/20 transition-all ${
-                      shapeColor === c
-                        ? "scale-125 ring-2 ring-white shadow-md"
-                        : "hover:scale-110"
-                    }`}
-                    style={{ backgroundColor: c }}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Active Drawing Tool Popover Options Bar */}
-          {(activeTool === "draw" || activeTool === "eraser") && (
-            <div className="flex items-center gap-3 px-4 py-2 bg-[#1b1e26]/95 backdrop-blur-xl border border-[#84cc16]/40 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.6)] animate-fade-in">
-              <span className="text-xs font-extrabold uppercase text-[#a3e635] tracking-wider">
-                {activeTool === "draw" ? "Marker Pen" : "Eraser"}
-              </span>
-
-              {activeTool === "draw" && (
-                <div className="flex items-center gap-1.5">
-                  {PRESET_COLORS.map((c) => (
-                    <button
-                      key={c}
-                      onClick={() => setBrushColor(c)}
-                      className={`w-5 h-5 rounded-full border border-white/20 transition-all ${
-                        brushColor === c
-                          ? "scale-125 ring-2 ring-white shadow-md"
-                          : "hover:scale-110"
-                      }`}
-                      style={{ backgroundColor: c }}
-                    />
-                  ))}
-                  <input
-                    type="color"
-                    value={brushColor}
-                    onChange={(e) => setBrushColor(e.target.value)}
-                    className="w-5 h-5 rounded-full border-0 cursor-pointer bg-transparent"
-                    title={copy.tools.customColor}
-                  />
-                </div>
-              )}
-
-              <div className="flex items-center gap-2 border-l border-white/10 pl-3">
-                <span className="text-[11px] text-white/60 font-semibold">
-                  Size:
-                </span>
-                <input
-                  type="range"
-                  min="2"
-                  max="40"
-                  value={brushSize}
-                  onChange={(e) => setBrushSize(Number(e.target.value))}
-                  className="w-20 accent-[#84cc16] cursor-pointer"
-                />
-                <span className="text-xs font-bold text-white min-w-[20px]">
-                  {brushSize}px
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1 border-l border-white/10 pl-3">
-                <button
-                  onClick={handleUndo}
-                  disabled={historyIndex < 0}
-                  className="p-1.5 text-white/70 hover:text-white disabled:opacity-30 rounded-lg hover:bg-white/5"
-                  title={copy.tools.undoStroke}
-                >
-                  ↶
-                </button>
-                <button
-                  onClick={handleRedo}
-                  disabled={historyIndex >= historyStack.length - 1}
-                  className="p-1.5 text-white/70 hover:text-white disabled:opacity-30 rounded-lg hover:bg-white/5"
-                  title={copy.tools.redoStroke}
-                >
-                  ↷
-                </button>
-                <button
-                  onClick={clearDrawingCanvas}
-                  className="p-1.5 text-rose-400 hover:text-rose-300 rounded-lg hover:bg-white/5 text-xs font-bold"
-                  title={copy.tools.clearDrawings}
-                >
-                  Clear
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Bottom Floating Micro Toolbar */}
-          <div className="flex items-center gap-1.5 px-3.5 py-2 bg-[#1b1e26]/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-[0_12px_35px_rgba(0,0,0,0.6)]">
-            <button
-              onClick={() => setActiveTool("pointer")}
-              className={`p-2 rounded-xl transition-all ${
-                activeTool === "pointer"
-                  ? "bg-[#84cc16] text-black shadow-[0_0_12px_rgba(132,204,22,0.4)]"
-                  : "text-white/60 hover:text-white hover:bg-white/5"
-              }`}
-              title={copy.tools.selectPointerTool}
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <polygon points="3 3 10.07 19.97 12.58 12.58 19.97 10.07 3 3" />
-              </svg>
-            </button>
-
-            <button
-              onClick={() => setActiveTool("hand")}
-              className={`p-2 rounded-xl transition-all ${
-                activeTool === "hand"
-                  ? "bg-[#84cc16] text-black shadow-[0_0_12px_rgba(132,204,22,0.4)]"
-                  : "text-white/60 hover:text-white hover:bg-white/5"
-              }`}
-              title={copy.tools.panTool}
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M18 11V6a2 2 0 0 0-4 0v5" />
-                <path d="M14 10V4a2 2 0 0 0-4 0v6" />
-                <path d="M10 10.5V6a2 2 0 0 0-4 0v9" />
-                <path d="M18 11a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.8-5.6-2.4l-3-4.2a2 2 0 0 1 3.2-2.4l1.4 1.6" />
-              </svg>
-            </button>
-
-            <button
-              onClick={() =>
-                setActiveTool(activeTool === "lasso" ? "pointer" : "lasso")
-              }
-              className={`group relative p-2 rounded-xl transition-all ${
-                activeTool === "lasso"
-                  ? "bg-[#84cc16] text-black shadow-[0_0_12px_rgba(132,204,22,0.4)]"
-                  : "text-white/60 hover:text-white hover:bg-white/5"
-              }`}
-              title={copy.tools.lassoEdit}
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  d="M4 16c-1.1 0-2-.9-2-2V8c0-1.1.9-2 2-2h16c1.1 0 2 .9 2 2v6c0 1.1-.9 2-2 2"
-                  strokeDasharray="3 3"
-                />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black text-white text-[11px] font-bold rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-md">
-                Lasso edit
-              </div>
-            </button>
-
-            <button
-              onClick={() =>
-                setActiveTool(
-                  activeTool === "regional-edit" ? "pointer" : "regional-edit",
-                )
-              }
-              className={`group relative p-2 rounded-xl transition-all ${
-                activeTool === "regional-edit"
-                  ? "bg-[#84cc16] text-black shadow-[0_0_12px_rgba(132,204,22,0.4)]"
-                  : "text-white/60 hover:text-white hover:bg-white/5"
-              }`}
-              title={copy.tools.regionalEdit}
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <rect
-                  x="4"
-                  y="4"
-                  width="16"
-                  height="16"
-                  rx="2"
-                  strokeDasharray="3 3"
-                />
-                <path d="M9 12h6M12 9v6" />
-              </svg>
-              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black text-white text-[11px] font-bold rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-md">
-                Regional edit
-              </div>
-            </button>
-
-            <button
-              onClick={() =>
-                setActiveTool(activeTool === "draw" ? "pointer" : "draw")
-              }
-              className={`p-2 rounded-xl transition-all ${
-                activeTool === "draw"
-                  ? "bg-[#84cc16] text-black shadow-[0_0_12px_rgba(132,204,22,0.4)]"
-                  : "text-white/60 hover:text-white hover:bg-white/5"
-              }`}
-              title={copy.tools.highlightMarkerPen}
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M12 19l7-7 3 3-7 7-3-3z" />
-                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
-              </svg>
-            </button>
-
-            <button
-              onClick={() =>
-                setActiveTool(activeTool === "eraser" ? "pointer" : "eraser")
-              }
-              className={`p-2 rounded-xl transition-all ${
-                activeTool === "eraser"
-                  ? "bg-[#84cc16] text-black shadow-[0_0_12px_rgba(132,204,22,0.4)]"
-                  : "text-white/60 hover:text-white hover:bg-white/5"
-              }`}
-              title={copy.tools.eraserTool}
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M20 20H7L3 16C2 15 2 13 3 12L13 2C14 1 16 1 17 2L21 6C22 7 22 9 21 10L12 19" />
-              </svg>
-            </button>
-
-            <button
-              onClick={() =>
-                setActiveTool(activeTool === "shapes" ? "pointer" : "shapes")
-              }
-              className={`group relative p-2 rounded-xl transition-all ${
-                activeTool === "shapes"
-                  ? "bg-[#84cc16] text-black shadow-[0_0_12px_rgba(132,204,22,0.4)]"
-                  : "text-white/60 hover:text-white hover:bg-white/5"
-              }`}
-              title={copy.tools.shapes}
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <rect x="3" y="3" width="10" height="10" rx="1" />
-                <circle cx="16" cy="16" r="5" />
-              </svg>
-              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black text-white text-[11px] font-bold rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-md">
-                Shapes (R)
-              </div>
-            </button>
-
-            <div className="w-[1px] h-4 bg-white/10 mx-1" />
-
-            <button
-              onClick={() => setZoomLevel((z) => Math.max(50, z - 10))}
-              className="px-1.5 py-1 text-white/60 hover:text-white text-xs font-bold"
-            >
-              –
-            </button>
-            <button
-              onClick={resetView}
-              className="text-xs font-semibold text-white/80 min-w-[36px] text-center hover:text-white"
-              title={copy.tools.resetZoomPan}
-            >
-              {zoomLevel}%
-            </button>
-            <button
-              onClick={() => setZoomLevel((z) => Math.min(200, z + 10))}
-              className="px-1.5 py-1 text-white/60 hover:text-white text-xs font-bold"
-            >
-              +
-            </button>
-          </div>
-
-          {/* Bottom Floating Main Prompt Bar */}
-          <div className="w-full relative flex items-center bg-[#15171e]/95 backdrop-blur-xl border border-white/10 rounded-full px-4 py-2 shadow-[0_15px_40px_rgba(0,0,0,0.6)]">
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white transition-all mr-2 flex-shrink-0"
-              title={copy.tools.addImage}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-            </button>
-
-            <input
-              type="text"
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleDecompose()}
-              placeholder={
-                markedRegions.length > 0
-                  ? `Describe layers for ${markedRegions.length} marked region(s)...`
-                  : "Describe how to edit image or split layers..."
-              }
-              className="flex-1 bg-transparent text-sm text-white placeholder-white/40 focus:outline-none px-2 font-medium min-w-0"
-            />
-
-            <button
-              onClick={() => handleDecompose()}
-              disabled={isProcessing}
-              className="w-10 h-10 rounded-full bg-[#84cc16] hover:bg-[#a3e635] text-black flex items-center justify-center shadow-[0_0_20px_rgba(132,204,22,0.5)] transition-all hover:scale-105 active:scale-95 disabled:opacity-50 ml-2 flex-shrink-0"
-              title={copy.tools.runLayerDecomposition}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-              >
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Right Inspector Panel */}
-      {isSidebarOpen && (
-        <div className="w-[380px] h-full bg-[#242833] border-l border-white/10 flex flex-col justify-between z-20 shadow-[-10px_0_30px_rgba(0,0,0,0.5)] animate-fade-in">
-          {/* Top Header & Panel Content */}
-          <div className="p-5 flex-1 overflow-y-auto custom-scrollbar">
-            {/* Header with Back, Title & Close */}
-            <div className="flex items-center justify-between mb-5">
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => setActiveSideTab("menu")}
-                  className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-white/70 hover:text-white flex items-center justify-center transition-colors"
-                  title={copy.tools.backToTools}
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <polyline points="15 18 9 12 15 6" />
-                  </svg>
-                </button>
-
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center text-black shadow-sm">
-                    {activeSideTab === "upscale" ? (
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <polyline points="15 3 21 3 21 9" />
-                        <polyline points="9 21 3 21 3 15" />
-                        <line x1="21" y1="3" x2="14" y2="10" />
-                        <line x1="3" y1="21" x2="10" y2="14" />
-                      </svg>
-                    ) : activeSideTab === "color-grading" ? (
-                      <svg
-                        width="15"
-                        height="15"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                      >
-                        <circle
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          fill="none"
-                        />
-                        <path
-                          d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2z"
-                          opacity="0.4"
-                        />
-                        <circle cx="9" cy="9" r="3" />
-                        <circle cx="15" cy="9" r="3" />
-                        <circle cx="12" cy="15" r="3" />
-                      </svg>
-                    ) : activeSideTab === "remove-bg" ? (
-                      <svg
-                        width="15"
-                        height="15"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                      >
-                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z" />
-                      </svg>
-                    ) : activeSideTab === "expand-crop" ? (
-                      <svg
-                        width="15"
-                        height="15"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <polyline points="15 3 21 3 21 9" />
-                        <polyline points="9 21 3 21 3 15" />
-                        <polyline points="21 15 21 21 15 21" />
-                        <polyline points="3 9 3 3 9 3" />
-                      </svg>
-                    ) : (
-                      <svg
-                        width="15"
-                        height="15"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                        <polyline points="2 17 12 22 22 17" />
-                        <polyline points="2 12 12 17 22 12" />
-                      </svg>
-                    )}
-                  </div>
-                  <h3 className="text-sm font-extrabold text-white tracking-tight">
-                    {copy.panels[activeSideTab] || copy.panels.tools}
-                  </h3>
-                </div>
-              </div>
-
-              <button
-                onClick={() => setIsSidebarOpen(false)}
-                className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-white/40 hover:text-white flex items-center justify-center transition-colors"
-                title={copy.tools.closePanel}
-              >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
-
-            {/* --- VIEW 1: LAYER DECOMPOSITION VIEW --- */}
-            {activeSideTab === "layer-decomposition" && (
-              <div className="space-y-4">
-                {/* Hero Feature Card with 5 CDN Layers */}
-                <div
-                  onClick={handleLoadSampleLayers}
-                  className="group w-full bg-[#f4f4f7] hover:bg-white rounded-3xl p-3 shadow-lg overflow-hidden border border-white/20 cursor-pointer transition-all duration-200 hover:scale-[1.01]"
-                  title={copy.sample.clickToLoad}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="relative w-28 h-36 rounded-2xl overflow-hidden bg-zinc-900 flex-shrink-0 shadow-md">
-                      <img
-                        src="https://d3adwkbyhxyrtq.cloudfront.net/webassets/videomodels/sdxl-image.avif"
-                        alt="Seedream original demo"
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-y-0 left-1/2 w-5 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#d8ff00]/90 to-transparent blur-[3px] animate-pulse" />
-                      <div className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md bg-black/75 text-[8px] font-black text-white backdrop-blur-sm">
-                        {copy.sample.original}
-                      </div>
+              {uploading ? (
+                <div className="flex w-full items-center gap-3">
+                  <FiLoader size={16} className="shrink-0 animate-spin text-[#edff52] light:!text-[#718400]" />
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex justify-between text-[11px] font-medium text-white/85 light:!text-zinc-800">
+                      <span>{copy.actions.processing}</span>
+                      <span>{uploadProgress}%</span>
                     </div>
-
-                    <div className="flex-1 bg-[#13151d] rounded-2xl p-2.5 flex flex-col justify-between h-36 shadow-inner overflow-hidden">
-                      <div className="flex items-center justify-between px-1">
-                        <span className="text-[10px] font-black text-[#a3e635] uppercase tracking-wider">
-                          {copy.sample.layersCount}
-                        </span>
-                        <span className="text-[9px] font-bold text-white/50 group-hover:text-white transition-colors">
-                          {copy.sample.try}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar">
-                        {DEFAULT_SAMPLE_LAYERS.map((layerUrl, idx) => (
-                          <div
-                            key={idx}
-                            className="flex-shrink-0 w-11 h-16 rounded-xl overflow-hidden border border-white/10 relative flex items-center justify-center p-1 bg-[#1a1d26] shadow-sm hover:border-[#84cc16]/50 transition-all"
-                            style={{
-                              backgroundImage: `linear-gradient(45deg, #242733 25%, transparent 25%), linear-gradient(-45deg, #242733 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #242733 75%), linear-gradient(-45deg, transparent 75%, #242733 75%)`,
-                              backgroundSize: "6px 6px",
-                            }}
-                            title={`Layer ${idx + 1}`}
-                          >
-                            <img
-                              src={layerUrl}
-                              alt={`Layer ${idx + 1}`}
-                              className="max-h-full max-w-full object-contain drop-shadow-sm transition-transform duration-200 group-hover:scale-105"
-                            />
-                            <span className="absolute bottom-0.5 right-0.5 text-[8px] font-black text-white/90 bg-black/70 px-1 rounded">
-                              {idx + 1}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="text-[9px] text-center text-white/40 font-semibold group-hover:text-[#84cc16] transition-colors">
-                        {copy.sample.clickToExplore}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Settings Section */}
-                <div className="bg-[#2d313d] rounded-3xl p-5 border border-white/5 space-y-4 shadow-sm">
-                  <h4 className="text-sm font-bold text-white tracking-tight">
-                    {copy.settings.heading}
-                  </h4>
-
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-white/40 mb-2">
-                      {copy.settings.resolution}
-                    </label>
-                    <div className="grid grid-cols-3 gap-1.5 bg-[#1a1c24] p-1 rounded-2xl border border-white/5">
-                      {["1K", "1.5K", "2K"].map((res) => (
-                        <button
-                          key={res}
-                          onClick={() => setResolution(res)}
-                          className={`py-2 text-xs font-extrabold rounded-xl transition-all ${
-                            resolution === res
-                              ? "bg-[#383c4a] text-white shadow-md border border-white/10"
-                              : "text-white/40 hover:text-white"
-                          }`}
-                        >
-                          {res}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-white/40">
-                        {copy.settings.layers}
-                      </label>
-                      <span className="px-2.5 py-0.5 rounded-lg bg-[#1a1c24] border border-white/10 text-xs font-black text-white shadow-sm">
-                        {layerCount}
-                      </span>
-                    </div>
-                    <div className="bg-[#1a1c24] rounded-2xl p-3 border border-white/5 flex items-center gap-3">
-                      <span className="text-[10px] font-bold text-white/30">
-                        2
-                      </span>
-                      <input
-                        type="range"
-                        min="2"
-                        max="16"
-                        value={layerCount}
-                        onChange={(e) => setLayerCount(Number(e.target.value))}
-                        className="w-full accent-[#e2f924] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                      />
-                      <span className="text-[10px] font-bold text-white/30">
-                        16
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* RESULTS: DECOMPOSED LAYERS INTERACTIVE CAROUSEL */}
-                {decomposedLayers.length > 0 && (
-                  <div className="space-y-4 border-t border-white/10 pt-4 animate-fade-in">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold uppercase text-white/80">
-                          {copy.carousel.heading}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full bg-[#84cc16]/20 text-[#a3e635] text-[10px] font-black">
-                          {carouselIndex + 1} / {decomposedLayers.length}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => setIsSoloMode(!isSoloMode)}
-                          className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border transition-all ${
-                            isSoloMode
-                              ? "bg-[#84cc16] text-black border-[#84cc16]"
-                              : "bg-white/5 text-white/60 hover:text-white border-white/10"
-                          }`}
-                          title={copy.carousel.viewOnlyActive}
-                        >
-                          {isSoloMode ? copy.carousel.soloActive : copy.carousel.stackMode}
-                        </button>
-                        <button
-                          onClick={handleDownloadAll}
-                          className="text-xs text-[#a3e635] hover:underline font-semibold"
-                        >
-                          {copy.carousel.downloadAll}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="relative group bg-[#111319] border border-white/15 rounded-2xl overflow-hidden p-3 flex flex-col items-center shadow-xl">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-white/10 light:!bg-zinc-200">
                       <div
-                        className="w-full h-48 rounded-xl overflow-hidden relative flex items-center justify-center border border-white/10"
-                        style={{
-                          backgroundImage: `linear-gradient(45deg, #1c1f26 25%, transparent 25%), linear-gradient(-45deg, #1c1f26 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1c1f26 75%), linear-gradient(-45deg, transparent 75%, #1c1f26 75%)`,
-                          backgroundSize: "16px 16px",
-                          backgroundPosition: "0 0, 0 8px, 8px -8px, -8px 0px",
-                        }}
-                      >
-                        <img
-                          src={decomposedLayers[carouselIndex]}
-                          alt={`Layer ${carouselIndex + 1}`}
-                          className="max-h-full max-w-full object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] transition-all duration-300 transform group-hover:scale-105"
-                        />
-
-                        <button
-                          onClick={() =>
-                            setCarouselIndex((prev) =>
-                              prev > 0 ? prev - 1 : decomposedLayers.length - 1,
-                            )
-                          }
-                          className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-[#84cc16] text-white hover:text-black flex items-center justify-center backdrop-blur-md border border-white/10 transition-all shadow-md"
-                          title={copy.carousel.previousLayer}
-                        >
-                          ‹
-                        </button>
-
-                        <button
-                          onClick={() =>
-                            setCarouselIndex((prev) =>
-                              prev < decomposedLayers.length - 1 ? prev + 1 : 0,
-                            )
-                          }
-                          className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-[#84cc16] text-white hover:text-black flex items-center justify-center backdrop-blur-md border border-white/10 transition-all shadow-md"
-                          title={copy.carousel.nextLayer}
-                        >
-                          ›
-                        </button>
-                      </div>
-
-                      <div className="w-full flex items-center justify-between mt-3 px-1 text-xs">
-                        <div>
-                          <span className="font-extrabold text-white text-sm">
-                            {copy.carousel.layerLabel.replace('{n}', carouselIndex + 1)}
-                          </span>
-                          <span className="text-[11px] text-white/40 ml-2">
-                            {copy.carousel.seedreamDecomposed}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => toggleLayerVisibility(carouselIndex)}
-                            className={`p-1.5 rounded-lg border transition-all ${
-                              visibleLayers[carouselIndex]
-                                ? "bg-white/10 text-[#a3e635] border-white/10"
-                                : "text-white/30 border-transparent"
-                            }`}
-                            title={copy.carousel.toggleVisibility}
-                          >
-                            👁
-                          </button>
-
-                          <button
-                            onClick={() =>
-                              handleDownloadSingle(
-                                decomposedLayers[carouselIndex],
-                                `layer_${carouselIndex + 1}.${outputFormat}`,
-                              )
-                            }
-                            className="px-2.5 py-1 rounded-lg bg-[#84cc16] hover:bg-[#a3e635] text-black font-extrabold text-xs flex items-center gap-1 shadow-md"
-                            title={copy.carousel.downloadThisLayer}
-                          >
-                            <span>⬇</span>
-                            <span>{copy.carousel.save}</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
-                      {decomposedLayers.map((layerUrl, idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => setCarouselIndex(idx)}
-                          className={`relative flex-shrink-0 w-14 h-12 rounded-xl overflow-hidden border transition-all p-1 bg-[#181a22] ${
-                            carouselIndex === idx
-                              ? "border-[#84cc16] ring-2 ring-[#84cc16]/50 scale-105"
-                              : "border-white/10 opacity-60 hover:opacity-100"
-                          }`}
-                        >
-                          <img
-                            src={layerUrl}
-                            alt={`Thumb ${idx + 1}`}
-                            className="w-full h-full object-contain"
-                          />
-                          <span className="absolute bottom-0.5 right-1 text-[8px] font-black text-white/80 bg-black/60 px-1 rounded">
-                            {idx + 1}
-                          </span>
-                        </button>
-                      ))}
+                        className="h-full bg-[#edff52] transition-all duration-300 light:!bg-[#718400]"
+                        style={{ width: `${uploadProgress}%` }}
+                      />
                     </div>
                   </div>
-                )}
-              </div>
-            )}
+                </div>
+              ) : currentImageUrl ? (
+                <>
+                  <img
+                    src={currentImageUrl}
+                    alt="Canvas input"
+                    className="h-9 w-9 shrink-0 rounded-md border border-white/15 object-cover light:!border-zinc-300"
+                  />
+                  <div className="min-w-0 flex-1 text-left">
+                    <div className="truncate text-xs font-medium text-white light:!text-zinc-900">
+                      {copy.tools.uploadOrChangeImage}
+                    </div>
+                    <div className="text-[10px] font-medium text-[#edff52] light:!text-[#718400]">
+                      {copy.workspace.canvas}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-white/60 light:!bg-zinc-100 light:!text-zinc-500">
+                    <FiUploadCloud size={16} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 text-left">
+                    <div className="truncate text-xs font-medium text-white/85 light:!text-zinc-800">
+                      {copy.tools.addImage}
+                    </div>
+                    <div className="mt-0.5 text-[10px] text-white/45 light:!text-zinc-500">
+                      PNG, JPG, WEBP up to 20MB
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
 
-            {/* --- VIEW 2: DEDICATED CLEAN UPSCALE VIEW --- */}
-            {activeSideTab === "upscale" && (
-              <div className="space-y-4 animate-fade-in">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between px-1">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-white/40">
-                      {copy.common.model}
+            <UploadedMediaDropdown
+              label={locale === "zh" ? "已上传图片" : "Uploaded images"}
+              type="image"
+              items={uploadedImages}
+              isSelected={(item) => currentImageUrl === item.url}
+              onSelect={(item) => {
+                setCurrentImageUrl(item.url);
+                setDecomposedLayers([]);
+                setMarkedRegions([]);
+                setCarouselIndex(0);
+                setLassoPoints([]);
+                setWorkspaceView("library");
+              }}
+              onDelete={(item) => deleteMedia("images", item.url)}
+              deleteTitle="Remove"
+              defaultName={copy.tools.uploadOrChangeImage || "Image"}
+              closeOnSelect
+            />
+          </div>
+
+          {/* ── VIEW 1: LAYER DECOMPOSITION ── */}
+          {activeSideTab === "layer-decomposition" && (
+            <div className="space-y-4">
+              {/* Layer Prompt */}
+              <div className="space-y-1.5">
+                <FieldLabel
+                  htmlFor="layers-prompt-input"
+                  label={copy.panels["layer-decomposition"]}
+                  description={copy.toolDescriptions.prompt}
+                />
+                <textarea
+                  id="layers-prompt-input"
+                  rows={4}
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  placeholder={
+                    markedRegions.length > 0
+                      ? `Describe layers for ${markedRegions.length} marked region(s)...`
+                      : "Describe how to split layers or edit the composition..."
+                  }
+                  className="min-h-[104px] max-h-56 w-full resize-y rounded-lg border border-white/10 bg-[#0d0d0e] px-3 py-2.5 text-xs leading-5 text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-900 light:placeholder:!text-zinc-400"
+                />
+              </div>
+
+              {/* Resolution & Layer Count */}
+              <div className="space-y-3 rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-3 light:!border-zinc-200 light:!bg-zinc-50">
+                <div className="space-y-1.5">
+                  <FieldLabel
+                    label={copy.settings.resolution}
+                    description={copy.toolDescriptions.resolution}
+                    compact
+                  />
+                  <div className="grid grid-cols-3 gap-1.5 rounded-lg border border-white/10 bg-[#111] p-1 light:!border-zinc-200 light:!bg-white">
+                    {["1K", "1.5K", "2K"].map((res) => (
+                      <button
+                        key={res}
+                        type="button"
+                        onClick={() => setResolution(res)}
+                        className={`rounded-md py-1.5 text-xs font-medium transition ${
+                          resolution === res
+                            ? "bg-[#edff52] text-black"
+                            : "text-white/55 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                        }`}
+                      >
+                        {res}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <FieldLabel
+                      label={copy.settings.layers}
+                      description={copy.toolDescriptions.layers}
+                      compact
+                    />
+                    <span className="rounded border border-white/10 bg-[#111] px-2 py-0.5 text-xs font-semibold tabular-nums text-white light:!border-zinc-200 light:!bg-white light:!text-zinc-900">
+                      {layerCount}
                     </span>
-                    <button
-                      onClick={handleResetUpscale}
-                      className="flex items-center gap-1 text-[11px] font-bold text-white/50 hover:text-white transition-colors"
-                      title={copy.colorGrading.resetToDefault}
-                    >
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                        <path d="M3 3v5h5" />
-                      </svg>
-                      <span>{copy.common.reset}</span>
-                    </button>
                   </div>
-
-                  <div className="relative">
-                    <button
-                      onClick={() =>
-                        setIsModelDropdownOpen(!isModelDropdownOpen)
-                      }
-                      className="w-full bg-[#2d313d] hover:bg-[#343946] p-3 rounded-2xl border border-white/5 flex items-center justify-between text-left transition-all shadow-sm"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white flex-shrink-0">
-                          <svg
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                          >
-                            <rect x="4" y="14" width="5" height="5" rx="1" />
-                            <rect x="9.5" y="9.5" width="5" height="5" rx="1" />
-                            <rect x="15" y="4" width="5" height="5" rx="1" />
-                          </svg>
-                        </div>
-                        <div>
-                          <h4 className="text-sm font-bold text-white leading-tight">
-                            {UPSCALE_MODELS.find((m) => m.id === upscaleModel)
-                              ?.name || "Topaz"}
-                          </h4>
-                          <p className="text-[11px] text-white/50 truncate max-w-[200px]">
-                            {
-                              UPSCALE_MODELS.find((m) => m.id === upscaleModel)
-                                ?.subtitle
-                            }
-                          </p>
-                        </div>
-                      </div>
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        className={`text-white/40 transition-transform ${isModelDropdownOpen ? "rotate-180" : ""}`}
-                      >
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
-                    </button>
-
-                    {isModelDropdownOpen && (
-                      <div className="absolute top-full left-0 right-0 mt-2 bg-[#1f222b] border border-white/10 rounded-2xl p-1.5 shadow-2xl z-50 space-y-1">
-                        {UPSCALE_MODELS.map((opt) => (
-                          <button
-                            key={opt.id}
-                            onClick={() => {
-                              setUpscaleModel(opt.id);
-                              setIsModelDropdownOpen(false);
-                            }}
-                            className={`w-full p-2.5 rounded-xl text-left flex flex-col transition-all ${
-                              upscaleModel === opt.id
-                                ? "bg-[#343946] text-white"
-                                : "text-white/70 hover:bg-white/5 hover:text-white"
-                            }`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-white">
-                                {opt.name}
-                              </span>
-                            </div>
-                            <span className="text-[10px] text-white/40">
-                              {opt.subtitle}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
+                  <div className="flex items-center gap-2.5 px-1">
+                    <span className="text-[10px] text-white/40 light:!text-zinc-500">2</span>
+                    <input
+                      type="range"
+                      min="2"
+                      max="16"
+                      value={layerCount}
+                      onChange={(e) => setLayerCount(Number(e.target.value))}
+                      className="h-1.5 w-full appearance-none rounded-lg bg-white/10 accent-[#edff52] cursor-pointer light:!bg-zinc-200 light:!accent-[#718400]"
+                    />
+                    <span className="text-[10px] text-white/40 light:!text-zinc-500">16</span>
                   </div>
-                </div>
-
-                {upscaleModel === "topaz-image-upscale" && (
-                  <div className="bg-[#2d313d] rounded-2xl p-3 border border-white/5 space-y-2 shadow-sm">
-                    <div className="flex items-center justify-between px-1">
-                      <span className="text-[11px] font-bold text-white/40 uppercase tracking-wider">
-                        Upscale Factor
-                      </span>
-                      <span className="bg-[#181a22] text-white text-[10px] font-black px-2 py-0.5 rounded-lg border border-white/10">
-                        {topazFactor * 442}×{topazFactor * 413}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-4 gap-1.5 bg-[#1a1c24] p-1 rounded-xl border border-white/5">
-                      {[1, 2, 4, 8].map((fac) => (
-                        <button
-                          key={fac}
-                          onClick={() => setTopazFactor(fac)}
-                          className={`py-2 text-xs font-extrabold rounded-lg transition-all ${
-                            topazFactor === fac
-                              ? "bg-[#383c4a] text-white shadow-md border border-white/10"
-                              : "text-white/40 hover:text-white"
-                          }`}
-                        >
-                          x{fac}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {upscaleModel === "seedvr2-image-upscale" && (
-                  <div className="bg-[#2d313d] rounded-2xl p-3 border border-white/5 space-y-2 shadow-sm">
-                    <div className="flex items-center justify-between px-1">
-                      <span className="text-[11px] font-bold text-white/40 uppercase tracking-wider">
-                        {copy.settings.resolution}
-                      </span>
-                      <span className="bg-[#181a22] text-white text-[10px] font-black px-2 py-0.5 rounded-lg border border-white/10">
-                        {seedvrResolution.toUpperCase()} UHD
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-1.5 bg-[#1a1c24] p-1 rounded-xl border border-white/5">
-                      {["2k", "4k", "8k"].map((res) => (
-                        <button
-                          key={res}
-                          onClick={() => setSeedvrResolution(res)}
-                          className={`py-2 text-xs font-extrabold uppercase rounded-lg transition-all ${
-                            seedvrResolution === res
-                              ? "bg-[#383c4a] text-white shadow-md border border-white/10"
-                              : "text-white/40 hover:text-white"
-                          }`}
-                        >
-                          {res}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {upscaleModel === "ai-image-upscaler" && (
-                  <div className="bg-[#2d313d] rounded-2xl p-4 border border-white/5 flex items-center gap-3 shadow-sm">
-                    <div className="w-8 h-8 rounded-xl bg-[#84cc16]/10 text-[#84cc16] flex items-center justify-center flex-shrink-0">
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                      >
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                      </svg>
-                    </div>
-                    <div>
-                      <h5 className="text-xs font-bold text-white">
-                        Automatic AI Super-Resolution
-                      </h5>
-                      <p className="text-[10px] text-white/50">
-                        1-click neural clarity and noise reduction.
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* --- VIEW 3: DEDICATED COLOR GRADING VIEW --- */}
-            {activeSideTab === "color-grading" && (
-              <div className="space-y-4 animate-fade-in">
-                {/* 1. Color Correct Card */}
-                <div className="bg-[#2d313d] rounded-3xl p-4 border border-white/5 space-y-3 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <button
-                      onClick={() =>
-                        setOpenSections((prev) => ({
-                          ...prev,
-                          colorCorrect: !prev.colorCorrect,
-                        }))
-                      }
-                      className="flex items-center gap-2 text-left"
-                    >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        className={`text-white/40 transition-transform ${openSections.colorCorrect ? "" : "-rotate-90"}`}
-                      >
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
-                      <span className="text-sm font-bold text-white tracking-tight">
-                        Color Correct
-                      </span>
-                      <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/20 text-[9px] flex items-center justify-center text-white/40 cursor-help"
-                        title={copy.colorGrading.colorCorrect.info}
-                      >
-                        ℹ
-                      </span>
-                    </button>
-
-                    <button
-                      onClick={() => resetCategory("colorCorrect")}
-                      className="flex items-center gap-1 text-[11px] font-bold text-white/40 hover:text-white transition-colors px-2 py-0.5 rounded-lg hover:bg-white/5"
-                      title={copy.colorGrading.colorCorrect.reset}
-                    >
-                      <svg
-                        width="11"
-                        height="11"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                        <path d="M3 3v5h5" />
-                      </svg>
-                      <span>{copy.common.reset}</span>
-                    </button>
-                  </div>
-
-                  {openSections.colorCorrect && (
-                    <div className="space-y-2 pt-1">
-                      {/* Temp */}
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Temp
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="-100"
-                            max="100"
-                            value={colorGrading.colorCorrect.temp}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                colorCorrect: {
-                                  ...prev.colorCorrect,
-                                  temp: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.colorCorrect.temp}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Hue */}
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Hue
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="-180"
-                            max="180"
-                            step="0.5"
-                            value={colorGrading.colorCorrect.hue}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                colorCorrect: {
-                                  ...prev.colorCorrect,
-                                  hue: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.colorCorrect.hue.toFixed(1)}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Saturation */}
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Saturation
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="-100"
-                            max="100"
-                            value={colorGrading.colorCorrect.saturation}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                colorCorrect: {
-                                  ...prev.colorCorrect,
-                                  saturation: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.colorCorrect.saturation}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Contrast */}
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Contrast
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="-100"
-                            max="100"
-                            value={colorGrading.colorCorrect.contrast}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                colorCorrect: {
-                                  ...prev.colorCorrect,
-                                  contrast: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.colorCorrect.contrast}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Split Tone */}
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Split Tone
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="0"
-                            max="1"
-                            step="0.05"
-                            value={colorGrading.colorCorrect.splitTone}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                colorCorrect: {
-                                  ...prev.colorCorrect,
-                                  splitTone: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.colorCorrect.splitTone.toFixed(1)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* 2. Soften Details Card */}
-                <div className="bg-[#2d313d] rounded-3xl p-4 border border-white/5 space-y-3 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <button
-                      onClick={() =>
-                        setOpenSections((prev) => ({
-                          ...prev,
-                          softenDetails: !prev.softenDetails,
-                        }))
-                      }
-                      className="flex items-center gap-2 text-left"
-                    >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        className={`text-white/40 transition-transform ${openSections.softenDetails ? "" : "-rotate-90"}`}
-                      >
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
-                      <span className="text-sm font-bold text-white tracking-tight">
-                        Soften Details
-                      </span>
-                      <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/20 text-[9px] flex items-center justify-center text-white/40 cursor-help"
-                        title={copy.colorGrading.softenDetails.info}
-                      >
-                        ℹ
-                      </span>
-                    </button>
-
-                    <button
-                      onClick={() => resetCategory("softenDetails")}
-                      className="flex items-center gap-1 text-[11px] font-bold text-white/40 hover:text-white transition-colors px-2 py-0.5 rounded-lg hover:bg-white/5"
-                      title={copy.colorGrading.softenDetails.reset}
-                    >
-                      <svg
-                        width="11"
-                        height="11"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                        <path d="M3 3v5h5" />
-                      </svg>
-                      <span>{copy.common.reset}</span>
-                    </button>
-                  </div>
-
-                  {openSections.softenDetails && (
-                    <div className="space-y-2 pt-1">
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Radius
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="0"
-                            max="50"
-                            value={colorGrading.softenDetails.radius}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                softenDetails: {
-                                  ...prev.softenDetails,
-                                  radius: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.softenDetails.radius}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Detail
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="0"
-                            max="1"
-                            step="0.05"
-                            value={colorGrading.softenDetails.detail}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                softenDetails: {
-                                  ...prev.softenDetails,
-                                  detail: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.softenDetails.detail.toFixed(2)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* 3. Bloom Card */}
-                <div className="bg-[#2d313d] rounded-3xl p-4 border border-white/5 space-y-3 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <button
-                      onClick={() =>
-                        setOpenSections((prev) => ({
-                          ...prev,
-                          bloom: !prev.bloom,
-                        }))
-                      }
-                      className="flex items-center gap-2 text-left"
-                    >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        className={`text-white/40 transition-transform ${openSections.bloom ? "" : "-rotate-90"}`}
-                      >
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
-                      <span className="text-sm font-bold text-white tracking-tight">
-                        Bloom
-                      </span>
-                      <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/20 text-[9px] flex items-center justify-center text-white/40 cursor-help"
-                        title={copy.colorGrading.bloom.info}
-                      >
-                        ℹ
-                      </span>
-                    </button>
-
-                    <button
-                      onClick={() => resetCategory("bloom")}
-                      className="flex items-center gap-1 text-[11px] font-bold text-white/40 hover:text-white transition-colors px-2 py-0.5 rounded-lg hover:bg-white/5"
-                      title={copy.colorGrading.bloom.reset}
-                    >
-                      <svg
-                        width="11"
-                        height="11"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                        <path d="M3 3v5h5" />
-                      </svg>
-                      <span>{copy.common.reset}</span>
-                    </button>
-                  </div>
-
-                  {openSections.bloom && (
-                    <div className="space-y-2 pt-1">
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Radius
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="0"
-                            max="50"
-                            value={colorGrading.bloom.radius}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                bloom: {
-                                  ...prev.bloom,
-                                  radius: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.bloom.radius}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Bright
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="0"
-                            max="10"
-                            step="0.5"
-                            value={colorGrading.bloom.bright}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                bloom: {
-                                  ...prev.bloom,
-                                  bright: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.bloom.bright.toFixed(1)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Fade
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="0"
-                            max="1"
-                            step="0.05"
-                            value={colorGrading.bloom.fade}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                bloom: {
-                                  ...prev.bloom,
-                                  fade: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.bloom.fade.toFixed(2)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="bg-[#1f222d] rounded-2xl p-2 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70 px-1">
-                          Blend
-                        </span>
-                        <div className="grid grid-cols-2 gap-1 bg-[#151720] p-0.5 rounded-xl border border-white/5">
-                          {["Screen", "Soft Light"].map((b) => (
-                            <button
-                              key={b}
-                              onClick={() =>
-                                setColorGrading((prev) => ({
-                                  ...prev,
-                                  bloom: { ...prev.bloom, blend: b },
-                                }))
-                              }
-                              className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
-                                colorGrading.bloom.blend === b
-                                  ? "bg-[#383c4a] text-white shadow"
-                                  : "text-white/40 hover:text-white"
-                              }`}
-                            >
-                              {b}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* 4. Halation Card */}
-                <div className="bg-[#2d313d] rounded-3xl p-4 border border-white/5 space-y-3 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <button
-                      onClick={() =>
-                        setOpenSections((prev) => ({
-                          ...prev,
-                          halation: !prev.halation,
-                        }))
-                      }
-                      className="flex items-center gap-2 text-left"
-                    >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        className={`text-white/40 transition-transform ${openSections.halation ? "" : "-rotate-90"}`}
-                      >
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
-                      <span className="text-sm font-bold text-white tracking-tight">
-                        Halation
-                      </span>
-                      <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/20 text-[9px] flex items-center justify-center text-white/40 cursor-help"
-                        title={copy.colorGrading.halation.info}
-                      >
-                        ℹ
-                      </span>
-                    </button>
-
-                    <button
-                      onClick={() => resetCategory("halation")}
-                      className="flex items-center gap-1 text-[11px] font-bold text-white/40 hover:text-white transition-colors px-2 py-0.5 rounded-lg hover:bg-white/5"
-                      title={copy.colorGrading.halation.reset}
-                    >
-                      <svg
-                        width="11"
-                        height="11"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                        <path d="M3 3v5h5" />
-                      </svg>
-                      <span>{copy.common.reset}</span>
-                    </button>
-                  </div>
-
-                  {openSections.halation && (
-                    <div className="space-y-2 pt-1">
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Strength
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="0"
-                            max="1"
-                            step="0.05"
-                            value={colorGrading.halation.strength}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                halation: {
-                                  ...prev.halation,
-                                  strength: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.halation.strength.toFixed(2)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Threshold
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="0"
-                            max="1"
-                            step="0.05"
-                            value={colorGrading.halation.threshold}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                halation: {
-                                  ...prev.halation,
-                                  threshold: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.halation.threshold.toFixed(2)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Radius
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="0"
-                            max="50"
-                            value={colorGrading.halation.radius}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                halation: {
-                                  ...prev.halation,
-                                  radius: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.halation.radius}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* 5. Lens Instructions Card */}
-                <div className="bg-[#2d313d] rounded-3xl p-4 border border-white/5 space-y-3 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <button
-                      onClick={() =>
-                        setOpenSections((prev) => ({
-                          ...prev,
-                          lensInstructions: !prev.lensInstructions,
-                        }))
-                      }
-                      className="flex items-center gap-2 text-left"
-                    >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        className={`text-white/40 transition-transform ${openSections.lensInstructions ? "" : "-rotate-90"}`}
-                      >
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
-                      <span className="text-sm font-bold text-white tracking-tight">
-                        Lens Instructions
-                      </span>
-                      <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/20 text-[9px] flex items-center justify-center text-white/40 cursor-help"
-                        title={copy.colorGrading.lensInstructions.info}
-                      >
-                        ℹ
-                      </span>
-                    </button>
-
-                    <button
-                      onClick={() => resetCategory("lensInstructions")}
-                      className="flex items-center gap-1 text-[11px] font-bold text-white/40 hover:text-white transition-colors px-2 py-0.5 rounded-lg hover:bg-white/5"
-                      title={copy.colorGrading.lensInstructions.reset}
-                    >
-                      <svg
-                        width="11"
-                        height="11"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                        <path d="M3 3v5h5" />
-                      </svg>
-                      <span>{copy.common.reset}</span>
-                    </button>
-                  </div>
-
-                  {openSections.lensInstructions && (
-                    <div className="space-y-2 pt-1">
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Strength
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="0"
-                            max="1"
-                            step="0.01"
-                            value={colorGrading.lensInstructions.strength}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                lensInstructions: {
-                                  ...prev.lensInstructions,
-                                  strength: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.lensInstructions.strength.toFixed(3)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Radius
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="0"
-                            max="50"
-                            value={colorGrading.lensInstructions.radius}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                lensInstructions: {
-                                  ...prev.lensInstructions,
-                                  radius: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.lensInstructions.radius}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Vignette
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="0"
-                            max="1"
-                            step="0.05"
-                            value={colorGrading.lensInstructions.vignette}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                lensInstructions: {
-                                  ...prev.lensInstructions,
-                                  vignette: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.lensInstructions.vignette.toFixed(2)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Distortion
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="-1"
-                            max="1"
-                            step="0.05"
-                            value={colorGrading.lensInstructions.distortion}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                lensInstructions: {
-                                  ...prev.lensInstructions,
-                                  distortion: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.lensInstructions.distortion.toFixed(
-                              2,
-                            )}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* 6. Exposure Card */}
-                <div className="bg-[#2d313d] rounded-3xl p-4 border border-white/5 space-y-3 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <button
-                      onClick={() =>
-                        setOpenSections((prev) => ({
-                          ...prev,
-                          exposure: !prev.exposure,
-                        }))
-                      }
-                      className="flex items-center gap-2 text-left"
-                    >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        className={`text-white/40 transition-transform ${openSections.exposure ? "" : "-rotate-90"}`}
-                      >
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
-                      <span className="text-sm font-bold text-white tracking-tight">
-                        Exposure
-                      </span>
-                      <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/20 text-[9px] flex items-center justify-center text-white/40 cursor-help"
-                        title={copy.colorGrading.exposure.info}
-                      >
-                        ℹ
-                      </span>
-                    </button>
-
-                    <button
-                      onClick={() => resetCategory("exposure")}
-                      className="flex items-center gap-1 text-[11px] font-bold text-white/40 hover:text-white transition-colors px-2 py-0.5 rounded-lg hover:bg-white/5"
-                      title={copy.colorGrading.exposure.reset}
-                    >
-                      <svg
-                        width="11"
-                        height="11"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                        <path d="M3 3v5h5" />
-                      </svg>
-                      <span>{copy.common.reset}</span>
-                    </button>
-                  </div>
-
-                  {openSections.exposure && (
-                    <div className="space-y-2 pt-1">
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Stops
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="-5"
-                            max="5"
-                            step="0.1"
-                            value={colorGrading.exposure.stops}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                exposure: {
-                                  ...prev.exposure,
-                                  stops: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.exposure.stops.toFixed(2)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* 7. Film Grain Card */}
-                <div className="bg-[#2d313d] rounded-3xl p-4 border border-white/5 space-y-3 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <button
-                      onClick={() =>
-                        setOpenSections((prev) => ({
-                          ...prev,
-                          filmGrain: !prev.filmGrain,
-                        }))
-                      }
-                      className="flex items-center gap-2 text-left"
-                    >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        className={`text-white/40 transition-transform ${openSections.filmGrain ? "" : "-rotate-90"}`}
-                      >
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
-                      <span className="text-sm font-bold text-white tracking-tight">
-                        Film Grain
-                      </span>
-                      <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/20 text-[9px] flex items-center justify-center text-white/40 cursor-help"
-                        title={copy.colorGrading.filmGrain.info}
-                      >
-                        ℹ
-                      </span>
-                    </button>
-
-                    <button
-                      onClick={() => resetCategory("filmGrain")}
-                      className="flex items-center gap-1 text-[11px] font-bold text-white/40 hover:text-white transition-colors px-2 py-0.5 rounded-lg hover:bg-white/5"
-                      title={copy.colorGrading.filmGrain.reset}
-                    >
-                      <svg
-                        width="11"
-                        height="11"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                        <path d="M3 3v5h5" />
-                      </svg>
-                      <span>{copy.common.reset}</span>
-                    </button>
-                  </div>
-
-                  {openSections.filmGrain && (
-                    <div className="space-y-2 pt-1">
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Strength
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="0"
-                            max="1"
-                            step="0.05"
-                            value={colorGrading.filmGrain.strength}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                filmGrain: {
-                                  ...prev.filmGrain,
-                                  strength: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.filmGrain.strength.toFixed(2)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="bg-[#1f222d] rounded-2xl p-2.5 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70">
-                          Bias
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="range"
-                            min="0"
-                            max="1"
-                            step="0.05"
-                            value={colorGrading.filmGrain.bias}
-                            onChange={(e) =>
-                              setColorGrading((prev) => ({
-                                ...prev,
-                                filmGrain: {
-                                  ...prev.filmGrain,
-                                  bias: Number(e.target.value),
-                                },
-                              }))
-                            }
-                            className="w-24 accent-[#84cc16] cursor-pointer h-1.5 bg-white/10 rounded-lg"
-                          />
-                          <span className="text-xs font-bold text-white min-w-[28px] text-right">
-                            {colorGrading.filmGrain.bias.toFixed(2)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="bg-[#1f222d] rounded-2xl p-2 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-white/70 px-1">
-                          Size
-                        </span>
-                        <div className="grid grid-cols-3 gap-1 bg-[#151720] p-0.5 rounded-xl border border-white/5">
-                          {["35mm", "16mm", "8mm"].map((sz) => (
-                            <button
-                              key={sz}
-                              onClick={() =>
-                                setColorGrading((prev) => ({
-                                  ...prev,
-                                  filmGrain: { ...prev.filmGrain, size: sz },
-                                }))
-                              }
-                              className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
-                                colorGrading.filmGrain.size === sz
-                                  ? "bg-[#383c4a] text-white shadow"
-                                  : "text-white/40 hover:text-white"
-                              }`}
-                            >
-                              {sz}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )}
                 </div>
               </div>
-            )}
 
-            {/* --- VIEW 4: DEDICATED REMOVE BACKGROUND VIEW (ai-background-remover) --- */}
-            {activeSideTab === "remove-bg" && (
-              <div className="space-y-4 animate-fade-in">
-                {/* Model Selector Card */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between px-1">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-white/40">
-                      {copy.common.model}
-                    </span>
-                  </div>
-
-                  <div className="bg-[#2d313d] p-3.5 rounded-2xl border border-white/5 flex items-center gap-3 shadow-sm">
-                    <div className="w-10 h-10 rounded-xl bg-[#84cc16]/10 text-[#84cc16] flex items-center justify-center flex-shrink-0">
-                      <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
+              {/* Active Decomposed Layer Carousel */}
+              {decomposedLayers.length > 0 && (
+                <div className="space-y-3 rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-3 light:!border-zinc-200 light:!bg-zinc-50">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-white light:!text-zinc-900">
+                        {copy.carousel.heading}
+                      </span>
+                      <span className="rounded-full bg-[#edff52]/15 px-2 py-0.5 text-[10px] font-semibold text-[#edff52] light:!bg-[#718400]/10 light:!text-[#718400]">
+                        {carouselIndex + 1} / {decomposedLayers.length}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setIsSoloMode(!isSoloMode)}
+                        title={copy.carousel.viewOnlyActive}
+                        className={`rounded-md border px-2 py-0.5 text-[10px] font-medium transition ${
+                          isSoloMode
+                            ? "border-[#edff52] bg-[#edff52] text-black"
+                            : "border-white/10 text-white/60 hover:text-white light:!border-zinc-200 light:!text-zinc-600"
+                        }`}
                       >
-                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z" />
-                      </svg>
+                        {isSoloMode ? copy.carousel.soloActive : copy.carousel.stackMode}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDownloadAll}
+                        className="text-[11px] font-medium text-[#edff52] hover:underline light:!text-[#718400]"
+                      >
+                        {copy.carousel.downloadAll}
+                      </button>
                     </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-white leading-tight">
-                        {copy.removeBg.modelName}
-                      </h4>
-                      <p className="text-[11px] text-white/50">
-                        ai-background-remover
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Transparency Preview Card */}
-                <div className="bg-[#2d313d] rounded-3xl p-4 border border-white/5 space-y-3 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">
-                      {copy.removeBg.targetPreview}
-                    </span>
-                    <span className="text-[10px] text-white/40">
-                      {copy.removeBg.alphaMatte}
-                    </span>
                   </div>
 
                   <div
-                    className="w-full h-44 rounded-2xl overflow-hidden relative flex items-center justify-center border border-white/10"
-                    style={{
-                      backgroundImage: `linear-gradient(45deg, #1c1f26 25%, transparent 25%), linear-gradient(-45deg, #1c1f26 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1c1f26 75%), linear-gradient(-45deg, transparent 75%, #1c1f26 75%)`,
-                      backgroundSize: "14px 14px",
-                      backgroundPosition: "0 0, 0 7px, 7px -7px, -7px 0px",
-                    }}
+                    className="relative flex h-40 w-full items-center justify-center overflow-hidden rounded-lg border border-white/10 p-2 light:!border-zinc-200"
+                    style={CHECKERBOARD_STYLE}
                   >
-                    {currentImageUrl && (
-                      <img
-                        src={currentImageUrl}
-                        alt="Current input"
-                        className="max-h-full max-w-full object-contain drop-shadow-md"
-                      />
-                    )}
+                    <img
+                      src={decomposedLayers[carouselIndex]}
+                      alt={`Layer ${carouselIndex + 1}`}
+                      className="max-h-full max-w-full object-contain"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCarouselIndex((prev) =>
+                          prev > 0 ? prev - 1 : decomposedLayers.length - 1,
+                        )
+                      }
+                      aria-label={copy.carousel.previousLayer}
+                      className="absolute left-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-zinc-950/75 text-white transition hover:bg-[#edff52] hover:text-black"
+                    >
+                      ‹
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCarouselIndex((prev) =>
+                          prev < decomposedLayers.length - 1 ? prev + 1 : 0,
+                        )
+                      }
+                      aria-label={copy.carousel.nextLayer}
+                      className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-zinc-950/75 text-white transition hover:bg-[#edff52] hover:text-black"
+                    >
+                      ›
+                    </button>
                   </div>
 
-                  <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center gap-2 text-xs text-white/70">
-                      <span className="text-[#a3e635] font-bold">✓</span>
-                      <span>
-                        {copy.removeBg.feature1}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-white/70">
-                      <span className="text-[#a3e635] font-bold">✓</span>
-                      <span>{copy.removeBg.feature2}</span>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-white light:!text-zinc-900">
+                      {copy.carousel.layerLabel.replace("{n}", carouselIndex + 1)}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleLayerVisibility(carouselIndex)}
+                        title={copy.carousel.toggleVisibility}
+                        className={`rounded-md border px-2 py-1 text-[11px] transition ${
+                          visibleLayers[carouselIndex]
+                            ? "border-[#edff52]/30 bg-[#edff52]/10 text-[#edff52] light:!border-[#718400]/30 light:!bg-[#718400]/10 light:!text-[#718400]"
+                            : "border-white/10 text-white/40 light:!border-zinc-200 light:!text-zinc-400"
+                        }`}
+                      >
+                        {visibleLayers[carouselIndex] ? "Visible" : "Hidden"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleDownloadSingle(
+                            decomposedLayers[carouselIndex],
+                            `layer_${carouselIndex + 1}.${outputFormat}`,
+                          )
+                        }
+                        className="inline-flex items-center gap-1 rounded-md bg-[#edff52] px-2.5 py-1 text-[11px] font-medium text-black hover:brightness-95"
+                      >
+                        <FiDownload size={11} aria-hidden="true" />
+                        <span>{copy.carousel.save}</span>
+                      </button>
                     </div>
                   </div>
+
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 custom-scrollbar">
+                    {decomposedLayers.map((layerUrl, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setCarouselIndex(idx)}
+                        className={`relative h-11 w-12 shrink-0 overflow-hidden rounded-lg border p-1 transition ${
+                          carouselIndex === idx
+                            ? "border-[#edff52] ring-1 ring-[#edff52]/40 light:!border-[#718400]"
+                            : "border-white/10 opacity-60 hover:opacity-100 light:!border-zinc-200"
+                        }`}
+                        style={CHECKERBOARD_STYLE}
+                      >
+                        <img
+                          src={layerUrl}
+                          alt={`Layer thumb ${idx + 1}`}
+                          className="h-full w-full object-contain"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ── VIEW 2: UPSCALE ── */}
+          {activeSideTab === "upscale" && (
+            <div className="space-y-4">
+              <div ref={upscaleDropdownRef} className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-white/65 light:!text-zinc-600">
+                    {copy.common.model}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleResetUpscale}
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-white/50 hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+                  >
+                    <FiRotateCcw size={11} aria-hidden="true" />
+                    <span>{copy.common.reset}</span>
+                  </button>
+                </div>
+
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setIsModelDropdownOpen((p) => !p)}
+                    className="flex py-2 w-full items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#111] px-3 text-left transition hover:border-white/20 light:!border-zinc-200 light:!bg-white light:hover:!border-zinc-300"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-semibold text-white light:!text-zinc-900">
+                        {UPSCALE_MODELS.find((m) => m.id === upscaleModel)?.name || "Topaz"}
+                      </div>
+                      <div className="truncate text-[11px] text-white/45 light:!text-zinc-500">
+                        {UPSCALE_MODELS.find((m) => m.id === upscaleModel)?.subtitle}
+                      </div>
+                    </div>
+                    <FiChevronDown
+                      className={`shrink-0 text-white/50 transition-transform light:!text-zinc-400 ${
+                        isModelDropdownOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {isModelDropdownOpen && (
+                    <div className="audio-dropdown-panel absolute left-0 right-0 z-50 mt-1.5 rounded-lg border border-white/10 bg-[#141417] p-1.5 shadow-2xl light:!border-zinc-200 light:!bg-white">
+                      {UPSCALE_MODELS.map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setUpscaleModel(opt.id);
+                            setIsModelDropdownOpen(false);
+                          }}
+                          className={`flex w-full flex-col rounded-md px-2.5 py-2 text-left transition ${
+                            upscaleModel === opt.id
+                              ? "bg-[#edff52]/10 text-[#edff52] light:!bg-[#718400]/[0.08] light:!text-[#718400]"
+                              : "text-white/75 hover:bg-white/[0.06] light:!text-zinc-700 light:hover:!bg-zinc-100"
+                          }`}
+                        >
+                          <span className="text-xs font-semibold">{opt.name}</span>
+                          <span className="text-[10px] opacity-70">{opt.subtitle}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
-            )}
 
-            {/* --- VIEW 5: DEDICATED EXPAND IMAGE VIEW (ai-image-extension) --- */}
-            {activeSideTab === "expand-crop" && (
-              <div className="space-y-4 animate-fade-in">
-                {/* Model Selector Card */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between px-1">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-white/40">
-                      {copy.common.model}
+              {upscaleModel === "topaz-image-upscale" && (
+                <div className="space-y-2 rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-3 light:!border-zinc-200 light:!bg-zinc-50">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-white/65 light:!text-zinc-600">
+                      Upscale Factor
+                    </span>
+                    <span className="text-[11px] font-semibold text-white/70 light:!text-zinc-700">
+                      x{topazFactor}
                     </span>
                   </div>
-
-                  <div className="bg-[#2d313d] p-3.5 rounded-2xl border border-white/5 flex items-center gap-3 shadow-sm">
-                    <div className="w-10 h-10 rounded-xl bg-[#84cc16]/10 text-[#84cc16] flex items-center justify-center flex-shrink-0">
-                      <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
+                  <div className="grid grid-cols-4 gap-1.5 rounded-lg border border-white/10 bg-[#111] p-1 light:!border-zinc-200 light:!bg-white">
+                    {[1, 2, 4, 8].map((fac) => (
+                      <button
+                        key={fac}
+                        type="button"
+                        onClick={() => setTopazFactor(fac)}
+                        className={`rounded-md py-1.5 text-xs font-medium transition ${
+                          topazFactor === fac
+                            ? "bg-[#edff52] text-black"
+                            : "text-white/55 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                        }`}
                       >
-                        <polyline points="15 3 21 3 21 9" />
-                        <polyline points="9 21 3 21 3 15" />
-                        <polyline points="21 15 21 21 15 21" />
-                        <polyline points="3 9 3 3 9 3" />
-                      </svg>
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-white leading-tight">
-                        {copy.expandCrop.modelName}
-                      </h4>
-                      <p className="text-[11px] text-white/50">
-                        ai-image-extension
-                      </p>
-                    </div>
+                        x{fac}
+                      </button>
+                    ))}
                   </div>
                 </div>
+              )}
 
-                {/* Interactive Outpaint Expansion Canvas Preview Card */}
-                <div className="bg-[#2d313d] rounded-3xl p-4 border border-white/5 space-y-3 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">
-                      {copy.expandCrop.canvasPreview}
-                    </span>
-                    <span className="text-[10px] text-white/40">
-                      {copy.expandCrop.boundaryOutpainting}
-                    </span>
+              {upscaleModel === "seedvr2-image-upscale" && (
+                <div className="space-y-2 rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-3 light:!border-zinc-200 light:!bg-zinc-50">
+                  <span className="block text-xs font-medium text-white/65 light:!text-zinc-600">
+                    {copy.settings.resolution}
+                  </span>
+                  <div className="grid grid-cols-3 gap-1.5 rounded-lg border border-white/10 bg-[#111] p-1 light:!border-zinc-200 light:!bg-white">
+                    {["2k", "4k", "8k"].map((res) => (
+                      <button
+                        key={res}
+                        type="button"
+                        onClick={() => setSeedvrResolution(res)}
+                        className={`rounded-md py-1.5 text-xs font-medium uppercase transition ${
+                          seedvrResolution === res
+                            ? "bg-[#edff52] text-black"
+                            : "text-white/55 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                        }`}
+                      >
+                        {res}
+                      </button>
+                    ))}
                   </div>
+                </div>
+              )}
 
-                  <div className="w-full h-44 rounded-2xl overflow-hidden relative flex items-center justify-center border border-dashed border-[#84cc16]/50 bg-[#161822] p-4">
-                    {/* Corner Guides */}
-                    <div className="absolute top-2 left-2 text-[#84cc16] text-[10px] font-mono">
-                      {'↖ ' + copy.expandCrop.expand}
-                    </div>
-                    <div className="absolute top-2 right-2 text-[#84cc16] text-[10px] font-mono">
-                      {'↗ ' + copy.expandCrop.expand}
-                    </div>
-                    <div className="absolute bottom-2 left-2 text-[#84cc16] text-[10px] font-mono">
-                      {'↙ ' + copy.expandCrop.expand}
-                    </div>
-                    <div className="absolute bottom-2 right-2 text-[#84cc16] text-[10px] font-mono">
-                      {'↘ ' + copy.expandCrop.expand}
+              {upscaleModel === "ai-image-upscaler" && (
+                <div className="rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-3 text-xs light:!border-zinc-200 light:!bg-zinc-50">
+                  <div className="font-semibold text-white light:!text-zinc-900">
+                    Automatic AI Super-Resolution
+                  </div>
+                  <p className="mt-1 text-[11px] text-white/50 light:!text-zinc-600">
+                    1-click neural clarity and noise reduction.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ── VIEW 3: COLOR GRADING ── */}
+          {activeSideTab === "color-grading" && (
+            <div className="space-y-3">
+              {COLOR_GRADING_SECTIONS.map((section) => {
+                const sectionCopy = copy.colorGrading[section.key];
+                const isOpen = openSections[section.key];
+                return (
+                  <div
+                    key={section.key}
+                    className="rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-3 light:!border-zinc-200 light:!bg-zinc-50"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenSections((prev) => ({
+                              ...prev,
+                              [section.key]: !prev[section.key],
+                            }))
+                          }
+                          className="flex items-center gap-1.5 text-left text-xs font-semibold text-white light:!text-zinc-900"
+                        >
+                          <FiChevronDown
+                            size={13}
+                            className={`text-white/50 transition-transform light:!text-zinc-500 ${
+                              isOpen ? "" : "-rotate-90"
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <span>{sectionCopy?.heading || section.title}</span>
+                        </button>
+                        <InfoTooltip text={sectionCopy?.info} label={sectionCopy?.heading} />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => resetCategory(section.key)}
+                        title={sectionCopy?.reset}
+                        className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-white/45 transition hover:text-white light:!text-zinc-500 light:hover:!text-zinc-900"
+                      >
+                        <FiRotateCcw size={10} aria-hidden="true" />
+                        <span>{copy.common.reset}</span>
+                      </button>
                     </div>
 
-                    {currentImageUrl && (
-                      <div className="relative border border-white/30 rounded-lg overflow-hidden shadow-2xl max-h-[75%] max-w-[75%]">
-                        <img
-                          src={currentImageUrl}
-                          alt="Current input"
-                          className="w-full h-full object-contain"
-                        />
-                        <div className="absolute inset-0 ring-1 ring-white/40 pointer-events-none" />
+                    {isOpen && (
+                      <div className="mt-2.5 space-y-2">
+                        {section.sliders.map((slider) => {
+                          const val = colorGrading[section.key][slider.key];
+                          return (
+                            <div
+                              key={slider.key}
+                              className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-[#111] px-2.5 py-2 light:!border-zinc-200 light:!bg-white"
+                            >
+                              <span className="text-[11px] font-medium text-white/70 light:!text-zinc-700">
+                                {slider.label}
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <input
+                                  type="range"
+                                  min={slider.min}
+                                  max={slider.max}
+                                  step={slider.step}
+                                  value={val}
+                                  onChange={(e) => {
+                                    const num = Number(e.target.value);
+                                    setColorGrading((prev) => ({
+                                      ...prev,
+                                      [section.key]: {
+                                        ...prev[section.key],
+                                        [slider.key]: num,
+                                      },
+                                    }));
+                                  }}
+                                  className="h-1.5 w-24 appearance-none rounded-lg bg-white/10 accent-[#edff52] cursor-pointer light:!bg-zinc-200 light:!accent-[#718400]"
+                                />
+                                <span className="min-w-[34px] text-right text-[11px] font-semibold tabular-nums text-white light:!text-zinc-900">
+                                  {slider.decimals > 0 ? val.toFixed(slider.decimals) : val}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
+
+                        {section.toggle && (
+                          <div className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#111] px-2.5 py-1.5 light:!border-zinc-200 light:!bg-white">
+                            <span className="text-[11px] font-medium text-white/70 light:!text-zinc-700">
+                              {section.toggle.label}
+                            </span>
+                            <div className="flex gap-1">
+                              {section.toggle.options.map((opt) => {
+                                const active = colorGrading[section.key][section.toggle.key] === opt;
+                                return (
+                                  <button
+                                    key={opt}
+                                    type="button"
+                                    onClick={() =>
+                                      setColorGrading((prev) => ({
+                                        ...prev,
+                                        [section.key]: {
+                                          ...prev[section.key],
+                                          [section.toggle.key]: opt,
+                                        },
+                                      }))
+                                    }
+                                    className={`rounded-md px-2 py-1 text-[11px] font-medium transition ${
+                                      active
+                                        ? "bg-[#edff52] text-black"
+                                        : "text-white/55 hover:text-white light:!text-zinc-600"
+                                    }`}
+                                  >
+                                    {opt}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
+                );
+              })}
+            </div>
+          )}
 
-                  <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center gap-2 text-xs text-white/70">
-                      <span className="text-[#a3e635] font-bold">✓</span>
-                      <span>
-                        {copy.expandCrop.feature1}
-                      </span>
+          {/* ── VIEW 4: REMOVE BACKGROUND ── */}
+          {activeSideTab === "remove-bg" && (
+            <div className="space-y-3 rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-3 light:!border-zinc-200 light:!bg-zinc-50">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-white light:!text-zinc-900">
+                  {copy.removeBg.modelName}
+                </span>
+                <span className="text-[10px] text-white/45 light:!text-zinc-500">
+                  {copy.removeBg.alphaMatte}
+                </span>
+              </div>
+              <div
+                className="flex h-36 w-full items-center justify-center overflow-hidden rounded-lg border border-white/10 p-2 light:!border-zinc-200"
+                style={CHECKERBOARD_STYLE}
+              >
+                {currentImageUrl && (
+                  <img
+                    src={currentImageUrl}
+                    alt="Background removal target"
+                    className="max-h-full max-w-full object-contain"
+                  />
+                )}
+              </div>
+              <div className="space-y-1 text-[11px] text-white/65 light:!text-zinc-600">
+                <div>✓ {copy.removeBg.feature1}</div>
+                <div>✓ {copy.removeBg.feature2}</div>
+              </div>
+            </div>
+          )}
+
+          {/* ── VIEW 5: EXPAND IMAGE ── */}
+          {activeSideTab === "expand-crop" && (
+            <div className="space-y-3 rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-3 light:!border-zinc-200 light:!bg-zinc-50">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-white light:!text-zinc-900">
+                  {copy.expandCrop.modelName}
+                </span>
+                <span className="text-[10px] text-white/45 light:!text-zinc-500">
+                  {copy.expandCrop.boundaryOutpainting}
+                </span>
+              </div>
+              <div className="relative flex h-36 w-full items-center justify-center overflow-hidden rounded-lg border border-dashed border-[#edff52]/40 bg-[#111] p-4 light:!border-[#718400]/40 light:!bg-white">
+                <span className="absolute left-2 top-1.5 text-[10px] text-[#edff52] light:!text-[#718400]">
+                  ↖ {copy.expandCrop.expand}
+                </span>
+                <span className="absolute right-2 bottom-1.5 text-[10px] text-[#edff52] light:!text-[#718400]">
+                  {copy.expandCrop.expand} ↘
+                </span>
+                {currentImageUrl && (
+                  <img
+                    src={currentImageUrl}
+                    alt="Outpaint target"
+                    className="max-h-[75%] max-w-[75%] rounded border border-white/20 object-contain light:!border-zinc-300"
+                  />
+                )}
+              </div>
+              <div className="space-y-1 text-[11px] text-white/65 light:!text-zinc-600">
+                <div>✓ {copy.expandCrop.feature1}</div>
+                <div>✓ {copy.expandCrop.feature2}</div>
+              </div>
+            </div>
+          )}
+
+          {/* ── VIEW 6: SUB-TOOLS ── */}
+          {activeSideTab === "edit-text" && (
+            <div className="space-y-2 rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-3 light:!border-zinc-200 light:!bg-zinc-50">
+              <div className="text-xs font-semibold text-[#edff52] light:!text-[#718400]">
+                {copy.editText.heading}
+              </div>
+              <textarea
+                rows={4}
+                value={textEditPrompt}
+                onChange={(e) => setTextEditPrompt(e.target.value)}
+                placeholder={copy.editText.placeholder}
+                className="w-full resize-y rounded-lg border border-white/10 bg-[#111] px-3 py-2 text-xs text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-white light:!text-zinc-900"
+              />
+            </div>
+          )}
+
+          {(activeSideTab === "enhancer" ||
+            activeSideTab === "relight" ||
+            activeSideTab === "angles") && (
+            <div className="space-y-2 rounded-lg border border-white/[0.08] bg-[#0d0d0e] p-3 light:!border-zinc-200 light:!bg-zinc-50">
+              <div className="text-xs font-semibold text-[#edff52] light:!text-[#718400]">
+                {copy[activeSideTab].heading}
+              </div>
+              <p className="text-xs leading-relaxed text-white/60 light:!text-zinc-600">
+                {copy[activeSideTab].description}
+              </p>
+              {activeSideTab !== "enhancer" && (
+                <textarea
+                  rows={3}
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  placeholder="Optional custom instructions..."
+                  className="w-full resize-y rounded-lg border border-white/10 bg-[#111] px-3 py-2 text-xs text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-white light:!text-zinc-900"
+                />
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Sticky Sidebar Action Footer */}
+        <div className="shrink-0 border-t border-white/[0.08] bg-[#101011] p-4 light:!border-zinc-200 light:!bg-white">
+          {validationError && (
+            <div
+              role="alert"
+              className="mb-3 flex items-start justify-between gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300 light:!text-red-700"
+            >
+              <span className="min-w-0 flex-1 break-words">{validationError}</span>
+              <button
+                type="button"
+                onClick={() => setValidationError(null)}
+                aria-label="Close"
+                className="shrink-0 opacity-70 hover:opacity-100"
+              >
+                <FiX size={14} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+          {activeSideTab === "color-grading" ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleResetAllColorGrading}
+                title={copy.colorGrading.resetAll}
+                aria-label={copy.colorGrading.resetAll}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/10 text-white/75 transition hover:border-white/25 hover:text-white light:!border-zinc-200 light:!text-zinc-700 light:hover:!bg-zinc-100"
+              >
+                <FiRotateCcw size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadGradedImage}
+                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-[#edff52] px-4 text-sm font-medium text-black transition hover:brightness-95"
+              >
+                <FiDownload size={15} aria-hidden="true" />
+                <span>{copy.colorGrading.download}</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={isProcessing}
+              onClick={() => {
+                if (activeSideTab === "layer-decomposition") handleDecompose();
+                else if (activeSideTab === "upscale") handleRunUpscale();
+                else if (activeSideTab === "remove-bg") handleRunRemoveBg();
+                else if (activeSideTab === "expand-crop") handleRunExpand();
+                else handleExecuteSideTool(activeSideTab);
+              }}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#edff52] px-4 text-sm font-medium text-black transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isProcessing && <FiLoader size={15} className="animate-spin" aria-hidden="true" />}
+              <span>
+                {activeSideTab === "layer-decomposition"
+                  ? isProcessing
+                    ? copy.footer.decomposing.replace("{progress}", progress)
+                    : copy.footer.separateLayers.replace("{count}", layerCount > 4 ? 12 : 8)
+                  : activeSideTab === "upscale"
+                    ? isProcessing
+                      ? copy.footer.upscaling.replace("{progress}", progress)
+                      : copy.footer.upscaleCost.replace(
+                          "{cost}",
+                          upscaleModel === "seedvr2-image-upscale" ? "0.02" : "1.0",
+                        )
+                    : activeSideTab === "remove-bg"
+                      ? isProcessing
+                        ? copy.footer.removingBackground.replace("{progress}", progress)
+                        : copy.footer.removeBackgroundCost
+                      : activeSideTab === "expand-crop"
+                        ? isProcessing
+                          ? copy.footer.expandingBorders.replace("{progress}", progress)
+                          : copy.footer.expandImageCost
+                        : isProcessing
+                          ? copy[activeSideTab]?.processing || copy.actions.processing
+                          : copy[activeSideTab]?.run}
+              </span>
+            </button>
+          )}
+        </div>
+      </aside>
+
+      {/* ─── RIGHT WORKSPACE PANEL ─── */}
+      <main className="order-1 min-h-0 min-w-0 w-full flex-none overflow-y-auto custom-scrollbar bg-[#09090a] xl:order-2 xl:min-h-0 xl:w-auto xl:flex-1 light:!bg-slate-50">
+        <div className="mx-auto flex min-h-full w-full max-w-[1600px] flex-col p-4">
+          <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <nav
+              className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#101011] p-1 light:!border-zinc-200 light:!bg-zinc-100"
+              role="tablist"
+              aria-label={copy.workspace.tabs}
+            >
+              {[
+                {
+                  id: "history",
+                  label: copy.workspace.history,
+                  icon: <FiClock aria-hidden="true" />,
+                  count: history.length,
+                },
+                {
+                  id: "library",
+                  label: copy.workspace.canvas,
+                  icon: <FiLayers aria-hidden="true" />,
+                },
+                {
+                  id: "how",
+                  label: copy.workspace.howItWorks,
+                  icon: <FiInfo aria-hidden="true" />,
+                },
+              ].map((tab) => {
+                const isActive = workspaceView === tab.id;
+                return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setWorkspaceView(tab.id)}
+                  className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition ${
+                    isActive
+                      ? "bg-[#edff52] text-black"
+                      : "text-white/60 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                  }`}
+                >
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                  {tab.count !== undefined && (
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                        isActive
+                          ? "bg-black/15 text-black"
+                          : "bg-white/10 text-white/70 light:!bg-zinc-200 light:!text-zinc-700"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  )}
+                </button>
+                );
+              })}
+            </nav>
+          </header>
+
+          {/* Error Feedback Banner */}
+          {workspaceView === "history" && generateError && (
+            <section className="mb-4 flex justify-center">
+              <div className="flex w-full max-w-md flex-col items-center gap-2 rounded-xl border border-red-500/25 bg-red-500/10 p-5 text-center">
+                <p className="text-sm leading-relaxed text-white light:!text-zinc-900">
+                  {generateError}
+                </p>
+              </div>
+            </section>
+          )}
+
+          {/* ── LIBRARY TAB: INTERACTIVE LAYERS CANVAS ── */}
+          {workspaceView === "library" && (
+            <div
+              ref={canvasContainerRef}
+              onMouseDown={startPan}
+              onMouseMove={doPan}
+              onMouseUp={(e) => {
+                stopPan();
+                handleImageMouseUp(e);
+              }}
+              onMouseLeave={() => {
+                stopPan();
+                stopDrawing();
+              }}
+              className={`relative flex min-h-[420px] flex-1 select-none flex-col items-center justify-center overflow-hidden rounded-xl border border-white/[0.08] bg-[#111112] p-4 pb-24 light:!border-zinc-200 light:!bg-white ${
+                activeTool === "hand" ? "cursor-grab active:cursor-grabbing" : ""
+              }`}
+            >
+              {/* Top Canvas Controls */}
+              <div className="absolute left-3 top-3 z-30 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  title={copy.tools.uploadOrChangeImage}
+                  className="inline-flex h-8 items-center gap-2 rounded-lg border border-white/10 bg-[#09090a]/80 px-3 text-xs font-medium text-white backdrop-blur-md transition hover:border-[#edff52]/50 light:!border-zinc-200 light:!bg-zinc-50/95 light:!text-zinc-800"
+                >
+                  <FiUploadCloud size={13} aria-hidden="true" />
+                  <span>{copy.tools.uploadOrChangeImage}</span>
+                </button>
+                {markedRegions.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setMarkedRegions([])}
+                    className="h-8 rounded-lg border border-red-400/40 bg-red-500/15 px-2.5 text-xs font-medium text-red-300 light:!text-red-700"
+                  >
+                    Clear ({markedRegions.length})
+                  </button>
+                )}
+              </div>
+
+              {/* Central Display Viewport */}
+              <div
+                className="relative flex max-h-[68vh] max-w-[92%] items-center justify-center transition-transform duration-100 ease-out"
+                style={{
+                  transform: `translate(${panOffset.x}px, ${panOffset.y}px) scale(${zoomLevel / 100})`,
+                  filter: getColorGradingCSSFilter(),
+                }}
+              >
+                {uploading ? (
+                  <div className="flex flex-col items-center justify-center rounded-xl border border-white/10 bg-[#0d0d0e] p-10 light:!border-zinc-200 light:!bg-zinc-50">
+                    <div className="mb-3 h-10 w-10 animate-spin rounded-full border-4 border-[#edff52]/20 border-t-[#edff52] light:!border-zinc-200 light:!border-t-[#718400]" />
+                    <p className="text-xs font-semibold text-white light:!text-zinc-900">
+                      Uploading image... {uploadProgress}%
+                    </p>
+                  </div>
+                ) : currentImageUrl ? (
+                  <div
+                    ref={imageWrapperRef}
+                    onMouseDown={handleImageMouseDown}
+                    onMouseMove={handleImageMouseMove}
+                    onMouseUp={handleImageMouseUp}
+                    onTouchStart={handleImageMouseDown}
+                    onTouchMove={handleImageMouseMove}
+                    onTouchEnd={handleImageMouseUp}
+                    className={`group relative overflow-hidden rounded-xl border border-white/10 shadow-2xl light:!border-zinc-200 ${
+                      activeTool === "lasso" ||
+                      activeTool === "regional-edit" ||
+                      activeTool === "shapes"
+                        ? "cursor-crosshair"
+                        : ""
+                    }`}
+                    style={{
+                      transform:
+                        colorGrading.lensInstructions.distortion !== 0
+                          ? `scale(${1 + Math.abs(colorGrading.lensInstructions.distortion) * 0.08})`
+                          : undefined,
+                    }}
+                  >
+                    <img
+                      ref={imageRef}
+                      src={currentImageUrl}
+                      alt="Main canvas"
+                      draggable={false}
+                      onLoad={syncCanvasDimensions}
+                      className={`pointer-events-none max-h-[58vh] max-w-[68vw] select-none object-contain transition-opacity duration-300 ${
+                        decomposedLayers.length > 0 ? "opacity-30 blur-[1px]" : "opacity-100"
+                      }`}
+                    />
+
+                    {/* Realtime Vignette */}
+                    {colorGrading.lensInstructions.vignette > 0 && (
+                      <div
+                        className="pointer-events-none absolute inset-0 z-20 rounded-xl"
+                        style={{
+                          background: `radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,${colorGrading.lensInstructions.vignette * 0.95}) 100%)`,
+                        }}
+                      />
+                    )}
+
+                    {/* Realtime Film Grain */}
+                    {colorGrading.filmGrain.strength > 0 && (
+                      <div
+                        className="pointer-events-none absolute inset-0 z-20 rounded-xl mix-blend-overlay"
+                        style={{
+                          opacity: colorGrading.filmGrain.strength,
+                          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='${
+                            colorGrading.filmGrain.size === "35mm"
+                              ? "0.85"
+                              : colorGrading.filmGrain.size === "16mm"
+                                ? "0.65"
+                                : "0.45"
+                          }' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='${
+                            0.35 + colorGrading.filmGrain.bias * 0.45
+                          }'/%3E%3C/svg%3E")`,
+                        }}
+                      />
+                    )}
+
+                    {/* Lasso Overlay */}
+                    {activeTool === "lasso" && lassoPoints.length > 1 && (
+                      <svg
+                        viewBox="0 0 1000 1000"
+                        preserveAspectRatio="none"
+                        className="pointer-events-none absolute inset-0 z-30 h-full w-full"
+                      >
+                        <path
+                          d={getLassoPathString()}
+                          fill="rgba(56, 189, 248, 0.18)"
+                          stroke="#38bdf8"
+                          strokeWidth="4"
+                          strokeDasharray="8 8"
+                        />
+                      </svg>
+                    )}
+
+                    {/* Regional Box Overlay */}
+                    {activeTool === "regional-edit" &&
+                      regionalBox.width > 0 &&
+                      regionalBox.height > 0 && (
+                        <div
+                          className="pointer-events-auto absolute z-30 rounded-lg border-2 border-dashed border-[#38bdf8] bg-[#38bdf8]/10"
+                          style={{
+                            left: `${regionalBox.x}%`,
+                            top: `${regionalBox.y}%`,
+                            width: `${regionalBox.width}%`,
+                            height: `${regionalBox.height}%`,
+                          }}
+                        />
+                      )}
+
+                    {/* Floating Regional/Lasso Prompt */}
+                    {((activeTool === "lasso" && lassoPoints.length > 2 && !isDraggingLasso) ||
+                      (activeTool === "regional-edit" &&
+                        regionalBox.width > 2 &&
+                        !isSelectingRegion)) && (
+                      <div
+                        onMouseDown={(e) => e.stopPropagation()}
+                        className="absolute bottom-4 left-1/2 z-50 flex w-[280px] -translate-x-1/2 items-center gap-2 rounded-full border border-white/20 bg-zinc-950/90 px-3.5 py-2 shadow-2xl backdrop-blur-xl sm:w-[340px]"
+                      >
+                        <input
+                          type="text"
+                          value={regionalPrompt}
+                          onChange={(e) => setRegionalPrompt(e.target.value)}
+                          onKeyDown={(e) => e.key === "Enter" && handleRunRegionalEdit()}
+                          placeholder={copy.tools.regionalPromptPlaceholder}
+                          className="min-w-0 flex-1 select-text bg-transparent text-xs font-medium text-white placeholder-white/40 focus:outline-none light:!text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleRunRegionalEdit}
+                          disabled={isProcessing}
+                          title={copy.tools.runSelectionEdit}
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#edff52] text-black transition hover:brightness-95"
+                        >
+                          <FiZap size={13} aria-hidden="true" />
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Drawing & Shapes Canvas */}
+                    <canvas
+                      ref={drawingCanvasRef}
+                      onMouseDown={startDrawing}
+                      onMouseMove={drawStroke}
+                      onMouseUp={stopDrawing}
+                      onMouseLeave={stopDrawing}
+                      onTouchStart={startDrawing}
+                      onTouchMove={drawStroke}
+                      onTouchEnd={stopDrawing}
+                      className={`absolute inset-0 h-full w-full touch-none ${
+                        activeTool === "draw" ||
+                        activeTool === "eraser" ||
+                        activeTool === "shapes"
+                          ? "pointer-events-auto z-30 cursor-crosshair"
+                          : "pointer-events-none z-10"
+                      }`}
+                    />
+
+                    {/* Stacked Decomposed Layers */}
+                    {decomposedLayers.length > 0 && (
+                      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                        {decomposedLayers.map((layerUrl, idx) => {
+                          const isVisible = isSoloMode
+                            ? carouselIndex === idx
+                            : visibleLayers[idx];
+                          if (!isVisible) return null;
+                          const isSelected = carouselIndex === idx;
+                          return (
+                            <img
+                              key={idx}
+                              src={layerUrl}
+                              alt={`Layer ${idx + 1}`}
+                              draggable={false}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setCarouselIndex(idx);
+                              }}
+                              className={`pointer-events-auto absolute inset-0 h-full w-full cursor-pointer select-none object-contain transition ${
+                                isSelected ? "ring-2 ring-[#edff52]" : "hover:opacity-90"
+                              }`}
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Processing Progress Overlay on Canvas */}
+                    {isProcessing && (
+                      <div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-zinc-950/70 p-6 backdrop-blur-sm">
+                        <div className="mb-3 h-12 w-12 animate-spin rounded-full border-4 border-[#edff52]/20 border-t-[#edff52]" />
+                        <p className="text-xs font-semibold uppercase tracking-widest text-white light:!text-white">
+                          {copy.actions.processing} {progress}%
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div
+                    onClick={() => fileInputRef.current?.click()}
+                    onDragEnter={handleDropzoneDragEnter}
+                    onDragLeave={handleDropzoneDragLeave}
+                    onDragOver={handleDropzoneDragOver}
+                    onDrop={handleDropzoneDrop}
+                    className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-14 transition ${
+                      isDropzoneDragging
+                        ? "border-[#edff52] bg-[#edff52]/10"
+                        : "border-white/20 bg-white/[0.02] hover:border-[#edff52]/50 light:!border-zinc-300 light:!bg-zinc-50"
+                    }`}
+                  >
+                    <FiUploadCloud size={28} className="mb-3 text-[#edff52] light:!text-[#718400]" />
+                    <p className="text-sm font-semibold text-white light:!text-zinc-900">
+                      Click or Drop Image Here
+                    </p>
+                    <p className="mt-1 text-xs text-white/45 light:!text-zinc-500">
+                      Supports PNG, JPEG, WEBP up to 20MB
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Bottom Floating Canvas Micro-Toolbar */}
+              <div className="absolute bottom-4 left-1/2 z-40 flex w-full max-w-xl -translate-x-1/2 flex-col items-center gap-2 px-4">
+                {activeTool === "shapes" && (
+                  <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-[#101011]/95 px-3 py-1.5 shadow-xl backdrop-blur-xl light:!border-zinc-200 light:!bg-white/95">
+                    <div className="flex items-center gap-1">
+                      {[
+                        { id: "line", label: copy.tools.line, icon: <FiMinus size={13} className="-rotate-45" /> },
+                        { id: "arrow", label: copy.tools.arrow, icon: <FiArrowUpRight size={13} /> },
+                        { id: "rect", label: copy.tools.rectangle, icon: <FiSquare size={13} /> },
+                        { id: "circle", label: copy.tools.circle, icon: <FiCircle size={13} /> },
+                      ].map((shape) => (
+                        <button
+                          key={shape.id}
+                          type="button"
+                          onClick={() => setActiveShape(shape.id)}
+                          title={shape.label}
+                          aria-label={shape.label}
+                          className={`flex h-7 w-7 items-center justify-center rounded-md transition ${
+                            activeShape === shape.id
+                              ? "bg-[#edff52] text-black"
+                              : "text-white/65 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                          }`}
+                        >
+                          {shape.icon}
+                        </button>
+                      ))}
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-white/70">
-                      <span className="text-[#a3e635] font-bold">✓</span>
-                      <span>
-                        {copy.expandCrop.feature2}
-                      </span>
+                    <div className="h-4 w-px bg-white/10 light:!bg-zinc-200" />
+                    <div className="flex items-center gap-1.5">
+                      {PRESET_COLORS.map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => setShapeColor(c)}
+                          className={`h-4 w-4 rounded-full border border-white/25 transition ${
+                            shapeColor === c ? "scale-125 ring-2 ring-[#edff52]" : ""
+                          }`}
+                          style={{ backgroundColor: c }}
+                        />
+                      ))}
                     </div>
                   </div>
+                )}
+
+                {(activeTool === "draw" || activeTool === "eraser") && (
+                  <div className="flex flex-wrap items-center gap-3 rounded-lg border border-white/10 bg-[#101011]/95 px-3 py-1.5 shadow-xl backdrop-blur-xl light:!border-zinc-200 light:!bg-white/95">
+                    {activeTool === "draw" && (
+                      <div className="flex items-center gap-1.5">
+                        {PRESET_COLORS.map((c) => (
+                          <button
+                            key={c}
+                            type="button"
+                            onClick={() => setBrushColor(c)}
+                            className={`h-4 w-4 rounded-full border border-white/25 transition ${
+                              brushColor === c ? "scale-125 ring-2 ring-[#edff52]" : ""
+                            }`}
+                            style={{ backgroundColor: c }}
+                          />
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2 text-xs">
+                      <input
+                        type="range"
+                        min="2"
+                        max="40"
+                        value={brushSize}
+                        onChange={(e) => setBrushSize(Number(e.target.value))}
+                        className="h-1.5 w-20 appearance-none rounded-lg bg-white/10 accent-[#edff52] cursor-pointer light:!bg-zinc-200 light:!accent-[#718400]"
+                      />
+                      <span className="font-semibold tabular-nums text-white/75 light:!text-zinc-700">
+                        {brushSize}px
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 text-xs">
+                      <button
+                        type="button"
+                        onClick={handleUndo}
+                        disabled={historyIndex < 0}
+                        title={copy.tools.undoStroke}
+                        aria-label={copy.tools.undoStroke}
+                        className="flex h-7 w-7 items-center justify-center rounded text-white/70 hover:bg-white/10 disabled:opacity-30 light:!text-zinc-700"
+                      >
+                        <FiRotateCcw size={13} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleRedo}
+                        disabled={historyIndex >= historyStack.length - 1}
+                        title={copy.tools.redoStroke}
+                        aria-label={copy.tools.redoStroke}
+                        className="flex h-7 w-7 items-center justify-center rounded text-white/70 hover:bg-white/10 disabled:opacity-30 light:!text-zinc-700"
+                      >
+                        <FiRotateCw size={13} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={clearDrawingCanvas}
+                        className="rounded px-2 py-1 text-[11px] font-medium text-red-400 hover:bg-white/10 light:!text-red-600"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Micro Toolbar */}
+                <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-[#101011]/95 px-2.5 py-1.5 shadow-xl backdrop-blur-xl light:!border-zinc-200 light:!bg-white/95">
+                  {[
+                    { id: "pointer", title: copy.tools.selectPointerTool, icon: <FiMousePointer size={14} /> },
+                    { id: "hand", title: copy.tools.panTool, icon: <FiMove size={14} /> },
+                    { id: "lasso", title: copy.tools.lassoEdit, icon: <LassoIcon /> },
+                    { id: "regional-edit", title: copy.tools.regionalEdit, icon: <FiCrop size={14} /> },
+                    { id: "draw", title: copy.tools.highlightMarkerPen, icon: <FiEdit2 size={14} /> },
+                    { id: "eraser", title: copy.tools.eraserTool, icon: <EraserIcon /> },
+                    { id: "shapes", title: copy.tools.shapes, icon: <FiSquare size={14} /> },
+                  ].map((t) => {
+                    const active = activeTool === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() =>
+                          setActiveTool(
+                            t.id === "pointer" || t.id === "hand"
+                              ? t.id
+                              : activeTool === t.id
+                                ? "pointer"
+                                : t.id,
+                          )
+                        }
+                        title={t.title}
+                        aria-label={t.title}
+                        className={`flex h-7 w-7 items-center justify-center rounded-md transition ${
+                          active
+                            ? "bg-[#edff52] text-black"
+                            : "text-white/65 hover:bg-white/[0.06] hover:text-white light:!text-zinc-600 light:hover:!bg-zinc-100 light:hover:!text-zinc-900"
+                        }`}
+                      >
+                        {t.icon}
+                      </button>
+                    );
+                  })}
+
+                  <div className="mx-1 h-4 w-px bg-white/10 light:!bg-zinc-200" />
+                  <button
+                    type="button"
+                    aria-label="Zoom out"
+                    onClick={() => setZoomLevel((z) => Math.max(50, z - 10))}
+                    className="flex h-7 w-7 items-center justify-center rounded-md text-white/65 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                  >
+                    <FiMinus size={13} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={resetView}
+                    title={copy.tools.resetZoomPan}
+                    className="min-w-[40px] text-center text-xs font-medium tabular-nums text-white/80 light:!text-zinc-800"
+                  >
+                    {zoomLevel}%
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Zoom in"
+                    onClick={() => setZoomLevel((z) => Math.min(200, z + 10))}
+                    className="flex h-7 w-7 items-center justify-center rounded-md text-white/65 hover:text-white light:!text-zinc-600 light:hover:!text-zinc-900"
+                  >
+                    <FiPlus size={13} aria-hidden="true" />
+                  </button>
                 </div>
               </div>
-            )}
+            </div>
+          )}
 
-            {/* --- VIEW 6: TOOLS MENU --- */}
-            {activeSideTab === "menu" && (
-              <div className="space-y-1 mb-6">
-                {sideMenuItems.map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => setActiveSideTab(item.id)}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all text-white/70 hover:text-white hover:bg-white/5"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span>{item.label}</span>
+          {/* ── HISTORY TAB ── */}
+          {workspaceView === "history" && (
+            <>
+              {(history.length > 0 || isProcessing) && (
+                <section className="mb-4" aria-labelledby="layers-history-title">
+                  <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <h1 id="layers-history-title" className="text-xl font-medium tracking-tight">
+                        {copy.workspace.historyTitle}
+                      </h1>
+                      <p className="mt-1 text-xs leading-5 text-white/50 light:!text-zinc-600">
+                        {copy.workspace.historyDescription}
+                      </p>
                     </div>
-                    {item.isNew && (
-                      <span className="px-2 py-0.5 text-[10px] font-black uppercase bg-[#84cc16] text-black rounded-md tracking-wider">
-                        {copy.menuItems.new}
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-white/45 light:!text-zinc-500">
+                        {copy.workspace.resultCount.replace("{count}", String(visibleHistory.length))}
                       </span>
-                    )}
-                  </button>
+                      <button
+                        type="button"
+                        onClick={() => setHistoryLayout((l) => (l === "grid" ? "list" : "grid"))}
+                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-white/55 transition hover:border-white/25 hover:text-white light:!border-zinc-200 light:!text-zinc-600"
+                        aria-label={historyLayout === "grid" ? copy.workspace.showList : copy.workspace.showGrid}
+                        title={historyLayout === "grid" ? copy.workspace.showList : copy.workspace.showGrid}
+                      >
+                        {historyLayout === "grid" ? <FiList aria-hidden="true" /> : <FiGrid aria-hidden="true" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="relative block w-full sm:max-w-sm">
+                      <FiSearch
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/35 light:!text-zinc-400"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="search"
+                        value={historyQuery}
+                        onChange={(e) => setHistoryQuery(e.target.value)}
+                        placeholder={copy.workspace.searchResults}
+                        aria-label={copy.workspace.searchResults}
+                        className="h-9 w-full rounded-lg border border-white/10 bg-[#111112] pl-9 pr-3 text-xs text-white outline-none placeholder:text-white/35 focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-white light:!text-zinc-900 light:placeholder:!text-zinc-400"
+                      />
+                    </label>
+                    <div className="flex gap-1.5">
+                      {[
+                        ["all", copy.workspace.allFilter],
+                        ["saved", copy.workspace.savedFilter],
+                      ].map(([key, label]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setHistoryFilter(key)}
+                          className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                            historyFilter === key
+                              ? "border-[#edff52] bg-[#edff52] text-black"
+                              : "border-white/10 text-white/55 hover:text-white light:!border-zinc-200 light:!text-zinc-600"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {visibleHistory.length > 0 || isProcessing ? (
+                <div
+                  className={`grid w-full grid-cols-1 gap-3 pb-6 ${
+                    historyLayout === "grid" ? "md:grid-cols-2 2xl:grid-cols-3" : ""
+                  }`}
+                >
+                  {isProcessing && !generateError && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className={`flex flex-col overflow-hidden rounded-xl border border-[#edff52]/35 bg-[#101011] light:!border-[#718400]/35 light:!bg-white ${
+                        historyLayout === "list" ? "md:flex-row" : ""
+                      }`}
+                    >
+                      <div
+                        className={`flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 bg-[#0c0c0e] px-4 text-center light:!bg-zinc-50 ${
+                          historyLayout === "list" ? "md:w-64 md:shrink-0" : ""
+                        }`}
+                      >
+                        <div className="relative flex h-12 w-12 items-center justify-center">
+                          <div className="absolute inset-0 animate-spin rounded-full border-2 border-white/10 border-t-[#edff52] light:!border-zinc-300 light:!border-t-[#718400]" />
+                          <FiLayers
+                            size={18}
+                            className="animate-pulse text-[#edff52] light:!text-[#718400]"
+                            aria-hidden="true"
+                          />
+                        </div>
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#edff52] light:!text-[#718400]">
+                          {copy.actions.processing} {progress}%
+                        </div>
+                      </div>
+                      <div
+                        className={`flex flex-1 flex-col justify-between gap-2 border-t border-white/[0.06] bg-[#111112] p-3 light:!border-zinc-100 light:!bg-white ${
+                          historyLayout === "list" ? "md:min-w-0 md:border-l md:border-t-0" : ""
+                        }`}
+                      >
+                        <p className="line-clamp-2 text-xs leading-relaxed text-white/75 light:!text-zinc-700">
+                          {prompt.trim() || activeToolLabel}
+                        </p>
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <span className="rounded-md border border-[#edff52]/25 bg-[#edff52]/10 px-2 py-0.5 text-[10px] font-medium text-[#edff52] light:!border-[#718400]/25 light:!bg-[#718400]/10 light:!text-[#718400]">
+                            {activeToolLabel}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#edff52] light:!text-[#718400]">
+                            <FiLoader size={11} className="animate-spin" aria-hidden="true" />
+                            <span>{copy.actions.processing}</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {visibleHistory.map((entry, idx) => {
+                    const entryKey = String(entry.id || entry.url || entry.timestamp || idx);
+                    const isSaved = savedEntryKeys.has(String(entry.id || entry.url));
+                    const isArmedDelete = armedDeleteId === entryKey;
+                    const listView = historyLayout === "list";
+                    const layerCountBadge =
+                      Array.isArray(entry.urls) && entry.urls.length > 1 ? entry.urls.length : 0;
+
+                    return (
+                      <div
+                        key={entryKey}
+                        onClick={() => setFullscreenUrl(entry.url)}
+                        className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#101011] transition-colors hover:border-white/20 light:!border-zinc-200 light:!bg-white ${
+                          listView ? "md:flex-row" : ""
+                        }`}
+                      >
+                        <div
+                          className={`relative aspect-[4/3] w-full overflow-hidden bg-black/40 light:!bg-zinc-100 ${
+                            listView ? "md:w-64 md:shrink-0" : ""
+                          }`}
+                        >
+                          <img
+                            src={entry.url}
+                            alt={entry.prompt || activeToolLabel}
+                            className="h-full w-full object-cover transition-opacity hover:opacity-85"
+                          />
+                          {layerCountBadge > 0 && (
+                            <span className="absolute left-2.5 top-2.5 rounded border border-white/15 bg-zinc-950/75 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm">
+                              {layerCountBadge} layers
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="absolute right-2 top-2 hidden flex-col gap-2 opacity-0 transition-opacity group-hover:opacity-100 md:flex">
+                          <button
+                            type="button"
+                            title={copiedPromptIndex === idx ? copy.actions.promptCopied : copy.actions.copyPrompt}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCopyPrompt(entry.prompt, idx);
+                            }}
+                            className={`flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-zinc-950/75 backdrop-blur-md transition hover:bg-[#edff52] hover:text-black ${
+                              copiedPromptIndex === idx ? "text-[#edff52]" : "text-white"
+                            }`}
+                          >
+                            {copiedPromptIndex === idx ? <FiCheck size={13} /> : <FiCopy size={13} />}
+                          </button>
+                          <button
+                            type="button"
+                            title={copiedImageIndex === idx ? copy.actions.imageCopied : copy.actions.copyImage}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCopyImage(entry.url, idx);
+                            }}
+                            className={`flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-zinc-950/75 backdrop-blur-md transition hover:bg-[#edff52] hover:text-black ${
+                              copiedImageIndex === idx ? "text-[#edff52]" : "text-white"
+                            }`}
+                          >
+                            {copiedImageIndex === idx ? <FiCheck size={13} /> : <FiImage size={13} />}
+                          </button>
+                          <button
+                            type="button"
+                            title={copy.actions.download}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDownloadSingle(entry.url, `layers-${entry.id || idx}.${outputFormat}`);
+                            }}
+                            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-zinc-950/75 text-white backdrop-blur-md transition hover:bg-[#edff52] hover:text-black"
+                          >
+                            <FiDownload size={13} aria-hidden="true" />
+                          </button>
+                        </div>
+
+                        <MobileGenerationActions
+                          actions={[
+                            {
+                              kind: "text",
+                              label: copy.actions.copyPrompt,
+                              onSelect: () => handleCopyPrompt(entry.prompt, idx),
+                            },
+                            {
+                              kind: "image",
+                              label: copy.actions.copyImage,
+                              onSelect: () => handleCopyImage(entry.url, idx),
+                            },
+                            {
+                              kind: "download",
+                              label: copy.actions.download,
+                              onSelect: () =>
+                                handleDownloadSingle(
+                                  entry.url,
+                                  `layers-${entry.id || idx}.${outputFormat}`,
+                                ),
+                            },
+                            historyItems == null && {
+                              kind: "delete",
+                              label: copy.actions.delete,
+                              danger: true,
+                              onSelect: () => handleDeleteHistory(entryKey),
+                            },
+                          ]}
+                        />
+
+                        <div
+                          className={`flex flex-1 flex-col justify-between gap-2 border-t border-white/[0.06] bg-[#111112] p-3 light:!border-zinc-100 light:!bg-white ${
+                            listView ? "md:min-w-0 md:border-l md:border-t-0" : ""
+                          }`}
+                        >
+                          <p className="line-clamp-2 text-xs leading-relaxed text-white/75 light:!text-zinc-700">
+                            {entry.prompt || copy.menuItems[entry.tool] || copy.tabs.layers}
+                          </p>
+                          <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1">
+                            <span className="rounded-md border border-[#edff52]/25 bg-[#edff52]/10 px-2 py-0.5 text-[10px] font-medium text-[#edff52] light:!border-[#718400]/25 light:!bg-[#718400]/10 light:!text-[#718400]">
+                              {copy.menuItems[entry.tool] || entry.tool || copy.tabs.layers}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenEntryInCanvas(entry);
+                                }}
+                                className="inline-flex h-7 items-center gap-1 rounded-md border border-white/10 px-2 text-[11px] font-medium text-white/75 transition hover:border-[#edff52]/40 hover:text-white light:!border-zinc-200 light:!text-zinc-700 light:hover:!border-[#718400]/45"
+                              >
+                                {copy.workspace.loadOnCanvas}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleSavedItem(entry);
+                                }}
+                                className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] transition ${
+                                  isSaved
+                                    ? "border-[#edff52]/30 bg-[#edff52]/10 text-[#edff52] light:!border-[#718400]/30 light:!bg-[#718400]/10 light:!text-[#718400]"
+                                    : "border-white/10 text-white/55 hover:text-white light:!border-zinc-200 light:!text-zinc-600"
+                                }`}
+                              >
+                                {isSaved ? <FiCheck size={11} /> : <FiBookmark size={11} />}
+                                <span>{isSaved ? copy.workspace.saved : copy.workspace.save}</span>
+                              </button>
+                              {historyItems == null && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteHistory(entryKey);
+                                  }}
+                                  className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] transition ${
+                                    isArmedDelete
+                                      ? "border-red-400/50 bg-red-500/15 text-red-300 light:!text-red-600"
+                                      : "border-white/10 text-white/55 hover:border-red-400/35 hover:text-red-300 light:!border-zinc-200 light:!text-zinc-600"
+                                  }`}
+                                >
+                                  <FiTrash2 size={11} aria-hidden="true" />
+                                  {isArmedDelete && <span>{copy.actions.confirmDelete}</span>}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : !generateError ? (
+                <div className="flex min-h-[240px] flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#101011] px-5 py-7 text-center light:!border-zinc-200 light:!bg-white">
+                  <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.05] text-[#edff52] light:!bg-zinc-100 light:!text-[#718400]">
+                    {history.length > 0 ? <FiSearch size={17} /> : <FiLayers size={17} />}
+                  </span>
+                  <h2 className="text-sm font-medium">
+                    {history.length > 0
+                      ? copy.workspace.noHistoryMatches
+                      : copy.workspace.historyEmptyTitle}
+                  </h2>
+                  <p className="mt-1.5 max-w-md text-xs leading-5 text-white/45 light:!text-zinc-500">
+                    {history.length > 0
+                      ? copy.workspace.noHistoryMatchesDescription
+                      : copy.workspace.historyEmptyDescription}
+                  </p>
+                  {history.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setHistoryQuery("");
+                        setHistoryFilter("all");
+                      }}
+                      className="mt-3 rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-white/65 transition hover:border-white/25 hover:text-white light:!border-zinc-200 light:!text-zinc-700"
+                    >
+                      {copy.workspace.clearFilters}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setWorkspaceView("library")}
+                      className="mt-3 rounded-lg bg-[#edff52] px-3.5 py-2 text-xs font-medium text-black transition hover:brightness-95"
+                    >
+                      {copy.workspace.openCanvas}
+                    </button>
+                  )}
+                </div>
+              ) : null}
+            </>
+          )}
+
+          {/* ── HOW IT WORKS TAB ── */}
+          {workspaceView === "how" && (
+            <section className="animate-fade-in-up pb-6" aria-labelledby="layers-studio-how-title">
+              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-[#edff52] light:!text-[#718400]">
+                {copy.workspace.howItWorks}
+              </p>
+              <h2 id="layers-studio-how-title" className="text-xl font-medium tracking-tight">
+                {copy.workspace.howTitle}
+              </h2>
+              <p className="mt-1.5 max-w-2xl text-sm leading-5 text-white/50 light:!text-zinc-600">
+                {copy.workspace.howDescription}
+              </p>
+              <div className="mt-5 grid gap-3 md:grid-cols-3">
+                {copy.workspace.steps.map((step, index) => (
+                  <article
+                    key={step.title}
+                    className="rounded-xl border border-white/[0.08] bg-[#111112] p-4 light:!border-zinc-200 light:!bg-white"
+                  >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#edff52] text-sm font-medium text-black">
+                      {index + 1}
+                    </span>
+                    <h3 className="mt-3 text-sm font-medium">{step.title}</h3>
+                    <p className="mt-1.5 text-xs leading-5 text-white/50 light:!text-zinc-600">
+                      {step.description}
+                    </p>
+                  </article>
                 ))}
               </div>
-            )}
+            </section>
+          )}
+        </div>
+      </main>
 
-            {/* Sub-Panels for Other Side Tools */}
-            {activeSideTab === "edit-text" && (
-              <div className="p-4 bg-[#2d313d] border border-white/10 rounded-2xl space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#a3e635]">
-                  {copy.editText.heading}
-                </h4>
-                <input
-                  type="text"
-                  value={textEditPrompt}
-                  onChange={(e) => setTextEditPrompt(e.target.value)}
-                  placeholder={copy.editText.placeholder}
-                  className="w-full bg-black/40 border border-white/10 rounded-xl p-2.5 text-xs text-white placeholder-white/40 focus:outline-none focus:border-[#84cc16]"
-                />
-                <button
-                  onClick={() => handleExecuteSideTool("edit-text")}
-                  disabled={isProcessing}
-                  className="w-full py-2 bg-[#84cc16] hover:bg-[#a3e635] text-black font-bold text-xs uppercase rounded-xl shadow-md"
-                >
-                  {isProcessing ? copy.editText.processing : copy.editText.run}
-                </button>
-              </div>
-            )}
-
-            {activeSideTab === "enhancer" && (
-              <div className="p-4 bg-[#2d313d] border border-white/10 rounded-2xl space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#a3e635]">
-                  {copy.enhancer.heading}
-                </h4>
-                <p className="text-xs text-white/60">
-                  {copy.enhancer.description}
-                </p>
-                <button
-                  onClick={() => handleExecuteSideTool("enhancer")}
-                  disabled={isProcessing}
-                  className="w-full py-2 bg-[#84cc16] hover:bg-[#a3e635] text-black font-bold text-xs uppercase rounded-xl shadow-md"
-                >
-                  {isProcessing ? copy.enhancer.processing : copy.enhancer.run}
-                </button>
-              </div>
-            )}
-
-            {activeSideTab === "relight" && (
-              <div className="p-4 bg-[#2d313d] border border-white/10 rounded-2xl space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#a3e635]">
-                  {copy.relight.heading}
-                </h4>
-                <p className="text-xs text-white/60">
-                  {copy.relight.description}
-                </p>
-                <button
-                  onClick={() => handleExecuteSideTool("relight")}
-                  disabled={isProcessing}
-                  className="w-full py-2 bg-[#84cc16] hover:bg-[#a3e635] text-black font-bold text-xs uppercase rounded-xl shadow-md"
-                >
-                  {isProcessing ? copy.relight.processing : copy.relight.run}
-                </button>
-              </div>
-            )}
-
-            {activeSideTab === "angles" && (
-              <div className="p-4 bg-[#2d313d] border border-white/10 rounded-2xl space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#a3e635]">
-                  {copy.angles.heading}
-                </h4>
-                <p className="text-xs text-white/60">
-                  {copy.angles.description}
-                </p>
-                <button
-                  onClick={() => handleExecuteSideTool("angles")}
-                  disabled={isProcessing}
-                  className="w-full py-2 bg-[#84cc16] hover:bg-[#a3e635] text-black font-bold text-xs uppercase rounded-xl shadow-md"
-                >
-                  {isProcessing ? copy.angles.processing : copy.angles.run}
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Bottom Action Footer */}
-          <div className="p-4 bg-[#242833] border-t border-white/10 flex flex-col gap-2">
-            {activeSideTab === "layer-decomposition" ? (
-              <button
-                onClick={() => handleDecompose()}
-                disabled={isProcessing}
-                className="w-full py-3.5 bg-[#e2f924] hover:bg-[#d4ed1b] active:scale-[0.98] text-black font-extrabold text-sm rounded-2xl shadow-[0_4px_25px_rgba(226,249,36,0.35)] transition-all flex items-center justify-center gap-2 tracking-tight disabled:opacity-50"
-              >
-                {isProcessing ? (
-                  <span>{copy.footer.decomposing.replace('{progress}', progress)}</span>
-                ) : (
-                  <>
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <path d="M12 2L14.4 7.6L20 10L14.4 12.4L12 18L9.6 12.4L4 10L9.6 7.6L12 2Z" />
-                    </svg>
-                    <span>{copy.footer.separateLayers.replace('{count}', layerCount > 4 ? 12 : 8)}</span>
-                  </>
-                )}
-              </button>
-            ) : activeSideTab === "upscale" ? (
-              <button
-                onClick={handleRunUpscale}
-                disabled={isProcessing}
-                className="w-full py-3.5 bg-[#e2f924] hover:bg-[#d4ed1b] active:scale-[0.98] text-black font-extrabold text-sm rounded-2xl shadow-[0_4px_25px_rgba(226,249,36,0.35)] transition-all flex items-center justify-center gap-2 tracking-tight disabled:opacity-50"
-              >
-                {isProcessing ? (
-                  <span>{copy.footer.upscaling.replace('{progress}', progress)}</span>
-                ) : (
-                  <>
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <path d="M12 2L14.4 7.6L20 10L14.4 12.4L12 18L9.6 12.4L4 10L9.6 7.6L12 2Z" />
-                    </svg>
-                    <span>
-                      {copy.footer.upscaleCost.replace(
-                        '{cost}',
-                        upscaleModel === "seedvr2-image-upscale" ? "0.02" : "1.0",
-                      )}
-                    </span>
-                  </>
-                )}
-              </button>
-            ) : activeSideTab === "color-grading" ? (
-              <div className="flex items-center gap-2.5 w-full">
-                <button
-                  onClick={handleResetAllColorGrading}
-                  className="w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/15 text-white flex items-center justify-center transition-all border border-white/10 hover:border-white/20 flex-shrink-0"
-                  title={copy.colorGrading.resetAll}
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                    <path d="M3 3v5h5" />
-                  </svg>
-                </button>
-
-                <button
-                  onClick={handleDownloadGradedImage}
-                  className="flex-1 py-3.5 bg-white/10 hover:bg-white/15 text-white font-extrabold text-sm rounded-2xl border border-white/10 hover:border-white/20 transition-all flex items-center justify-center gap-2 shadow-md"
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="7 10 12 15 17 10" />
-                    <line x1="12" y1="15" x2="12" y2="3" />
-                  </svg>
-                  <span>Download</span>
-                </button>
-              </div>
-            ) : activeSideTab === "remove-bg" ? (
-              <button
-                onClick={handleRunRemoveBg}
-                disabled={isProcessing}
-                className="w-full py-3.5 bg-[#e2f924] hover:bg-[#d4ed1b] active:scale-[0.98] text-black font-extrabold text-sm rounded-2xl shadow-[0_4px_25px_rgba(226,249,36,0.35)] transition-all flex items-center justify-center gap-2 tracking-tight disabled:opacity-50"
-              >
-                {isProcessing ? (
-                  <span>{copy.footer.removingBackground.replace('{progress}', progress)}</span>
-                ) : (
-                  <>
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <path d="M12 2L14.4 7.6L20 10L14.4 12.4L12 18L9.6 12.4L4 10L9.6 7.6L12 2Z" />
-                    </svg>
-                    <span>{copy.footer.removeBackgroundCost}</span>
-                  </>
-                )}
-              </button>
-            ) : activeSideTab === "expand-crop" ? (
-              <button
-                onClick={handleRunExpand}
-                disabled={isProcessing}
-                className="w-full py-3.5 bg-[#e2f924] hover:bg-[#d4ed1b] active:scale-[0.98] text-black font-extrabold text-sm rounded-2xl shadow-[0_4px_25px_rgba(226,249,36,0.35)] transition-all flex items-center justify-center gap-2 tracking-tight disabled:opacity-50"
-              >
-                {isProcessing ? (
-                  <span>{copy.footer.expandingBorders.replace('{progress}', progress)}</span>
-                ) : (
-                  <>
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <path d="M12 2L14.4 7.6L20 10L14.4 12.4L12 18L9.6 12.4L4 10L9.6 7.6L12 2Z" />
-                    </svg>
-                    <span>{copy.footer.expandImageCost}</span>
-                  </>
-                )}
-              </button>
-            ) : null}
-          </div>
+      {/* Fullscreen Modal */}
+      {fullscreenUrl && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-sm animate-fade-in"
+          onClick={() => setFullscreenUrl(null)}
+        >
+          <button
+            type="button"
+            aria-label={copy.actions.close}
+            className="absolute right-6 top-6 rounded-full border border-white/10 bg-white/10 p-3 text-white transition-colors hover:bg-white/20 light:!border-white/20 light:!bg-white/15 light:!text-white"
+            onClick={(e) => {
+              e.stopPropagation();
+              setFullscreenUrl(null);
+            }}
+          >
+            <FiX size={22} aria-hidden="true" />
+          </button>
+          <img
+            src={fullscreenUrl}
+            alt="Fullscreen layer preview"
+            className="max-h-[95vh] max-w-[95vw] rounded-2xl object-contain shadow-2xl animate-scale-up"
+            onClick={(e) => e.stopPropagation()}
+          />
         </div>
       )}
     </div>

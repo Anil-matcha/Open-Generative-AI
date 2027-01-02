@@ -3,6 +3,13 @@
     "clear": "Clear",
     "uploadPrompt": "Upload audio track",
     "uploadHint": "MP3, WAV, M4A up to 20MB",
+    "uploadVideoPrompt": "Upload reference video",
+    "uploadVideoHint": "MP4, MOV, WEBM up to 100MB",
+    "uploadImagePrompt": "Upload reference image",
+    "uploadImageHint": "PNG, JPG, WEBP up to 10MB",
+    "videoSizeLimitError": "Video file exceeds 100MB limit.",
+    "imageSizeLimitError": "Image file exceeds 10MB limit.",
+    "itemLabel": "Item #{index}",
     "uploading": "Uploading...",
     "ready": "Ready to generate",
     "maxSuffix": "(Max {max})",
@@ -20,14 +27,34 @@
     "save": "Save"
   },
   "sidebar": {
-    "modelLabel": "Audio Model",
+    "aiModelsTab": "AI Models",
+    "modelLabel": "Model",
+    "changeModel": "Change",
     "selectModel": "Select Model",
+    "searchModels": "Search models...",
+    "modelsSuffix": "models",
+    "noModelsFound": "No models found",
+    "categoryAll": "All",
+    "categoryMusic": "Music & SFX",
+    "categorySpeech": "Speech & TTS",
+    "categoryTools": "Voice & Tools",
+    "close": "Close",
     "descriptionLabel": "Description",
     "selectOption": "Select option",
     "promptPlaceholder": "Enter what you want generated...",
     "lyricsPromptLabel": "Lyrics / Prompt",
     "fieldPlaceholder": "Enter {field}...",
-    "requiredFieldError": "Please complete the required field: {field}"
+    "requiredFieldError": "Please complete the required field: {field}",
+    "requiredArrayItemError": "Please complete {itemField} in {field} #{index}",
+    "searchOptions": "Search options...",
+    "useCustomValue": "Use \"{value}\"",
+    "clearOption": "Clear selection (Default)",
+    "noOptions": "No matching options",
+    "addItem": "Add {field}",
+    "removeItem": "Remove",
+    "loadExample": "Load example",
+    "emptyArray": "No entries yet. Add one below or load the example.",
+    "optionalLabel": "Optional"
   },
   "generate": {
     "generating": "Generating Audio...",
@@ -48,6 +75,56 @@
   "history": {
     "heading": "Generation History ({count})",
     "untitled": "Untitled Audio",
-    "fallbackModel": "Audio"
+    "fallbackModel": "Audio",
+    "delete": "Delete",
+    "confirmDelete": "Confirm"
+  },
+  "workspace": {
+    "tabs": "Audio workspace",
+    "history": "History",
+    "library": "Library",
+    "howItWorks": "How it works",
+    "historyTitle": "Generation history",
+    "historyDescription": "Your generated tracks, with controls to listen, download, save, or remove them.",
+    "libraryTitle": "Saved audio",
+    "libraryDescription": "Tracks you saved from your generation history.",
+    "resultCount": "{count} tracks",
+    "searchAudio": "Search titles, prompts, or models",
+    "showGrid": "Show grid",
+    "showList": "Show list",
+    "noHistoryMatches": "No tracks match this search.",
+    "noHistoryMatchesDescription": "Try a different search query.",
+    "clearFilters": "Clear search",
+    "startCreating": "Start creating",
+    "save": "Save",
+    "saved": "Saved",
+    "saveToLibrary": "Save to library",
+    "removeFromLibrary": "Remove from library",
+    "historyEmptyTitle": "No audio yet",
+    "historyEmptyDescription": "Generated music, speech, and sound tracks will appear here with options to listen, download, save, and remove them.",
+    "featuredModel": "Featured model",
+    "featuredDescription": "Choose this model, enter your prompt, lyrics, or reference audio, and generate.",
+    "useModel": "Use this model",
+    "moreLikeThis": "More like this",
+    "exploreModelsDescription": "Browse audio models by preview. Select a card to load its parameters on the left.",
+    "modelCount": "{count} models",
+    "libraryEmptyTitle": "Your library is empty",
+    "libraryEmptyDescription": "Save generated tracks from History to keep them here.",
+    "howTitle": "Create audio in a few steps",
+    "howDescription": "Choose an audio model, enter prompts or reference tracks, fine-tune the supported parameters, then generate.",
+    "steps": [
+      {
+        "title": "Choose an audio model",
+        "description": "Pick a music generator, multi-speaker TTS model, voice cloner, or stem tool from the model selector or Library."
+      },
+      {
+        "title": "Set prompt and parameters",
+        "description": "Enter lyrics, dialogue turns, or upload reference audio and hover the i icons for parameter guidance."
+      },
+      {
+        "title": "Generate, listen, and save",
+        "description": "Play finished tracks in the studio waveform player, download them, or bookmark favorites into your Library."
+      }
+    ]
   }
 }

@@ -38,5 +38,9 @@ module.exports = {
             }
         },
     },
-    plugins: [],
+    plugins: [
+        function ({ addVariant }) {
+            addVariant('light', ':root[data-theme="light"] &');
+        },
+    ],
 }

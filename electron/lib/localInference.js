@@ -16,6 +16,7 @@ const {
     parseGenerationProgressChunk,
     resolveGenerationSteps,
     resolveGuidanceScale,
+    resolveSeed,
 } = require('./localInferenceRuntime');
 const {
     LOCAL_AI_DIR_ENV,
@@ -52,6 +53,7 @@ let BINARY_PATH;
 
 // ─── State ────────────────────────────────────────────────────────────────────
 let activeProcess = null;
+const cancelledProcesses = new WeakSet(); // killed by the user, not by a crash
 const activeDownloads = new Map(); // modelId → request object
 
 // ─── GitHub release asset matcher per platform ───────────────────────────────
@@ -223,6 +225,36 @@ function detectWindowsGpu() {
     });
 }
 
+// Detect a usable GPU on Linux so GPU-specific engine builds are only pulled
+// when the hardware is present (mirrors detectWindowsGpu).
+function detectLinuxGpu() {
+    return new Promise((resolve) => {
+        execFile('nvidia-smi', ['-L'], { timeout: 8000 }, (err, stdout) => {
+            if (!err && /GPU \d+/i.test(stdout || '')) return resolve('nvidia');
+            if (fs.existsSync('/dev/kfd')) return resolve('amd');
+            try {
+                if (fs.readdirSync('/dev/dri').some((name) => name.startsWith('renderD'))) {
+                    return resolve('other');
+                }
+            } catch {
+                // no /dev/dri → treat as CPU-only
+            }
+            resolve(null);
+        });
+    });
+}
+
+// Host glibc version on Linux (e.g. "2.39"); null when it cannot be determined.
+function detectHostGlibcVersion() {
+    try {
+        const report = typeof process.report?.getReport === 'function' ? process.report.getReport() : null;
+        const version = report?.header?.glibcVersionRuntime;
+        return typeof version === 'string' && /^\d+\.\d+/.test(version) ? version : null;
+    } catch {
+        return null;
+    }
+}
+
 // Run the freshly installed sd-cli to make sure it actually loads (missing DLLs
 // give 0xC0000135 before main() runs). Resolves { ok, code }.
 function validateBinary() {
@@ -269,7 +301,8 @@ async function downloadBinary(mainWindow) {
 
         let downloadUrl, zipName;
         let chosenRelease = null;
-        let windowsGpu = null;
+        let hostGpu = null;
+        let linuxGlibc = null;
         let windowsFallbacks = [];
 
         if (customUrl) {
@@ -287,7 +320,10 @@ async function downloadBinary(mainWindow) {
             let chosen = null;
             let lastSeen = [];
             if (process.platform === 'win32') {
-                windowsGpu = await detectWindowsGpu();
+                hostGpu = await detectWindowsGpu();
+            } else if (process.platform === 'linux') {
+                hostGpu = await detectLinuxGpu();
+                linuxGlibc = detectHostGlibcVersion();
             }
             for (const release of releases) {
                 const zips = (release.assets || [])
@@ -297,12 +333,13 @@ async function downloadBinary(mainWindow) {
                     platform: process.platform,
                     arch: process.arch,
                     zipNames: lastSeen,
-                    gpu: windowsGpu,
+                    gpu: hostGpu,
+                    glibcVersion: linuxGlibc,
                 });
                 if (pickedName) {
                     chosen = zips.find(a => a.name === pickedName);
                     if (process.platform === 'win32') {
-                        windowsFallbacks = rankWindowsAssets({ zipNames: lastSeen, gpu: windowsGpu })
+                        windowsFallbacks = rankWindowsAssets({ zipNames: lastSeen, gpu: hostGpu })
                             .filter((n) => n !== pickedName)
                             .map((n) => zips.find(a => a.name === n));
                     }
@@ -317,6 +354,10 @@ async function downloadBinary(mainWindow) {
                 }
                 if (process.platform === 'linux' && process.arch === 'arm64') {
                     throw new Error('No upstream stable-diffusion.cpp binary found for linux-arm64. Install a build that bundles local-ai/linux-arm64/bin or provide the binary manually.');
+                }
+                if (process.platform === 'linux') {
+                    const host = linuxGlibc ? `glibc ${linuxGlibc}` : 'this system';
+                    throw new Error(`No stable-diffusion.cpp engine build for linux-${process.arch} is compatible with ${host} in the last 15 releases. Upstream builds are linked against the glibc of the Ubuntu release in the asset name; install a compatible build and point OPEN_GENERATIVE_AI_SD_CLI at it. Latest release assets: ${lastSeen.join(', ') || '(none)'}`);
                 }
                 const available = lastSeen.join(', ') || '(none)';
                 throw new Error(`No binary found for ${process.platform}-${process.arch} in the last 15 releases. Latest release assets: ${available}`);
@@ -510,7 +551,7 @@ async function generate(params, mainWindow) {
     }
 
     const [width, height] = arToDimensions(params.aspect_ratio || '1:1', model.type);
-    const seed = params.seed && params.seed !== -1 ? params.seed : Math.floor(Math.random() * 2147483647);
+    const seed = resolveSeed(params);
     const outPath = path.join(TMP_DIR, `gen-${Date.now()}.png`);
 
     const steps = resolveGenerationSteps(params, model);
@@ -582,7 +623,7 @@ async function generate(params, mainWindow) {
         // DYLD_LIBRARY_PATH lets macOS find libstable-diffusion.dylib next to sd-cli
         const spawnEnv = { ...process.env, DYLD_LIBRARY_PATH: BIN_DIR, LD_LIBRARY_PATH: BIN_DIR };
         activeProcess = spawn(BINARY_PATH, args, { env: spawnEnv });
-        const progressState = { tail: '', lastStep: 0, lastTotalSteps: 0 };
+        const progressState = { tail: '', lastStep: 0, lastTotalSteps: 0, expectedSteps: steps };
         const outputLines = [];
 
         const handleOutput = (data) => {
@@ -596,12 +637,19 @@ async function generate(params, mainWindow) {
             }
         };
 
-        activeProcess.stdout.on('data', handleOutput);
-        activeProcess.stderr.on('data', handleOutput);
+        const child = activeProcess;
+        child.stdout.on('data', handleOutput);
+        child.stderr.on('data', handleOutput);
 
-        activeProcess.on('close', (code) => {
+        child.on('close', (code) => {
             stopStartupHeartbeat();
-            activeProcess = null;
+            // A cancelled run can close after the next one has started.
+            if (activeProcess === child) activeProcess = null;
+            if (cancelledProcesses.has(child)) {
+                fs.rmSync(outPath, { force: true });
+                reject(new Error('Generation cancelled'));
+                return;
+            }
             const allOutput = outputLines.filter(l => l.trim()).join('\n');
             console.error('[sd-cli] full output:\n' + allOutput);
             if (code !== 0) {
@@ -628,9 +676,9 @@ async function generate(params, mainWindow) {
             }
         });
 
-        activeProcess.on('error', (err) => {
+        child.on('error', (err) => {
             stopStartupHeartbeat();
-            activeProcess = null;
+            if (activeProcess === child) activeProcess = null;
             reject(err);
         });
     });
@@ -638,6 +686,7 @@ async function generate(params, mainWindow) {
 
 function cancelGeneration() {
     if (activeProcess) {
+        cancelledProcesses.add(activeProcess);
         activeProcess.kill('SIGTERM');
         activeProcess = null;
     }

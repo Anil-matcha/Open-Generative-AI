@@ -1,18 +1,47 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useState, useEffect, useCallback, useRef, useId } from 'react';
+import { createPortal } from 'react-dom';
+import { useParams, usePathname, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { ImageStudio, VideoStudio, ClippingStudio, MotionControlStudio, VibeMotionStudio, LipSyncStudio, RecastStudio, CinemaStudio, AudioStudio, MarketingStudio, WorkflowStudio, AgentStudio, AppsStudio, AiInfluencerStudio, LayersStudio, getUserBalance } from 'studio';
+import { ImageStudio, ImageEffectsStudio, StylesStudio, VideoStudio, EffectStudio, MixedMediaStudio, ClippingStudio, MotionControlStudio, VibeMotionStudio, LipSyncStudio, RecastStudio, CinemaStudio, AudioStudio, MarketingStudio, WorkflowStudio, AgentStudio, AppsStudio, AiInfluencerStudio, LayersStudio, getUserBalance } from 'studio';
+import {
+  FiAlertCircle,
+  FiCheck,
+  FiChevronDown,
+  FiChevronLeft,
+  FiCompass,
+  FiCpu,
+  FiFilm,
+  FiGitBranch,
+  FiGrid,
+  FiImage,
+  FiLayers,
+  FiMenu,
+  FiMessageSquare,
+  FiMic,
+  FiMusic,
+  FiPenTool,
+  FiScissors,
+  FiSettings,
+  FiSliders,
+  FiStar,
+  FiUpload,
+  FiUserCheck,
+  FiVideo,
+  FiX,
+  FiZap,
+} from 'react-icons/fi';
 
 const DesignAgentStudio = dynamic(() => import('studio').then(mod => mod.DesignAgentStudio), {
   ssr: false,
   loading: () => <div className="h-full w-full bg-black flex items-center justify-center text-white/20">Loading Design Studio...</div>
 });
 import axios from 'axios';
+import { installApiKeyInterceptor } from '@/lib/apiKeyScope';
 import ApiKeyModal from './ApiKeyModal';
 import ThemeToggle from './ThemeToggle';
-import { getCommonCopy, getLocaleConfig, localizeStudioPath } from '@/lib/locales';
+import { getCommonCopy, getLocaleConfig, localizeStudioPath } from '../lib/locales';
 
 // Tab/category ids, icons, and English `label` fallbacks are stable
 // identifiers, not locale copy — the actual rendered label is resolved
@@ -23,188 +52,102 @@ const TABS = [
   {
     id: 'image',
     label: 'Image Studio',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-        <circle cx="8.5" cy="8.5" r="1.5"/>
-        <polyline points="21 15 16 10 5 21"/>
-      </svg>
-    )
+    icon: <FiImage aria-hidden="true" size={18} />
+  },
+  {
+    id: 'styles',
+    label: 'Styles',
+    icon: <FiSliders aria-hidden="true" size={18} />
+  },
+  {
+    id: 'image-effects',
+    label: 'Image Effects',
+    icon: <FiZap aria-hidden="true" size={18} />
   },
   {
     id: 'layers',
     label: 'Layers Studio',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-        <polyline points="2 17 12 22 22 17"/>
-        <polyline points="2 12 12 17 22 12"/>
-      </svg>
-    )
+    icon: <FiLayers aria-hidden="true" size={18} />
   },
   {
     id: 'video',
     label: 'Video Studio',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polygon points="23 7 16 12 23 17 23 7"/>
-        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-      </svg>
-    )
+    icon: <FiVideo aria-hidden="true" size={18} />
+  },
+  {
+    id: 'effects',
+    label: 'AI Effects',
+    icon: <FiZap aria-hidden="true" size={18} />
+  },
+  {
+    id: 'mixed-media',
+    label: 'Mixed Media',
+    icon: <FiLayers aria-hidden="true" size={18} />
   },
   {
     id: 'audio',
     label: 'Audio Studio',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 18V5l12-2v13"/>
-        <circle cx="6" cy="18" r="3"/>
-        <circle cx="18" cy="16" r="3"/>
-      </svg>
-    )
+    icon: <FiMusic aria-hidden="true" size={18} />
   },
   {
     id: 'clipping',
     label: 'AI Clipping',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="6" cy="6" r="3"/>
-        <circle cx="6" cy="18" r="3"/>
-        <line x1="20" y1="4" x2="8.12" y2="15.88"/>
-        <line x1="14.47" y1="14.47" x2="20" y2="20"/>
-        <line x1="8.12" y1="8.12" x2="12" y2="12"/>
-      </svg>
-    )
+    icon: <FiScissors aria-hidden="true" size={18} />
   },
   {
     id: 'motion-control',
     label: 'Motion Control',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="5" r="3"/>
-        <line x1="12" y1="8" x2="12" y2="14"/>
-        <path d="M9 11l3 3 3-3"/>
-        <path d="M7 21l5-5 5 5"/>
-      </svg>
-    )
+    icon: <FiCompass aria-hidden="true" size={18} />
   },
   {
     id: 'vibe-motion',
     label: 'Vibe Motion',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-      </svg>
-    )
+    icon: <FiZap aria-hidden="true" size={18} />
   },
   {
     id: 'lipsync',
     label: 'Lip Sync',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
-        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-        <line x1="12" y1="19" x2="12" y2="22"/>
-      </svg>
-    )
+    icon: <FiMic aria-hidden="true" size={18} />
   },
   {
     id: 'body-swap',
     label: 'Body Swap',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-        <circle cx="8.5" cy="7" r="4"/>
-        <polyline points="17 11 19 13 23 9"/>
-        <path d="M23 13v-2"/>
-      </svg>
-    )
+    icon: <FiUserCheck aria-hidden="true" size={18} />
   },
   {
     id: 'cinema',
     label: 'Cinema Studio',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/>
-        <line x1="7" y1="2" x2="7" y2="22"/>
-        <line x1="17" y1="2" x2="17" y2="22"/>
-        <line x1="2" y1="12" x2="22" y2="12"/>
-        <line x1="2" y1="7" x2="7" y2="7"/>
-        <line x1="2" y1="17" x2="7" y2="17"/>
-        <line x1="17" y1="17" x2="22" y2="17"/>
-        <line x1="17" y1="7" x2="22" y2="7"/>
-      </svg>
-    )
+    icon: <FiFilm aria-hidden="true" size={18} />
   },
   {
     id: 'marketing',
     label: 'Marketing Studio',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-        <line x1="8" y1="9" x2="16" y2="9"/>
-        <line x1="8" y1="13" x2="14" y2="13"/>
-      </svg>
-    )
+    icon: <FiMessageSquare aria-hidden="true" size={18} />
   },
   {
     id: 'workflows',
     label: 'Workflows',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="6" height="6" rx="1"/>
-        <rect x="15" y="3" width="6" height="6" rx="1"/>
-        <rect x="9" y="15" width="6" height="6" rx="1"/>
-        <path d="M6 9v3a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9"/>
-        <path d="M12 13v2"/>
-      </svg>
-    )
+    icon: <FiGitBranch aria-hidden="true" size={18} />
   },
   {
     id: 'agents',
     label: 'Agents',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="11" width="18" height="10" rx="2"/>
-        <circle cx="12" cy="5" r="2"/>
-        <path d="M12 7v4"/>
-        <line x1="8" y1="16" x2="8.01" y2="16"/>
-        <line x1="16" y1="16" x2="16.01" y2="16"/>
-      </svg>
-    )
+    icon: <FiCpu aria-hidden="true" size={18} />
   },
   {
     id: 'design-agent',
     label: 'Design Agent',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 19l7-7 3 3-7 7-3-3z"/>
-        <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
-        <path d="M2 2l7.586 7.586"/>
-        <circle cx="11" cy="11" r="2"/>
-      </svg>
-    )
+    icon: <FiPenTool aria-hidden="true" size={18} />
   },
   {
     id: 'apps',
     label: 'Explore Apps',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="7" height="7"/>
-        <rect x="14" y="3" width="7" height="7"/>
-        <rect x="14" y="14" width="7" height="7"/>
-        <rect x="3" y="14" width="7" height="7"/>
-      </svg>
-    )
+    icon: <FiGrid aria-hidden="true" size={18} />
   },
   {
     id: 'ai-influencer',
     label: 'AI Influencer Studio',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-      </svg>
-    )
+    icon: <FiStar aria-hidden="true" size={18} />
   }
 ];
 
@@ -212,52 +155,26 @@ const NAVIGATION_CATEGORIES = [
   {
     id: 'images',
     label: 'Images',
-    tabIds: ['image', 'layers', 'cinema', 'design-agent', 'ai-influencer'],
-    icon: (
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="18" height="18" rx="2"/>
-        <circle cx="8.5" cy="8.5" r="1.5"/>
-        <path d="M21 15l-5-5L5 21"/>
-      </svg>
-    )
+    tabIds: ['image', 'styles', 'image-effects', 'layers', 'cinema', 'design-agent', 'ai-influencer'],
+    icon: <FiImage aria-hidden="true" size={19} />
   },
   {
     id: 'video',
     label: 'Video',
-    tabIds: ['video', 'clipping', 'motion-control', 'vibe-motion', 'lipsync', 'body-swap', 'marketing'],
-    icon: (
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="4" width="15" height="16" rx="2"/>
-        <path d="M17 9l5-3v12l-5-3"/>
-        <path d="M8 9l4 3-4 3z"/>
-      </svg>
-    )
+    tabIds: ['video', 'effects', 'mixed-media', 'clipping', 'motion-control', 'vibe-motion', 'lipsync', 'body-swap', 'marketing'],
+    icon: <FiVideo aria-hidden="true" size={19} />
   },
   {
     id: 'audio',
     label: 'Audio',
     tabIds: ['audio'],
-    icon: (
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 18V5l12-2v13"/>
-        <circle cx="6" cy="18" r="3"/>
-        <circle cx="18" cy="16" r="3"/>
-      </svg>
-    )
+    icon: <FiMusic aria-hidden="true" size={19} />
   },
   {
     id: 'agents-automation',
     label: 'Agents & Automation',
     tabIds: ['agents', 'workflows'],
-    icon: (
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="6" height="6" rx="1"/>
-        <rect x="15" y="3" width="6" height="6" rx="1"/>
-        <rect x="9" y="15" width="6" height="6" rx="1"/>
-        <path d="M6 9v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9"/>
-        <path d="M12 13v2"/>
-      </svg>
-    )
+    icon: <FiGitBranch aria-hidden="true" size={19} />
   }
 ];
 
@@ -270,6 +187,9 @@ const getNavigationCategory = (tabId) => (
 const STORAGE_KEY = 'muapi_key';
 const NOTIFICATIONS_STORAGE_KEY = 'open_gen_notifications_v1';
 const MAX_VISIBLE_NOTIFICATIONS = 3;
+// Retain the sidebar implementation for future use while keeping the current
+// studio UI focused on the shared top navigation.
+const SHOW_STUDIO_SIDEBAR = false;
 
 const loadStoredNotifications = () => {
   if (typeof window === 'undefined') return [];
@@ -298,10 +218,17 @@ const persistNotifications = (notifications) => {
   }
 };
 
-export default function StandaloneShell({ locale = 'en' }) {
+export default function StandaloneShell({
+  locale = 'en',
+  basePath = '',
+  requireApiKey = true,
+  showPromoBanner = true,
+  className = '',
+}) {
   const params = useParams();
+  const pathname = usePathname() || '';
   const router = useRouter();
-  const slug = params?.slug || [];
+  const slug = params?.slug || params?.tab || [];
   const idFromParams = params?.id;
   const tabFromParams = params?.tab;
 
@@ -314,7 +241,7 @@ export default function StandaloneShell({ locale = 'en' }) {
     (categoryId) => copy.categories?.[categoryId] || NAVIGATION_CATEGORIES.find((c) => c.id === categoryId)?.label || categoryId,
     [copy],
   );
-  const studioPath = useCallback((tabId) => localizeStudioPath(locale, tabId), [locale]);
+  const studioPath = useCallback((tabId) => localizeStudioPath(locale, tabId, basePath), [locale, basePath]);
 
   // Helper to extract workflow details precisely from either route structure
   const getWorkflowInfo = useCallback(() => {
@@ -347,6 +274,12 @@ export default function StandaloneShell({ locale = 'en' }) {
 
   const [balance, setBalance] = useState(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [showKeyModal, setShowKeyModal] = useState(false);
+  const settingsButtonRef = useRef(null);
+  const settingsDialogRef = useRef(null);
+  const settingsTitleId = useId();
+  const settingsDescriptionId = useId();
+  const [headerActionsTarget, setHeaderActionsTarget] = useState(null);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
   const [hasMounted, setHasMounted] = useState(false);
   const [showVadooBanner, setShowVadooBanner] = useState(() => {
@@ -507,24 +440,36 @@ export default function StandaloneShell({ locale = 'en' }) {
       count: generationCounts[tab.id],
     }));
 
-  // Popstate event listener to sync tab state with URL on back/forward navigation
+  // Sync tab state with URL on back/forward navigation or external header links
   useEffect(() => {
-    const handlePopState = () => {
+    const syncTabFromLocation = () => {
       const path = window.location.pathname;
-      // Strip the locale root prefix (if any) before reading the
-      // /studio/<tab> segment, so this works for both /studio/<tab> and
-      // /<locale>/studio/<tab>.
-      const { rootPath } = getLocaleConfig(locale);
-      const localeAwarePath = rootPath && path.startsWith(rootPath) ? path.slice(rootPath.length) : path;
-      const segments = localeAwarePath.split('/').filter(Boolean);
-      const tabId = segments[1] || 'image';
+      let tabId;
+      if (basePath) {
+        const stripped = path.startsWith(basePath) ? path.slice(basePath.length) : path;
+        const segments = stripped.split('/').filter(Boolean);
+        tabId = segments[0] || 'image';
+      } else {
+        // Strip the locale root prefix (if any) before reading the
+        // /studio/<tab> segment, so this works for both /studio/<tab> and
+        // /<locale>/studio/<tab>.
+        const { rootPath } = getLocaleConfig(locale);
+        const localeAwarePath = rootPath && path.startsWith(rootPath) ? path.slice(rootPath.length) : path;
+        const segments = localeAwarePath.split('/').filter(Boolean);
+        tabId = segments[1] || 'image';
+      }
       if (TABS.find(t => t.id === tabId)) {
         setActiveTab(tabId);
       }
     };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, [locale]);
+    syncTabFromLocation();
+    window.addEventListener('popstate', syncTabFromLocation);
+    window.addEventListener('opengen:locationchange', syncTabFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncTabFromLocation);
+      window.removeEventListener('opengen:locationchange', syncTabFromLocation);
+    };
+  }, [locale, pathname, basePath]);
 
   const handleTabChange = useCallback((tabId) => {
     window.history.pushState(null, '', studioPath(tabId));
@@ -577,18 +522,28 @@ export default function StandaloneShell({ locale = 'en' }) {
 
   useEffect(() => {
     setHasMounted(true);
-    const stored = localStorage.getItem(STORAGE_KEY);
+    setHeaderActionsTarget(document.getElementById('opengen-studio-header-actions'));
+    const stored = localStorage.getItem(STORAGE_KEY) || (!requireApiKey ? localStorage.getItem('ohf_api_key') : null);
     if (stored) {
+      if (!localStorage.getItem(STORAGE_KEY)) localStorage.setItem(STORAGE_KEY, stored);
       setApiKey(stored);
       fetchBalance(stored);
       // Sync cookie immediately on mount to establish identity for background requests
       document.cookie = `muapi_key=${stored}; path=/; max-age=31536000; SameSite=Lax`;
     }
-  }, [fetchBalance]);
+  }, [fetchBalance, requireApiKey]);
+
+  useEffect(() => {
+    if (requireApiKey) return undefined;
+    const onAuthRequired = () => setShowKeyModal(true);
+    window.addEventListener('muapi:auth-required', onAuthRequired);
+    return () => window.removeEventListener('muapi:auth-required', onAuthRequired);
+  }, [requireApiKey]);
 
   const handleKeySave = useCallback((key) => {
     localStorage.setItem(STORAGE_KEY, key);
     setApiKey(key);
+    setShowKeyModal(false);
     fetchBalance(key);
     document.cookie = `muapi_key=${key}; path=/; max-age=31536000; SameSite=Lax`;
   }, [fetchBalance]);
@@ -597,8 +552,49 @@ export default function StandaloneShell({ locale = 'en' }) {
     localStorage.removeItem(STORAGE_KEY);
     setApiKey(null);
     setBalance(null);
+    // Close Settings too; otherwise it reopens as soon as a new key is saved.
+    setShowSettings(false);
     document.cookie = "muapi_key=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
   }, []);
+
+  // Settings dialog keyboard support: move focus in on open, keep Tab inside,
+  // close on Escape, and return focus to the Settings button on close.
+  useEffect(() => {
+    if (!showSettings) return undefined;
+    const dialog = settingsDialogRef.current;
+    const opener = settingsButtonRef.current;
+    dialog?.querySelector('[data-autofocus]')?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setShowSettings(false);
+        return;
+      }
+      if (event.key !== 'Tab' || !dialog) return;
+      const focusable = [...dialog.querySelectorAll('button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')];
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!dialog.contains(document.activeElement)) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      // Skip when the button is gone (e.g. Change Key swapped in the key form).
+      if (opener && opener.isConnected) opener.focus();
+    };
+  }, [showSettings]);
 
   // Inject API key into all outgoing Axios requests (prop-based approach)
   // We use an interceptor to be selective and NOT send the key to external domains like S3
@@ -608,18 +604,8 @@ export default function StandaloneShell({ locale = 'en' }) {
 
     if (!apiKey) return;
 
-    const interceptorId = axios.interceptors.request.use((config) => {
-      // Check if URL is local/proxied
-      const url = config.url || '';
-      const isRelative = url.startsWith('/') || (!url.startsWith('http') && !url.startsWith('//'));
-      const isInternalProxy = url.includes('/api/app') || url.includes('/api/workflow') || url.includes('/api/agents') || url.includes('/api/api') || url.includes('/api/v1');
-
-      if (isRelative || isInternalProxy) {
-        config.headers['x-api-key'] = apiKey;
-      }
-      
-      return config;
-    });
+    // Same-origin proxy calls and api.muapi.ai only — never S3 or other hosts.
+    const interceptorId = installApiKeyInterceptor(axios, apiKey);
 
     return () => {
       axios.interceptors.request.eject(interceptorId);
@@ -677,13 +663,13 @@ export default function StandaloneShell({ locale = 'en' }) {
     </div>
   );
 
-  if (!apiKey) {
+  if (requireApiKey && !apiKey) {
     return <ApiKeyModal onSave={handleKeySave} locale={locale} />;
   }
 
   return (
     <div 
-      className="h-screen bg-[#030303] flex flex-col overflow-hidden text-white relative"
+      className={`opengen-studio-shell bg-[#030303] flex flex-col overflow-hidden text-white relative${className ? ` ${className}` : ''}`}
       onDragOver={handleDragOver}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
@@ -693,10 +679,8 @@ export default function StandaloneShell({ locale = 'en' }) {
       {isDragging && (
         <div className="fixed inset-0 z-[100] bg-[#22d3ee]/10 backdrop-blur-md border-4 border-dashed border-[#22d3ee]/50 flex items-center justify-center pointer-events-none transition-all duration-300">
           <div className="bg-[#0a0a0a] p-8 rounded-3xl border border-white/10 shadow-2xl flex flex-col items-center gap-4 scale-110 animate-pulse">
-            <div className="w-20 h-20 bg-[#22d3ee] rounded-2xl flex items-center justify-center">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2.5">
-                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
-              </svg>
+            <div className="w-20 h-20 bg-[#22d3ee] rounded-2xl flex items-center justify-center text-black">
+              <FiUpload size={40} aria-hidden="true" />
             </div>
             <div className="flex flex-col items-center">
               <span className="text-xl font-bold text-white">{copy.shell.dropHere}</span>
@@ -706,8 +690,54 @@ export default function StandaloneShell({ locale = 'en' }) {
         </div>
       )}
 
+      {headerActionsTarget && createPortal(
+        <div className="ff-home-shell-actions">
+          {SHOW_STUDIO_SIDEBAR && (
+            <>
+              <button
+                type="button"
+                onClick={() => setIsMobileOpen((open) => !open)}
+                className="ff-home-shell-control ff-home-shell-mobile-nav"
+                aria-label={copy.shell.toggleNavMenu}
+                aria-expanded={isMobileOpen}
+              >
+                <FiMenu size={18} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={toggleSidebar}
+                className="ff-home-shell-control ff-home-shell-desktop-nav"
+                aria-label={isSidebarCollapsed ? copy.shell.expandSidebar : copy.shell.collapseSidebar}
+                title={isSidebarCollapsed ? copy.shell.expandSidebar : copy.shell.collapseSidebar}
+              >
+                <FiChevronLeft size={17} className={isSidebarCollapsed ? 'rotate-180' : ''} aria-hidden="true" />
+              </button>
+            </>
+          )}
+          <ThemeToggle />
+          <div className="ff-home-shell-balance" aria-label={copy.shell.apiBalance}>
+            <span />${balance !== null ? `${balance}` : '---'}
+          </div>
+          <button
+            ref={settingsButtonRef}
+            type="button"
+            onClick={() => {
+              if (!apiKey) setShowKeyModal(true);
+              else setShowSettings(true);
+            }}
+            className="ff-home-shell-control ff-home-shell-settings"
+            aria-label={copy.shell.settings}
+            title={copy.shell.settings}
+          >
+            <FiSettings size={16} aria-hidden="true" />
+            <span>{apiKey ? copy.shell.settings : copy.apiKeyModal.submit}</span>
+          </button>
+        </div>,
+        headerActionsTarget,
+      )}
+
       {/* Vadoo promo banner */}
-      {showVadooBanner && (
+      {showPromoBanner && showVadooBanner && activeTab !== 'effects' && activeTab !== 'image-effects' && activeTab !== 'video' && activeTab !== 'image' && (
         <div className="flex-shrink-0 w-full bg-indigo-600 flex items-center justify-center px-4 py-2 gap-3 relative z-50">
           <a
             href="https://vadoo.tv"
@@ -730,101 +760,10 @@ export default function StandaloneShell({ locale = 'en' }) {
         </div>
       )}
 
-      {/* Header */}
-      {isHeaderVisible && (
-        <header className="flex-shrink-0 h-14 border-b border-white/[0.05] flex items-center justify-between px-4 bg-[#0a0a0b]/80 backdrop-blur-md z-50 gap-4">
-          {/* Left: Mobile menu toggle + Logo + Desktop Sidebar Toggle */}
-          <div className="flex items-center gap-3">
-            {/* Mobile drawer toggle */}
-            <button
-              onClick={() => setIsMobileOpen(!isMobileOpen)}
-              className="md:hidden p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition-colors"
-              aria-label={copy.shell.toggleNavMenu}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
-            </button>
-
-            {/* Desktop Sidebar Toggle Button (Single Toggle Button) */}
-            <div className="hidden md:block relative group">
-              <button
-                onClick={toggleSidebar}
-                className="flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-white/60 hover:text-white transition-colors border border-white/5"
-                aria-label={isSidebarCollapsed ? copy.shell.expandSidebar : copy.shell.collapseSidebar}
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  className={`transition-transform duration-300 ${isSidebarCollapsed ? 'rotate-180' : ''}`}
-                >
-                  <rect x="3" y="3" width="18" height="18" rx="2" />
-                  <path d="M9 3v18" />
-                  <path d="M14 9l-3 3 3 3" />
-                </svg>
-              </button>
-              {/* Custom Tooltip */}
-              <div className="absolute left-0 top-full mt-2 px-2.5 py-1 bg-[#121215]/95 backdrop-blur-md text-white text-[11px] font-medium rounded-md shadow-2xl border border-white/15 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50 whitespace-nowrap">
-                {isSidebarCollapsed ? copy.shell.expandSidebar : copy.shell.collapseSidebar}
-              </div>
-            </div>
-
-            {/* Logo & Title */}
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 bg-[#22d3ee] rounded-lg flex items-center justify-center shadow-lg shadow-[#22d3ee]/20">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-                </svg>
-              </div>
-              <span className="text-sm font-bold tracking-tight hidden sm:block text-white">
-                {copy.shell.brand}
-              </span>
-            </div>
-          </div>
-
-          {/* Active Tab Breadcrumb Badge */}
-          <div className="hidden lg:flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.03] border border-white/[0.05] text-xs text-white/60">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#22d3ee]" />
-            <span className="font-medium text-white/80">
-              {tabLabel(activeTab) || copy.shell.studioFallback}
-            </span>
-          </div>
-
-          {/* Right: Actions */}
-          <div className="flex-shrink-0 flex items-center gap-3">
-            <ThemeToggle />
-            <div className="flex items-center gap-2.5 bg-white/5 px-3 py-1.5 rounded-full border border-white/5 transition-colors">
-              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-              <span className="text-xs font-bold text-white/90">
-                ${balance !== null ? `${balance}` : '---'}
-              </span>
-            </div>
-
-            <button
-              onClick={() => setShowSettings(true)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-white/10 bg-white/5 text-[13px] font-bold text-white/80 hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors"
-              aria-label={copy.shell.settings}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-              </svg>
-              <span className="hidden sm:inline">{copy.shell.settings}</span>
-            </button>
-          </div>
-        </header>
-      )}
-
       {/* Main Body Layout: Left Sidebar + Studio Content Area */}
       <div className="flex-1 min-h-0 flex relative overflow-hidden">
         {/* Mobile Backdrop Overlay */}
-        {isMobileOpen && (
+        {SHOW_STUDIO_SIDEBAR && isMobileOpen && (
           <div 
             className="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 md:hidden animate-fade-in"
             onClick={() => setIsMobileOpen(false)}
@@ -832,10 +771,10 @@ export default function StandaloneShell({ locale = 'en' }) {
         )}
 
         {/* Left Sidebar Navigation */}
-        {isHeaderVisible && (
+        {SHOW_STUDIO_SIDEBAR && isHeaderVisible && (
           <aside
             className={`
-              fixed top-14 bottom-0 left-0 md:static md:h-full z-30 bg-[#0a0a0b]/95 sidebar-nav-panel backdrop-blur-md border-r border-white/[0.06] flex flex-col transition-all duration-300 ease-in-out flex-shrink-0 select-none
+              fixed top-[var(--opengen-header-height)] bottom-0 left-0 md:static md:h-full z-30 bg-[#0a0a0b]/95 sidebar-nav-panel backdrop-blur-md border-r border-white/[0.06] flex flex-col transition-all duration-300 ease-in-out flex-shrink-0 select-none
               ${isMobileOpen ? 'translate-x-0 w-60 z-50' : '-translate-x-full md:translate-x-0'}
               ${isSidebarCollapsed ? 'md:w-16' : 'md:w-52'}
             `}
@@ -882,20 +821,11 @@ export default function StandaloneShell({ locale = 'en' }) {
                             <span className="flex-1 min-w-0 text-[12px] leading-4 tracking-tight">
                               {categoryLabelText}
                             </span>
-                            <svg
-                              width="15"
-                              height="15"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
+                            <FiChevronDown
+                              size={15}
                               className={`flex-shrink-0 transition-transform duration-200 ${isCategoryOpen ? 'rotate-180' : ''}`}
                               aria-hidden="true"
-                            >
-                              <path d="M6 9l6 6 6-6"/>
-                            </svg>
+                            />
                           </>
                         )}
                       </button>
@@ -979,37 +909,49 @@ export default function StandaloneShell({ locale = 'en' }) {
         {/* Studio Content */}
         <div className="flex-1 min-h-0 h-full relative overflow-hidden bg-[#030303]">
         <div className={activeTab === 'image' ? "h-full w-full" : "hidden"}>
-          <ImageStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onGenerationStart={makeGenerationStartCallback('image')} onGenerationEnd={makeGenerationEndCallback('image')} onGenerationComplete={makeSuccessCallback('image')} onGenerationError={makeErrorCallback('image')} />
+          <ImageStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('image')} onGenerationEnd={makeGenerationEndCallback('image')} onGenerationComplete={makeSuccessCallback('image')} onGenerationError={makeErrorCallback('image')} />
+        </div>
+        <div className={activeTab === 'image-effects' ? "h-full w-full" : "hidden"}>
+          <ImageEffectsStudio apiKey={apiKey} locale={locale} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('image-effects')} onGenerationEnd={makeGenerationEndCallback('image-effects')} onGenerationComplete={makeSuccessCallback('image-effects')} onGenerationError={makeErrorCallback('image-effects')} />
+        </div>
+        <div className={activeTab === 'styles' ? "h-full w-full" : "hidden"}>
+          <StylesStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('styles')} onGenerationEnd={makeGenerationEndCallback('styles')} onGenerationComplete={makeSuccessCallback('styles')} onGenerationError={makeErrorCallback('styles')} />
         </div>
         <div className={activeTab === 'layers' ? "h-full w-full" : "hidden"}>
-          <LayersStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onGenerationStart={makeGenerationStartCallback('layers')} onGenerationEnd={makeGenerationEndCallback('layers')} onGenerationComplete={makeSuccessCallback('layers')} onGenerationError={makeErrorCallback('layers')} />
+          <LayersStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('layers')} onGenerationEnd={makeGenerationEndCallback('layers')} onGenerationComplete={makeSuccessCallback('layers')} onGenerationError={makeErrorCallback('layers')} />
         </div>
         <div className={activeTab === 'video' ? "h-full w-full" : "hidden"}>
-          <VideoStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onGenerationStart={makeGenerationStartCallback('video')} onGenerationEnd={makeGenerationEndCallback('video')} onGenerationComplete={makeSuccessCallback('video')} onGenerationError={makeErrorCallback('video')} />
+          <VideoStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('video')} onGenerationEnd={makeGenerationEndCallback('video')} onGenerationComplete={makeSuccessCallback('video')} onGenerationError={makeErrorCallback('video')} />
+        </div>
+        <div className={activeTab === 'effects' ? "h-full w-full" : "hidden"}>
+          <EffectStudio apiKey={apiKey} locale={locale} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('effects')} onGenerationEnd={makeGenerationEndCallback('effects')} onGenerationComplete={makeSuccessCallback('effects')} onGenerationError={makeErrorCallback('effects')} />
+        </div>
+        <div className={activeTab === 'mixed-media' ? "h-full w-full" : "hidden"}>
+          <MixedMediaStudio apiKey={apiKey} locale={locale} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('mixed-media')} onGenerationEnd={makeGenerationEndCallback('mixed-media')} onGenerationComplete={makeSuccessCallback('mixed-media')} onGenerationError={makeErrorCallback('mixed-media')} />
         </div>
         <div className={activeTab === 'clipping' ? "h-full w-full" : "hidden"}>
-          <ClippingStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onGenerationStart={makeGenerationStartCallback('clipping')} onGenerationEnd={makeGenerationEndCallback('clipping')} onGenerationComplete={makeSuccessCallback('clipping')} onGenerationError={makeErrorCallback('clipping')} />
+          <ClippingStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('clipping')} onGenerationEnd={makeGenerationEndCallback('clipping')} onGenerationComplete={makeSuccessCallback('clipping')} onGenerationError={makeErrorCallback('clipping')} />
         </div>
         <div className={activeTab === 'motion-control' ? "h-full w-full" : "hidden"}>
-          <MotionControlStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onGenerationStart={makeGenerationStartCallback('motion-control')} onGenerationEnd={makeGenerationEndCallback('motion-control')} onGenerationComplete={makeSuccessCallback('motion-control')} onGenerationError={makeErrorCallback('motion-control')} />
+          <MotionControlStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('motion-control')} onGenerationEnd={makeGenerationEndCallback('motion-control')} onGenerationComplete={makeSuccessCallback('motion-control')} onGenerationError={makeErrorCallback('motion-control')} />
         </div>
         <div className={activeTab === 'vibe-motion' ? "h-full w-full" : "hidden"}>
-          <VibeMotionStudio apiKey={apiKey} locale={locale} onGenerationStart={makeGenerationStartCallback('vibe-motion')} onGenerationEnd={makeGenerationEndCallback('vibe-motion')} onGenerationComplete={makeSuccessCallback('vibe-motion')} onGenerationError={makeErrorCallback('vibe-motion')} />
+          <VibeMotionStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('vibe-motion')} onGenerationEnd={makeGenerationEndCallback('vibe-motion')} onGenerationComplete={makeSuccessCallback('vibe-motion')} onGenerationError={makeErrorCallback('vibe-motion')} />
         </div>
         <div className={activeTab === 'lipsync' ? "h-full w-full" : "hidden"}>
-          <LipSyncStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onGenerationStart={makeGenerationStartCallback('lipsync')} onGenerationEnd={makeGenerationEndCallback('lipsync')} onGenerationComplete={makeSuccessCallback('lipsync')} onGenerationError={makeErrorCallback('lipsync')} />
+          <LipSyncStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('lipsync')} onGenerationEnd={makeGenerationEndCallback('lipsync')} onGenerationComplete={makeSuccessCallback('lipsync')} onGenerationError={makeErrorCallback('lipsync')} />
         </div>
         <div className={activeTab === 'body-swap' ? "h-full w-full" : "hidden"}>
-          <RecastStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onGenerationStart={makeGenerationStartCallback('body-swap')} onGenerationEnd={makeGenerationEndCallback('body-swap')} onGenerationComplete={makeSuccessCallback('body-swap')} onGenerationError={makeErrorCallback('body-swap')} />
+          <RecastStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('body-swap')} onGenerationEnd={makeGenerationEndCallback('body-swap')} onGenerationComplete={makeSuccessCallback('body-swap')} onGenerationError={makeErrorCallback('body-swap')} />
         </div>
         <div className={activeTab === 'cinema' ? "h-full w-full" : "hidden"}>
-          <CinemaStudio apiKey={apiKey} locale={locale} onGenerationStart={makeGenerationStartCallback('cinema')} onGenerationEnd={makeGenerationEndCallback('cinema')} onGenerationComplete={makeSuccessCallback('cinema')} onGenerationError={makeErrorCallback('cinema')} />
+          <CinemaStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('cinema')} onGenerationEnd={makeGenerationEndCallback('cinema')} onGenerationComplete={makeSuccessCallback('cinema')} onGenerationError={makeErrorCallback('cinema')} />
         </div>
         <div className={activeTab === 'audio' ? "h-full w-full" : "hidden"}>
           <AudioStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onGenerationStart={makeGenerationStartCallback('audio')} onGenerationEnd={makeGenerationEndCallback('audio')} onGenerationComplete={makeSuccessCallback('audio')} onGenerationError={makeErrorCallback('audio')} />
         </div>
         <div className={activeTab === 'marketing' ? "h-full w-full" : "hidden"}>
-          <MarketingStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onGenerationStart={makeGenerationStartCallback('marketing')} onGenerationEnd={makeGenerationEndCallback('marketing')} onGenerationComplete={makeSuccessCallback('marketing')} onGenerationError={makeErrorCallback('marketing')} />
+          <MarketingStudio apiKey={apiKey} locale={locale} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} onNavigateTab={handleTabChange} onGenerationStart={makeGenerationStartCallback('marketing')} onGenerationEnd={makeGenerationEndCallback('marketing')} onGenerationComplete={makeSuccessCallback('marketing')} onGenerationError={makeErrorCallback('marketing')} />
         </div>
         <div className={activeTab === 'workflows' ? "h-full w-full" : "hidden"}>
           <WorkflowStudio
@@ -1045,6 +987,7 @@ export default function StandaloneShell({ locale = 'en' }) {
           <AiInfluencerStudio
             apiKey={apiKey}
             locale={locale}
+            onNavigateTab={handleTabChange}
             onGenerationStart={makeGenerationStartCallback('ai-influencer')}
             onGenerationEnd={makeGenerationEndCallback('ai-influencer')}
             onGenerationComplete={makeSuccessCallback('ai-influencer')}
@@ -1103,15 +1046,9 @@ export default function StandaloneShell({ locale = 'en' }) {
                 }`}
               >
                 {notif.type === 'success' ? (
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="m5 12 4 4L19 6" />
-                  </svg>
+                  <FiCheck size={17} aria-hidden="true" />
                 ) : (
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 7v6" />
-                    <path d="M12 17h.01" />
-                  </svg>
+                  <FiAlertCircle size={17} aria-hidden="true" />
                 )}
               </span>
 
@@ -1151,9 +1088,7 @@ export default function StandaloneShell({ locale = 'en' }) {
                 className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus:outline-none focus:ring-1 focus:ring-zinc-300"
                 aria-label={copy.notifications.dismissNotification}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
+                <FiX size={14} aria-hidden="true" />
               </button>
             </div>
           ))}
@@ -1176,11 +1111,18 @@ export default function StandaloneShell({ locale = 'en' }) {
       `}</style>
 
       {/* Settings Modal */}
-      {showSettings && (
+      {showSettings && apiKey && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in-up">
-          <div className="bg-[#0a0a0a] border border-white/10 rounded-xl p-8 w-full max-w-sm shadow-2xl">
-            <h2 className="text-white font-bold text-lg mb-2">{copy.settingsModal.title}</h2>
-            <p className="text-white/40 text-[13px] mb-8">
+          <div
+            ref={settingsDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={settingsTitleId}
+            aria-describedby={settingsDescriptionId}
+            className="bg-[#0a0a0a] border border-white/10 rounded-xl p-8 w-full max-w-sm shadow-2xl"
+          >
+            <h2 id={settingsTitleId} className="text-white font-bold text-lg mb-2">{copy.settingsModal.title}</h2>
+            <p id={settingsDescriptionId} className="text-white/40 text-[13px] mb-8">
               {copy.settingsModal.subtitle}
             </p>
 
@@ -1203,6 +1145,7 @@ export default function StandaloneShell({ locale = 'en' }) {
                 {copy.settingsModal.changeKey}
               </button>
               <button
+                data-autofocus
                 onClick={() => setShowSettings(false)}
                 className="flex-1 h-10 rounded-md bg-white/5 text-white/80 hover:bg-white/10 text-xs font-semibold transition-all border border-white/5"
               >
@@ -1211,6 +1154,15 @@ export default function StandaloneShell({ locale = 'en' }) {
             </div>
           </div>
         </div>
+      )}
+      {/* API Key Modal (when requireApiKey is false) */}
+      {showKeyModal && (
+        <ApiKeyModal
+          locale={locale}
+          overlay
+          onClose={() => setShowKeyModal(false)}
+          onSave={handleKeySave}
+        />
       )}
     </div>
   );

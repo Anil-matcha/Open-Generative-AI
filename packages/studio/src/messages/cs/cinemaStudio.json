@@ -1,0 +1,144 @@
+{
+  "cameraOverlay": {
+    "eyebrow": "Cinema Studio",
+    "title": "Nastavení kamery",
+    "description": "Vytvořte jednotný filmový vzhled výběrem kamery, objektivu, ohniskové vzdálenosti a hloubky ostrosti.",
+    "close": "Zavřít",
+    "closeAria": "Zavřít nastavení kamery",
+    "done": "Hotovo",
+    "columns": {
+      "camera": "Kamera",
+      "lens": "Objektiv",
+      "focalLength": "Ohnisková vzdálenost",
+      "aperture": "Clona"
+    }
+  },
+  "tabs": {
+    "studioNavigation": "Sekce obrazového studia",
+    "aiModels": "Modely AI",
+    "effects": "Efekty",
+    "layers": "Studio vrstev",
+    "cinema": "Cinema Studio",
+    "aiInfluencer": "AI influencer"
+  },
+  "rig": {
+    "label": "Kamerová sestava",
+    "description": "Vyberte tělo filmové kamery, optický objektiv, ohniskovou vzdálenost a clonu pro svůj záběr.",
+    "change": "Konfigurovat",
+    "cameraLabel": "Tělo kamery",
+    "lensLabel": "Objektiv",
+    "focalLabel": "Ohnisková vzdálenost",
+    "apertureLabel": "Clona",
+    "searchOptions": "Hledat možnosti...",
+    "noOptions": "Žádné odpovídající možnosti",
+    "selectOption": "Vybrat možnost"
+  },
+  "dropdowns": {
+    "aspectRatio": "Poměr stran",
+    "aspectRatioDesc": "Poměr stran výsledného filmového snímku.",
+    "resolution": "Rozlišení",
+    "resolutionDesc": "Úroveň rozlišení výstupních pixelů (1K, 2K nebo 4K)."
+  },
+  "actions": {
+    "copyPrompt": "Kopírovat zadání",
+    "promptCopied": "Zadání zkopírováno",
+    "copyImage": "Kopírovat obrázek",
+    "imageCopied": "Obrázek zkopírován",
+    "download": "Stáhnout",
+    "delete": "Smazat",
+    "confirmDelete": "Potvrdit",
+    "deleteConfirm": "Opravdu chcete tuto vygenerovanou položku smazat?",
+    "newGeneration": "Nový záběr",
+    "fullscreen": "Celá obrazovka"
+  },
+  "card": {
+    "noPrompt": "Bez zadání",
+    "badge": "Cinema Studio",
+    "historyItemAlt": "Položka historie {index}"
+  },
+  "empty": {
+    "kicker": "ZAČNĚTE TVOŘIT S",
+    "title": "CINEMA STUDIO",
+    "description": "Co byste natočili s neomezeným rozpočtem? Ovládejte kamery, objektivy, ohniskovou vzdálenost a clonu a tvořte filmové snímky."
+  },
+  "prompt": {
+    "label": "Popis scény",
+    "description": "Popište námět, osvětlení, atmosféru, rozmístění a prostředí.",
+    "placeholder": "Popište svou filmovou scénu...",
+    "generating": "Natáčí se...",
+    "generate": "Natáčet"
+  },
+  "fullscreen": {
+    "alt": "Náhled na celou obrazovku"
+  },
+  "referenceImage": {
+    "label": "Referenční snímek",
+    "description": "Volitelný referenční obrázek pro kompozici, podobu námětu nebo osvětlení.",
+    "uploadPrompt": "Nahrát referenční snímek",
+    "uploadHint": "PNG, JPG, WEBP do 10MB",
+    "uploading": "Nahrává se...",
+    "ready": "Připraveno k natáčení",
+    "clear": "Vymazat",
+    "alt": "Reference",
+    "tooLarge": "Obrázek překračuje limit 10MB.",
+    "uploadFailed": "Nahrání obrázku se nezdařilo: {message}"
+  },
+  "result": {
+    "errorHeading": "Chyba generování",
+    "loadingHeading": "Vykresluje se filmový snímek",
+    "loadingSubtext": "Zpracovává se optika, odlesky objektivu a osvětlení...",
+    "success": "Záběr je připraven"
+  },
+  "workspace": {
+    "tabs": "Filmový pracovní prostor",
+    "history": "Historie",
+    "library": "Knihovna",
+    "howItWorks": "Jak to funguje",
+    "historyTitle": "Historie záběrů",
+    "historyDescription": "Vaše vykreslené filmové snímky s možností prohlížení, kopírování, stahování, ukládání nebo mazání.",
+    "libraryTitle": "Uložené záběry",
+    "libraryDescription": "Filmové snímky uložené z historie záběrů.",
+    "resultCount": "Záběrů: {count}",
+    "searchShots": "Hledat zadání, kamery nebo objektivy",
+    "showGrid": "Zobrazit mřížku",
+    "showList": "Zobrazit seznam",
+    "noHistoryMatches": "Tomuto hledání neodpovídají žádné záběry.",
+    "noHistoryMatchesDescription": "Zkuste jiné hledané výrazy.",
+    "clearFilters": "Vymazat hledání",
+    "startCreating": "Začít natáčet",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "saveToLibrary": "Uložit do knihovny",
+    "removeFromLibrary": "Odebrat z knihovny",
+    "historyEmptyTitle": "Zatím žádné filmové záběry",
+    "historyEmptyDescription": "Vygenerované snímky se zde zobrazí spolu s údaji o optice a možnostmi stažení či kopírování.",
+    "featuredRig": "Doporučená kamerová sestava",
+    "featuredDescription": "Nastavte tělo kamery, objektiv, ohniskovou vzdálenost a clonu a poté popište scénu.",
+    "useRig": "Přizpůsobit sestavu",
+    "moreLikeThis": "Předvolby kamery a objektivu",
+    "explorePresetsDescription": "Vyberte produkční předvolbu a načtěte její kameru, objektiv, ohniskovou vzdálenost, clonu a ukázkové zadání.",
+    "presetCount": "Předvoleb: {count}",
+    "libraryEmptyTitle": "Vaše knihovna je prázdná",
+    "libraryEmptyDescription": "Ukládejte záběry z historie a shromažďujte zde své oblíbené styly.",
+    "howTitle": "Filmové snímky ve třech krocích",
+    "howDescription": "Nastavte skutečné filmové kamery a optiku, případně přidejte referenční snímek a vykreslete výstup až v rozlišení 4K.",
+    "steps": [
+      {
+        "title": "Nastavte kameru a optiku",
+        "description": "V rozevíracích nabídkách nebo na interaktivním ovladači Camera Rig vyberte filmové či digitální tělo s rozlišením 8K, objektiv, ohniskovou vzdálenost (8mm–85mm) a clonu."
+      },
+      {
+        "title": "Popište scénu",
+        "description": "Popište osvětlení, atmosféru a dění. Volitelně přidejte referenční snímek pro tvorbu podle obrázku."
+      },
+      {
+        "title": "Natáčejte, prohlížejte a ukládejte",
+        "description": "Prohlédněte si snímky ve vysokém rozlišení přímo v pracovním prostoru, zkopírujte zadání nebo PNG, případně uložte své nejlepší snímky do knihovny."
+      }
+    ]
+  },
+  "errors": {
+    "missingPrompt": "Nejprve zadejte popis scény.",
+    "generationFailed": "Generování v Cinema Studio se nezdařilo"
+  }
+}

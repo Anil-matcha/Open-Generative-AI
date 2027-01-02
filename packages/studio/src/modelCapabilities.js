@@ -75,7 +75,7 @@ export function getMediaCapability(model, mediaType) {
 
   const lastField = mediaType === "image"
     ? model.lastImageField ||
-      ["last_image", "last_image_url", "end_image_url"].find(
+      ["last_image", "last_image_url", "last_frame_url", "end_image_url"].find(
         (name) => model.inputs?.[name],
       ) ||
       null
@@ -110,9 +110,11 @@ export function buildReferenceParams(
   const images = uniqueUrls(imageUrls).slice(0, capabilities.image.maxItems);
   if (capabilities.image.field && images.length > 0) {
     if (capabilities.image.separateLastItem) {
-      params.image_url = images[0];
+      const firstField = capabilities.image.field || "image_url";
+      const lastField = capabilities.image.lastField || "last_image";
+      params[firstField] = images[0];
       const lastImage = endImageUrl || images[1];
-      if (lastImage) params.last_image = lastImage;
+      if (lastImage) params[lastField] = lastImage;
     } else if (capabilities.image.isArray) {
       params.images_list = images;
     } else {

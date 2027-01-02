@@ -1,9 +1,10 @@
+import { saveGenerationHistory } from '../lib/generationHistory.js';
 import { muapi } from '../lib/muapi.js';
 import { t2vModels, getAspectRatiosForVideoModel, getDurationsForModel, getResolutionsForVideoModel, i2vModels, getAspectRatiosForI2VModel, getDurationsForI2VModel, getResolutionsForI2VModel, v2vModels } from '../lib/models.js';
 import { AuthModal } from './AuthModal.js';
 import { t, tf } from '../lib/i18n.js';
 import { createUploadPicker } from './UploadPicker.js';
-import { savePendingJob, removePendingJob, getPendingJobs } from '../lib/pendingJobs.js';
+import { savePendingJob, removePendingJob, removePendingJobIfFinished, resumePendingJob, getPendingJobs } from '../lib/pendingJobs.js';
 import { localAI, isLocalAIAvailable } from '../lib/localInferenceClient.js';
 import { isWan2gpModelId, getLocalModelById, localT2VModels, localI2VModels } from '../lib/localModels.js';
 import { createHistoryMediaWithDownload } from '../lib/historyDom.mjs';
@@ -1078,7 +1079,7 @@ export function VideoStudio() {
     // --- Helper: Add to history ---
     const addToHistory = (entry) => {
         generationHistory.unshift(entry);
-        localStorage.setItem('video_history', JSON.stringify(generationHistory.slice(0, 30)));
+        saveGenerationHistory('video_history', generationHistory, 30);
         historySidebar.classList.remove('translate-x-full', 'opacity-0');
         historySidebar.classList.add('translate-x-0', 'opacity-100');
         renderHistory();
@@ -1105,7 +1106,7 @@ export function VideoStudio() {
                 if (e.target.closest('.hist-delete')) {
                     const at = generationHistory.indexOf(entry);
                     if (at !== -1) generationHistory.splice(at, 1);
-                    try { localStorage.setItem('video_history', JSON.stringify(generationHistory.slice(0, 30))); } catch (err) { /* ignore */ }
+                    saveGenerationHistory('video_history', generationHistory, 30);
                     renderHistory();
                     return;
                 }
@@ -1178,18 +1179,14 @@ export function VideoStudio() {
 
         let remaining = pending.length;
         pending.forEach(async (job) => {
-            const elapsedAttempts = Math.floor((Date.now() - job.submittedAt) / job.interval);
-            const attemptsLeft = Math.max(1, job.maxAttempts - elapsedAttempts);
             try {
-                const result = await muapi.pollForResult(job.requestId, apiKey, attemptsLeft, job.interval);
-                const url = result.outputs?.[0] || result.url || result.output?.url;
-                if (url) {
-                    addToHistory({ id: job.requestId, url, ...job.historyMeta, timestamp: new Date().toISOString() });
-                }
+                await resumePendingJob(job, {
+                    pollForResult: (requestId, attempts, interval) => muapi.pollForResult(requestId, apiKey, attempts, interval),
+                    onResult: (url) => addToHistory({ id: job.requestId, url, ...job.historyMeta, timestamp: new Date().toISOString() }),
+                });
             } catch (e) {
                 console.warn('[VideoStudio] Pending job failed on resume:', job.requestId, e.message);
             } finally {
-                removePendingJob(job.requestId);
                 remaining--;
                 if (remaining === 0) banner.remove();
                 else banner.querySelector('.banner-text').textContent = `Resuming ${remaining} pending generation${remaining > 1 ? 's' : ''}…`;
@@ -1319,7 +1316,7 @@ export function VideoStudio() {
             showLocalPanel('progress');
             unsubscribeProgress = localAI.onProgress((event) => {
                 setLocalProgress(event);
-                generateBtn.innerHTML = `<span class="animate-spin inline-block mr-2 text-black">◌</span> ${localProgressLabel(event)}`;
+                generateBtn.innerHTML = `<span class="animate-spin inline-block mr-2 text-black">◌</span> ${escapeHtml(localProgressLabel(event))}`;
             });
         }
 
@@ -1475,7 +1472,7 @@ export function VideoStudio() {
             }
         } catch (e) {
             hadError = true;
-            if (capturedRequestId) removePendingJob(capturedRequestId);
+            if (capturedRequestId) removePendingJobIfFinished(capturedRequestId, e);
             console.error(e);
             // Restore hero so the page doesn't look broken after a failed generation
             hero.classList.remove('opacity-0', 'scale-95', '-translate-y-10', 'pointer-events-none');

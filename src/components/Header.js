@@ -1,5 +1,5 @@
 import { SettingsModal } from './SettingsModal.js';
-import { t, getLang, setLang } from '../lib/i18n.js';
+import { t, getLang, setLang, SUPPORTED_LANGS } from '../lib/i18n.js';
 
 export function Header(navigate) {
     const header = document.createElement('header');
@@ -78,15 +78,22 @@ export function Header(navigate) {
         document.body.appendChild(SettingsModal());
     };
 
-    // Language toggle button
-    const langBtn = document.createElement('button');
+    // Language selector (English / 中文 / 한국어)
     const currentLang = getLang();
-    langBtn.className = 'flex items-center px-3 py-1.5 rounded-md border border-white/10 bg-white/5 text-[13px] font-bold text-white/80 hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors';
-    langBtn.title = currentLang === 'zh-CN' ? t('web.switchToEn') : t('web.switchToZh');
-    langBtn.textContent = currentLang === 'zh-CN' ? 'EN' : '中文';
-    langBtn.onclick = () => setLang(currentLang === 'zh-CN' ? 'en' : 'zh-CN');
+    const langSelect = document.createElement('select');
+    langSelect.className = 'flex items-center px-3 py-1.5 rounded-md border border-white/10 bg-white/5 text-[13px] font-bold text-white/80 hover:text-white hover:bg-white/10 hover:border-white/20 transition-colors cursor-pointer outline-none';
+    langSelect.title = t('web.language');
+    langSelect.setAttribute('aria-label', t('web.language'));
+    for (const { code, label } of SUPPORTED_LANGS) {
+        const option = document.createElement('option');
+        option.value = code;
+        option.textContent = label;
+        option.selected = code === currentLang;
+        langSelect.appendChild(option);
+    }
+    langSelect.onchange = () => setLang(langSelect.value);
 
-    rightPart.appendChild(langBtn);
+    rightPart.appendChild(langSelect);
     rightPart.appendChild(settingsBtn);
 
     navBar.appendChild(leftPart);

@@ -15,7 +15,20 @@
     "emptyState": "暂无上传记录",
     "removeFromHistory": "从历史记录中移除",
     "selectedCount": "已选择 {count}/{max}",
-    "useSelected": "使用所选图片"
+    "useSelected": "使用所选图片",
+    "recentUploads": "最近上传"
+  },
+  "upload": {
+    "uploadReference": "上传参考图片",
+    "uploadUpToReferenceImages": "最多上传 {count} 张参考图片",
+    "uploadSwapFace": "上传换脸图片",
+    "dropOrChoose": "点击或拖放图片",
+    "uploadingProgress": "{title}：已上传 {progress}%"
+  },
+  "media": {
+    "image": "图片",
+    "swapFace": "换脸",
+    "removePrefix": "移除"
   },
   "modelDropdown": {
     "categoryAll": "全部",
@@ -51,16 +64,97 @@
   },
   "popovers": {
     "model": "模型",
+    "mode": "图像模式",
     "aspectRatio": "宽高比",
     "resolution": "分辨率",
-    "effectType": "效果类型"
+    "effectType": "效果类型",
+    "batchSize": "生成数量"
+  },
+  "workspace": {
+    "title": "图像工作室",
+    "creatorModes": "图像创作模式",
+    "aiModels": "AI 模型",
+    "effects": "特效",
+    "layers": "图层工作室",
+    "cinema": "影院工作室",
+    "aiInfluencer": "AI 网红",
+    "changeModel": "更换",
+    "tabs": "图像工作区",
+    "history": "历史记录",
+    "library": "素材库",
+    "howItWorks": "使用说明",
+    "referenceMedia": "参考媒体",
+    "uploadedMedia": "已上传媒体",
+    "addMedia": "添加媒体",
+    "promptLabel": "提示词",
+    "historyTitle": "生成历史",
+    "historyDescription": "你生成的图像，支持预览、下载、复制或保存。",
+    "libraryTitle": "已保存图像",
+    "libraryDescription": "你从生成历史中保存的图像。",
+    "resultCount": "{count} 张图像",
+    "searchImages": "搜索提示词或模型",
+    "allStatuses": "全部",
+    "completedStatus": "已完成",
+    "processingStatus": "处理中",
+    "failedStatus": "失败",
+    "showGrid": "网格视图",
+    "showList": "列表视图",
+    "noHistoryMatches": "没有符合筛选条件的图像。",
+    "noHistoryMatchesDescription": "请尝试其他搜索词或状态筛选。",
+    "clearFilters": "清除筛选",
+    "startCreating": "开始创作",
+    "save": "保存",
+    "saved": "已保存",
+    "saveToLibrary": "保存到素材库",
+    "removeFromLibrary": "从素材库移除",
+    "historyEmptyTitle": "暂无图像",
+    "historyEmptyDescription": "生成的图像会显示在这里，支持查看大图、下载、保存和删除。",
+    "featuredExample": "精选模型",
+    "featuredDescription": "选择此模型，输入提示词或添加参考图片即可生成。",
+    "useModel": "使用此模型",
+    "moreLikeThis": "更多同类模型",
+    "providerModelsDescription": "浏览所有 {provider} 模型。点击卡片即可加载到工作区。",
+    "modelCount": "{count} 个模型",
+    "examples": "个示例",
+    "previewUnavailable": "暂无预览",
+    "libraryEmptyTitle": "素材库为空",
+    "libraryEmptyDescription": "在历史记录中保存图像后即可在此查看。",
+    "howTitle": "几步即可生成图像",
+    "howDescription": "选择模型与模式，按需添加参考图片并调整参数，然后生成。",
+    "steps": [
+      {
+        "title": "选择模型与模式",
+        "description": "挑选图像模型，并在文本生图与图生图编辑模式之间切换。"
+      },
+      {
+        "title": "输入提示词与参考图",
+        "description": "描述画面或上传参考照片，设置宽高比、分辨率、生成数量及模型参数。"
+      },
+      {
+        "title": "生成并管理结果",
+        "description": "一次最多生成 4 张图像，支持全屏预览、下载或保存到素材库。"
+      }
+    ]
+  },
+  "modelControls": {
+    "modes": {
+      "t2i": "提示词生图 (文生图)",
+      "i2i": "编辑 / 参考图 (图生图)"
+    },
+    "modeDescriptions": {
+      "t2i": "根据文本描述生成全新的图像。",
+      "i2i": "基于上传的参考图片进行转换、重绘或融合。"
+    },
+    "advanced": "高级",
+    "incompatibleShort": "当前版本不可用"
   },
   "errors": {
     "noImageReferenceSupport": "{name} 不支持图像参考。",
     "uploadReferenceFirst": "请先上传一张参考图片。",
     "uploadSwapFaceFirst": "请上传一张换脸图片。",
     "enterPromptFirst": "请输入提示词以生成图像。",
-    "generationFailed": "图像生成失败"
+    "generationFailed": "图像生成失败",
+    "waitForCurrentUpload": "请等待当前上传完成后再添加文件。"
   },
   "fullscreen": {
     "previewAlt": "全屏预览"

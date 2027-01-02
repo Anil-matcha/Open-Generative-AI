@@ -2,6 +2,21 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
+import toast, { Toaster } from "react-hot-toast";
+import {
+  FiActivity,
+  FiAlertCircle,
+  FiArrowLeft,
+  FiEdit2,
+  FiExternalLink,
+  FiLayers,
+  FiMaximize2,
+  FiMinimize2,
+  FiMoreVertical,
+  FiPlay,
+  FiPlus,
+  FiTrash2,
+} from "react-icons/fi";
 import {
   getTemplateWorkflows,
   getUserWorkflows,
@@ -46,19 +61,7 @@ function WorkflowCard({ workflow, onClick, activeTab, onRename, onDelete }) {
         />
       ) : (
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-purple-500/10 flex items-center justify-center">
-          <svg
-            width="40"
-            height="40"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="white"
-            strokeWidth="1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="opacity-20"
-          >
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-          </svg>
+          <FiLayers size={40} strokeWidth={1} className="text-white opacity-20" aria-hidden="true" />
         </div>
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
@@ -74,9 +77,7 @@ function WorkflowCard({ workflow, onClick, activeTab, onRename, onDelete }) {
             onBlur={() => setTimeout(() => setShowOptions(false), 200)}
             className="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <circle cx="12" cy="5" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="12" cy="19" r="1" />
-            </svg>
+            <FiMoreVertical size={14} aria-hidden="true" />
           </button>
           
           {showOptions && (
@@ -85,19 +86,14 @@ function WorkflowCard({ workflow, onClick, activeTab, onRename, onDelete }) {
                 onClick={() => onRename(workflow)}
                 className="w-full px-4 py-2 text-left text-[11px] font-bold text-white/70 hover:text-[#22d3ee] hover:bg-white/5 transition-colors flex items-center gap-2"
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
-                  <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
-                </svg>
+                <FiEdit2 size={12} aria-hidden="true" />
                 Rename
               </button>
               <button
                 onClick={() => onDelete(workflow.id)}
                 className="w-full px-4 py-2 text-left text-[11px] font-bold text-red-500 hover:bg-red-500/10 transition-colors flex items-center gap-2"
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
-                </svg>
+                <FiTrash2 size={12} aria-hidden="true" />
                 Delete
               </button>
             </div>
@@ -243,12 +239,16 @@ export default function WorkflowStudio({
         if (results[1].status === 'rejected' || results[2].status === 'rejected') {
           console.error("Builder components failed to load:", results[1].reason, results[2].reason);
           if (!nodes.length && !def.nodes?.length) {
-             setError("Failed to load full builder data. Some features may be disabled.");
+             const msg = "Failed to load full builder data. Some features may be disabled.";
+             setError(msg);
+             toast.error(msg, { toasterId: "workflow-studio" });
           }
         }
       } catch (err) {
         console.error("Critical error loading pulse details:", err);
-        setError("Critical error loading builder: " + err.message);
+        const msg = "Critical error loading builder: " + err.message;
+        setError(msg);
+        toast.error(msg, { toasterId: "workflow-studio" });
         setNodeSchemas([]);
         setWorkflowDef({ nodes: [], edges: [] });
       } finally {
@@ -285,7 +285,9 @@ export default function WorkflowStudio({
         setWorkflowDef({ nodes: [], edges: [] });
         setActiveSubTab("builder");
       } catch (err) {
-        setError("Failed to initialize workflow: " + err.message);
+        const msg = "Failed to initialize workflow: " + err.message;
+        setError(msg);
+        toast.error(msg, { toasterId: "workflow-studio" });
       } finally {
         setLoading(false);
       }
@@ -299,9 +301,10 @@ export default function WorkflowStudio({
     try {
       await deleteWorkflow(apiKey, wfId);
       setWorkflows((prev) => prev.filter((w) => w.id !== wfId));
+      toast.success("Workflow deleted", { toasterId: "workflow-studio" });
     } catch (err) {
       console.error("Delete failed:", err);
-      alert("Failed to delete workflow");
+      toast.error("Failed to delete workflow", { toasterId: "workflow-studio" });
     } finally {
       setIsDeletingId(null);
     }
@@ -321,9 +324,10 @@ export default function WorkflowStudio({
         setSelectedWorkflow({ ...selectedWorkflow, name: newWorkflowName });
       }
       setRenamingWorkflow(null);
+      toast.success("Workflow renamed", { toasterId: "workflow-studio" });
     } catch (err) {
       console.error("Rename failed:", err);
-      alert("Failed to rename workflow");
+      toast.error("Failed to rename workflow", { toasterId: "workflow-studio" });
     }
   };
 
@@ -402,7 +406,9 @@ export default function WorkflowStudio({
         setWorkflows(data);
       } catch (err) {
         console.error("Failed to load workflows:", err);
-        setError("Failed to load workflows list.");
+        const msg = "Failed to load workflows list.";
+        setError(msg);
+        toast.error(msg, { toasterId: "workflow-studio" });
       } finally {
         setLoading(false);
       }
@@ -439,7 +445,8 @@ export default function WorkflowStudio({
       console.error("Execution failed:", err);
       const message = err.message || "Execution failed";
       setError(message);
-      onGenerationError?.(message);
+      if (onGenerationError) onGenerationError(message);
+      else toast.error(message, { toasterId: "workflow-studio" });
     } finally {
       setIsExecuting(false);
       onGenerationEnd?.();
@@ -466,9 +473,7 @@ export default function WorkflowStudio({
                 className="flex items-center gap-2 text-xs font-bold text-white/50 hover:text-white transition-colors"
                 type="button"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M19 12H5M12 19l-7-7 7-7" />
-                </svg>
+                <FiArrowLeft size={14} aria-hidden="true" />
                 All Workflows
               </button>
 
@@ -521,9 +526,7 @@ export default function WorkflowStudio({
                 title="Enter Zen Mode"
                 type="button"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                </svg>
+                <FiMaximize2 size={14} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -536,7 +539,7 @@ export default function WorkflowStudio({
                title="Back to All Workflows"
                type="button"
             >
-               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+               <FiArrowLeft size={14} aria-hidden="true" />
             </button>
             
             <div className="h-4 w-[1px] bg-white/10" />
@@ -569,7 +572,7 @@ export default function WorkflowStudio({
               className="px-3 py-1 bg-white/10 hover:bg-white/20 text-[9px] font-black text-white uppercase tracking-widest rounded-lg transition-colors flex items-center gap-2"
               type="button"
             >
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M4 14h6v6M20 10h-6V4M10 20l-7-7M14 4l7 7"/></svg>
+              <FiMinimize2 size={10} aria-hidden="true" />
               Exit Zen
             </button>
           </div>
@@ -663,16 +666,7 @@ export default function WorkflowStudio({
                         </>
                       ) : (
                         <>
-                          <svg
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="3"
-                          >
-                            <path d="M5 3l14 9-14 9V3z" />
-                          </svg>
+                          <FiPlay size={16} aria-hidden="true" />
                           <span>Run Workflow</span>
                         </>
                       )}
@@ -691,18 +685,7 @@ export default function WorkflowStudio({
                 {error && (
                   <div className="w-full max-w-md p-6 bg-red-500/10 border border-red-500/20 rounded-2xl flex flex-col items-center gap-4 animate-shake">
                     <div className="w-12 h-12 bg-red-500/20 rounded-full flex items-center justify-center text-red-500">
-                      <svg
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="8" x2="12" y2="12" />
-                        <line x1="12" y1="16" x2="12.01" y2="16" />
-                      </svg>
+                      <FiAlertCircle size={24} aria-hidden="true" />
                     </div>
                     <div className="text-center">
                       <span className="text-[10px] font-black text-red-500 uppercase tracking-widest block mb-1">
@@ -718,16 +701,7 @@ export default function WorkflowStudio({
                 {!isExecuting && !result && !error && (
                   <div className="flex flex-col items-center gap-6 opacity-40">
                     <div className="w-20 h-20 bg-white/5 rounded-3xl flex items-center justify-center text-white/20">
-                      <svg
-                        width="40"
-                        height="40"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                      >
-                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-                      </svg>
+                      <FiLayers size={40} strokeWidth={1.5} aria-hidden="true" />
                     </div>
                     <p className="text-xs text-white/40 max-w-[200px] mx-auto text-center font-medium">
                       Configure parameters and run the workflow to see results.
@@ -740,17 +714,7 @@ export default function WorkflowStudio({
                     <div className="relative">
                       <div className="w-24 h-24 border-[3px] border-white/5 border-t-[#22d3ee] rounded-full animate-spin shadow-[0_0_40px_rgba(34, 211, 238,0.1)]" />
                       <div className="absolute inset-0 flex items-center justify-center text-[#22d3ee]">
-                        <svg
-                          width="32"
-                          height="32"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                          className="animate-pulse"
-                        >
-                          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-                        </svg>
+                        <FiActivity size={32} className="animate-pulse" aria-hidden="true" />
                       </div>
                     </div>
                     <div className="text-center space-y-2">
@@ -811,16 +775,7 @@ export default function WorkflowStudio({
                                 rel="noreferrer"
                                 className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center hover:bg-[#22d3ee] hover:text-black transition-colors"
                               >
-                                <svg
-                                  width="14"
-                                  height="14"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2.5"
-                                >
-                                  <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
-                                </svg>
+                                <FiExternalLink size={14} aria-hidden="true" />
                               </a>
                             </div>
                           </div>
@@ -883,19 +838,7 @@ export default function WorkflowStudio({
               onClick={() => handleCreateWorkflow()}
               className="px-6 py-3 bg-[#22d3ee] text-black text-xs font-black uppercase tracking-widest rounded-lg hover:bg-white transition-all transform hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(34, 211, 238,0.3)] flex items-center gap-2"
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-              </svg>
+              <FiPlus size={14} aria-hidden="true" />
               Create Workflow
             </button>
           </div>
@@ -1007,6 +950,7 @@ export default function WorkflowStudio({
           </form>
         </div>
       )}
+      <Toaster toasterId="workflow-studio" position="top-right" toastOptions={{ style: { background: "#101011", color: "#fff", border: "1px solid rgba(255,255,255,0.1)", fontSize: "12px" } }} />
     </div>
   );
 }

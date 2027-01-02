@@ -1,0 +1,140 @@
+{
+  "tabs": {
+    "studioNavigation": "Sekce video studia",
+    "aiModels": "Modely AI",
+    "effects": "Efekty",
+    "lipSync": "Synchronizace rtů",
+    "clipping": "Střih pomocí AI",
+    "motionControl": "Ovládání pohybu",
+    "vibeMotion": "Pohyb podle nálady",
+    "marketing": "Marketing",
+    "bodySwap": "Výměna postavy"
+  },
+  "workspace": {
+    "tabs": "Pracovní prostor pro výměnu postavy",
+    "history": "Historie",
+    "library": "Knihovna",
+    "howItWorks": "Jak to funguje",
+    "historyTitle": "Vykreslená videa s výměnou postavy",
+    "historyDescription": "Vygenerované výměny postav a pohybové animace, které si můžete prohlédnout, znovu použít, uložit nebo stáhnout.",
+    "resultCount": "{count} videí",
+    "allFilter": "Vše",
+    "savedFilter": "Uložené",
+    "searchPlaceholder": "Hledat prompty, modely nebo režimy",
+    "showGrid": "Zobrazit mřížku",
+    "showList": "Zobrazit seznam",
+    "noMatches": "Tomuto hledání neodpovídají žádná videa s výměnou postavy.",
+    "noMatchesDescription": "Zkuste jiné klíčové slovo nebo přepněte zpět na Vše.",
+    "emptyTitle": "Připraveni vyměnit postavu",
+    "emptyDescription": "Nahrajte zdrojové video s pohybem a obrázek cílové postavy, kterou chcete v libovolném klipu animovat nebo za ni nahradit účinkujícího.",
+    "createFirst": "Nahrát zdrojové médium",
+    "featuredExample": "Doporučený model",
+    "featuredDescription": "Přeneste pohyb celého těla, výraz i choreografii na obrázek postavy a zachovejte scénu i záběr kamery.",
+    "useModel": "Použít model",
+    "moreLikeThis": "Podobné",
+    "exploreModelsDescription": "Porovnejte nástroje pro výměnu postav a animaci napříč službami Kling AI, Runway a Alibaba.",
+    "libraryTitle": "Uložená videa",
+    "libraryDescription": "Videa s výměnou postavy uložená z Historie pro rychlé přehrání a stažení.",
+    "saveToLibrary": "Uložit",
+    "saved": "Uloženo",
+    "removeFromLibrary": "Odebrat z uložených",
+    "howTitle": "Jak funguje Body Swap Studio",
+    "howDescription": "Vyměňte nebo animujte účinkujícího v libovolném videoklipu ve třech rychlých krocích.",
+    "generatingTitle": "Probíhá výměna postavy",
+    "generatingSubtitle": "Přenáší se pohyb a identita ({elapsed}s)...",
+    "steps": [
+      {
+        "title": "1. Nahrajte zdrojové video",
+        "description": "Přidejte video, jehož pohyb, choreografii nebo výkon chcete zachovat."
+      },
+      {
+        "title": "2. Přidejte obrázek postavy",
+        "description": "Nahrajte jasný portrét nebo fotografii celé postavy, kterou chcete mít ve výsledném videu."
+      },
+      {
+        "title": "3. Upravte nastavení nástroje",
+        "description": "Vyberte Kling 3.0 Pro (orientace a původní zvuk), Runway Act Two (poměr stran) nebo Wan2.2 Animate (režim animace či výměny)."
+      }
+    ]
+  },
+  "labels": {
+    "model": "Model",
+    "selectModel": "Vybrat model",
+    "allModels": "Vše",
+    "change": "Změnit",
+    "modelsCount": "{count} modelů",
+    "modelsSuffix": "modelů",
+    "searchModels": "Hledat modely...",
+    "noModelsFound": "Tomuto hledání neodpovídají žádné modely pro výměnu postavy.",
+    "video": "Zdrojové video",
+    "addVideo": "Nahrát zdrojové video",
+    "uploadVideoHint": "MP4, WebM, MOV do 50MB",
+    "uploadedVideos": "Nahraná videa",
+    "characterImage": "Obrázek postavy",
+    "addImage": "Nahrát obrázek postavy",
+    "uploadImageHint": "PNG, JPEG, WebP do 10MB",
+    "uploadedImages": "Nahrané obrázky",
+    "prompt": "Prompt (nepovinný)",
+    "shortcutHint": "Ctrl+Enter pro výměnu",
+    "orientation": "Orientace postavy",
+    "orientationImage": "Obrázek (max. 10s)",
+    "orientationVideo": "Video (max. 30s)",
+    "keepOriginalSound": "Ponechat původní zvuk",
+    "mode": "Režim animace",
+    "modeAnimate": "Animovat",
+    "modeReplace": "Nahradit",
+    "modeAnimateDesc": "Animujte obrázek postavy pomocí pohybu ze zdrojového videa.",
+    "modeReplaceDesc": "Nahraďte postavu ve zdrojovém videu svou postavou z obrázku.",
+    "resolution": "Rozlišení",
+    "aspectRatio": "Poměr stran",
+    "remove": "Odebrat",
+    "enlargePreview": "Zvětšit náhled"
+  },
+  "tooltips": {
+    "model": "Vyberte model AI pro nahrazení postavy nebo animaci pohybu.",
+    "video": "Zdrojové video, které určuje pohyb, načasování a výkon.",
+    "characterImage": "Fotografie cílové postavy, jejíž vzhled se přenese do videa nebo se v něm použije.",
+    "prompt": "Nepovinné pokyny pro osvětlení, detaily pohybu nebo zachování jednotného vzhledu scény.",
+    "orientation": "Nastavte limit délky podle orientace: obrázek až 10s nebo video až 30s.",
+    "keepOriginalSound": "Zachovejte zvukovou stopu nahraného zdrojového videa.",
+    "mode": "Animovat přímo rozhýbe obrázek vaší postavy; Nahradit vloží vaši postavu do stávající scény videa.",
+    "resolution": "Rozlišení výstupního videa pro Wan2.2 Animate (480p nebo 720p).",
+    "aspectRatio": "Poměr stran výstupního videa podporovaný službou Runway Act Two."
+  },
+  "placeholders": {
+    "prompt": "Nepovinné — popište detaily pohybu, osvětlení nebo scény..."
+  },
+  "generateButton": {
+    "swapBody": "Vyměnit postavu",
+    "swapping": "Probíhá výměna..."
+  },
+  "card": {
+    "badge": "Výměna postavy",
+    "noPrompt": "Bez promptu",
+    "reuse": "Znovu použít",
+    "useAsVideo": "Použít jako video",
+    "reusedToast": "Nastavení výměny postavy bylo načteno do editoru"
+  },
+  "actions": {
+    "download": "Stáhnout",
+    "delete": "Smazat",
+    "confirmDelete": "Potvrdit?",
+    "close": "Zavřít"
+  },
+  "defaults": {
+    "selectedVideo": "Zdrojové video",
+    "selectedImage": "Obrázek postavy",
+    "resultVideo": "Výsledek výměny postavy"
+  },
+  "errors": {
+    "invalidVideoType": "Vyberte soubor videa (MP4, WebM nebo MOV).",
+    "videoTooLarge": "Video překračuje limit 50MB.",
+    "invalidImageType": "Vyberte soubor obrázku (PNG, JPEG nebo WebP).",
+    "imageTooLarge": "Obrázek překračuje limit 10MB.",
+    "missingVideo": "Nejprve nahrajte nebo vyberte zdrojové video.",
+    "missingImage": "Nejprve nahrajte nebo vyberte obrázek postavy.",
+    "videoUploadFailed": "Nahrání videa se nezdařilo",
+    "imageUploadFailed": "Nahrání obrázku se nezdařilo",
+    "generationFailed": "Generování výměny postavy se nezdařilo."
+  }
+}

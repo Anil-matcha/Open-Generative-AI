@@ -6,6 +6,7 @@ const {
     parseGenerationProgressChunk,
     resolveGenerationSteps,
     resolveGuidanceScale,
+    resolveSeed,
     stripAnsiSequences,
 } = require('../electron/lib/localInferenceRuntime');
 
@@ -17,6 +18,18 @@ test('resolveGenerationSteps prefers explicit request over model defaults', () =
 test('resolveGuidanceScale prefers explicit request over model defaults', () => {
     const guidance = resolveGuidanceScale({ guidance_scale: 5.25 }, { defaultGuidance: 7.5 });
     assert.equal(guidance, 5.25);
+});
+
+test('resolveSeed keeps an explicit seed, including 0', () => {
+    assert.equal(resolveSeed({ seed: 0 }), 0);
+    assert.equal(resolveSeed({ seed: 42 }), 42);
+});
+
+test('resolveSeed picks a random seed for blank, invalid and negative values', (t) => {
+    t.mock.method(Math, 'random', () => 0.5);
+    for (const seed of [undefined, null, '', 'abc', -1]) {
+        assert.equal(resolveSeed({ seed }), 1073741823);
+    }
 });
 
 test('stripAnsiSequences removes terminal control codes', () => {
@@ -81,6 +94,26 @@ test('parseGenerationProgressChunk still joins a progress record split across ch
     const state = { tail: '', lastStep: 0, lastTotalSteps: 0 };
     assert.deepEqual(parseGenerationProgressChunk('step 1/', state), []);
     assert.deepEqual(parseGenerationProgressChunk('20\n', state), [
+        { step: 1, totalSteps: 20, progress: 0.05 },
+    ]);
+});
+
+test('parseGenerationProgressChunk reads the it/s unit sd-cli prints for sub-second steps', () => {
+    const state = { tail: '', lastStep: 0, lastTotalSteps: 0, expectedSteps: 20 };
+    const chunk = '\r  |==> | 1/20 - 1.52s/it\u001b[K\r  |=====> | 2/20 - 3.21it/s\u001b[K\r  |=======> |  3/20 -   3.40it/s - ETA 00:05\u001b[K';
+
+    assert.deepEqual(parseGenerationProgressChunk(chunk, state), [
+        { step: 1, totalSteps: 20, progress: 0.05 },
+        { step: 2, totalSteps: 20, progress: 0.1 },
+        { step: 3, totalSteps: 20, progress: 0.15 },
+    ]);
+});
+
+test('parseGenerationProgressChunk does not mistake tensor loading for sampling', () => {
+    const state = { tail: '', lastStep: 0, lastTotalSteps: 0, expectedSteps: 20 };
+
+    assert.deepEqual(parseGenerationProgressChunk('\r  |====| 1130/1130 - 850.00it/s\u001b[K\n', state), []);
+    assert.deepEqual(parseGenerationProgressChunk('\r  |==> | 1/20 - 3.21it/s\u001b[K', state), [
         { step: 1, totalSteps: 20, progress: 0.05 },
     ]);
 });

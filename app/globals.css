@@ -38,16 +38,12 @@ body {
   height: 2px;
   width: 2px;
 }
-.scrollbar-none::-webkit-scrollbar-track {
-  background: transparent;
-}
+.scrollbar-none::-webkit-scrollbar-track { background: transparent; }
 .scrollbar-none::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.12);
   border-radius: 999px;
 }
-.scrollbar-none::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
-}
+.scrollbar-none::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
 .scrollbar-none {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
@@ -436,6 +432,16 @@ body {
   color: #111113 !important;
 }
 
+[data-theme="light"] .prompt-popover-panel input.video-model-search-input {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+/* The video model card stays dark over its thumbnail in light mode. */
+[data-theme="light"] .video-model-card-overlay {
+  color: #fff !important;
+}
+
 /* 6. Audio Studio & Zinc Surfaces (/studio/audio, /studio/clipping) */
 [data-theme="light"] .bg-\[\#161618\],
 [data-theme="light"] .bg-\[\#17191c\],
@@ -592,35 +598,31 @@ body {
   background-color: #f3f4f6 !important;
 }
 
-/* Agent & Workflow Card Overlays: Keep title and category text crisp and white on top of media */
-[data-theme="light"] .aspect-\[4\/5\] .text-white,
-[data-theme="light"] .aspect-\[4\/5\] h3,
-[data-theme="light"] .aspect-\[4\/5\] p,
-[data-theme="light"] .from-black\/90 ~ div .text-white,
-[data-theme="light"] .from-black\/90 ~ div h3,
-[data-theme="light"] .from-black\/90 ~ div p,
-[data-theme="light"] .from-black\/80 ~ div .text-white,
-[data-theme="light"] .from-black\/80 ~ div h3,
-[data-theme="light"] .from-black\/80 ~ div p {
-  color: #ffffff !important;
+/* Keep model boolean switches legible even when the theme utility bundle is not applied. */
+button[role="switch"][aria-checked="false"] {
+  background-color: #3f3f46 !important;
+  border-color: #71717a !important;
 }
-
-[data-theme="light"] .aspect-\[4\/5\] .text-white\/40,
-[data-theme="light"] .from-black\/90 ~ div .text-white\/40,
-[data-theme="light"] .from-black\/80 ~ div .text-white\/40 {
-  color: rgba(255, 255, 255, 0.7) !important;
+button[role="switch"][aria-checked="false"]:hover {
+  background-color: #52525b !important;
 }
-
-/* Card base background in light mode */
-[data-theme="light"] .aspect-\[4\/5\] > div.bg-\[\#0a0a0a\],
-[data-theme="light"] .aspect-\[4\/5\] > div {
-  background-color: #111114 !important;
-  border-color: rgba(0, 0, 0, 0.08) !important;
+button[role="switch"][aria-checked="false"] > span {
+  background-color: #ffffff !important;
+  border-color: #a1a1aa !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24) !important;
 }
-
-/* Edit / Options button on cards */
-[data-theme="light"] .aspect-\[4\/5\] button.bg-black\/60,
-[data-theme="light"] .aspect-\[4\/5\] button.bg-black\/40 {
-  background-color: rgba(0, 0, 0, 0.6) !important;
-  color: #ffffff !important;
+button[role="switch"][aria-checked="true"] > span {
+  background-color: #18181b !important;
+  border-color: #18181b !important;
+}
+:root[data-theme="light"] button[role="switch"][aria-checked="false"] {
+  background-color: #d4d4d8 !important;
+  border-color: #71717a !important;
+}
+:root[data-theme="light"] button[role="switch"][aria-checked="false"]:hover {
+  background-color: #c4c4cc !important;
+}
+:root[data-theme="light"] button[role="switch"][aria-checked="false"] > span {
+  background-color: #ffffff !important;
+  border-color: #52525b !important;
 }

@@ -1,0 +1,42 @@
+{
+  "hero": {
+    "badge": "Šablony připravené k výdělku",
+    "titleLine1": "SPUSŤTE AI APLIKACI.",
+    "titleLine2": "ZAČNĚTE VYDĚLÁVAT JEŠTĚ DNES.",
+    "subtitle": "Každá šablona je plně funkční AI SaaS integrovaný se Stripe, který můžete nasadit během několika minut. Účtujte uživatelům, výdělek zůstane vám — muapi se postará o AI infrastrukturu."
+  },
+  "steps": {
+    "stepLabel": "Krok",
+    "deploy": {
+      "title": "Nasaďte během pár minut",
+      "body": "Vytvořte fork open-source šablony, přidejte svůj klíč muapi a nahrajte ji na Vercel. Backend nemusíte nastavovat."
+    },
+    "collect": {
+      "title": "Přijímejte platby",
+      "body": "Stripe je už připravený. Nastavte si vlastní ceny — jednorázové kredity, předplatné nebo platby za použití."
+    },
+    "keep": {
+      "title": "Výdělek zůstane vám",
+      "body": "Platby chodí přímo na váš účet Stripe. Produkt, značku i zisk vlastníte vy."
+    }
+  },
+  "card": {
+    "templateFallback": "Šablona",
+    "github": "Github",
+    "demo": "Ukázka"
+  },
+  "footer": {
+    "moreComingSoon": "Ekosystém Muapi — další šablony už brzy"
+  },
+  "modal": {
+    "deployTitle": "Nasadit {appName}",
+    "body": "Zadejte své údaje a pošleme vám šablonu {appName} spolu s pokyny k nastavení, abyste ji mohli nasadit a hned začít vydělávat.",
+    "sending": "Odesíláme údaje…",
+    "getTemplate": "Získat šablonu",
+    "maybeLater": "Možná později"
+  },
+  "toast": {
+    "requestSuccess": "Hotovo! Podrobnosti k šabloně vám brzy pošleme.",
+    "requestError": "Nepodařilo se zaznamenat váš zájem. Zkuste to prosím později."
+  }
+}

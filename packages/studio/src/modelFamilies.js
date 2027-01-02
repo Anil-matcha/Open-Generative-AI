@@ -76,6 +76,8 @@ const IMAGE_FAMILY_ALIASES = {
   "kling-o1-text-to-image": "kling-o1",
   "kling-o3-image": "kling-o3",
   "kling-o3-image-edit": "kling-o3",
+  "kling-4.0-text-to-image": "kling-4.0-image",
+  "kling-4.0-image-edit": "kling-4.0-image",
   "midjourney-v7-image-to-image": "midjourney-v7-text-to-image",
   "midjourney-v7-omni-reference": "midjourney-v7",
   "midjourney-v7-style-reference": "midjourney-v7",
@@ -111,6 +113,7 @@ const IMAGE_FAMILY_NAMES = {
   gpt4o: "GPT-4o",
   "grok-imagine": "Grok Imagine",
   "google-imagen4": "Google Imagen 4",
+  "kling-4.0-image": "Kling 4.0 Image",
   "kling-o3": "Kling O3",
   "seedream-5.0": "Seedream 5.0",
   "gpt-image-2": "GPT Image 2",
@@ -139,7 +142,9 @@ const VIDEO_FAMILY_ALIASES = {
 const VIDEO_FAMILY_NAMES = {
   "ai-video-upscaler": "AI Video Upscaler",
   hunyuan: "Hunyuan",
+  "kling-v4.5": "Kling 4.5",
   "minimax-h3-max": "MiniMax H3 Max",
+  "muse-video-2": "Muse Video 2",
   "topaz-upscale-video": "Topaz Video Upscale",
 };
 
@@ -281,11 +286,16 @@ function videoFamilyId(model) {
   match = id.match(/^minimax-hailuo-(\d+(?:\.\d+)?)(?:-|$)/);
   if (match) return `minimax-hailuo-${normalizeVersion(match[1])}`;
 
+  match = id.match(/^magi-(\d+(?:\.\d+)?)(?:-|$)/);
+  if (match) return `magi-${normalizeVersion(match[1])}`;
+
   if (id.startsWith("minimax-h3-max")) return "minimax-h3-max";
   if (id.startsWith("minimax-h3")) return "minimax-h3";
   if (id.startsWith("openai-sora-2")) return "sora-2";
   if (id.startsWith("grok-imagine")) return "grok-imagine-video";
   if (id.startsWith("gemini-omni")) return "gemini-omni";
+  if (id.startsWith("happywan")) return "happywan";
+  if (id.startsWith("muse-video-2")) return "muse-video-2";
 
   return id
     .replace(/-(text-to-video|image-to-video|reference-to-video)(?=-|$)/g, "")
@@ -302,6 +312,8 @@ function cleanImageFamilyName(name) {
 }
 
 function videoFamilyName(familyId, fallbackName) {
+  if (VIDEO_FAMILY_NAMES[familyId]) return VIDEO_FAMILY_NAMES[familyId];
+
   const versionedNames = [
     [/^kling-v(.+)$/, "Kling v"],
     [/^seedance-(.+)$/, "Seedance "],
@@ -312,6 +324,7 @@ function videoFamilyName(familyId, fallbackName) {
     [/^ltx-(.+)$/, "LTX "],
     [/^happy-horse-(.+)$/, "Happy Horse "],
     [/^minimax-hailuo-(.+)$/, "Hailuo "],
+    [/^magi-(.+)$/, "Magi "],
   ];
 
   for (const [pattern, prefix] of versionedNames) {
@@ -331,13 +344,15 @@ function videoFamilyName(familyId, fallbackName) {
 
 function videoSeriesVersion(family) {
   const match = family.id.match(
-    /^(kling-v|seedance-|wan-|veo-|pixverse-|vidu-q|ltx-|happy-horse-|minimax-hailuo-)(\d+(?:\.\d+)?)/,
+    /^(kling-v|seedance-|wan-|veo-|pixverse-|vidu-q|ltx-|happy-horse-|minimax-hailuo-|magi-)(\d+(?:\.\d+)?)/,
   );
   return match ? { series: match[1], version: Number(match[2]) } : null;
 }
 
 function imageSeriesVersion(family) {
   const patterns = [
+    [/^kling-(\d+(?:\.\d+)?)-/, "kling-image"],
+    [/^kling-o(\d+(?:\.\d+)?)/, "kling-image"],
     [/^gpt-image-(\d+(?:\.\d+)?)/, "gpt-image"],
     [/^hunyuan-image-(\d+(?:\.\d+)?)/, "hunyuan-image"],
     [/^midjourney-v(\d+(?:\.\d+)?)/, "midjourney"],
@@ -365,13 +380,14 @@ function stripFamilyPrefix(name, family) {
   const versionPatterns = [
     [/^kling-v(.+)$/, (version) => new RegExp(`^Kling\\s+v?${version.replace(".", "\\.")}(?:\\.0)?\\s*`, "i")],
     [/^seedance-(.+)$/, (version) => new RegExp(`^Seedance\\s+v?${version.replace(".", "\\.")}(?:\\.0)?\\s*`, "i")],
-    [/^wan-(.+)$/, (version) => new RegExp(`^Wan\\s*${version.replace(".", "\\.")}\\s*`, "i")],
-    [/^veo-(.+)$/, (version) => new RegExp(`^Veo\\s*${version.replace(".", "\\.")}\\s*`, "i")],
-    [/^pixverse-(.+)$/, (version) => new RegExp(`^Pixverse\\s+v?${version.replace(".", "\\.")}\\s*`, "i")],
-    [/^vidu-(.+)$/, (version) => new RegExp(`^Vidu\\s+${version.replace(/^q/i, "Q").replace(".", "\\.")}\\s*`, "i")],
-    [/^ltx-(.+)$/, (version) => new RegExp(`^LTX\\s+${version.replace(".", "\\.")}\\s*`, "i")],
-    [/^happy-horse-(.+)$/, (version) => new RegExp(`^Happy Horse\\s+${version.replace(".", "\\.")}\\s*`, "i")],
-    [/^minimax-hailuo-(.+)$/, (version) => new RegExp(`^(?:MiniMax\\s+)?Hailuo\\s+${version.replace(".", "\\.")}\\s*`, "i")],
+    [/^wan-(.+)$/, (version) => new RegExp(`^Wan\\s*${version.replace(".", "\\.")}(?:\\.0)?\\s*`, "i")],
+    [/^veo-(.+)$/, (version) => new RegExp(`^Veo\\s*${version.replace(".", "\\.")}(?:\\.0)?\\s*`, "i")],
+    [/^pixverse-(.+)$/, (version) => new RegExp(`^Pixverse\\s+v?${version.replace(".", "\\.")}(?:\\.0)?\\s*`, "i")],
+    [/^vidu-(.+)$/, (version) => new RegExp(`^Vidu\\s+${version.replace(/^q/i, "Q").replace(".", "\\.")}(?:\\.0)?\\s*`, "i")],
+    [/^ltx-(.+)$/, (version) => new RegExp(`^LTX\\s+${version.replace(".", "\\.")}(?:\\.0)?\\s*`, "i")],
+    [/^happy-horse-(.+)$/, (version) => new RegExp(`^Happy\\s*Horse\\s+${version.replace(".", "\\.")}(?:\\.0)?\\s*`, "i")],
+    [/^minimax-hailuo-(.+)$/, (version) => new RegExp(`^(?:MiniMax\\s+)?Hailuo\\s+${version.replace(".", "\\.")}(?:\\.0)?\\s*`, "i")],
+    [/^magi-(.+)$/, (version) => new RegExp(`^Magi\\s+${version.replace(".", "\\.")}(?:\\.0)?\\s*`, "i")],
   ];
   for (const [familyPattern, createNamePattern] of versionPatterns) {
     const match = family.id.match(familyPattern);
@@ -718,7 +734,171 @@ function pickerContractKey(model) {
   });
 }
 
-function pickerIdentity(model, aliases, aliasTargets) {
+const VIDEO_PAIR_ID_RE = /^(.*?)-(text-to-video|image-to-video|t2v|i2v)(?:-(fast|spicy|lora))?$/i;
+const LEGACY_RESOLUTION_VARIANT_SLUGS = new Set([
+  "seedance-2.5-text-to-video-480p",
+  "seedance-2.5-text-to-video-1080p",
+  "seedance-2.5-text-to-video-4k",
+  "seedance-2.5-image-to-video-480p",
+  "seedance-2.5-image-to-video-1080p",
+  "seedance-2.5-image-to-video-4k",
+  "seedance-2.5-omni-reference-480p",
+  "seedance-2.5-omni-reference-1080p",
+  "seedance-2.5-omni-reference-4k",
+  "seedance-2.5-intl-text-to-video-480p",
+  "seedance-2.5-intl-text-to-video-1080p",
+  "seedance-2.5-intl-text-to-video-4k",
+  "seedance-2.5-intl-image-to-video-480p",
+  "seedance-2.5-intl-image-to-video-1080p",
+  "seedance-2.5-intl-image-to-video-4k",
+  "seedance-2.5-intl-omni-reference-480p",
+  "seedance-2.5-intl-omni-reference-1080p",
+  "seedance-2.5-intl-omni-reference-4k",
+  "seedance-2.5-spicy-text-to-video-480p",
+  "seedance-2.5-spicy-text-to-video-1080p",
+  "seedance-2.5-spicy-text-to-video-4k",
+  "seedance-2.5-spicy-image-to-video-480p",
+  "seedance-2.5-spicy-image-to-video-1080p",
+  "seedance-2.5-spicy-image-to-video-4k",
+  "seedance-2.5-spicy-omni-reference-480p",
+  "seedance-2.5-spicy-omni-reference-1080p",
+  "seedance-2.5-spicy-omni-reference-4k",
+  "seedance-2.5-first-last-frame-480p",
+  "seedance-2.5-first-last-frame-1080p",
+  "seedance-2.5-first-last-frame-4k",
+  "seedance-2.5-video-edit-480p",
+  "seedance-2.5-video-edit-1080p",
+  "seedance-2.5-video-edit-4k",
+  "seedance-2.5-video-extend-480p",
+  "seedance-2.5-video-extend-1080p",
+  "seedance-2.5-video-extend-4k",
+  "seedance-2.5-intl-first-last-frame-480p",
+  "seedance-2.5-intl-first-last-frame-1080p",
+  "seedance-2.5-intl-first-last-frame-4k",
+  "seedance-2.5-spicy-first-last-frame-480p",
+  "seedance-2.5-spicy-first-last-frame-1080p",
+  "seedance-2.5-spicy-first-last-frame-4k",
+  "seedance-2.5-intl-video-edit-480p",
+  "seedance-2.5-intl-video-edit-1080p",
+  "seedance-2.5-intl-video-edit-4k",
+  "seedance-2.5-spicy-video-edit-480p",
+  "seedance-2.5-spicy-video-edit-1080p",
+  "seedance-2.5-spicy-video-edit-4k",
+  "seedance-2.5-intl-video-extend-480p",
+  "seedance-2.5-intl-video-extend-1080p",
+  "seedance-2.5-intl-video-extend-4k",
+  "seedance-2.5-spicy-video-extend-480p",
+  "seedance-2.5-spicy-video-extend-1080p",
+  "seedance-2.5-spicy-video-extend-4k",
+  "seedance-2-vip-text-to-video-1080p",
+  "seedance-2-vip-text-to-video-fast-1080p",
+  "seedance-2-vip-text-to-video-4k",
+  "seedance-2-vip-image-to-video-1080p",
+  "seedance-2-vip-image-to-video-fast-1080p",
+  "seedance-2-vip-image-to-video-4k",
+  "seedance-2-vip-first-last-frame-1080p",
+  "seedance-2-vip-first-last-frame-4k",
+  "seedance-2-vip-omni-reference-1080p",
+  "seedance-2-vip-omni-reference-fast-1080p",
+  "seedance-2-vip-omni-reference-4k",
+  "seedance-2-vip-extend-1080p",
+  "seedance-2-t2v-480p",
+  "seedance-2-i2v-480p",
+  "seedance-2-omni-reference-480p",
+  "happy-horse-1-text-to-video-1080p",
+  "happy-horse-1-text-to-video-720p",
+  "happy-horse-1-image-to-video-1080p",
+  "happy-horse-1-image-to-video-720p",
+  "happy-horse-1-reference-to-video-1080p",
+  "happy-horse-1-reference-to-video-720p",
+  "happy-horse-1-video-edit-1080p",
+  "happy-horse-1-video-edit-720p",
+  "happy-horse-1.1-text-to-video-1080p",
+  "happy-horse-1.1-text-to-video-720p",
+  "happy-horse-1.1-image-to-video-1080p",
+  "happy-horse-1.1-image-to-video-720p",
+  "happy-horse-1.1-reference-to-video-1080p",
+  "happy-horse-1.1-reference-to-video-720p",
+  "happy-horse-1.1-video-edit-1080p",
+  "happy-horse-1.1-video-edit-720p",
+]);
+
+function videoWorkflowSuffixFromId(modelId) {
+  const id = String(modelId || "").toLowerCase();
+  if (id.includes("first-last-frames")) return "First Last Frames";
+  if (id.includes("first-last-frame") || id.endsWith("-first-last")) return "First & Last Frame";
+  if (id.includes("start-end")) return "Start & End";
+  if (id.includes("keyframe-to-video")) return "Keyframe";
+  if (id.includes("reference-to-video") || id.includes("reference-video")) return "Reference to Video";
+  if (id.includes("omni-reference")) return "Omni Reference";
+  if (id.includes("motion-control")) return "Motion Control";
+  if (id.includes("video-edit") || id.includes("edit-video") || id.endsWith("-edit")) return "Video Edit";
+  if (id.includes("draft-to-video")) return "Draft to Video";
+  if (id.includes("video-extend") || id.endsWith("-extend")) return id.includes("video-extend") ? "Video Extend" : "Extend";
+  return "";
+}
+
+function formatVideoEntryName(model, family, isPairedT2V) {
+  const rawName = String(model.name || model.id).trim();
+  let base = rawName.replace(/\s+(?:Text|Image)\s+To\s+(?:Image|Video)$/i, "").trim();
+  if (isPairedT2V) {
+    base = base.replace(/\s+(?:T2V|I2V)$/i, "").trim();
+  }
+  const stripped = stripFamilyPrefix(base, family).trim();
+  let full = stripped !== base
+    ? (stripped ? `${family.name} ${stripped}` : family.name)
+    : (() => {
+        const lowerBase = base.toLowerCase();
+        const lowerFamily = family.name.toLowerCase();
+        if (lowerBase.startsWith(lowerFamily)) return base;
+        if (/^(?:text to video|image to video|first & last frame|reference to video|video edit|video extend)$/i.test(base)) {
+          return `${family.name} ${base}`;
+        }
+        if (/^(?:seedance|happywan|wan|kling|veo|vidu|pixverse|minimax|sora|grok|ltx|happy horse|hunyuan|runway|gemini|seed audio|magi)/i.test(base)) {
+          return base;
+        }
+        return `${family.name} ${base}`;
+      })();
+
+  if (isPairedT2V) {
+    full = full.replace(/\s+(?:Text\s+To\s+Video|Image\s+To\s+Video|T2V|I2V)$/i, "").trim();
+  } else {
+    const wfSuffix = videoWorkflowSuffixFromId(model.id);
+    if (wfSuffix) {
+      const hasWorkflowWord = new RegExp(
+        wfSuffix === "Reference to Video"
+          ? "(?:reference\\s+to\\s+video|reference\\s+video|\\breference\\b)"
+          : wfSuffix === "First & Last Frame"
+            ? "(?:first\\s*&?\\s*last)"
+            : wfSuffix === "Video Edit"
+              ? "\\bedit\\b"
+              : wfSuffix === "Video Extend" || wfSuffix === "Extend"
+                ? "\\bextend\\b"
+                : wfSuffix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+        "i",
+      ).test(full);
+      if (!hasWorkflowWord) full = `${full} ${wfSuffix}`;
+    }
+  }
+  if (/^seedance-2\.5-flash-/i.test(model.id) && !/\bflash\b/i.test(full)) {
+    full = full.replace(/^Seedance 2\.5\b/i, "Seedance 2.5 Flash");
+  }
+  return full.replace(/\s+/g, " ").trim();
+}
+
+function pickerIdentity(model, aliases, aliasTargets, isVideo = false) {
+  if (isVideo) {
+    if (!LEGACY_RESOLUTION_VARIANT_SLUGS.has(model.id)) {
+      const match = model.id.match(VIDEO_PAIR_ID_RE);
+      if (match) {
+        const stem = match[1].toLowerCase().replace(/-v(\d)/g, "-$1");
+        const tier = match[3] ? `-${match[3].toLowerCase()}` : "";
+        return { key: `pair:${stem}${tier}`, isPaired: true };
+      }
+    }
+    return { key: `model:${model.id}`, isPaired: false };
+  }
+
   const alias = aliases[model.id] || (aliasTargets.has(model.id) ? model.id : null);
   if (alias) {
     const profile = aliasProfile(model.id, alias);
@@ -735,23 +915,27 @@ function pickerIdentity(model, aliases, aliasTargets) {
 function buildModelPickerEntries(catalog, modes, aliases) {
   const entries = [];
   const aliasTargets = new Set(Object.values(aliases));
+  const isVideo = modes.includes("t2v");
 
   for (const family of catalog.families) {
     const familyEntries = new Map();
     for (const mode of modes) {
       for (const variant of family.variants[mode] || []) {
-        const identity = pickerIdentity(variant.model, aliases, aliasTargets);
+        const identity = pickerIdentity(variant.model, aliases, aliasTargets, isVideo);
         const isAlias = identity.key.startsWith("alias:");
         let entry = familyEntries.get(identity.key);
         if (!entry) {
           entry = {
             id: `${family.id}:${variant.model.id}`,
             family,
-            name: isAlias
-              ? [family.name, formatAliasProfile(identity.profile)].filter(Boolean).join(" ")
-              : pickerDisplayName(variant.model, family, false),
+            name: isVideo
+              ? formatVideoEntryName(variant.model, family, identity.isPaired)
+              : isAlias
+                ? [family.name, formatAliasProfile(identity.profile)].filter(Boolean).join(" ")
+                : pickerDisplayName(variant.model, family, false),
             variantIds: new Set(),
             variantsByMode: {},
+            isPairedT2V: Boolean(identity.isPaired),
           };
           familyEntries.set(identity.key, entry);
         }
@@ -771,7 +955,7 @@ function buildModelPickerEntries(catalog, modes, aliases) {
         .map((mode) => entry.variantsByMode[mode])
         .find(Boolean) || null;
       const duplicateName = nameCounts.get(normalizePickerName(entry.name)) > 1;
-      if (duplicateName) {
+      if (duplicateName && !isVideo) {
         const entryModes = Object.keys(entry.variantsByMode);
         if (entryModes.length === 1 && ["i2i", "i2v"].includes(entryModes[0])) {
           entry.name = `${entry.name} Image`;
@@ -781,7 +965,7 @@ function buildModelPickerEntries(catalog, modes, aliases) {
           entry.name = entry.defaultVariant.model.name;
         }
       }
-      if (normalizePickerName(entry.name) === normalizePickerName(family.name)) {
+      if (!isVideo && normalizePickerName(entry.name) === normalizePickerName(family.name)) {
         entry.name = family.name;
       }
       entry.searchText = `${family.searchText} ${entry.name}`.toLowerCase();
@@ -838,63 +1022,21 @@ export const videoModelPickerEntryByVariantId = indexModelPickerEntries(
 );
 
 function buildVideoModelMenuEntries() {
-  const entries = [];
-  const groupedFamilies = new Set();
-  const variantIdsByFamily = new Map();
-  for (const variantId of videoModelCatalog.variantById.keys()) {
-    const config = getGroupedVideoConfiguration(variantId);
-    if (!config) continue;
-    let variantIds = variantIdsByFamily.get(config.familyId);
-    if (!variantIds) {
-      variantIds = new Set();
-      variantIdsByFamily.set(config.familyId, variantIds);
-    }
-    variantIds.add(variantId);
-  }
-  for (const entry of videoModelPickerEntries) {
-    const config = getGroupedVideoConfiguration(entry.defaultVariant?.model.id);
-    if (!config) {
-      entries.push(entry);
-      continue;
-    }
-    if (groupedFamilies.has(config.familyId)) continue;
-    groupedFamilies.add(config.familyId);
-    const family = entry.family;
-    const variantIds = variantIdsByFamily.get(config.familyId);
-    const variantsByMode = {};
-    for (const [mode, workflowIds] of Object.entries({
-      t2v: [null],
-      i2v: ["animate_image", "keyframes", "references"],
-      v2v: ["edit_video", "extend_uploaded_video", "motion_transfer"],
-    })) {
-      for (const workflowId of workflowIds) {
-        const variantId = resolveGroupedVideoVariant({ familyId: config.familyId, workflowId });
-        const variant = videoModelCatalog.variantById.get(variantId);
-        if (variant?.mode === mode) {
-          variantsByMode[mode] = variant;
-          break;
-        }
-      }
-    }
-    const name = GROUPED_VIDEO_FAMILY_NAMES[config.familyId];
-    entries.push(Object.freeze({
-      id: `${config.familyId}:grouped`,
-      family,
-      name,
-      groupedVideo: true,
-      variantIds,
-      variantsByMode,
-      defaultVariant: variantsByMode.t2v || variantsByMode.i2v || variantsByMode.v2v,
-      searchText: `${family.searchText} ${name}`.toLowerCase(),
-    }));
-  }
-  return Object.freeze(entries);
+  return Object.freeze(
+    videoModelPickerEntries.filter(
+      (entry) => !LEGACY_RESOLUTION_VARIANT_SLUGS.has(entry.defaultVariant?.model.id),
+    ),
+  );
 }
 
-// Menu grouping is presentation-only. The original picker entries still
-// describe compatible technical variants for existing workflow resolution.
 export const videoModelMenuEntries = buildVideoModelMenuEntries();
-export const videoModelMenuEntryByVariantId = indexModelPickerEntries(
-  videoModelMenuEntries,
-  videoModelCatalog,
-);
+export const videoModelMenuEntryByVariantId = (() => {
+  const map = new Map(indexModelPickerEntries(videoModelMenuEntries, videoModelCatalog));
+  for (const legacyId of LEGACY_RESOLUTION_VARIANT_SLUGS) {
+    if (map.has(legacyId)) continue;
+    const baseId = legacyId.replace(/-(?:480p|720p|1080p|4k)$/i, "");
+    const entry = map.get(baseId);
+    if (entry) map.set(legacyId, entry);
+  }
+  return map;
+})();

@@ -1,4 +1,5 @@
 
+import { saveGenerationHistory } from '../lib/generationHistory.js';
 import { muapi } from '../lib/muapi.js';
 import { CameraControls } from './CameraControls.js';
 import { buildNanoBananaPrompt, CAMERA_MAP, LENS_MAP, FOCAL_PERSPECTIVE, APERTURE_EFFECT } from '../lib/promptUtils.js';
@@ -439,7 +440,7 @@ export function CinemaStudio() {
 
     const addToHistory = (entry) => {
         generationHistory.unshift(entry);
-        localStorage.setItem('cinema_history', JSON.stringify(generationHistory.slice(0, 50)));
+        saveGenerationHistory('cinema_history', generationHistory, 50);
         renderHistory();
     };
 

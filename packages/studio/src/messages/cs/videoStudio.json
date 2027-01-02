@@ -1,0 +1,659 @@
+{
+  "categories": {
+    "all": "Vše",
+    "t2v": "Text na video",
+    "i2v": "Obrázek na video",
+    "v2v": "Nástroje pro video"
+  },
+  "providers": {
+    "allProviders": "Všichni poskytovatelé"
+  },
+  "search": {
+    "placeholder": "Hledat modely..."
+  },
+  "media": {
+    "image": "Obrázek",
+    "video": "Video",
+    "audio": "Zvuk",
+    "endFrame": "Koncový snímek",
+    "removePrefix": "Odebrat",
+    "playAudio": "Přehrát zvuk",
+    "pauseAudio": "Pozastavit zvuk"
+  },
+  "upload": {
+    "uploadStartFrame": "Nahrát počáteční snímek",
+    "uploadEndFrame": "Nahrát koncový snímek",
+    "uploadUpToReferenceImages": "Nahrajte až {count} referenčních obrázků",
+    "dropOrChoose": "Klikněte nebo přetáhněte soubor",
+    "uploadingProgress": "{title}: nahráno {progress} %"
+  },
+  "placeholders": {
+    "editVideo": "Popište, jak chcete video upravit",
+    "continueVideo": "Popište, jak má video pokračovat",
+    "motion": "Popište pohyb",
+    "motionOptional": "Popište pohyb (volitelné)",
+    "videoReadyRemoveWatermark": "Video je připravené — kliknutím na Generovat odstraníte vodoznak",
+    "motionOrEffect": "Popište pohyb nebo efekt",
+    "motionOrEffectOptional": "Popište pohyb nebo efekt (volitelné)",
+    "optionalContinueVideo": "Volitelné: popište, jak má video pokračovat...",
+    "describeVideo": "Popište video, které chcete vytvořit"
+  },
+  "dropdowns": {
+    "model": "Model",
+    "source": "Režim videa",
+    "baseGeneration": "Základní generování",
+    "aspectRatio": "Poměr stran",
+    "effect": "Efekt",
+    "effectType": "Typ efektu",
+    "duration": "Délka",
+    "resolution": "Rozlišení"
+  },
+  "controls": {
+    "draw": "Kreslit",
+    "generate": "Generovat",
+    "generating": "Generování..."
+  },
+  "extend": {
+    "continuingGeneration": "Pokračuje se v předchozím generování {family}"
+  },
+  "gallery": {
+    "download": "Stáhnout",
+    "extend": "Prodloužit",
+    "extendSeedance": "Prodloužit toto video pomocí Seedance 2.0 Extend",
+    "delete": "Smazat",
+    "confirmDelete": "Opravdu chcete tuto vytvořenou položku smazat?",
+    "noPromptProvided": "Nebyl zadán žádný pokyn",
+    "fallbackTitle": "Video Studio"
+  },
+  "workspace": {
+    "title": "Video Studio",
+    "creatorTitle": "Vytvořit video",
+    "creatorModes": "Režimy tvorby videa",
+    "aiModels": "Modely AI",
+    "effects": "Efekty",
+    "lipSync": "Synchronizace rtů",
+    "clipping": "AI střih",
+    "editVideo": "Upravit video",
+    "motionControl": "Ovládání pohybu",
+    "vibeMotion": "Vibe Motion",
+    "marketing": "Marketing",
+    "bodySwap": "Výměna těla",
+    "templates": "Šablony",
+    "changeModel": "Změnit",
+    "tabs": "Pracovní prostor videa",
+    "history": "Historie",
+    "library": "Knihovna",
+    "howItWorks": "Jak to funguje",
+    "modelAndSettings": "Model a nastavení",
+    "referenceMedia": "Referenční média",
+    "uploadedMedia": "Nahraná média",
+    "addMedia": "Přidat média",
+    "promptLabel": "Pokyn",
+    "historyTitle": "Historie generování",
+    "historyDescription": "Vaše vygenerovaná videa. Můžete je přehrát, stáhnout, prodloužit nebo uložit.",
+    "libraryTitle": "Uložená videa",
+    "libraryDescription": "Videa uložená z historie generování.",
+    "resultCount": "Videa: {count}",
+    "searchVideos": "Hledat pokyny nebo modely",
+    "allStatuses": "Vše",
+    "completedStatus": "Dokončeno",
+    "processingStatus": "Probíhá zpracování",
+    "failedStatus": "Nezdařilo se",
+    "showGrid": "Zobrazit mřížku",
+    "showList": "Zobrazit seznam",
+    "noHistoryMatches": "Žádná videa těmto filtrům neodpovídají.",
+    "noHistoryMatchesDescription": "Zkuste jiné hledání nebo filtr stavu.",
+    "clearFilters": "Zrušit filtry",
+    "startCreating": "Začít tvořit",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "saveToLibrary": "Uložit do knihovny",
+    "removeFromLibrary": "Odebrat z knihovny",
+    "historyEmptyTitle": "Zatím žádná videa",
+    "historyEmptyDescription": "Vygenerovaná videa se zobrazí zde. Můžete je přehrát, stáhnout, prodloužit nebo odebrat.",
+    "featuredExample": "Doporučený model",
+    "featuredDescription": "Vyberte tento model, přidejte vlastní pokyn nebo média a vytvořte video.",
+    "useModel": "Použít tento model",
+    "moreLikeThis": "Podobné",
+    "providerModelsDescription": "Procházejte všechny modely {provider}. Výběrem karty model načtete do pracovního prostředí.",
+    "modelCount": "Modelů: {count}",
+    "exampleModelsDescription": "Prohlédněte si ukázky videí z modelů dostupných v OpenGen.",
+    "examples": "ukázky",
+    "examplePreview": "náhled ukázky",
+    "previewUnavailable": "Náhled není k dispozici",
+    "libraryEmptyTitle": "Vaše knihovna je prázdná",
+    "libraryEmptyDescription": "Ukládejte videa z Historie a najdete je zde.",
+    "howTitle": "Vytvořte video v několika krocích",
+    "howDescription": "Vyberte model a postup, přidejte potřebná média, upravte dostupné možnosti a spusťte generování.",
+    "steps": [
+      {
+        "title": "Vyberte model a postup",
+        "description": "Vyberte model videa a režim, například text na video, animaci obrázku, klíčové snímky nebo úpravu."
+      },
+      {
+        "title": "Přidejte média a nastavte možnosti",
+        "description": "Nahrajte požadované obrázky, videa nebo zvuk. Každý model zobrazí podporované možnosti."
+      },
+      {
+        "title": "Vygenerujte a spravujte výsledky",
+        "description": "Vytvořte video a pak ho přehrajte, stáhněte, prodlužte kompatibilní výsledky nebo je uložte do knihovny."
+      }
+    ]
+  },
+  "empty": {
+    "heading": "ZAČNĚTE TVOŘIT S",
+    "subtitle": "Proměňte obrázky v působivá AI videa s pohybovými efekty"
+  },
+  "creativeAssets": {
+    "asset1": "Kreativní prvek 1",
+    "asset2": "Kreativní prvek 2",
+    "asset3": "Kreativní prvek 3",
+    "asset4": "Kreativní prvek 4"
+  },
+  "errors": {
+    "audioPlaybackFailed": "Tento zvuk se nepodařilo načíst ani přehrát.",
+    "modelChangedDuringUpload": "Během nahrávání se změnil model. Přidejte soubor znovu.",
+    "modelDoesNotSupportReference": "Model {family} nepodporuje reference typu {mediaType}.",
+    "sourceDoesNotAcceptImages": "Vybraný zdroj nepřijímá obrázky.",
+    "waitForCurrentUpload": "Počkejte na dokončení aktuálního nahrávání a pak tyto soubory přidejte znovu.",
+    "imageExceeds10MB": "Obrázek překračuje limit 10MB.",
+    "labelExceedsLimit": "{label} překračuje limit {limit}MB.",
+    "labelUploadFailed": "Nahrání položky {label} se nezdařilo: {message}",
+    "noPromptForModel": "Zadejte pokyn pro tento model.",
+    "uploadVideoFirst": "Nejprve nahrajte video.",
+    "uploadReferenceImageForMotion": "Nahrajte referenční obrázek pro ovládání pohybu.",
+    "uploadAtLeastOneReferenceImage": "Nejprve nahrajte alespoň jeden referenční obrázek.",
+    "enterPromptToGenerate": "Zadejte pokyn pro vytvoření videa.",
+    "noVideoUrlReturned": "API nevrátilo URL videa",
+    "videoGenerationFailed": "Generování videa se nezdařilo",
+    "deleteItemFailed": "Položku se nepodařilo smazat",
+    "noContinuationSource": "Pokračujte výběrem kompatibilního výsledku {family}."
+  },
+  "modelControls": {
+    "modes": {
+      "text": "Z pokynu",
+      "animate_image": "Animovat obrázek",
+      "keyframes": "Počáteční a koncový snímek",
+      "references": "Použít reference",
+      "edit_video": "Upravit video",
+      "extend_uploaded_video": "Prodloužit video",
+      "motion_transfer": "Přenést pohyb"
+    },
+    "settings": "Nastavení",
+    "quality": "Kvalita",
+    "matchSourceRatio": "Podle zdroje",
+    "extensionDuration": "Délka prodloužení",
+    "defaultResolution": "Výchozí nastavení služby",
+    "incompatible": "Tato možnost není v této verzi modelu k dispozici.",
+    "incompatibleShort": "V této verzi není k dispozici",
+    "inheritedFormat": "Formát odpovídá zdrojovému obrázku",
+    "inheritedVideoResolution": "Rozlišení odpovídá zdrojovému videu",
+    "modeDescriptions": {
+      "text": "Vytvořte video podle svého popisu.",
+      "animate_image": "Animujte nahraný obrázek podle svého popisu.",
+      "keyframes": "Vytvořte video mezi dvěma vybranými obrázky.",
+      "references": "Vytvořte video podle nahraných souborů.",
+      "edit_video": "Nahrajte video a popište požadované změny.",
+      "extend_uploaded_video": "Přidejte nové záběry na konec nahraného videa.",
+      "motion_transfer": "Přeneste pohyb z videa na obrázek postavy."
+    },
+    "defaultVariant": "Výchozí",
+    "advanced": "Pokročilé",
+    "adjustments": {
+      "resolution": "Používá {value}",
+      "duration": "Délka: {value}",
+      "aspectRatio": "Formát: {value}",
+      "speed": "Rychlost: {value}",
+      "profile": "Služba: {value}",
+      "quality": "Kvalita: {value}",
+      "imageUnused": "Nahrané obrázky se nepoužijí",
+      "videoUnused": "Nahraná videa se nepoužijí",
+      "audioUnused": "Nahraný zvuk se nepoužije",
+      "imageCount": "Použité obrázky: {value}",
+      "videoCount": "Použitá videa: {value}",
+      "audioCount": "Použité zvukové soubory: {value}"
+    },
+    "fields": {
+      "seed": {
+        "title": "Seed",
+        "description": "Pro náhodné výsledky použijte −1."
+      },
+      "high_bitrate": {
+        "title": "Vysoký datový tok",
+        "description": "Větší soubory s více detaily."
+      },
+      "generate_audio": {
+        "title": "Generovat zvuk",
+        "description": ""
+      },
+      "camera_fixed": {
+        "title": "Pevná kamera",
+        "description": "Udržet kameru nehybnou."
+      }
+    },
+    "provider": "Služba generování",
+    "providerHelp": "V případě potřeby vyberte konkrétní službu.",
+    "resolutionUnknown": "Tato služba neurčuje výstupní rozlišení.",
+    "referenceSupport": "Podporuje: {media}.",
+    "referenceMediaTypes": {
+      "image": "Obrázky",
+      "video": "Video",
+      "audio": "Zvuk"
+    },
+    "restoreDefaultResolution": "Použít výchozí výstupní velikost služby"
+  },
+  "seedance": {
+    "speed": "Rychlost",
+    "speeds": {
+      "standard": "Standardní rychlost",
+      "fast": "Rychle"
+    },
+    "tools": "Nástroje videa Seedance",
+    "profiles": {
+      "standard": {
+        "label": "Standardní",
+        "description": ""
+      },
+      "intl": {
+        "label": "Mezinárodní",
+        "description": "Mezinárodní nasazení."
+      },
+      "vip": {
+        "label": "VIP",
+        "description": "Prioritní zpracování."
+      },
+      "mini": {
+        "label": "Mini",
+        "description": "Odlehčený model."
+      },
+      "spicy": {
+        "label": "Spicy",
+        "description": "Výraznější kontrast a pohyb."
+      },
+      "mini_spicy": {
+        "label": "Mini Spicy",
+        "description": ""
+      },
+      "legacy": {
+        "label": "Seedance 2.0 API",
+        "description": ""
+      },
+      "legacy_new": {
+        "label": "Seedance 2.0 New API",
+        "description": ""
+      }
+    },
+    "continueGenerated": "Pokračovat ve výsledku Seedance 2.0",
+    "removeWatermark": "Odstranit vodoznak",
+    "toolNames": {
+      "continueGenerated": "Pokračovat v Seedance 2.0",
+      "removeWatermark": "Odstranit vodoznak"
+    },
+    "toolVariants": {
+      "standard": "Standardní",
+      "vip": "VIP",
+      "pro": "Pro"
+    },
+    "editAudio": {
+      "title": "Nový zvuk",
+      "description": "Při vypnutí zůstane původní zvuk."
+    }
+  },
+  "happyHorse": {
+    "fields": {
+      "seed": {
+        "title": "Seed",
+        "description": "Pro náhodné výsledky nechte prázdné."
+      },
+      "audio_setting": {
+        "title": "Zvuk",
+        "description": "",
+        "optionLabels": {
+          "auto": "Nechat vybrat model",
+          "origin": "Ponechat původní"
+        }
+      }
+    }
+  },
+  "veo": {
+    "speed": "Generování",
+    "speeds": {
+      "standard": "Standardní",
+      "fast": "Rychle",
+      "lite": "Odlehčené"
+    },
+    "speedDescriptions": {
+      "standard": "",
+      "fast": "Faster generation.",
+      "lite": "Lower cost."
+    },
+    "tools": "Nástroje videa Veo",
+    "toolNames": {
+      "continueGenerated": "Pokračovat ve Veo 3.1",
+      "upscale": "Vytvořit kopii v rozlišení 4K"
+    },
+    "toolsHelp": "Použijte dokončené video Veo 3.1.",
+    "sourceVideo": "Zdrojové video",
+    "sourceHelp": {
+      "continueGenerated": "Nejprve vytvořte video v rozlišení 720p pomocí Veo 3.1 Standard nebo Fast.",
+      "upscale": "Nejprve vytvořte video pomocí Veo 3.1 Standard nebo Fast."
+    },
+    "adjustments": {
+      "speed": "Generování: {value}"
+    }
+  },
+  "minimax": {
+    "speed": "Rychlost",
+    "speeds": {
+      "standard": "Standardní rychlost",
+      "fast": "Rychle"
+    },
+    "speedDescriptions": {
+      "standard": "",
+      "fast": "Faster generation."
+    },
+    "provider": "Přizpůsobení",
+    "providerHelp": "Použijte LoRA nebo model Spicy.",
+    "profiles": {
+      "standard": {
+        "label": "Standardní",
+        "description": ""
+      },
+      "lora": {
+        "label": "LoRA",
+        "description": "Použijte vlastní styly nebo postavy."
+      },
+      "spicy": {
+        "label": "Spicy",
+        "description": "Alternativní model pro animaci obrázků."
+      }
+    },
+    "adjustments": {
+      "profile": "Přizpůsobení: {value}"
+    },
+    "fields": {
+      "go_fast": {
+        "title": "Vyšší rychlost",
+        "description": "Výměnou za rychlost se sníží množství detailů."
+      },
+      "loras": {
+        "title": "LoRA",
+        "description": "Přidejte až 3 vlastní styly nebo postavy."
+      }
+    }
+  },
+  "alibaba": {
+    "speed": "Rychlost",
+    "speeds": {
+      "standard": "Standardní rychlost",
+      "fast": "Rychle"
+    },
+    "speedDescriptions": {
+      "standard": "",
+      "fast": "Faster generation."
+    },
+    "provider": "Služba generování",
+    "providerHelp": "Použijte jinou službu pro stejnou verzi Wan.",
+    "profiles": {
+      "standard": {
+        "label": "Standardní",
+        "description": ""
+      },
+      "prime": {
+        "label": "Prime",
+        "description": ""
+      },
+      "spicy": {
+        "label": "Spicy",
+        "description": ""
+      },
+      "prime_spicy": {
+        "label": "Prime Spicy",
+        "description": ""
+      }
+    },
+    "durationLabels": {
+      "0": "Délka zdroje (až 10s)"
+    },
+    "fields": {
+      "dynamic_range": {
+        "title": "Dynamický rozsah",
+        "description": "SDR (výchozí) nebo HDR. HDR je dostupné pouze v rozlišení 4K a výstupem je 10bitový H.265 MP4.",
+        "optionLabels": {
+          "sdr": "SDR",
+          "hdr": "HDR"
+        }
+      },
+      "enable_audio": {
+        "title": "Generovat zvuk",
+        "description": ""
+      },
+      "thinking_mode": {
+        "title": "Rozbor pokynu",
+        "description": "Pomozte modelu porozumět složitým popisům."
+      },
+      "negative_prompt": {
+        "title": "Vynechat",
+        "description": "Popište, co má být vynecháno."
+      },
+      "shot_type": {
+        "title": "Záběry",
+        "description": "Použijte jeden souvislý záběr nebo několik záběrů.",
+        "optionLabels": {
+          "single": "Jeden záběr",
+          "multi": "Více záběrů"
+        }
+      },
+      "enable_prompt_expansion": {
+        "title": "Rozšířit pokyn",
+        "description": "Nechte model doplnit podrobnosti do vašeho popisu."
+      },
+      "audio_setting": {
+        "title": "Zvuk",
+        "description": "Řiďte se popisem, nebo ponechte původní zvuk.",
+        "optionLabels": {
+          "auto": "Podle pokynu",
+          "origin": "Ponechat původní"
+        }
+      },
+      "mode": {
+        "title": "Animace postavy",
+        "description": "Animujte postavu nebo ji ve videu nahraďte.",
+        "optionLabels": {
+          "animate": "Animovat postavu",
+          "replace": "Nahradit postavu"
+        }
+      }
+    }
+  },
+  "kling": {
+    "speed": "Rychlost",
+    "speeds": {
+      "standard": "Standardní rychlost",
+      "fast": "Rychle"
+    },
+    "speedDescriptions": {
+      "standard": "",
+      "fast": "Faster generation."
+    },
+    "provider": "Generování",
+    "providerHelp": "",
+    "profiles": {
+      "standard": {
+        "label": "Standardní",
+        "description": ""
+      },
+      "master": {
+        "label": "Master",
+        "description": "Vylepšený pohyb a lepší dodržení pokynu."
+      },
+      "pro": {
+        "label": "Pro",
+        "description": "Více detailů."
+      },
+      "fast": {
+        "label": "Rychle",
+        "description": "Rychlejší úprava videa."
+      }
+    },
+    "adjustments": {
+      "profile": "Generování: {value}"
+    },
+    "fields": {
+      "sound": {
+        "title": "Generovat zvuk",
+        "description": ""
+      },
+      "keep_original_sound": {
+        "title": "Ponechat původní zvuk",
+        "description": "Použít zvuk z vašeho videa."
+      },
+      "character_orientation": {
+        "title": "Póza postavy",
+        "description": "Vyberte zdroj, podle kterého se určí póza postavy.",
+        "optionLabels": {
+          "image": "Z obrázku (až 10s)",
+          "video": "Z videa (až 30s)"
+        }
+      }
+    }
+  },
+  "vidu": {
+    "speed": "Rychlost",
+    "speeds": {
+      "standard": "Standardní rychlost",
+      "fast": "Rychle"
+    },
+    "speedDescriptions": {
+      "standard": "",
+      "fast": "Faster generation."
+    },
+    "fields": {
+      "audio": {
+        "title": "Generovat zvuk",
+        "description": ""
+      },
+      "bgm": {
+        "title": "Hudba na pozadí",
+        "description": ""
+      },
+      "movement_amplitude": {
+        "title": "Pohyb",
+        "description": "Míra pohybu objektů.",
+        "optionLabels": {
+          "auto": "Nechat vybrat model",
+          "small": "Jemný",
+          "medium": "Střední",
+          "large": "Výrazný"
+        }
+      }
+    },
+    "musicDuration": "Nastaví délku na 4 sekundy."
+  },
+  "xai": {
+    "aspectRatioLabels": {
+      "auto": "Podle obrázku"
+    },
+    "singleImageFormat": "Při použití jednoho obrázku se formát řídí tímto obrázkem.",
+    "fields": {
+      "mode": {
+        "title": "Styl",
+        "description": "",
+        "optionLabels": {
+          "normal": "Standardní",
+          "fun": "Kreativní",
+          "spicy": "Spicy"
+        }
+      }
+    }
+  },
+  "sora": {
+    "provider": "Generování",
+    "providerHelp": "",
+    "profiles": {
+      "standard": {
+        "label": "Standardní",
+        "description": "Pro běžná videa."
+      },
+      "pro": {
+        "label": "Pro",
+        "description": "Více detailů, až 1080p."
+      }
+    },
+    "adjustments": {
+      "profile": "Generování: {value}"
+    }
+  },
+  "ltx": {
+    "provider": "Generování",
+    "providerHelp": "",
+    "profiles": {
+      "standard": {
+        "label": "Standardní",
+        "description": "480p–1080p, 5–20 sekund."
+      },
+      "pro": {
+        "label": "Pro",
+        "description": "6, 8 nebo 10 sekund."
+      },
+      "fast": {
+        "label": "Rychle",
+        "description": "Rychlejší generování, až 20 sekund."
+      }
+    },
+    "adjustments": {
+      "profile": "Generování: {value}"
+    }
+  },
+  "pixverse": {
+    "fields": {
+      "audio": {
+        "title": "Generovat zvuk",
+        "description": ""
+      },
+      "generate_audio_switch": {
+        "title": "Generovat zvuk",
+        "description": ""
+      },
+      "style": {
+        "title": "Styl",
+        "description": "",
+        "emptyLabel": "Bez předvolby",
+        "optionLabels": {
+          "none": "Bez předvolby",
+          "anime": "Anime",
+          "3d_animation": "3D animace",
+          "clay": "Hlína",
+          "comic": "Komiks",
+          "cyberpunk": "Cyberpunk"
+        }
+      },
+      "thinking": {
+        "title": "Vylepšení pokynu",
+        "description": "Nechte model vylepšit váš popis.",
+        "optionLabels": {
+          "auto": "Nechat vybrat model",
+          "enabled": "Zapnuto",
+          "disabled": "Vypnuto"
+        }
+      },
+      "thinking_type": {
+        "title": "Vylepšení pokynu",
+        "description": "Pomozte modelu porozumět vašemu popisu.",
+        "optionLabels": {
+          "auto": "Nechat vybrat model",
+          "enabled": "Zapnuto",
+          "disabled": "Vypnuto"
+        }
+      },
+      "multi_clip": {
+        "title": "Více záběrů",
+        "description": "Použijte několik záběrů se změnami kamery."
+      },
+      "negative_prompt": {
+        "title": "Vynechat",
+        "description": "Popište, co má být vynecháno."
+      }
+    }
+  }
+}

@@ -1,68 +1,140 @@
 {
-  "labels": {
-    "video": "Video",
-    "characterImage": "Character image",
-    "library": "Library",
-    "orientationPrefix": "Orientation:"
+  "tabs": {
+    "studioNavigation": "Video studio sections",
+    "aiModels": "AI Models",
+    "effects": "Effects",
+    "lipSync": "Lip Sync",
+    "clipping": "AI Clipping",
+    "motionControl": "Motion Control",
+    "vibeMotion": "Vibe Motion",
+    "marketing": "Marketing",
+    "bodySwap": "Body Swap"
   },
-  "buttons": {
-    "use": "Use",
-    "download": "Download",
-    "delete": "Delete",
+  "workspace": {
+    "tabs": "Body Swap workspace",
+    "history": "History",
+    "library": "Library",
+    "howItWorks": "How it works",
+    "historyTitle": "Body swap renders",
+    "historyDescription": "Generated character swaps and motion animations ready to preview, reuse, save, or download.",
+    "resultCount": "{count} videos",
+    "allFilter": "All",
+    "savedFilter": "Saved",
+    "searchPlaceholder": "Search prompts, models, or modes",
+    "showGrid": "Show grid",
+    "showList": "Show list",
+    "noMatches": "No body swap videos match this search.",
+    "noMatchesDescription": "Try another keyword or switch back to All.",
+    "emptyTitle": "Ready to swap characters",
+    "emptyDescription": "Upload a source motion video and a target character image to animate or replace the performer in any clip.",
+    "createFirst": "Upload source media",
+    "featuredExample": "Featured model",
+    "featuredDescription": "Transfer full-body performance, expression, and choreography onto a character image while keeping your scene and camera intact.",
+    "useModel": "Use model",
+    "moreLikeThis": "More like this",
+    "exploreModelsDescription": "Compare body swap and character animation engines across Kling AI, Runway, and Alibaba.",
+    "libraryTitle": "Saved videos",
+    "libraryDescription": "Body swap renders bookmarked from History for quick playback and download.",
+    "saveToLibrary": "Save",
+    "saved": "Saved",
+    "removeFromLibrary": "Remove from saved",
+    "howTitle": "How Body Swap Studio works",
+    "howDescription": "Swap or animate a performer across any video clip in three quick steps.",
+    "generatingTitle": "Swapping character",
+    "generatingSubtitle": "Transferring performance motion and identity ({elapsed}s)...",
+    "steps": [
+      {
+        "title": "1. Upload source video",
+        "description": "Add the driving video clip whose movement, choreography, or performance you want to keep."
+      },
+      {
+        "title": "2. Add character image",
+        "description": "Upload a clear portrait or full-body photo of the performer you want in the final video."
+      },
+      {
+        "title": "3. Tune engine options",
+        "description": "Choose Kling 3.0 Pro (orientation & original audio), Runway Act Two (aspect ratio), or Wan2.2 Animate (animate or replace mode)."
+      }
+    ]
+  },
+  "labels": {
+    "model": "Model",
+    "selectModel": "Select model",
+    "allModels": "All",
+    "change": "Change",
+    "modelsCount": "{count} models",
+    "modelsSuffix": "models",
+    "searchModels": "Search models...",
+    "noModelsFound": "No body swap models match your search.",
+    "video": "Source Video",
+    "addVideo": "Upload source video",
+    "uploadVideoHint": "MP4, WebM, MOV up to 50MB",
+    "uploadedVideos": "Uploaded videos",
+    "characterImage": "Character Image",
+    "addImage": "Upload character image",
+    "uploadImageHint": "PNG, JPEG, WebP up to 10MB",
+    "uploadedImages": "Uploaded images",
+    "prompt": "Prompt (optional)",
+    "shortcutHint": "Ctrl+Enter to swap",
+    "orientation": "Character Orientation",
+    "orientationImage": "Image (Max 10s)",
+    "orientationVideo": "Video (Max 30s)",
+    "keepOriginalSound": "Keep original sound",
+    "mode": "Animation Mode",
+    "modeAnimate": "Animate",
+    "modeReplace": "Replace",
+    "modeAnimateDesc": "Animate the character image with motion from the source video.",
+    "modeReplaceDesc": "Replace the character inside the source video with your character image.",
+    "resolution": "Resolution",
+    "aspectRatio": "Aspect Ratio",
+    "remove": "Remove",
+    "enlargePreview": "Enlarge preview"
+  },
+  "tooltips": {
+    "model": "Select the AI model for character replacement or motion animation.",
+    "video": "Source video providing the motion, timing, and performance.",
+    "characterImage": "Target character photo whose appearance will be driven or placed into the video.",
+    "prompt": "Optional creative instruction guiding lighting, motion nuances, or scene consistency.",
+    "orientation": "Match framing duration limit to image orientation (up to 10s) or video orientation (up to 30s).",
+    "keepOriginalSound": "Preserve the audio track from your uploaded source video.",
+    "mode": "Animate drives your character image directly; Replace swaps your character into the existing video scene.",
+    "resolution": "Output video resolution for Wan2.2 Animate (480p or 720p).",
+    "aspectRatio": "Output video frame aspect ratio supported by Runway Act Two."
+  },
+  "placeholders": {
+    "prompt": "Optional — describe motion nuances, lighting, or scene details..."
+  },
+  "generateButton": {
     "swapBody": "Swap Body",
     "swapping": "Swapping..."
   },
-  "titles": {
-    "clickToClear": "{fileName} — click to clear",
-    "uploadFile": "Upload {label} file, or drag and drop",
-    "enlargePreview": "Enlarge preview",
-    "deleteFromLibrary": "Delete from Library"
+  "card": {
+    "badge": "Body Swap",
+    "noPrompt": "No prompt",
+    "reuse": "Reuse",
+    "useAsVideo": "Use as Video",
+    "reusedToast": "Loaded body swap settings into editor"
   },
-  "assetLibrary": {
-    "header": "Asset Library",
-    "tabs": {
-      "videos": "Videos",
-      "images": "Images",
-      "results": "Results"
-    },
-    "empty": "No assets found"
-  },
-  "dropdowns": {
-    "model": "Model",
-    "selectModel": "Select model",
-    "aspectRatio": "Aspect Ratio",
-    "orientation": "Orientation",
-    "orientationImage": "Image",
-    "orientationVideo": "Video",
-    "orientationImageDesc": "Use image orientation (Max 10s video)",
-    "orientationVideoDesc": "Use video orientation (Max 30s video)"
-  },
-  "empty": {
-    "titleLine1": "START CREATING WITH",
-    "titleLine2": "BODY SWAP STUDIO",
-    "description": "Swap the character in any video dynamically by choosing a video clip and a target character image."
-  },
-  "placeholders": {
-    "prompt": "Optional — describe the motion or scene..."
-  },
-  "badges": {
-    "bodySwap": "Body Swap"
-  },
-  "confirm": {
-    "deleteGenerated": "Are you sure you want to delete this generated item?"
-  },
-  "errors": {
-    "videoTooLarge": "Video exceeds 50MB limit.",
-    "imageTooLarge": "Image exceeds 10MB limit.",
-    "missingVideo": "Please upload a source video first.",
-    "missingImage": "Please upload a character image first.",
-    "videoUploadFailed": "Video upload failed: {message}",
-    "imageUploadFailed": "Image upload failed: {message}",
-    "generationFailed": "Body swap generation failed"
+  "actions": {
+    "download": "Download",
+    "delete": "Delete",
+    "confirmDelete": "Confirm?",
+    "close": "Close"
   },
   "defaults": {
-    "selectedVideo": "Selected Video",
-    "selectedImage": "Selected Image",
-    "resultVideo": "Result Video"
+    "selectedVideo": "Source video",
+    "selectedImage": "Character image",
+    "resultVideo": "Body swap result"
+  },
+  "errors": {
+    "invalidVideoType": "Please choose a video file (MP4, WebM, or MOV).",
+    "videoTooLarge": "Video exceeds the 50MB limit.",
+    "invalidImageType": "Please choose an image file (PNG, JPEG, or WebP).",
+    "imageTooLarge": "Image exceeds the 10MB limit.",
+    "missingVideo": "Please upload or select a source video first.",
+    "missingImage": "Please upload or select a character image first.",
+    "videoUploadFailed": "Video upload failed",
+    "imageUploadFailed": "Image upload failed",
+    "generationFailed": "Body swap generation failed."
   }
 }

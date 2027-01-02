@@ -5,6 +5,7 @@
     "description": "Build a consistent cinematic look by choosing the camera, lens, focal length, and depth of field.",
     "close": "Close",
     "closeAria": "Close camera settings",
+    "done": "Done",
     "columns": {
       "camera": "Camera",
       "lens": "Lens",
@@ -12,9 +13,31 @@
       "aperture": "Aperture"
     }
   },
+  "tabs": {
+    "studioNavigation": "Image studio sections",
+    "aiModels": "AI Models",
+    "effects": "Effects",
+    "layers": "Layers Studio",
+    "cinema": "Cinema Studio",
+    "aiInfluencer": "AI Influencer"
+  },
+  "rig": {
+    "label": "Camera rig",
+    "description": "Choose a cinema camera body, optical lens, focal length, and aperture for your shot.",
+    "change": "Configure",
+    "cameraLabel": "Camera body",
+    "lensLabel": "Lens",
+    "focalLabel": "Focal length",
+    "apertureLabel": "Aperture",
+    "searchOptions": "Search options...",
+    "noOptions": "No matching options",
+    "selectOption": "Select option"
+  },
   "dropdowns": {
     "aspectRatio": "Aspect Ratio",
-    "resolution": "Resolution"
+    "aspectRatioDesc": "Framing ratio for the rendered cinema still.",
+    "resolution": "Resolution",
+    "resolutionDesc": "Output pixel resolution tier (1K, 2K, or 4K)."
   },
   "actions": {
     "copyPrompt": "Copy prompt",
@@ -23,7 +46,10 @@
     "imageCopied": "Image copied",
     "download": "Download",
     "delete": "Delete",
-    "deleteConfirm": "Are you sure you want to delete this generated item?"
+    "confirmDelete": "Confirm",
+    "deleteConfirm": "Are you sure you want to delete this generated item?",
+    "newGeneration": "New Shot",
+    "fullscreen": "Fullscreen"
   },
   "card": {
     "noPrompt": "No prompt",
@@ -33,17 +59,86 @@
   "empty": {
     "kicker": "START CREATING WITH",
     "title": "CINEMA STUDIO",
-    "description": "What would you shoot with infinite budget? Control cameras, lighting, lenses, and prompt high-end cinematic scenes."
+    "description": "What would you shoot with infinite budget? Control cameras, lenses, focal length, and aperture for cinematic stills."
   },
   "prompt": {
+    "label": "Scene prompt",
+    "description": "Describe the subject, lighting, mood, blocking, and environment.",
     "placeholder": "Describe your cinema scene...",
-    "generating": "Generating...",
+    "generating": "Shooting...",
     "generate": "Shoot"
   },
   "fullscreen": {
     "alt": "Fullscreen Preview"
   },
   "referenceImage": {
-    "alt": "Reference"
+    "label": "Reference frame",
+    "description": "Optional reference image to guide composition, subject likeness, or lighting.",
+    "uploadPrompt": "Upload reference frame",
+    "uploadHint": "PNG, JPG, WEBP up to 10MB",
+    "uploading": "Uploading...",
+    "ready": "Ready to shoot",
+    "clear": "Clear",
+    "alt": "Reference",
+    "tooLarge": "Image exceeds 10MB limit.",
+    "uploadFailed": "Image upload failed: {message}"
+  },
+  "result": {
+    "errorHeading": "Generation Error",
+    "loadingHeading": "Rendering Cinema Frame",
+    "loadingSubtext": "Developing optics, lens halation, and lighting...",
+    "success": "Shot ready"
+  },
+  "workspace": {
+    "tabs": "Cinema workspace",
+    "history": "History",
+    "library": "Library",
+    "howItWorks": "How it works",
+    "historyTitle": "Shot history",
+    "historyDescription": "Your rendered cinema frames, with controls to inspect, copy, download, save, or delete.",
+    "libraryTitle": "Saved shots",
+    "libraryDescription": "Cinema frames saved from your shot history.",
+    "resultCount": "{count} shots",
+    "searchShots": "Search prompts, cameras, or lenses",
+    "showGrid": "Show grid",
+    "showList": "Show list",
+    "noHistoryMatches": "No shots match this search.",
+    "noHistoryMatchesDescription": "Try a different search query.",
+    "clearFilters": "Clear search",
+    "startCreating": "Start shooting",
+    "save": "Save",
+    "saved": "Saved",
+    "saveToLibrary": "Save to library",
+    "removeFromLibrary": "Remove from library",
+    "historyEmptyTitle": "No cinema shots yet",
+    "historyEmptyDescription": "Generated frames will appear here with optical metadata and download/copy controls.",
+    "featuredRig": "Featured camera rig",
+    "featuredDescription": "Configure camera body, lens glass, focal length, and aperture, then describe your scene.",
+    "useRig": "Customize rig",
+    "moreLikeThis": "Camera & lens presets",
+    "explorePresetsDescription": "Select a production preset to load its camera, lens, focal length, aperture, and sample prompt.",
+    "presetCount": "{count} presets",
+    "libraryEmptyTitle": "Your library is empty",
+    "libraryEmptyDescription": "Save shots from History to collect your favorite looks here.",
+    "howTitle": "Shoot cinematic frames in a few steps",
+    "howDescription": "Dial in real cinema camera bodies and optics, optionally add a reference frame, and render up to 4K.",
+    "steps": [
+      {
+        "title": "Dial in camera and optics",
+        "description": "Choose a film or 8K digital body, lens glass, focal length (8mm–85mm), and aperture via dropdowns or the interactive Camera Rig dial."
+      },
+      {
+        "title": "Write your scene direction",
+        "description": "Describe the lighting, atmosphere, and action. Optionally drop a reference still to shoot in image-guided mode."
+      },
+      {
+        "title": "Shoot, inspect, and save",
+        "description": "Review high-res stills right in the workspace, copy the prompt or PNG directly, or save your best frames to Library."
+      }
+    ]
+  },
+  "errors": {
+    "missingPrompt": "Please enter a scene prompt first.",
+    "generationFailed": "Cinema generation failed"
   }
 }

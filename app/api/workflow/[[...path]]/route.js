@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { relayUpstreamResponse, proxyErrorResponse } from '@/lib/proxyResponse';
 
 const MUAPI_BASE = 'https://api.muapi.ai';
 
@@ -36,13 +36,9 @@ export async function GET(request, { params }) {
             headers,
             method: 'GET',
         });
-        const data = await response.json();
-        if (path.includes('get-workflow-def')) {
-            console.log(`[proxy GET] get-workflow-def response: is_owner=${data?.is_owner}, workflow_id=${data?.workflow_id}`);
-        }
-        return NextResponse.json(data, { status: response.status });
+        return relayUpstreamResponse(response);
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return proxyErrorResponse(error);
     }
 }
 
@@ -62,22 +58,14 @@ export async function POST(request, { params }) {
 
     try {
         const body = await request.arrayBuffer();
-        // Decode body to see what workflow_id is being sent
-        try {
-            const parsed = JSON.parse(Buffer.from(body).toString('utf-8'));
-            console.log(`[proxy POST] body: workflow_id=${parsed.workflow_id}, source_workflow_id=${parsed.source_workflow_id}, name=${parsed.name}`);
-        } catch(e) { /* ignore decode errors */ }
-
         const response = await fetch(targetUrl, {
             method: 'POST',
             headers,
             body
         });
-        const data = await response.json();
-        console.log(`[proxy POST] response: status=${response.status}`, JSON.stringify(data).slice(0, 200));
-        return NextResponse.json(data, { status: response.status });
+        return relayUpstreamResponse(response);
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return proxyErrorResponse(error);
     }
 }
 
@@ -99,10 +87,9 @@ export async function DELETE(request, { params }) {
             method: 'DELETE',
             headers
         });
-        const data = await response.json();
-        return NextResponse.json(data, { status: response.status });
+        return relayUpstreamResponse(response);
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return proxyErrorResponse(error);
     }
 }
 
@@ -126,9 +113,8 @@ export async function PUT(request, { params }) {
             headers,
             body
         });
-        const data = await response.json();
-        return NextResponse.json(data, { status: response.status });
+        return relayUpstreamResponse(response);
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return proxyErrorResponse(error);
     }
 }

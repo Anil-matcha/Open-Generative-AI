@@ -1,4 +1,71 @@
 {
+  "tabs": {
+    "studioNavigation": "图像工作室分区",
+    "aiModels": "AI 模型",
+    "effects": "特效",
+    "layers": "图层工作室",
+    "cinema": "影院工作室",
+    "aiInfluencer": "AI 网红"
+  },
+  "workspace": {
+    "tabs": "图层工作区",
+    "history": "历史记录",
+    "library": "素材库",
+    "canvas": "画布",
+    "howItWorks": "使用说明",
+    "historyTitle": "图层生成历史",
+    "historyDescription": "生成的图层分解、超分辨率、抠图与局部编辑结果。点击可将任意结果重新载入画布。",
+    "resultCount": "{count} 个结果",
+    "allFilter": "全部",
+    "savedFilter": "已收藏",
+    "searchResults": "搜索提示词或工具",
+    "showGrid": "网格视图",
+    "showList": "列表视图",
+    "noHistoryMatches": "没有匹配的结果。",
+    "noHistoryMatchesDescription": "请尝试其他搜索词或切回全部视图。",
+    "clearFilters": "清除筛选",
+    "historyEmptyTitle": "暂无图层输出",
+    "historyEmptyDescription": "在画布中运行图层分解、超分辨率、调色、移除背景或扩图，结果将保存于此。",
+    "openCanvas": "打开画布",
+    "loadOnCanvas": "在画布中打开",
+    "save": "收藏",
+    "saved": "已收藏",
+    "saveToLibrary": "收藏",
+    "removeFromLibrary": "取消收藏",
+    "howTitle": "图层工作室使用方式",
+    "howDescription": "在一个工作区中结合交互式画布选区、实时调色与多层 AI 流水线。",
+    "steps": [
+      {
+        "title": "选择工具并准备画布",
+        "description": "上传或拖拽图像到画布工作台，或加载 5 图层示例体验图层堆叠效果。"
+      },
+      {
+        "title": "标记区域或实时调色",
+        "description": "使用套索、区域编辑、记号笔、形状工具，或拖动实时调色与胶片颗粒滑块。"
+      },
+      {
+        "title": "分离、放大并查看结果",
+        "description": "运行图层分解、超分辨率、抠图或扩图，并在历史记录中管理与复用结果。"
+      }
+    ]
+  },
+  "actions": {
+    "copyImage": "复制图片",
+    "imageCopied": "图片已复制",
+    "copyPrompt": "复制提示词",
+    "promptCopied": "提示词已复制",
+    "download": "下载",
+    "delete": "删除",
+    "confirmDelete": "确认",
+    "close": "关闭",
+    "processing": "处理中..."
+  },
+  "toolDescriptions": {
+    "activeTool": "选择要应用于当前画布图像的 AI 工具或无损调色工作流。",
+    "prompt": "可选说明，用于指导前景/背景拆分或 AI 文本与风格编辑。",
+    "resolution": "Seedream 图层分解的输出分辨率档位（1K、1.5K 或 2K）。",
+    "layers": "从当前画面中拆分的透明图层目标数量。"
+  },
   "common": {
     "model": "模型",
     "reset": "重置"

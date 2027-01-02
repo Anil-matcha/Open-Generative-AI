@@ -1,14 +1,27 @@
 import { getModelById, getVideoModelById, getI2IModelById, getI2VModelById, getV2VModelById, getRecastModelById, getLipSyncModelById, getAudioModelById, getMotionControlModelById } from './models.js';
+import { buildLipSyncPayload } from './utils/lipSyncParams.js';
 import {
     buildVideoToolPayload,
     serializeVideoToolOptions,
 } from './videoToolCapabilities.js';
 import { buildImageSizePayload } from './imageSizing.js';
 import { buildImageInputPayload, getImageInputValidationError, normalizePrimaryImageUrls } from './imageInputContracts.js';
-import { pollForGenerationResult } from './utils/generationLifecycle.js';
+import { pollForGenerationResult, pollForWorkflowResult } from './utils/generationLifecycle.js';
 import { getModelMediaCapabilities, mapReferenceParams } from './modelCapabilities.js';
 import { buildSupplementalInputPayload } from './modelParameters.js';
 import { getGroupedVideoConfiguration } from './groupedVideoModels.js';
+import { QUOTE_KEY } from './costEstimate.js';
+import {
+    DEFAULT_MIXED_MEDIA_ANCHOR_MODEL,
+    buildMixedMediaFrameEditPayload,
+    buildMixedMediaVideoPayload,
+    getMixedMediaVideoModel,
+} from './utils/mixedMediaConfig.js';
+import {
+    buildStyleGenerationPayload,
+    getStyleModelById,
+    validateStyleInputs,
+} from './utils/stylesConfig.js';
 
 // In an http(s) browser we route through the host app's proxy (Next.js routes
 // under /api/* re-issue the call server-side) so api.muapi.ai CORS is bypassed.
@@ -62,6 +75,7 @@ function normalizePredictionResult(submitData, result, outputUrl) {
 }
 
 async function submitAndPoll(endpoint, payload, key, onRequestId, maxAttempts = 60) {
+    if (key === QUOTE_KEY) return { quote: { endpoint, payload } };
     const url = `${BASE_URL}/api/v1/${endpoint}`;
     const response = await fetch(url, {
         method: 'POST',
@@ -70,16 +84,40 @@ async function submitAndPoll(endpoint, payload, key, onRequestId, maxAttempts = 
     });
     if (!response.ok) {
         const errText = await response.text();
-        notifyAuthRequired(response.status, errText);
-        throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${errText.slice(0, 100)}`);
+        let detail = errText;
+        try {
+            const body = JSON.parse(errText);
+            if (Array.isArray(body.detail)) {
+                detail = body.detail.map((item) => {
+                    const path = Array.isArray(item.loc) ? item.loc.slice(1).join('.') : '';
+                    const message = item.msg || item.message || JSON.stringify(item);
+                    return path ? `${path}: ${message}` : message;
+                }).join('; ');
+            } else if (typeof body.detail === 'string') {
+                detail = body.detail;
+            } else if (body.detail && typeof body.detail === 'object') {
+                detail = body.detail.message || body.detail.error || JSON.stringify(body.detail);
+            } else {
+                detail = body.message || body.error || errText;
+            }
+        } catch {
+            // Keep plain-text upstream errors readable as-is.
+        }
+        notifyAuthRequired(response.status, detail);
+        throw new Error(`API Request Failed: ${response.status} ${response.statusText} - ${detail}`);
     }
     const submitData = await response.json();
     const requestId = submitData.request_id || submitData.id;
     if (!requestId) return submitData;
     if (onRequestId) onRequestId(requestId);
-    const result = await pollForResult(requestId, key, maxAttempts);
+    return fetchGenerationResult(key, requestId, maxAttempts);
+}
+
+// Waits for an already submitted job. Only checks status, so it never bills.
+export async function fetchGenerationResult(apiKey, requestId, maxAttempts = 60) {
+    const result = await pollForResult(requestId, apiKey, maxAttempts);
     const outputUrl = result.outputs?.[0] || result.url || result.output?.url;
-    return normalizePredictionResult(submitData, result, outputUrl);
+    return normalizePredictionResult({ request_id: requestId }, result, outputUrl);
 }
 
 export async function generateImage(apiKey, params) {
@@ -221,11 +259,9 @@ export async function processV2V(apiKey, params) {
     if (modelInfo?.hasPrompt && params.prompt) {
         payload.prompt = params.prompt;
     }
-    if (getGroupedVideoConfiguration(modelInfo?.id)) {
-        for (const field of ['duration', 'aspect_ratio', 'resolution', 'quality']) {
-            if (modelInfo.inputs?.[field] && params[field] !== undefined) {
-                payload[field] = params[field];
-            }
+    for (const field of ['duration', 'aspect_ratio', 'resolution', 'quality']) {
+        if (modelInfo?.inputs?.[field] && params[field] !== undefined) {
+            payload[field] = params[field];
         }
     }
     payload = includeRequiredArrayDefaults(modelInfo, payload);
@@ -283,13 +319,88 @@ export async function processRecast(apiKey, params) {
     if (modelInfo?.hasPrompt && params.prompt) {
         payload.prompt = params.prompt;
     }
-    if (params.aspect_ratio) {
+    if (modelInfo?.inputs?.aspect_ratio && params.aspect_ratio) {
+        payload.aspect_ratio = params.aspect_ratio;
+    } else if (!modelInfo && params.aspect_ratio) {
         payload.aspect_ratio = params.aspect_ratio;
     }
-    if (params.character_orientation) {
+    if (modelInfo?.inputs?.character_orientation && params.character_orientation) {
+        payload.character_orientation = params.character_orientation;
+    } else if (!modelInfo && params.character_orientation) {
         payload.character_orientation = params.character_orientation;
     }
+    if (modelInfo?.inputs?.keep_original_sound && typeof params.keep_original_sound === 'boolean') {
+        payload.keep_original_sound = params.keep_original_sound;
+    }
+    if (modelInfo?.inputs?.mode && params.mode) {
+        payload.mode = params.mode;
+    }
+    if (modelInfo?.inputs?.resolution && params.resolution) {
+        payload.resolution = params.resolution;
+    }
     return submitAndPoll(endpoint, payload, apiKey, params.onRequestId, 900);
+}
+
+export async function processMixedMedia(apiKey, params = {}) {
+    const model = getMixedMediaVideoModel(params.model);
+    let styledFrameUrl = params.styledFrameUrl || null;
+
+    const shouldAnchorFirstFrame =
+        model.supportsImagesList &&
+        (model.requiresImagesList || params.restyleFirstFrame !== false);
+
+    if (shouldAnchorFirstFrame && !styledFrameUrl) {
+        let firstFrameUrl = params.firstFrameUrl || null;
+        if (!firstFrameUrl && params.firstFrameFile) {
+            params.onStageChange?.('uploading_frame');
+            firstFrameUrl = await uploadFile(apiKey, params.firstFrameFile);
+        }
+
+        if (firstFrameUrl) {
+            params.onStageChange?.('styling_frame');
+            const frameEditPayload = buildMixedMediaFrameEditPayload({
+                anchorModelId: params.anchorModelId || DEFAULT_MIXED_MEDIA_ANCHOR_MODEL,
+                firstFrameUrl,
+                lookId: params.lookId,
+                details: params.details,
+                negativePrompt: params.negativePrompt,
+                aspectRatio: params.aspectRatio,
+            });
+            const frameResult = await generateI2I(apiKey, frameEditPayload);
+            styledFrameUrl = frameResult?.url || frameResult?.outputs?.[0] || null;
+            if (styledFrameUrl) {
+                params.onFrameStyled?.(styledFrameUrl);
+            }
+        } else if (model.requiresImagesList) {
+            throw new Error('This model requires a reference frame image. Please upload a local video clip or enable Frame-0 style lock.');
+        }
+    }
+
+    params.onStageChange?.('rendering_video');
+    const videoPayload = buildMixedMediaVideoPayload({
+        modelId: model.id,
+        videoUrl: params.videoUrl || params.video_url,
+        lookId: params.lookId,
+        details: params.details,
+        negativePrompt: params.negativePrompt,
+        styledFrameUrl,
+        resolution: params.resolution,
+        aspectRatio: params.aspectRatio,
+        generateAudio: params.generateAudio,
+        keepOriginalSound: params.keepOriginalSound,
+        highBitrate: params.highBitrate,
+        seed: params.seed,
+    });
+    const modelInfo = getV2VModelById(model.id);
+    const endpoint = modelInfo?.endpoint || model.id;
+    const { model: _unusedModelId, ...requestBody } = videoPayload;
+    const videoResult = await submitAndPoll(endpoint, requestBody, apiKey, params.onRequestId, 900);
+    return {
+        ...videoResult,
+        styledFrameUrl,
+        model: model.id,
+        lookId: params.lookId,
+    };
 }
 
 export async function processMotionControl(apiKey, params) {
@@ -342,13 +453,7 @@ export async function processMotionControl(apiKey, params) {
 export async function processLipSync(apiKey, params) {
     const modelInfo = getLipSyncModelById(params.model);
     const endpoint = modelInfo?.endpoint || params.model;
-    const payload = {};
-    if (params.audio_url) payload.audio_url = params.audio_url;
-    if (params.image_url) payload.image_url = params.image_url;
-    if (params.video_url) payload.video_url = params.video_url;
-    if (modelInfo?.hasPrompt) payload.prompt = params.prompt || '';
-    if (params.resolution) payload.resolution = params.resolution;
-    if (params.seed !== undefined && params.seed !== -1) payload.seed = params.seed;
+    const payload = buildLipSyncPayload(modelInfo, params);
     return submitAndPoll(endpoint, payload, apiKey, params.onRequestId, 900);
 }
 
@@ -359,9 +464,14 @@ export async function generateAudio(apiKey, params) {
     const payload = {};
     const skipKeys = ['_modelId', 'onRequestId'];
     for (const key in params) {
-        if (!skipKeys.includes(key) && params[key] !== undefined && params[key] !== null) {
-            payload[key] = params[key];
+        const value = params[key];
+        if (skipKeys.includes(key) || value === undefined || value === null || value === '') {
+            continue;
         }
+        if (Array.isArray(value) && value.length === 0) {
+            continue;
+        }
+        payload[key] = value;
     }
     return submitAndPoll(endpoint, payload, apiKey, params.onRequestId, 900);
 }
@@ -728,27 +838,15 @@ export async function executeWorkflow(apiKey, workflowId, inputs) {
 };
 
 async function pollWorkflowResult(runId, apiKey, maxAttempts = 900, interval = 2000) {
-    const pollUrl = `${BASE_URL}/workflow/run/${runId}/api-outputs`;
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-        await new Promise(resolve => setTimeout(resolve, interval));
-        try {
-            const response = await fetch(pollUrl, {
-                headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey }
-            });
-            if (!response.ok) {
-                if (response.status >= 500) continue;
-                throw new Error(`Poll Failed: ${response.status}`);
-            }
-            const data = await response.json();
-            const status = data.status?.toLowerCase();
-            if (status === 'completed' || status === 'succeeded' || status === 'success') return data;
-            if (status === 'failed' || status === 'error') throw new Error(`Workflow failed: ${data.error || 'Unknown error'}`);
-        } catch (error) {
-            if (attempt === maxAttempts) throw error;
-        }
-    }
-    throw new Error('Workflow timed out after polling.');
-};
+    return pollForWorkflowResult({
+        baseUrl: BASE_URL,
+        runId,
+        apiKey,
+        maxAttempts,
+        interval,
+        onAuthRequired: notifyAuthRequired,
+    });
+}
 
 export async function getAllNodeSchemas(apiKey, workflowId) {
     const response = await fetch(`${BASE_URL}/workflow/${workflowId}/node-schemas`, {
@@ -1006,6 +1104,17 @@ export async function runMotionGraphics(apiKey, params) {
         aspect_ratio: params.aspect_ratio || "16:9",
         duration_seconds: params.duration_seconds || 6,
     };
+    if (params.category && params.category !== "auto") {
+        payload.category = params.category;
+    } else if (params.category === "auto") {
+        payload.category = "auto";
+    }
+    if (Array.isArray(params.images_list) && params.images_list.length > 0) {
+        payload.images_list = params.images_list.slice(0, 6);
+    }
+    if (Array.isArray(params.video_files) && params.video_files.length > 0) {
+        payload.video_files = params.video_files.slice(0, 2);
+    }
     return submitAndPoll("motion-graphics", payload, apiKey, params.onRequestId, 900);
 }
 
@@ -1042,4 +1151,21 @@ export async function expandImage(apiKey, { image_url, onRequestId }) {
     const endpoint = "ai-image-extension";
     const payload = { image_url };
     return submitAndPoll(endpoint, payload, apiKey, onRequestId, 90);
+}
+
+export async function generateImageStyle(apiKey, params = {}) {
+    const validation = validateStyleInputs({ prompt: params.prompt });
+    if (!validation.valid) {
+        throw new Error('Prompt is required.');
+    }
+    const { model: resolvedModelId, endpoint: resolvedEndpoint, ...payload } =
+        buildStyleGenerationPayload(params);
+    const modelInfo = getModelById(resolvedModelId) || getStyleModelById(resolvedModelId);
+    const endpoint = resolvedEndpoint || modelInfo?.endpoint || resolvedModelId;
+    const result = await submitAndPoll(endpoint, payload, apiKey, params.onRequestId, 90);
+    return {
+        ...result,
+        styledPrompt: payload.prompt,
+        modelId: resolvedModelId,
+    };
 }

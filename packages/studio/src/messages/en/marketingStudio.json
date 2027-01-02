@@ -1,37 +1,127 @@
 {
-  "empty": {
-    "titleLine1": "START CREATING WITH",
-    "titleLine2": "MARKETING STUDIO",
-    "subtitle": "Describe your scene, upload your product, and watch high-converting AI video ads come to life."
+  "tabs": {
+    "studioNavigation": "Video studio sections",
+    "aiModels": "AI Models",
+    "effects": "Effects",
+    "lipSync": "Lip Sync",
+    "clipping": "AI Clipping",
+    "motionControl": "Motion Control",
+    "vibeMotion": "Vibe Motion",
+    "marketing": "Marketing",
+    "bodySwap": "Body Swap"
   },
-  "uploadSlots": {
-    "product": "Product",
-    "avatar": "Avatar",
-    "references": "References",
-    "uploadPrefix": "Upload"
+  "workspace": {
+    "tabs": "Marketing Studio workspace",
+    "history": "History",
+    "library": "Library",
+    "howItWorks": "How it works",
+    "historyTitle": "Marketing ad renders",
+    "historyDescription": "Generated product ads and UGC spots ready to preview, reuse, save, or download.",
+    "resultCount": "{count} videos",
+    "allFilter": "All",
+    "savedFilter": "Saved",
+    "searchPlaceholder": "Search scripts or ad formats",
+    "showGrid": "Show grid",
+    "showList": "Show list",
+    "noMatches": "No ad renders match this search.",
+    "noMatchesDescription": "Try another keyword or switch back to All.",
+    "emptyTitle": "Ready to launch your ad",
+    "emptyDescription": "Describe your script, add a product image, choose a format preset or presenter avatar, and generate a video ad.",
+    "createFirst": "Write ad script",
+    "featuredExample": "Featured format",
+    "featuredDescription": "Generate high-converting UGC, unboxing, tutorial, product review, and broadcast ad videos tailored to your product and presenter.",
+    "useFormat": "Use format",
+    "moreLikeThis": "More like this",
+    "exploreFormatsDescription": "Pick a video ad format preset to preview style and pacing.",
+    "avatarsTitle": "Presenter avatars",
+    "exploreAvatarsDescription": "Select a built-in creator avatar or click the zoom icon to preview full-screen.",
+    "libraryTitle": "Saved videos",
+    "libraryDescription": "Ad renders bookmarked from History for quick playback and download.",
+    "saveToLibrary": "Save",
+    "saved": "Saved",
+    "removeFromLibrary": "Remove from saved",
+    "howTitle": "How Marketing Studio works",
+    "howDescription": "Combine your product photography, presenter avatar, and creative direction in three quick steps.",
+    "generatingTitle": "Generating video ad",
+    "generatingSubtitle": "Rendering scenes, pacing, and product shots ({elapsed}s)...",
+    "steps": [
+      {
+        "title": "1. Add product & script",
+        "description": "Upload your product shot as @image1 and describe your hook, dialogue, and scene transitions."
+      },
+      {
+        "title": "2. Pick format & avatar",
+        "description": "Select a video format style (UGC, Unboxing, Tutorial, TV Spot) and an optional presenter avatar (@image2)."
+      },
+      {
+        "title": "3. Render & iterate",
+        "description": "Set aspect ratio, resolution (720p or 1080p), and duration (4–15s), then generate and reuse any past setup."
+      }
+    ]
   },
-  "prompt": {
-    "placeholder": "Describe your ad script... Use @image1 for product, @image2 for avatar."
-  },
-  "dropdowns": {
-    "videoFormatPresets": "Video Format Presets",
-    "avatarPresets": "Avatar Presets",
+  "labels": {
+    "format": "Ad Format",
+    "selectFormat": "Select ad format",
+    "providerName": "Seedance 2",
+    "change": "Change",
+    "formatsCount": "{count} presets",
+    "script": "Ad Script",
+    "shortcutHint": "Ctrl+Enter to generate",
+    "productImage": "Product Image",
+    "addProduct": "Add product image",
+    "uploadProductHint": "PNG, JPEG, WebP up to 50MB (@image1)",
+    "avatar": "Presenter Avatar (optional)",
+    "avatarPresets": "Presets",
+    "uploadAvatar": "Upload custom avatar",
+    "uploadAvatarHint": "Optional presenter face (@image2)",
+    "selectAvatar": "Select Avatar",
+    "customAvatar": "Custom Avatar",
+    "references": "Reference Images (optional)",
+    "addImage": "Add Image",
+    "uploadReferencesHint": "PNG, JPEG, WebP up to {max} (@image3+)",
+    "uploadedImages": "Uploaded images",
     "aspectRatio": "Aspect Ratio",
     "resolution": "Resolution",
     "duration": "Duration",
-    "selectAvatarFallback": "Select Avatar"
+    "remove": "Remove",
+    "enlargePreview": "Enlarge preview"
   },
-  "buttons": {
-    "generating": "Generating...",
-    "launch": "Launch",
-    "enlargePreview": "Enlarge preview",
-    "enlargeSelectedAvatar": "Enlarge selected avatar",
-    "selectAvatar": "Select Avatar",
+  "tooltips": {
+    "format": "Choose a reference pacing & camera style video clip to guide the ad generation.",
+    "script": "Describe the ad script and visual shots. Reference @image1 for your product, @image2 for your avatar, and @image3+ for extra references.",
+    "productImage": "Required product photo mapped to @image1 in your prompt.",
+    "avatar": "Optional creator presenter mapped to @image2. Pick from 8 built-in avatars or upload your own.",
+    "references": "Up to {max} extra styling, packaging, or lifestyle reference images mapped to @image3 onward.",
+    "aspectRatio": "Output video frame ratio (vertical 9:16 for Reels/TikTok, 16:9 or 21:9 for widescreen ads).",
+    "resolution": "Output resolution. 720p renders with Seedance 2 VIP; 1080p renders in full HD.",
+    "duration": "Total generated video duration between {min} and {max} seconds."
+  },
+  "prompt": {
+    "placeholder": "Describe your ad script... Use @image1 for product, @image2 for avatar, @image3+ for extra references."
+  },
+  "generateButton": {
+    "generate": "Generate Ad",
+    "generating": "Generating..."
+  },
+  "card": {
+    "badge": "Marketing Studio",
+    "noPrompt": "No ad script",
+    "reuse": "Reuse",
+    "reusedToast": "Loaded ad setup into the editor"
+  },
+  "actions": {
     "download": "Download",
-    "delete": "Delete"
+    "delete": "Delete",
+    "confirmDelete": "Confirm?",
+    "close": "Close",
+    "selectAvatar": "Select Avatar",
+    "previousAvatar": "Previous avatar",
+    "nextAvatar": "Next avatar"
   },
-  "history": {
-    "badge": "Marketing Studio"
+  "defaults": {
+    "selectedProduct": "Product image",
+    "selectedAvatar": "Avatar image",
+    "selectedReference": "Reference image"
   },
   "alt": {
     "creativeAsset": "Creative asset {index}",
@@ -39,11 +129,12 @@
     "nextAvatar": "Next Avatar"
   },
   "errors": {
-    "missingScript": "Please enter an ad script.",
-    "missingProductImage": "Please upload a product image.",
-    "generationFailed": "Marketing generation failed"
-  },
-  "confirm": {
-    "deleteItem": "Are you sure you want to delete this generated item?"
+    "missingScript": "Please enter an ad script before generating.",
+    "missingProductImage": "Please upload or select a product image.",
+    "invalidImageType": "Please choose an image file (PNG, JPEG, or WebP).",
+    "imageTooLarge": "Image file must be 50MB or smaller.",
+    "maxReferencesExceeded": "You can attach up to {max} additional reference images.",
+    "uploadFailed": "Failed to upload image.",
+    "generationFailed": "Marketing generation failed."
   }
 }

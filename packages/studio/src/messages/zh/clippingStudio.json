@@ -1,4 +1,79 @@
 {
+  "tabs": {
+    "studioNavigation": "视频工作室分区",
+    "aiModels": "AI 模型",
+    "effects": "特效",
+    "lipSync": "唇形同步",
+    "clipping": "AI 剪辑",
+    "motionControl": "动作控制",
+    "vibeMotion": "动感运镜",
+    "marketing": "营销广告",
+    "bodySwap": "角色替换"
+  },
+  "workspace": {
+    "tabs": "AI 剪辑工作区",
+    "history": "历史记录",
+    "results": "结果",
+    "howItWorks": "使用说明",
+    "historyTitle": "剪辑历史记录",
+    "historyDescription": "已提取的高光片段集锦与时间轴定位结果，可随时预览或下载。",
+    "resultCount": "{count} 条记录",
+    "allFilter": "全部",
+    "savedFilter": "已收藏",
+    "searchPlaceholder": "搜索视频链接、提示词或模式",
+    "showGrid": "网格视图",
+    "showList": "列表视图",
+    "noMatches": "没有符合当前筛选条件的剪辑记录。",
+    "noMatchesDescription": "请尝试其他搜索关键词或切换回“全部”。",
+    "clearFilters": "清除筛选",
+    "emptyTitle": "将长视频一键拆解为高光短视频。",
+    "emptyDescription": "上传源视频或粘贴视频链接，选择高光数量与画面比例，即可提取竖屏切片或精确时间轴坐标。",
+    "save": "收藏",
+    "saved": "已收藏",
+    "saveToLibrary": "收藏记录",
+    "removeFromLibrary": "取消收藏",
+    "generatingTitle": "正在分析视频高光片段",
+    "generatingSubtitle": "正在识别精彩瞬间并裁剪为 {ratio}（已耗时 {elapsed} 秒）...",
+    "howTitle": "AI 剪辑使用方法",
+    "howDescription": "只需三步，即可从长视频中提取高光片段或可快速定位的时间轴坐标。",
+    "steps": [
+      {
+        "title": "上传或粘贴视频",
+        "description": "拖入最大 100MB 的视频文件，或直接在输入框中粘贴视频 URL。"
+      },
+      {
+        "title": "配置高光与画面比例",
+        "description": "选择目标宽高比（9:16、16:9、1:1、4:5、4:3、3:4）、最大高光数量（1-60）或仅返回坐标模式。"
+      },
+      {
+        "title": "预览、定位或下载",
+        "description": "并排播放提取的短视频片段，或点击高光时间戳直接在原视频播放器中跳转预览。"
+      }
+    ]
+  },
+  "fields": {
+    "sourceVideo": "源视频",
+    "promptOrUrl": "高光描述或视频链接",
+    "aspectRatio": "宽高比",
+    "maxHighlights": "最大高光数量",
+    "outputMode": "输出模式",
+    "uploadHint": "拖放视频到此处或点击选择（最大 {mb}MB）",
+    "videoReady": "已就绪",
+    "coordinatesHint": "仅返回高光时间戳，不渲染单独的切片视频"
+  },
+  "tooltips": {
+    "sourceVideo": "上传视频文件（最大 100MB）或在下方粘贴视频链接。",
+    "promptOrUrl": "可选填写希望提取的高光内容描述，或直接粘贴 https:// 视频链接作为源视频。",
+    "aspectRatio": "渲染提取片段时使用的目标裁剪宽高比。",
+    "maxHighlights": "最多检测的高光片段数量（1 至 60）。",
+    "outputMode": "开启“仅返回坐标”可获得精确的时间戳并在原视频中点击跳转；关闭则渲染独立切片视频。"
+  },
+  "actions": {
+    "close": "关闭",
+    "confirmDelete": "确认",
+    "clear": "清除",
+    "fullscreen": "全屏预览"
+  },
   "headings": {
     "startCreatingWith": "开始使用",
     "aiClippingStudio": "AI 剪辑工作室",
@@ -34,12 +109,12 @@
     "download": "下载",
     "clearVideo": "清除视频",
     "uploadSourceVideo": "上传源视频",
-    "generate": "生成",
+    "generate": "生成片段",
     "generating": "生成中...",
     "coordinatesOnly": "仅返回坐标"
   },
   "placeholders": {
-    "promptOrUrl": "描述要提取的提示词/高光片段"
+    "promptOrUrl": "描述要提取的提示词，或直接粘贴视频链接..."
   },
   "popovers": {
     "aspectRatio": "宽高比",

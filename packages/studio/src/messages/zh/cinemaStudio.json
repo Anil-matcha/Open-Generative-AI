@@ -5,6 +5,7 @@
     "description": "通过选择相机、镜头、焦距和景深，打造统一的电影质感。",
     "close": "关闭",
     "closeAria": "关闭相机设置",
+    "done": "完成",
     "columns": {
       "camera": "相机",
       "lens": "镜头",
@@ -12,9 +13,31 @@
       "aperture": "光圈"
     }
   },
+  "tabs": {
+    "studioNavigation": "图像工作室分区",
+    "aiModels": "AI 模型",
+    "effects": "特效",
+    "layers": "图层工作室",
+    "cinema": "影院工作室",
+    "aiInfluencer": "AI 网红"
+  },
+  "rig": {
+    "label": "电影摄影机组",
+    "description": "为画面选择摄影机机身、光学镜头、焦距与光圈。",
+    "change": "配置",
+    "cameraLabel": "摄影机机身",
+    "lensLabel": "镜头",
+    "focalLabel": "焦距",
+    "apertureLabel": "光圈",
+    "searchOptions": "搜索选项...",
+    "noOptions": "没有匹配选项",
+    "selectOption": "选择选项"
+  },
   "dropdowns": {
     "aspectRatio": "宽高比",
-    "resolution": "分辨率"
+    "aspectRatioDesc": "电影静帧的输出画面比例。",
+    "resolution": "分辨率",
+    "resolutionDesc": "输出分辨率档位（1K、2K 或 4K）。"
   },
   "actions": {
     "copyPrompt": "复制提示词",
@@ -23,7 +46,10 @@
     "imageCopied": "图片已复制",
     "download": "下载",
     "delete": "删除",
-    "deleteConfirm": "确定要删除此生成结果吗？"
+    "confirmDelete": "确认",
+    "deleteConfirm": "确定要删除此生成结果吗？",
+    "newGeneration": "新建拍摄",
+    "fullscreen": "全屏"
   },
   "card": {
     "noPrompt": "无提示词",
@@ -33,17 +59,86 @@
   "empty": {
     "kicker": "开始使用",
     "title": "影院工作室",
-    "description": "如果预算无限，你想拍什么？自由掌控相机、灯光、镜头，写下高端电影级场景的提示词。"
+    "description": "如果预算无限，你想拍什么？自由掌控相机、镜头、焦距与光圈，打造电影级画面。"
   },
   "prompt": {
+    "label": "场景提示词",
+    "description": "描述画面主体、灯光氛围、人物调度与环境细节。",
     "placeholder": "描述你的电影场景...",
-    "generating": "生成中...",
+    "generating": "拍摄中...",
     "generate": "拍摄"
   },
   "fullscreen": {
     "alt": "全屏预览"
   },
   "referenceImage": {
-    "alt": "参考图片"
+    "label": "参考画面",
+    "description": "可选参考图像，用于控制构图、人物一致性或光线。",
+    "uploadPrompt": "上传参考画面",
+    "uploadHint": "支持 PNG、JPG、WEBP，最大 10MB",
+    "uploading": "上传中...",
+    "ready": "准备就绪",
+    "clear": "清除",
+    "alt": "参考图片",
+    "tooLarge": "图片超过 10MB 限制。",
+    "uploadFailed": "图片上传失败：{message}"
+  },
+  "result": {
+    "errorHeading": "生成出错",
+    "loadingHeading": "正在渲染电影静帧",
+    "loadingSubtext": "正在模拟光学镜头、眩光与布光质感...",
+    "success": "拍摄完成"
+  },
+  "workspace": {
+    "tabs": "影院工作区",
+    "history": "历史记录",
+    "library": "素材库",
+    "howItWorks": "使用说明",
+    "historyTitle": "拍摄历史",
+    "historyDescription": "你生成的电影画面，可查看大图、复制、下载、收藏或删除。",
+    "libraryTitle": "已保存画面",
+    "libraryDescription": "从历史记录中收藏的电影画面。",
+    "resultCount": "{count} 张画面",
+    "searchShots": "搜索提示词、相机或镜头",
+    "showGrid": "网格视图",
+    "showList": "列表视图",
+    "noHistoryMatches": "没有匹配的画面。",
+    "noHistoryMatchesDescription": "请尝试其他搜索词。",
+    "clearFilters": "清除搜索",
+    "startCreating": "开始拍摄",
+    "save": "保存",
+    "saved": "已保存",
+    "saveToLibrary": "保存到素材库",
+    "removeFromLibrary": "从素材库移除",
+    "historyEmptyTitle": "暂无电影画面",
+    "historyEmptyDescription": "生成的电影画面将显示在这里，附带光学参数和下载控制。",
+    "featuredRig": "精选摄影机配置",
+    "featuredDescription": "配置摄影机机身、光学镜头、焦距和光圈，然后描述你的场景。",
+    "useRig": "配置设备",
+    "moreLikeThis": "摄影机与镜头预设",
+    "explorePresetsDescription": "点击预设卡片，一键加载对应的摄影机、镜头、焦距、光圈及示例提示词。",
+    "presetCount": "{count} 个预设",
+    "libraryEmptyTitle": "素材库为空",
+    "libraryEmptyDescription": "从历史记录保存画面后，即可在此集中管理。",
+    "howTitle": "几步拍出电影级静帧",
+    "howDescription": "选择真实电影摄影机与镜头配置，按需添加参考图，最高可渲染 4K 画面。",
+    "steps": [
+      {
+        "title": "配置摄影机与光学镜头",
+        "description": "通过下拉框或互动式相机拨盘选择机身、镜头、焦距（8mm–85mm）和光圈。"
+      },
+      {
+        "title": "撰写场景描述",
+        "description": "描述光线、气氛与镜头运动感，也可以拖入参考图进行图像引导生成。"
+      },
+      {
+        "title": "拍摄、预览与保存",
+        "description": "在工作区直接预览成片、一键复制提示词或 PNG 图像，或收藏到素材库。"
+      }
+    ]
+  },
+  "errors": {
+    "missingPrompt": "请先输入场景提示词。",
+    "generationFailed": "影院画面生成失败"
   }
 }

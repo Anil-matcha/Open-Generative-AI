@@ -2,16 +2,29 @@
   "hero": {
     "titleLine1": "开始使用",
     "titleLine2": "唇形同步工作室",
-    "subtitle": "将任意语音与任意人脸视频同步，创建高质量的说话头像和视频。"
+    "subtitle": "将任意语音与任意人像图片或视频同步，创建自然的说话头像和视频。"
   },
   "modes": {
+    "all": "全部",
     "portraitImage": "人像图片",
-    "video": "视频"
+    "video": "视频对口型"
   },
   "media": {
-    "imageLabel": "图片",
-    "videoLabel": "视频",
-    "audioLabel": "音频",
+    "imageLabel": "人像图片",
+    "videoLabel": "源视频",
+    "audioLabel": "音频轨道",
+    "referenceMedia": "参考素材",
+    "uploadImagePrompt": "上传人像图片",
+    "uploadImageHint": "支持 PNG、JPG、WEBP，最大 10MB",
+    "uploadVideoPrompt": "上传源视频",
+    "uploadVideoHint": "支持 MP4、MOV、WEBM，最大 50MB",
+    "uploadAudioPrompt": "上传音频文件",
+    "uploadAudioHint": "支持 MP3、WAV、M4A，最大 10MB",
+    "uploading": "上传中...",
+    "ready": "准备就绪",
+    "clear": "清除",
+    "play": "播放",
+    "pause": "暂停",
     "uploadFilePrefix": "上传",
     "uploadFileSuffix": "文件",
     "clickToClear": "点击清除",
@@ -20,24 +33,103 @@
     "noAudio": "无音频"
   },
   "prompt": {
-    "placeholder": "描述说话风格..."
+    "label": "提示词",
+    "placeholder": "描述说话风格、表情或镜头动态..."
   },
   "model": {
+    "aiModelsTab": "AI 模型",
+    "effectsTab": "特效",
+    "lipSyncTab": "唇形同步",
+    "clippingTab": "AI 剪辑",
+    "motionControlTab": "动作控制",
+    "vibeMotionTab": "动感运镜",
+    "marketingTab": "营销广告",
+    "bodySwapTab": "角色替换",
+    "studioNavigation": "视频工作室分区",
+    "label": "模型",
+    "change": "更换",
     "selectModel": "选择模型",
     "dropdownTitle": "模型",
-    "resolutionDropdownTitle": "分辨率"
+    "resolutionDropdownTitle": "分辨率",
+    "searchModels": "搜索模型...",
+    "modelsSuffix": "个模型",
+    "noModelsFound": "未找到模型",
+    "searchOptions": "搜索选项...",
+    "noOptions": "没有匹配选项",
+    "selectOption": "选择选项",
+    "close": "关闭"
   },
   "actions": {
     "generate": "同步唇形",
     "generating": "生成中...",
     "download": "下载",
-    "delete": "删除"
+    "delete": "删除",
+    "confirmDelete": "确认",
+    "newGeneration": "新建生成",
+    "fullscreen": "全屏",
+    "close": "关闭"
   },
   "confirm": {
     "deleteItem": "确定要删除此生成内容吗？"
   },
   "badges": {
-    "lipSync": "唇形同步"
+    "lipSync": "唇形同步",
+    "portraitMode": "图片 + 音频",
+    "videoMode": "视频 + 音频"
+  },
+  "result": {
+    "errorHeading": "生成出错",
+    "loadingHeading": "正在同步唇形",
+    "loadingSubtext": "正在将音频音素与面部表情和动作同步...",
+    "success": "成功"
+  },
+  "workspace": {
+    "tabs": "唇形同步工作区",
+    "history": "历史记录",
+    "library": "素材库",
+    "howItWorks": "使用说明",
+    "historyTitle": "生成历史",
+    "historyDescription": "你生成的唇形同步视频，可播放预览、下载、收藏或删除。",
+    "libraryTitle": "已保存视频",
+    "libraryDescription": "从生成历史中保存到素材库的唇形同步视频。",
+    "resultCount": "{count} 个视频",
+    "searchVideos": "搜索提示词或模型",
+    "showGrid": "网格视图",
+    "showList": "列表视图",
+    "noHistoryMatches": "没有匹配的视频。",
+    "noHistoryMatchesDescription": "请尝试其他搜索词。",
+    "clearFilters": "清除搜索",
+    "startCreating": "开始创作",
+    "save": "保存",
+    "saved": "已保存",
+    "saveToLibrary": "保存到素材库",
+    "removeFromLibrary": "从素材库移除",
+    "historyEmptyTitle": "暂无唇形同步视频",
+    "historyEmptyDescription": "生成的说话头像和唇形同步视频将显示在这里，可播放、下载或收藏。",
+    "featuredModel": "精选模型",
+    "featuredDescription": "上传人像图片或源视频以及音频轨道，然后点击同步唇形。",
+    "useModel": "使用此模型",
+    "moreLikeThis": "更多示例",
+    "exploreModelsDescription": "按预览浏览唇形同步模型，点击卡片即可在左侧加载对应输入参数。",
+    "modelCount": "{count} 个模型",
+    "libraryEmptyTitle": "素材库为空",
+    "libraryEmptyDescription": "从历史记录保存视频后即可在此集中查看。",
+    "howTitle": "几步创建唇形同步视频",
+    "howDescription": "选择人像动画或视频对口型模型，上传面部素材和音频即可生成。",
+    "steps": [
+      {
+        "title": "选择唇形同步模型",
+        "description": "在按厂商分组的列表中选择“人像图片 + 音频”或“视频对口型”模型。"
+      },
+      {
+        "title": "上传素材并调整参数",
+        "description": "添加人像图片或源视频，上传音频，按需填写提示词、分辨率或模式参数。"
+      },
+      {
+        "title": "生成、预览与保存",
+        "description": "直接在工作区预览生成效果，全屏播放、下载 MP4 或收藏至素材库。"
+      }
+    ]
   },
   "errors": {
     "imageTooLarge": "图片超过 10MB 限制。",
@@ -49,6 +141,8 @@
     "needAudio": "请先上传音频文件。",
     "needImage": "请先上传人像图片。",
     "needVideo": "请先上传源视频。",
-    "generationFailed": "唇形同步生成失败"
+    "needPrompt": "请为此模型输入提示词。",
+    "generationFailed": "唇形同步生成失败",
+    "noUrlError": "API 未返回视频链接"
   }
 }
