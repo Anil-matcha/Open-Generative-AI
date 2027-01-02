@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { relayUpstreamResponse, proxyErrorResponse } from '@/lib/proxyResponse';
 
 const MUAPI_BASE = 'https://api.muapi.ai';
 
@@ -47,10 +48,16 @@ export async function GET(request, { params }) {
             method: 'GET',
         });
 
+        // Only the upload-URL reply needs rewriting; everything else (including
+        // error and non-JSON replies) is passed through untouched.
+        if (effectivePath !== 'get_file_upload_url' || !response.ok) {
+            return relayUpstreamResponse(response);
+        }
+
         const data = await response.json();
 
         // SPECIAL CASE: Intercept upload URL and redirect to local binary proxy
-        if (effectivePath === 'get_file_upload_url' && data.url) {
+        if (data?.url) {
             const originalS3Url = data.url;
             // We pass the real S3 URL as a header to our proxy
             data.url = `/api/upload-binary`;
@@ -65,7 +72,7 @@ export async function GET(request, { params }) {
 
         return NextResponse.json(data, { status: response.status });
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return proxyErrorResponse(error);
     }
 }
 
@@ -90,10 +97,9 @@ export async function POST(request, { params }) {
             body
         });
 
-        const data = await response.json();
-        return NextResponse.json(data, { status: response.status });
+        return relayUpstreamResponse(response);
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return proxyErrorResponse(error);
     }
 }
 
@@ -115,10 +121,9 @@ export async function DELETE(request, { params }) {
             method: 'DELETE',
             headers
         });
-        const data = await response.json();
-        return NextResponse.json(data, { status: response.status });
+        return relayUpstreamResponse(response);
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return proxyErrorResponse(error);
     }
 }
 
@@ -142,9 +147,8 @@ export async function PUT(request, { params }) {
             headers,
             body
         });
-        const data = await response.json();
-        return NextResponse.json(data, { status: response.status });
+        return relayUpstreamResponse(response);
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return proxyErrorResponse(error);
     }
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { relayUpstreamResponse, proxyErrorResponse } from '@/lib/proxyResponse';
 
 const MUAPI_BASE = 'https://api.muapi.ai';
 
@@ -40,11 +41,9 @@ export async function GET(request) {
             method: 'GET',
         });
 
-        const data = await response.json();
-
-        return NextResponse.json(data, { status: response.status });
+        return relayUpstreamResponse(response);
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return proxyErrorResponse(error);
     }
 }
 

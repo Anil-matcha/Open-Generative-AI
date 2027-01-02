@@ -70,8 +70,9 @@ export function SettingsModal(onClose) {
         </div>
     `;
 
-    // Set the saved key as a property, not in the HTML above: a key containing
-    // a quote would otherwise be cut off and the rest parsed as attributes.
+    // Set the stored key as a property, never through innerHTML: a value with
+    // quotes or markup would otherwise be parsed as HTML in a window that has
+    // the localAI bridge.
     apiPanel.querySelector('#settings-api-key').value = localStorage.getItem('muapi_key') || '';
 
     // ── Tab: Local Models ─────────────────────────────────────────────────────
