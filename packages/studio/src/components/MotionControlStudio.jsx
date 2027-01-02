@@ -43,6 +43,7 @@ import {
   buildMotionControlPayload,
   clampDurationForModel,
   normalizeAspectRatioForModel,
+  parseSeedInput,
   trimCharacterImagesForModel,
   validateMotionControlInputs,
 } from "../utils/motionControlConfig.js";
@@ -1858,7 +1859,7 @@ export default function MotionControlStudio({
                 id="motion-control-seed"
                 type="number"
                 value={seed}
-                onChange={(e) => setSeed(Number(e.target.value))}
+                onChange={(e) => setSeed(parseSeedInput(e.target.value))}
                 placeholder="-1"
                 className="h-8 w-24 rounded-lg border border-white/10 bg-[#0d0d0e] px-2.5 text-right text-xs text-white outline-none focus:border-[#edff52]/60 light:!border-zinc-200 light:!bg-zinc-50 light:!text-zinc-900"
               />

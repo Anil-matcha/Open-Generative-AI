@@ -4,6 +4,7 @@ import {
   buildMotionControlPayload,
   clampDurationForModel,
   normalizeAspectRatioForModel,
+  parseSeedInput,
   trimCharacterImagesForModel,
   validateMotionControlInputs,
 } from "../packages/studio/src/utils/motionControlConfig.js";
@@ -75,4 +76,13 @@ test("buildMotionControlPayload respects model image limits across all motion co
   assert.equal(payload.generate_audio, true);
   assert.equal(payload.seed, 42);
   assert.ok(motionControlModels.length >= 2);
+});
+
+test("clearing the seed box goes back to a random seed", () => {
+  const sentSeed = (raw) => buildMotionControlPayload({ seed: parseSeedInput(raw) }).seed;
+  assert.equal(sentSeed(""), -1);
+  assert.equal(sentSeed("abc"), -1);
+  assert.equal(sentSeed("-1"), -1);
+  assert.equal(sentSeed("0"), 0);
+  assert.equal(sentSeed("42"), 42);
 });
