@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getLocaleFromPathname } from './lib/locales';
+import { withoutSiteCookies } from './lib/proxyHeaders';
 
 function addSecurityHeaders(response) {
     // Prevent MIME type sniffing (CWE-693)
@@ -37,7 +38,9 @@ export function middleware(request) {
 
         if (url.pathname.startsWith('/api/v1') && !isHandledByRoute) {
             const targetUrl = new URL(url.pathname + url.search, 'https://api.muapi.ai');
-            const rewriteResponse = NextResponse.rewrite(targetUrl);
+            const rewriteResponse = NextResponse.rewrite(targetUrl, {
+                request: { headers: withoutSiteCookies(request.headers) },
+            });
             return addSecurityHeaders(rewriteResponse);
         }
     }
