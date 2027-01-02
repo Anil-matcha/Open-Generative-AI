@@ -19,9 +19,10 @@ function setup(t, script) {
     Object.assign(process.env, env);
 
     const handlers = {};
+    const appEvents = {};
     const electron = {
         ipcMain: { handle: (name, handler) => { handlers[name] = handler; } },
-        app: { getPath: () => dir, isPackaged: false },
+        app: { getPath: () => dir, isPackaged: false, on: (name, listener) => { appEvents[name] = listener; } },
         BrowserWindow: { getAllWindows: () => [] },
     };
     const originalLoad = Module._load;
@@ -54,6 +55,7 @@ function setup(t, script) {
         generate: () => handlers['local-ai:generate'](null, { model: model.id, prompt: 'a tree' })
             .then(() => 'resolved', (err) => err.message),
         cancel: () => handlers['local-ai:cancel-generation'](),
+        quit: () => appEvents['before-quit']?.(),
         waitForStarts: async (count) => {
             const deadline = Date.now() + 15000;
             for (;;) {
@@ -74,6 +76,14 @@ test('cancelling a local generation is not reported as an out-of-memory crash', 
     const run = generate();
     await waitForStarts(1);
     cancel();
+    assert.equal(await run, 'Generation cancelled');
+});
+
+test('quitting the app stops a running generation', posixOnly, async (t) => {
+    const { generate, quit, waitForStarts } = setup(t, 'exec sleep 2');
+    const run = generate();
+    await waitForStarts(1);
+    quit();
     assert.equal(await run, 'Generation cancelled');
 });
 

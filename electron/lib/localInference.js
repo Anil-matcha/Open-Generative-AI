@@ -708,6 +708,9 @@ function register() {
     ipcMain.handle('local-ai:delete-model', (_, modelId) => deleteModel(modelId));
     ipcMain.handle('local-ai:generate', (_, params) => generate(params, getMainWindow()));
     ipcMain.handle('local-ai:cancel-generation', () => cancelGeneration());
+
+    // Never leave sd-cli running after the app quits.
+    app.on('before-quit', () => cancelGeneration());
 }
 
 module.exports = {
