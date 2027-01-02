@@ -38,3 +38,10 @@ test('numbers in provider errors are not mistaken for a status code', () => {
     assert.doesNotMatch(formatErrorMessage(new Error(message)), /credits|Authentication|Too many/);
   }
 });
+
+test('the technical prefix is removed with or without an HTTP status text', () => {
+  for (const statusText of ['Internal Server Error', '', 'Non-Standard Error']) {
+    const error = new Error(`API Request Failed: 500 ${statusText} - Model is overloaded - try later`);
+    assert.equal(formatErrorMessage(error), 'Model is overloaded - try later');
+  }
+});
