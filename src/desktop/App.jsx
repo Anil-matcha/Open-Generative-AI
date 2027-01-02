@@ -12,6 +12,7 @@ import { getLocaleConfig, getLocaleFromPathname } from '@/lib/locales';
 import { isLocalAIAvailable } from '../lib/localInferenceClient.js';
 import { t } from '../lib/i18n.js';
 import LocalModels from './LocalModels.jsx';
+import { keepLocale } from './localePath.js';
 import { ParamsProvider, redirect, usePathname } from './next/router.js';
 
 // What the server components fetch on the web.
@@ -59,7 +60,7 @@ function WithUser({ component: Component }) {
 }
 
 function Redirect({ to }) {
-    useEffect(() => redirect(to), [to]);
+    useEffect(() => redirect(keepLocale(to)), [to]);
     return null;
 }
 
@@ -108,7 +109,7 @@ export default function App() {
     // The local studios ask for settings when a model still has to be set up.
     useEffect(() => {
         const openLocalModels = (event) => {
-            if (event.detail?.page === 'settings') window.history.pushState(null, '', '/local/models');
+            if (event.detail?.page === 'settings') window.history.pushState(null, '', keepLocale('/local/models'));
         };
         window.addEventListener('navigate', openLocalModels);
         return () => window.removeEventListener('navigate', openLocalModels);
@@ -118,7 +119,7 @@ export default function App() {
         <ParamsProvider params={params}>
             <AppNavbar
                 locale={locale}
-                desktopLink={isLocalAIAvailable() ? { href: '/local/image', label: t('settings.localModels') } : null}
+                desktopLink={isLocalAIAvailable() ? { href: keepLocale('/local/image', pathname), label: t('settings.localModels') } : null}
             />
             {page}
         </ParamsProvider>

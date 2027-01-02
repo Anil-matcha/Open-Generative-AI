@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from './next/link.jsx';
 import LocalStudio from './LocalStudio.jsx';
+import { keepLocale } from './localePath.js';
 import { LocalModelManager } from '../components/LocalModelManager.js';
 import { getLang, setLang } from '../lib/i18n.js';
 
@@ -34,7 +35,7 @@ export default function LocalModels({ section }) {
         <div className="desktop-local">
             <nav className="desktop-local-tabs">
                 {SECTIONS.map((item) => (
-                    <Link key={item.id} href={`/local/${item.id}`} aria-current={item === current ? 'page' : undefined}>
+                    <Link key={item.id} href={keepLocale(`/local/${item.id}`)} aria-current={item === current ? 'page' : undefined}>
                         {item.label[language]}
                     </Link>
                 ))}
