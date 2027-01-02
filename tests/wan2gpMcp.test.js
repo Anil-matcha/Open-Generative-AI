@@ -67,6 +67,44 @@ test('probe initializes a session and requires WanGP generation tools', async ()
     await assert.rejects(createMcpClient('http://x', { fetchImpl: other.fetchImpl }).probe(), /does not expose WanGP generation tools/);
 });
 
+// Runs a job whose status requests fail as `failPoll(pollNumber)` decides.
+function runWithFailingPolls(failPoll) {
+    let polls = 0;
+    const { fetchImpl } = fakeServer({
+        wangp_generate: () => ({ job_id: 'j1', done: false }),
+        wangp_get_job: () => ({ done: true, result: { success: true, gallery_items: [{ media_id: 'visual:1' }] } }),
+    });
+    const client = createMcpClient('http://gpu:7866', {
+        pollIntervalMs: 0,
+        fetchImpl: async (url, init) => {
+            if (String(init?.body).includes('wangp_get_job')) {
+                polls += 1;
+                const failure = failPoll(polls);
+                if (failure instanceof Error) throw failure;
+                if (failure) return { ok: false, status: failure, headers: new Map(), text: async () => 'nope' };
+            }
+            return fetchImpl(url, init);
+        },
+    });
+    return { result: client.generate({}), polls: () => polls };
+}
+
+test('a running job survives dropped connections and server errors', async () => {
+    const run = runWithFailingPolls((poll) => ({ 1: new TypeError('fetch failed'), 2: 503, 3: 429 })[poll]);
+    assert.equal((await run.result).media_id, 'visual:1');
+    assert.equal(run.polls(), 4);
+});
+
+test('polling gives up when the server stays away, and at once on a refusal', async () => {
+    const gone = runWithFailingPolls(() => new TypeError('fetch failed'));
+    await assert.rejects(gone.result, /fetch failed/);
+    assert.equal(gone.polls(), 30);
+
+    const refused = runWithFailingPolls(() => 401);
+    await assert.rejects(refused.result, /HTTP 401/);
+    assert.equal(refused.polls(), 1);
+});
+
 test('modelAvailability distinguishes downloaded, missing and unknown models', async () => {
     const { fetchImpl } = fakeServer({
         wangp_get_model_availability: ({ model_type }) => model_type === 'nope'
