@@ -1,0 +1,27 @@
+body { --font-inter: 'Inter'; }
+
+/* macOS draws the window buttons over the top bar; the bar also moves the window. */
+html.desktop-mac .ff-home-topbar { padding-left: 84px; -webkit-app-region: drag; }
+html.desktop-mac .ff-home-topbar :is(a, button, summary, select, input, details, [role="button"]) { -webkit-app-region: no-drag; }
+
+.desktop-local-link { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(34, 211, 238, 0.35); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.desktop-local { display: flex; flex-direction: column; height: calc(100vh - 56px); overflow: hidden; }
+.desktop-local-tabs { display: flex; gap: 16px; align-items: stretch; height: 48px; flex-shrink: 0; padding: 0 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); background: #101011; }
+.desktop-local-tabs a { display: flex; align-items: center; font-size: 12px; font-weight: 500; opacity: 0.6; border-bottom: 2px solid transparent; }
+.desktop-local-tabs a[aria-current="page"] { opacity: 1; color: #edff52; border-bottom-color: #edff52; }
+.desktop-local-tabs select { margin-left: auto; align-self: center; background: #141414; color: #fff; border-radius: 8px; padding: 4px 8px; font-size: 12px; }
+.desktop-local-body { flex: 1; min-height: 0; }
+:root[data-theme="light"] .desktop-local-tabs { background: #fff; border-color: #e4e4e7; }
+:root[data-theme="light"] .desktop-local-tabs a[aria-current="page"] { color: #718400; border-bottom-color: #718400; }
+
+/* The model manager predates the web design: give it the same accent. */
+.desktop-local-manager [class*="text-primary"] { color: #edff52 !important; }
+.desktop-local-manager button[class*="bg-primary"] { background: #edff52 !important; color: #000 !important; }
+.desktop-local-manager [class*="border-primary"] { border-color: rgba(237, 255, 82, 0.4) !important; }
+
+/* The window buttons and Local Models take room the website's bar does not need:
+   tighten the bar so every section stays visible at the default window size. */
+@media (min-width: 1100px) and (max-width: 1679px) {
+  .ff-home-topbar .ff-home-nav-main { gap: 2px; }
+  .ff-home-topbar .ff-home-nav-main > * { padding-left: 8px; padding-right: 8px; }
+}

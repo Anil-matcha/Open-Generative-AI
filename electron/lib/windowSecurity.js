@@ -9,24 +9,13 @@
 //     which hands file:, smb:, ms-*: and other handlers to the OS.
 // No electron import here so the policy can be unit-tested with plain node.
 
-const path = require('path');
 const { fileURLToPath } = require('url');
+const { isAppUrl, localMediaPath } = require('./appUrls');
 
 const EXTERNAL_PROTOCOLS = new Set(['https:', 'http:', 'mailto:']);
 
 function parseUrl(raw) {
     try { return new URL(String(raw)); } catch { return null; }
-}
-
-// True when `rawUrl` is a file inside `appDir` (the packaged dist/ folder).
-function isAppUrl(rawUrl, appDir) {
-    const url = parseUrl(rawUrl);
-    if (!url || url.protocol !== 'file:') return false;
-    let filePath;
-    try { filePath = fileURLToPath(url); } catch { return false; }
-    const root = path.resolve(appDir);
-    const resolved = path.resolve(filePath);
-    return resolved === root || resolved.startsWith(root + path.sep);
 }
 
 // How to handle a URL the page asked to open in a new window.
@@ -37,6 +26,8 @@ function classifyExternalUrl(rawUrl) {
     const url = parseUrl(rawUrl);
     if (!url) return { action: 'ignore' };
     if (EXTERNAL_PROTOCOLS.has(url.protocol)) return { action: 'external', url: url.href };
+    const media = localMediaPath(url.href);
+    if (media) return { action: 'reveal', filePath: media };
     if (url.protocol === 'file:') {
         // Generated media from local engines are file:// URLs. Opening them
         // with openExternal would also run executables, so only reveal them.
@@ -54,31 +45,31 @@ function openSafely(shell, rawUrl) {
 
 // Lock a window to the app bundle: block navigation away from it, block
 // <webview>, and route new-window requests through openSafely.
-function hardenWindow(win, { appDir, shell }) {
+function hardenWindow(win, { shell }) {
     const contents = win.webContents;
     contents.setWindowOpenHandler(({ url }) => {
         openSafely(shell, url);
         return { action: 'deny' };
     });
     contents.on('will-navigate', (event, url) => {
-        if (isAppUrl(url, appDir)) return;
+        if (isAppUrl(url)) return;
         event.preventDefault();
         openSafely(shell, url);
     });
     contents.on('will-redirect', (event, url) => {
-        if (!isAppUrl(url, appDir)) event.preventDefault();
+        if (!isAppUrl(url)) event.preventDefault();
     });
     contents.on('will-attach-webview', (event) => event.preventDefault());
 }
 
 // Wrap ipcMain.handle so every handler registered afterwards rejects calls
 // that do not come from the app bundle's own frame.
-function restrictIpcToApp(ipcMain, appDir) {
+function restrictIpcToApp(ipcMain) {
     if (ipcMain.__openGenerativeAiRestricted) return;
     const handle = ipcMain.handle.bind(ipcMain);
     ipcMain.handle = (channel, handler) => handle(channel, (event, ...args) => {
         const senderUrl = event?.senderFrame?.url;
-        if (!isAppUrl(senderUrl, appDir)) {
+        if (!isAppUrl(senderUrl)) {
             throw new Error(`Blocked IPC "${channel}" from untrusted page`);
         }
         return handler(event, ...args);
