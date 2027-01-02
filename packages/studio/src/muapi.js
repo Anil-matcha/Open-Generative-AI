@@ -717,22 +717,34 @@ export async function pollAgentChatResult(apiKey, requestId, { maxAttempts = 150
     const url = `${BASE_URL}/api/v1/predictions/${requestId}/result`;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         await new Promise(resolve => setTimeout(resolve, interval));
-        const response = await fetch(url, {
-            headers: {
-                'Content-Type': 'application/json',
-                'x-api-key': apiKey
-            }
-        });
+        let response;
+        try {
+            response = await fetch(url, {
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': apiKey
+                }
+            });
+        } catch (error) {
+            // A dropped connection says nothing about the reply: keep waiting.
+            if (attempt === maxAttempts) throw error;
+            continue;
+        }
         if (response.status === 400) {
             const errBody = await response.json().catch(() => ({}));
             throw new Error(errBody?.detail?.error || 'Agent failed to respond');
         }
         if (!response.ok) {
-            if (attempt === maxAttempts) throw new Error(`Poll failed: ${response.status}`);
+            // Waiting does not fix a rejected key or missing credits.
+            const isFinal = [401, 402, 403].includes(response.status);
+            if (isFinal || attempt === maxAttempts) {
+                notifyAuthRequired(response.status, await response.text().catch(() => ''));
+                throw new Error(`Poll failed: ${response.status}`);
+            }
             continue;
         }
-        const data = await response.json();
-        if (data.is_complete) return data;
+        const data = await response.json().catch(() => null);
+        if (data?.is_complete) return data;
     }
     throw new Error('Agent response timed out.');
 }
