@@ -531,6 +531,8 @@ function arToDimensions(ar, modelType) {
 }
 
 async function generate(params, mainWindow) {
+    // Only one process is tracked, so a second run would leave the first uncancellable.
+    if (activeProcess) throw new Error('A local generation is already running.');
     const { LOCAL_MODEL_CATALOG, ZIMAGE_AUXILIARY } = require('./modelCatalog');
     const send = (data) => mainWindow?.webContents.send('local-ai:progress', data);
 

@@ -58,6 +58,10 @@ const field = `${panel} w-full px-3 py-2.5 text-sm text-white outline-none focus
 const label = 'text-xs font-medium text-white/55 light:!text-zinc-600';
 const chip = (active) => `inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium ${active ? 'bg-[#edff52] text-black' : 'text-white/60 hover:text-white light:!text-zinc-600'}`;
 
+// The generation in progress. It outlives the screen, so coming back to it shows
+// the progress and the Cancel button again.
+let activeRun = null; // { kind, progress, done }
+
 export default function LocalStudio({ kind }) {
     const copy = COPY[getLang()] || COPY.en;
     const models = useMemo(() => modelsFor(kind), [kind]);
@@ -70,7 +74,7 @@ export default function LocalStudio({ kind }) {
     const [guidance, setGuidance] = useState(models[0].defaultGuidance ?? 7.5);
     const [seed, setSeed] = useState(-1);
     const [frame, setFrame] = useState(null);
-    const [progress, setProgress] = useState(null);
+    const [progress, setProgress] = useState(() => (activeRun?.kind === kind ? activeRun.progress : null));
     const [error, setError] = useState('');
     const [history, setHistory] = useState(loadHistory);
     const [selected, setSelected] = useState(null);
@@ -97,6 +101,22 @@ export default function LocalStudio({ kind }) {
             .catch((err) => console.warn('Could not read local model status:', err));
         return () => { mounted.current = false; };
     }, []);
+
+    // Pick up a generation started before the user left this screen.
+    useEffect(() => {
+        const run = activeRun;
+        if (run?.kind !== kind) return undefined;
+        let left = false;
+        const unsubscribe = localAI.onProgress(() => { if (!left) setProgress(run.progress); });
+        run.done.then((message) => {
+            unsubscribe();
+            if (left) return;
+            setHistory(loadHistory());
+            setError(message);
+            setProgress(null);
+        });
+        return () => { left = true; unsubscribe(); };
+    }, [kind]);
 
     const choose = (item) => {
         setModelId(item.id);
@@ -130,10 +150,15 @@ export default function LocalStudio({ kind }) {
         setError('');
         setSelected(null);
         setView('history');
-        setProgress({ progress: 0, label: copy.generating });
+        let finish;
+        let failure = '';
+        const run = { kind, progress: { progress: 0, label: copy.generating }, done: new Promise((resolve) => { finish = resolve; }) };
+        activeRun = run;
+        setProgress(run.progress);
         const unsubscribe = localAI.onProgress((event) => {
             const percent = Math.round((event.progress ?? 0) * 100);
-            if (mounted.current) setProgress({ progress: percent, label: event.message || event.status || copy.generating });
+            run.progress = { progress: percent, label: event.message || event.status || copy.generating };
+            if (mounted.current) setProgress(run.progress);
         });
         try {
             const params = isWan2gp
@@ -150,9 +175,12 @@ export default function LocalStudio({ kind }) {
             localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
             if (mounted.current) { setHistory(next); setSelected(entry.id); }
         } catch (err) {
-            if (mounted.current && !/Generation cancelled/.test(err.message)) setError(err.message);
+            if (!/Generation cancelled/.test(err.message)) failure = err.message;
+            if (mounted.current) setError(failure);
         } finally {
             unsubscribe();
+            if (activeRun === run) activeRun = null;
+            finish(failure);
             if (mounted.current) setProgress(null);
         }
     };
