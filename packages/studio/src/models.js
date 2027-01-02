@@ -50969,6 +50969,10 @@ export const audioModels = [
         "default": "21m00Tcm4TlvDq8ikWAM",
         "enum": [
           {
+            "label": "Rachel — Calm and Clear",
+            "value": "21m00Tcm4TlvDq8ikWAM"
+          },
+          {
             "label": "James — Husky, Engaging and Bold",
             "value": "ZQe5CZNOzWyzPSCn5a3c"
           },

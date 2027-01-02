@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import { getAudioModelById, audioModels } from '../packages/studio/src/models.js';
 import {
+  getEnumOptions,
   buildAudioPayload,
   createEmptyAudioItem,
   getNumericSpec,
@@ -138,4 +139,13 @@ test('audioModels group cleanly by normalized provider with valid provider metad
   assert.equal(counts.minimax, 4);
   assert.equal(counts.elevenlabs, 4);
   assert.equal(grouped.reduce((sum, g) => sum + g.models.length, 0), audioModels.length);
+});
+
+test('every default option of an audio model is in its list, so it has a name and is sent', () => {
+  for (const model of audioModels) {
+    for (const [key, schema] of Object.entries(model.inputs || {})) {
+      if (!schema.enum || schema.default === undefined || schema.default === null || schema.default === '') continue;
+      assert.ok(getEnumOptions(schema).some((option) => option.value === schema.default), `${model.id}.${key}: ${schema.default}`);
+    }
+  }
 });
