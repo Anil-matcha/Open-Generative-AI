@@ -6,6 +6,7 @@ import { localAI } from '../lib/localInferenceClient.js';
 import { LOCAL_MODEL_CATALOG } from '../lib/localModels.js';
 import { getLang } from '../lib/i18n.js';
 import Link from './next/link.jsx';
+import { keepLocale } from './localePath.js';
 
 const COPY = {
     en: {
@@ -227,7 +228,7 @@ export default function LocalStudio({ kind }) {
                         <button type="button" role="tab" aria-selected={view === 'history'} className={chip(view === 'history')} onClick={() => { setView('history'); setSelected(null); }}>{copy.history} <span className="opacity-60">{results.length}</span></button>
                         <button type="button" role="tab" aria-selected={view === 'how'} className={chip(view === 'how')} onClick={() => setView('how')}>{copy.how}</button>
                     </div>
-                    <Link href="/local/models" className="text-xs font-medium text-white/60 hover:text-white light:!text-zinc-600">{copy.manage} →</Link>
+                    <Link href={keepLocale('/local/models')} className="text-xs font-medium text-white/60 hover:text-white light:!text-zinc-600">{copy.manage} →</Link>
                 </div>
 
                 {view === 'how' ? (
