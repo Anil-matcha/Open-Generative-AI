@@ -57,6 +57,44 @@ test('toProgressEvent maps WanGP job events onto app progress', () => {
     assert.equal(status('something_new'), 'working');
 });
 
+test('a server restart starts a new session instead of failing every request', async () => {
+    for (const [status, text] of [[404, 'Session not found'], [400, 'Bad Request: No valid session ID provided']]) {
+        const { fetchImpl } = fakeServer({ wangp_get_model_availability: () => ({ status: 'available' }) });
+        let current = 1;
+        let initializations = 0;
+        const client = createMcpClient('http://gpu:7866', {
+            fetchImpl: async (url, init) => {
+                if (JSON.parse(init.body).method === 'initialize') {
+                    initializations += 1;
+                    assert.equal(init.headers['Mcp-Session-Id'], undefined);
+                    const reply = await fetchImpl(url, init);
+                    reply.headers.set('mcp-session-id', `s${current}`);
+                    return reply;
+                }
+                if (init.headers['Mcp-Session-Id'] !== `s${current}`) {
+                    return { ok: false, status, headers: new Map(), text: async () => text };
+                }
+                const reply = await fetchImpl(url, init);
+                reply.headers.delete('mcp-session-id');
+                return reply;
+            },
+        });
+        assert.equal(await client.modelAvailability('a'), 'available');
+        current = 2; // the server restarts
+        assert.deepEqual(await Promise.all([client.modelAvailability('a'), client.modelAvailability('b')]), ['available', 'available']);
+        assert.equal(initializations, 2);
+    }
+});
+
+test('a plain 404 is reported and not retried', async () => {
+    let requests = 0;
+    const client = createMcpClient('http://gpu:7866', {
+        fetchImpl: async () => { requests += 1; return { ok: false, status: 404, headers: new Map(), text: async () => 'Not Found' }; },
+    });
+    await assert.rejects(client.probe(), /HTTP 404: Not Found/);
+    assert.equal(requests, 1);
+});
+
 test('probe initializes a session and requires WanGP generation tools', async () => {
     const { fetchImpl, calls } = fakeServer({ wangp_generate: () => ({}), wangp_get_job: () => ({}) });
     const client = createMcpClient('http://gpu:7866', { fetchImpl });
