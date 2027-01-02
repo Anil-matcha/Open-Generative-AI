@@ -5,13 +5,15 @@
 const fs = require('fs');
 const path = require('path');
 const { fileURLToPath } = require('url');
+const { localMediaPath } = require('./appUrls');
 
 const NOT_AVAILABLE = 'Start-frame image is not available on this machine — upload it again.';
 const NOT_UPLOADED = 'Start-frame image must be uploaded through the app.';
 
 function resolveInputPath(image, inputsDir) {
     if (!image) return null;
-    const filePath = String(image).startsWith('file:') ? fileURLToPath(image) : String(image);
+    const filePath = localMediaPath(image)
+        ?? (String(image).startsWith('file:') ? fileURLToPath(image) : String(image));
     if (!path.isAbsolute(filePath) || !fs.existsSync(filePath)) {
         throw new Error(NOT_AVAILABLE);
     }

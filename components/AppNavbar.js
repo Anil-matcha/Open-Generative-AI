@@ -37,7 +37,7 @@ function BrandMark() {
   );
 }
 
-export default function AppNavbar({ locale = 'en', basePath = '', localeOverride = null, onLocaleChange = null }) {
+export default function AppNavbar({ locale = 'en', basePath = '', localeOverride = null, onLocaleChange = null, desktopLink = null }) {
   const pathname = usePathname() || '/';
   const activeLocale = localeOverride || (basePath ? locale : (pathname ? getLocaleFromPathname(pathname) : locale));
   const headerRef = useRef(null);
@@ -310,6 +310,7 @@ export default function AppNavbar({ locale = 'en', basePath = '', localeOverride
       </nav>
       <div className="ff-home-nav-right">
         <div className="ff-home-header-actions-slot" id="opengen-studio-header-actions" />
+        {desktopLink && <Link className="desktop-local-link" href={desktopLink.href}>{desktopLink.label}</Link>}
         {!isStudioRoute && <NavbarHomeActions locale={activeLocale} />}
         <details ref={languageMenuRef} className="ff-home-language-menu">
           <summary aria-label="Language">

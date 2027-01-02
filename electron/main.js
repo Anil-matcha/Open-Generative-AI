@@ -1,6 +1,10 @@
-const { app, BrowserWindow, shell, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, shell, dialog, ipcMain, protocol, net } = require('electron');
 const path = require('path');
 const { hardenWindow, restrictIpcToApp } = require('./lib/windowSecurity');
+const { APP_ORIGIN, APP_SCHEME } = require('./lib/appUrls');
+const { createAppHandler, registerAppScheme } = require('./lib/appProtocol');
+const { migrateFileStorage } = require('./lib/storageMigration');
+const { resolveLocalAiPaths } = require('./lib/localInferencePaths');
 const { register: registerLocalInference } = require('./lib/localInference');
 const { register: registerWan2gp } = require('./lib/wan2gpProvider');
 
@@ -24,8 +28,10 @@ if (process.platform === 'linux') {
 
 let mainWindow;
 
-// The only page allowed to run in the window and to call the localAI bridge.
+// The built interface, served to the window as app://studio.
 const APP_DIR = path.join(__dirname, '../dist');
+
+registerAppScheme(protocol);
 
 function createWindow() {
     const isMac = process.platform === 'darwin';
@@ -47,8 +53,7 @@ function createWindow() {
         title: 'Open Generative AI',
     });
 
-    const indexPath = path.join(APP_DIR, 'index.html');
-    mainWindow.loadFile(indexPath).catch((err) => {
+    mainWindow.loadURL(`${APP_ORIGIN}/`).catch((err) => {
         console.error('Failed to load index.html:', err);
         mainWindow.show();
     });
@@ -59,7 +64,7 @@ function createWindow() {
 
     // Keep the window on the app bundle and only hand http(s)/mailto links to
     // the OS (see lib/windowSecurity.js).
-    hardenWindow(mainWindow, { appDir: APP_DIR, shell });
+    hardenWindow(mainWindow, { shell });
 
     mainWindow.once('ready-to-show', () => {
         mainWindow.show();
@@ -70,10 +75,17 @@ function createWindow() {
     });
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
     // Must run before the handlers below are registered.
-    restrictIpcToApp(ipcMain, APP_DIR);
-    createWindow();
+    restrictIpcToApp(ipcMain);
+
+    const userDataDir = app.getPath('userData');
+    const dataDir = resolveLocalAiPaths({ userDataPath: userDataDir }).dataDir;
+    protocol.handle(APP_SCHEME, createAppHandler({
+        distDir: APP_DIR,
+        mediaDirs: [path.join(dataDir, 'wan2gp')],
+        fetchImpl: (url, init) => net.fetch(url, init),
+    }));
 
     try {
         registerLocalInference();
@@ -85,6 +97,13 @@ app.whenReady().then(() => {
             `Open Generative AI started, but local model support failed to initialize:\n\n${err.message}`
         );
     }
+
+    try {
+        await migrateFileStorage({ BrowserWindow, userDataDir, blankPage: path.join(APP_DIR, 'blank.html') });
+    } catch (err) {
+        console.error('Could not copy saved settings from the previous version:', err);
+    }
+    createWindow();
 
     app.on('activate', () => {
         if (BrowserWindow.getAllWindows().length === 0) {
