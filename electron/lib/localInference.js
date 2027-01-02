@@ -54,7 +54,7 @@ let BINARY_PATH;
 // ─── State ────────────────────────────────────────────────────────────────────
 let activeProcess = null;
 const cancelledProcesses = new WeakSet(); // killed by the user, not by a crash
-const activeDownloads = new Map(); // modelId → request object
+const activeDownloads = new Map(); // destination path → promise of the running download
 
 // ─── GitHub release asset matcher per platform ───────────────────────────────
 // Asset names look like: sd-master-44cca3d-bin-Darwin-macOS-15.7.4-arm64.zip
@@ -429,6 +429,16 @@ async function downloadBinary(mainWindow) {
 }
 
 // ─── Model management ─────────────────────────────────────────────────────────
+// Joins a download of the same file that is already running. Two writers on one
+// .part file break each other.
+function downloadOnce(url, destPath, onProgress) {
+    const running = activeDownloads.get(destPath);
+    if (running) return running;
+    const download = downloadFile(url, destPath, onProgress).finally(() => activeDownloads.delete(destPath));
+    activeDownloads.set(destPath, download);
+    return download;
+}
+
 function getModelState(model) {
     const filePath = path.join(MODELS_DIR, model.filename);
     const partPath = filePath + '.part';
@@ -468,7 +478,7 @@ async function downloadModel(modelId, mainWindow) {
     send({ phase: 'downloading', progress: 0 });
 
     try {
-        await downloadFile(model.downloadUrl, destPath, (p) => {
+        await downloadOnce(model.downloadUrl, destPath, (p) => {
             send({ phase: 'downloading', progress: p });
         });
     } catch (err) {
@@ -492,7 +502,7 @@ async function downloadAuxiliary(auxKey, mainWindow) {
     send({ phase: 'downloading', progress: 0 });
 
     try {
-        await downloadFile(aux.downloadUrl, destPath, (p) => {
+        await downloadOnce(aux.downloadUrl, destPath, (p) => {
             send({ phase: 'downloading', progress: p });
         });
     } catch (err) {
