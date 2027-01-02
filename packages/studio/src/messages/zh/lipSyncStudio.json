@@ -36,6 +36,10 @@
     "label": "提示词",
     "placeholder": "描述说话风格、表情或镜头动态..."
   },
+  "card": {
+    "noPrompt": "无提示词",
+    "badge": "唇形同步工作室"
+  },
   "model": {
     "aiModelsTab": "AI 模型",
     "effectsTab": "特效",

@@ -126,6 +126,7 @@
   "resultsEyebrow": "Váš výstup",
   "resultsTitle": "Vygenerovaná videa",
   "downloadVideo": "Stáhnout video",
+  "copyPrompt": "Kopírovat zadání",
   "catalogFootnote": "Názvy efektů a možnosti odpovídají schématům modelů MuAPI.",
   "onlyMuapi": "Pouze efekty MuAPI",
   "errors": {

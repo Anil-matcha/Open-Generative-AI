@@ -126,6 +126,7 @@
   "resultsEyebrow": "Your output",
   "resultsTitle": "Generated videos",
   "downloadVideo": "Download video",
+  "copyPrompt": "Copy prompt",
   "catalogFootnote": "Effect names and options follow the MuAPI model schemas.",
   "onlyMuapi": "MuAPI effects only",
   "errors": {

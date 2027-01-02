@@ -36,6 +36,10 @@
     "label": "Prompt",
     "placeholder": "Describe speaking style, expressions, or scene motion..."
   },
+  "card": {
+    "noPrompt": "No prompt",
+    "badge": "Lip Sync Studio"
+  },
   "model": {
     "aiModelsTab": "AI Models",
     "effectsTab": "Effects",

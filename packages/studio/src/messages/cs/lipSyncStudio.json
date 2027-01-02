@@ -36,6 +36,10 @@
     "label": "Pokyn",
     "placeholder": "Popište způsob řeči, výrazy nebo pohyb ve scéně..."
   },
+  "card": {
+    "noPrompt": "Bez pokynu",
+    "badge": "Lip Sync Studio"
+  },
   "model": {
     "aiModelsTab": "Modely AI",
     "effectsTab": "Efekty",
