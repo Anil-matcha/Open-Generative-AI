@@ -73,3 +73,17 @@ test('network errors are retried and surface after the last attempt', async () =
     await assert.rejects(poll(async () => { calls++; throw new Error('ECONNRESET'); }, 3), /ECONNRESET/);
     assert.equal(calls, 3);
 });
+
+test('a refused job reports its full reason instead of cut-off JSON', async () => {
+    const reason = 'The reference image could not be used because it is smaller than the 300 by 300 pixels this model needs.';
+    for (const body of [{ detail: { error: reason } }, { detail: reason }, { error: { message: reason } }]) {
+        await assert.rejects(poll(async () => respond(400, body)), { message: `Poll Failed: 400 - ${reason}`, status: 400 });
+    }
+});
+
+test('other error bodies are still shortened', async () => {
+    const page = `<html>${'x'.repeat(200)}</html>`;
+    await assert.rejects(poll(async () => respond(404, page)), { message: `Poll Failed: 404 - ${page.slice(0, 100)}` });
+    const json = JSON.stringify({ code: 'x'.repeat(200) });
+    await assert.rejects(poll(async () => respond(404, json)), { message: `Poll Failed: 404 - ${json.slice(0, 100)}` });
+});

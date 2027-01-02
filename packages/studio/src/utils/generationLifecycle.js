@@ -3,11 +3,27 @@ const FAILURE_STATUSES = new Set(["failed", "error", "cancelled", "canceled"]);
 
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
+const UNKNOWN_ERROR = "Unknown error";
+
 function getGenerationErrorDetail(result) {
   if (typeof result?.error === "string") return result.error;
   if (typeof result?.error?.message === "string") return result.error.message;
   if (typeof result?.message === "string") return result.message;
-  return "Unknown error";
+  return UNKNOWN_ERROR;
+}
+
+// The reason inside an error reply, e.g. {"detail": {"error": "…"}}. Cutting the
+// raw JSON short would leave it unreadable, so only other bodies are shortened.
+function readPollError(body) {
+  try {
+    const parsed = JSON.parse(body);
+    const detail = parsed?.detail ?? parsed;
+    const reason = typeof detail === "string" ? detail : getGenerationErrorDetail(detail);
+    if (reason !== UNKNOWN_ERROR) return reason;
+  } catch {
+    // Not JSON.
+  }
+  return body.slice(0, 100);
 }
 
 function createGenerationError(result, requestId) {
@@ -54,7 +70,7 @@ export async function pollForGenerationResult({
 
     if (!response.ok) {
       const detail = await response.text();
-      const error = new Error(`Poll Failed: ${response.status} - ${detail.slice(0, 100)}`);
+      const error = new Error(`Poll Failed: ${response.status} - ${readPollError(detail)}`);
       error.requestId = requestId;
       error.status = response.status;
 
@@ -117,7 +133,7 @@ export async function pollForWorkflowResult({
       if (isTemporary && attempt < maxAttempts) continue;
       const detail = await response.text().catch(() => "");
       onAuthRequired?.(response.status, detail);
-      const error = new Error(`Poll Failed: ${response.status} - ${detail.slice(0, 100)}`);
+      const error = new Error(`Poll Failed: ${response.status} - ${readPollError(detail)}`);
       error.status = response.status;
       throw error;
     }
