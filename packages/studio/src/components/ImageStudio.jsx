@@ -22,6 +22,7 @@ import {
 } from "react-icons/fi";
 import { fetchGenerationResult, generateImage, generateI2I, uploadFile } from "../muapi.js";
 import { formatErrorMessage } from "../utils/formatError.js";
+import { downloadImage } from "../utils/downloadImage.js";
 import { appendReferenceUrls, remainingReferenceSlots } from "../utils/referenceUrls.js";
 import { scopedPersistKey, migrateLegacyPersistKey } from "../persistKey.js";
 import {
@@ -85,25 +86,6 @@ import en from "../messages/en/imageStudio.json";
 import zh from "../messages/zh/imageStudio.json";
 import cs from "../messages/cs/imageStudio.json";
 import { resolveCopy } from "../i18nUtils";
-
-// ─── helpers ────────────────────────────────────────────────────────────────
-
-async function downloadImage(url, filename) {
-  try {
-    const response = await fetch(url);
-    const blob = await response.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = blobUrl;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(blobUrl);
-  } catch {
-    window.open(url, "_blank");
-  }
-}
 
 const PROVIDER_LOGOS = {
   openai: "https://cdn.muapi.ai/models/openai.png",
