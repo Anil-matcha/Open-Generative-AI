@@ -1251,11 +1251,12 @@ export function ImageStudio() {
                 });
                 showImageInCanvas(res.url);
             } catch (e) {
-                hadError = true;
                 unsub();
                 progressWrap.classList.add('hidden');
-                console.error('[Local] generation error:', e);
                 hero.classList.remove('opacity-0', 'scale-95', '-translate-y-10', 'pointer-events-none');
+                if (/Generation cancelled/.test(e.message)) return; // the user asked for this
+                hadError = true;
+                console.error('[Local] generation error:', e);
                 console.error('[Local] full error:', e.message);
                 generateBtn.textContent = `Error: ${e.message.slice(0, 120)}`;
                 setTimeout(() => { generateBtn.innerHTML = t('common.generate'); }, 6000);
