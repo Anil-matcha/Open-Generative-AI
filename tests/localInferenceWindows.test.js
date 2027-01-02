@@ -61,7 +61,7 @@ function mockEngineStatus(t, { platform = 'win32', present = true, custom = fals
     if (custom) env.OPEN_GENERATIVE_AI_SD_CLI = binaryPath;
     const handlers = new Map();
     const electron = {
-        app: { getPath: () => userDataPath, isPackaged: false },
+        app: { getPath: () => userDataPath, isPackaged: false, on() {} },
         ipcMain: { handle: (name, handler) => handlers.set(name, handler) },
     };
     const probes = [];
