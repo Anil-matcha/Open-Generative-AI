@@ -37,6 +37,15 @@ const PHASE_STATUS = {
     downloading_output: 'saving',
 };
 
+// Settles like `promise`, or rejects as soon as the signal aborts.
+function untilAborted(promise, signal) {
+    if (!signal) return promise;
+    return new Promise((resolve, reject) => {
+        signal.addEventListener('abort', () => reject(new Error('Generation cancelled')), { once: true });
+        promise.then(resolve, reject);
+    });
+}
+
 // Map a WanGP job progress event onto the app's progress shape.
 function toProgressEvent(event) {
     const data = event?.data || {};
@@ -151,7 +160,14 @@ function createMcpClient(url, { fetchImpl = fetch } = {}) {
     // Submit and poll until the job is done. Resolves the first generated
     // gallery item ({ media_id, media_type, filename }).
     async function generate(settings, { onProgress, onJobId, signal } = {}) {
-        const job = await callTool('wangp_generate', { source: settings, wait: false, event_limit: 0 }, { signal });
+        if (signal?.aborted) throw new Error('Generation cancelled');
+        // The server may start the job before it answers. Keep the request open on
+        // a cancel, since its answer holds the ID needed to stop the job.
+        const submitted = callTool('wangp_generate', { source: settings, wait: false, event_limit: 0 });
+        const job = await untilAborted(submitted, signal).catch((err) => {
+            if (signal?.aborted) submitted.then((late) => cancel(late.job_id)).catch(() => {});
+            throw err;
+        });
         const jobId = job.job_id;
         if (!jobId) throw new Error('Wan2GP did not return a job id');
         onJobId?.(jobId);

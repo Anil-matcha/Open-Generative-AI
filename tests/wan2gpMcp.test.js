@@ -119,3 +119,40 @@ test('uploadImage PUTs bytes to the one-time URL and returns the media id', asyn
     assert.equal(mediaId, 'visual:up1');
     assert.deepEqual(calls.at(-1), { upload: 'http://gpu:7866/wangp_api/gallery/upload/tok', bytes: 3 });
 });
+
+test('cancelling before the server returns a job ID still stops the job', async () => {
+    const { fetchImpl, calls } = fakeServer({
+        wangp_generate: () => ({ job_id: 'j1', done: false }),
+        wangp_cancel_job: () => ({ cancelled: true }),
+    });
+    let answer;
+    const answered = new Promise((resolve) => { answer = resolve; });
+    let submitted;
+    const started = new Promise((resolve) => { submitted = resolve; });
+    const client = createMcpClient('http://gpu:7866', {
+        fetchImpl: async (url, init) => {
+            const reply = await fetchImpl(url, init);
+            if (init.body.includes('wangp_generate')) {
+                submitted();
+                await Promise.race([answered, new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(init.signal.reason)))]);
+            }
+            return reply;
+        },
+    });
+    const abort = new AbortController();
+    const run = client.generate({}, { signal: abort.signal });
+    await started;
+    abort.abort();
+    await assert.rejects(run, /Generation cancelled/); // without waiting for the server
+    answer();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const cancelled = calls.filter((call) => call.params?.name === 'wangp_cancel_job');
+    assert.deepEqual(cancelled.map((call) => call.params.arguments), [{ job_id: 'j1' }]);
+});
+
+test('a run cancelled during the upload is never submitted', async () => {
+    const { fetchImpl, calls } = fakeServer({ wangp_generate: () => ({ job_id: 'j1', done: false }) });
+    const client = createMcpClient('http://gpu:7866', { fetchImpl });
+    await assert.rejects(client.generate({}, { signal: AbortSignal.abort() }), /Generation cancelled/);
+    assert.deepEqual(calls, []);
+});
